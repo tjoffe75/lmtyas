@@ -1,0 +1,15 @@
+package-as: lmtyas
+
+ignore:
+  - .planning
+  - .github
+  - .vscode
+  - .venv
+  - Dev
+  - tests
+  - tools
+  - dist
+  - types
+  - .luacheckrc
+  - .gitignore
+  - CLAUDE.md
