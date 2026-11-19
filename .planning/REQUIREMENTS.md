@@ -9,7 +9,7 @@
 
 - [x] **FND-01**: Addon loads on WoW: Forever (Interface 16001) from a plain `lmtyas.toc` without "out of date" warnings
 - [x] **FND-02**: Teller can open/close lmtyas via `/lmtyas` slash command and the AddOn Compartment
-- [ ] **FND-03**: In-game probe results (EMOTE / PerformEmote / sends-per-press / input paths / failure signal / cold-start SavedVariables) are recorded and drive the send design
+- [x] **FND-03**: In-game probe results (EMOTE / PerformEmote / sends-per-press / input paths / failure signal / cold-start SavedVariables) are recorded and drive the send design
 
 ### Storytelling in character (VOICE)
 
@@ -107,7 +107,7 @@
 |-------------|-------|--------|
 | FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Complete |
-| FND-03 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Complete |
 | VOICE-01 | Phase 1 | Pending |
 | VOICE-02 | Phase 4 | Pending |
 | PLAY-01 | Phase 1 | Pending |
