@@ -46,7 +46,12 @@ def main():
     for spec in specs:
         lua = LuaRuntime(unpack_returned_tuples=True)
         lua.execute((ROOT / "tests" / "wowstub.lua").read_text(encoding="utf-8"))
-        loadfile = lua.eval("loadfile")
+        _lf = lua.eval("function(p) local f, e = loadfile(p) return {f, e} end")
+
+        def loadfile(path, _lf=_lf):
+            r = _lf(path)
+            return r[1], r[2]
+
         ns = lua.eval("{}")
         for f in files:
             chunk, err = loadfile(str(ROOT / f))

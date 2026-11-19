@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="LMTYAS_TOGGLE" header="LMTYAS">
+    LMTYAS_Toggle()
+  </Binding>
+</Bindings>

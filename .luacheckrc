@@ -1,6 +1,6 @@
 std = "lua51"
 max_line_length = false
-exclude_files = {".venv/**", "tools/**", "dist/**"}
+exclude_files = {".venv/**", "tools/**", "dist/**", "tests/wowstub.lua"}
 
 globals = {
   "LMTYAS_DB",

@@ -9,6 +9,8 @@ local frameMT = {}
 frameMT.__index = function(_, k)
   local m = rawget(frameMT, k)
   if m then return m end
+  -- Template child regions (e.g. TitleText) are properties, not methods.
+  if k == "TitleText" then return nil end
   return function() end
 end
 

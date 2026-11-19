@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Let Me Tell You A Story
+## Notes: Teleprompter for roleplay storytellers - send your story line by line.
+## Author: tjoffe75
+## Version: @project-version@
+## Category: Roleplay
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## AddonCompartmentFunc: LMTYAS_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: LMTYAS_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: LMTYAS_OnAddonCompartmentLeave
+## SavedVariables: LMTYAS_DB
+
+Core.lua
+DB.lua
+UI.lua
+Entry.lua
