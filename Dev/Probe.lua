@@ -373,3 +373,212 @@ function Probe.DumpText()
   end
   return (table.concat(lines, "\n"):gsub("|", "/"))
 end
+
+---------------------------------------------------------------------------
+-- Input paths: keybind, compartment, slash
+---------------------------------------------------------------------------
+
+-- Called from the dev-only Bindings.xml body (keybind path, window may be hidden).
+function LMTYAS_ProbeKey(key)
+  local id = Probe.KEYS[key]
+  if id then Probe:Run(id, "binding") end
+end
+
+BINDING_NAME_LMTYAS_PROBE_A = "Probe: say (dev)"
+BINDING_NAME_LMTYAS_PROBE_B = "Probe: emote (dev)"
+BINDING_NAME_LMTYAS_PROBE_C = "Probe: animation (dev)"
+
+Probe.armed = nil
+
+-- One-shot: the next AddOn Compartment click runs a Q7 case instead of toggling.
+ns.CompartmentHook = function(_)
+  local kind = Probe.armed
+  if not kind then return false end
+  Probe.armed = nil
+  Probe:Run(Probe.KINDS[kind], "compartment")
+  return true
+end
+
+---------------------------------------------------------------------------
+-- Panel
+---------------------------------------------------------------------------
+
+local PANEL_W, PANEL_H = 480, 360
+local BTN_W, BTN_H, GAP, COLS = 72, 24, 8, 5
+local PAD = 16
+
+Probe.buttons = {}
+
+local function makeWindow(name, anchorX)
+  local f = CreateFrame("Frame", name, UIParent, "BasicFrameTemplateWithInset")
+  f:SetSize(PANEL_W, PANEL_H)
+  f:SetPoint("CENTER", anchorX, 0)
+  f:SetMovable(true)
+  f:EnableMouse(true)
+  f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving)
+  f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, name)
+  f:Hide()
+  return f
+end
+
+function Probe:RefreshPanel()
+  if not self.panel then return end
+  local yes = safe(UnitExists, "target")
+  self.targetText:SetText("Target selected: " .. (yes and "yes" or "no"))
+  self.resultText:SetText(table.concat(self.results, "\n"))
+end
+
+local function runFromBox(box)
+  local kind = strtrim(string.lower(box:GetText() or ""))
+  local id = Probe.KINDS[kind]
+  if id then
+    Probe:Run(id, "editbox")
+  else
+    print("lmtyas probe: type say, emote or anim.")
+  end
+  box:SetText("")
+  box:ClearFocus()
+end
+
+local function buildPanel()
+  local f = makeWindow("LMTYASProbeFrame", -440)
+  Probe.panel = f
+  if f.TitleText then f.TitleText:SetText("lmtyas probe") end
+
+  local header = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+  header:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -40)
+  header:SetText("lmtyas probe")
+
+  local safety = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  safety:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -6)
+  safety:SetSize(PANEL_W - 2 * PAD, 30)
+  safety:SetWordWrap(true)
+  safety:SetJustifyH("LEFT")
+  safety:SetText("Stand outdoors in a quiet spot. Each button sends at most a few short lines. Wait 2 seconds between tests.")
+
+  local gridTop = -112
+  local function slot(i)
+    local col, row = (i - 1) % COLS, math.floor((i - 1) / COLS)
+    return PAD + col * (BTN_W + GAP), gridTop - row * (BTN_H + GAP)
+  end
+
+  local n = 0
+  for _, case in ipairs(Probe.CASES) do
+    if case.id:sub(1, 3) ~= "Q7-" then
+      n = n + 1
+      local x, y = slot(n)
+      local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+      b:SetSize(BTN_W, BTN_H)
+      b:SetPoint("TOPLEFT", f, "TOPLEFT", x, y)
+      b:SetText(case.id)
+      b:RegisterForClicks("LeftButtonUp")
+      b:SetScript("OnClick", function() Probe:Run(case.id, "button") end)
+      Probe.buttons[case.id] = b
+    end
+  end
+
+  -- Q7 slot: EditBox, Enter runs the typed kind (say / emote / anim).
+  n = n + 1
+  local ex, ey = slot(n)
+  local box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+  box:SetSize(BTN_W, BTN_H)
+  box:SetPoint("TOPLEFT", f, "TOPLEFT", ex + 6, ey)
+  box:SetAutoFocus(false)
+  box:SetScript("OnEnterPressed", runFromBox)
+  box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  Probe.editBox = box
+  local boxLabel = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  boxLabel:SetPoint("LEFT", box, "RIGHT", 6, 0)
+  boxLabel:SetText("Q7 box")
+
+  -- Dump / clear sit in the free slots of the last row.
+  local dx, dy = slot(COLS * 3 + 4)
+  local dump = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  dump:SetSize(BTN_W, BTN_H)
+  dump:SetPoint("TOPLEFT", f, "TOPLEFT", dx, dy)
+  dump:SetText("Dump log")
+  dump:SetScript("OnClick", function() Probe:ShowDump() end)
+  local cx, cy = slot(COLS * 3 + 5)
+  local clear = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  clear:SetSize(BTN_W, BTN_H)
+  clear:SetPoint("TOPLEFT", f, "TOPLEFT", cx, cy)
+  clear:SetText("Clear log")
+  clear:SetScript("OnClick", function() Probe.Clear(); Probe:AddResult("log cleared") end)
+
+  Probe.targetText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  Probe.targetText:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -250)
+  Probe.resultText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  Probe.resultText:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -270)
+  Probe.resultText:SetSize(PANEL_W - 2 * PAD, 80)
+  Probe.resultText:SetJustifyH("LEFT")
+  Probe.resultText:SetJustifyV("TOP")
+  return f
+end
+
+function Probe:ShowPanel()
+  if not self.panel then buildPanel() end
+  self.panel:Show()
+  self:RefreshPanel()
+end
+
+ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() Probe:RefreshPanel() end)
+
+---------------------------------------------------------------------------
+-- Dump window (copyable text, D-16)
+---------------------------------------------------------------------------
+
+function Probe:ShowDump()
+  if not self.dumpFrame then
+    local f = makeWindow("LMTYASProbeDumpFrame", 0)
+    self.dumpFrame = f
+    if f.TitleText then f.TitleText:SetText("lmtyas probe log") end
+    local hint = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    hint:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -32)
+    hint:SetText("Press Ctrl+A then Ctrl+C, and paste the text into the Claude session.")
+    local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -52)
+    scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -34, 16)
+    local edit = CreateFrame("EditBox", nil, scroll)
+    edit:SetMultiLine(true)
+    edit:SetAutoFocus(false)
+    edit:SetFontObject(_G["GameFontHighlightSmall"])
+    edit:SetWidth(PANEL_W - 2 * PAD - 20)
+    edit:SetScript("OnEscapePressed", function(box) box:ClearFocus() end)
+    scroll:SetScrollChild(edit)
+    self.dumpEdit = edit
+  end
+  self.dumpEdit:SetText(self.DumpText())
+  self.dumpFrame:Show()
+  self.dumpEdit:HighlightText()
+end
+
+---------------------------------------------------------------------------
+-- Slash: /lmtyas probe ...
+---------------------------------------------------------------------------
+
+local HELP = "lmtyas probe: /lmtyas probe [dump | clear | tag <label> | run <case> | armcompartment say|emote|anim]"
+
+ns.SlashHandlers.probe = function(rest)
+  local sub, arg = (rest or ""):match("^(%S*)%s*(.*)$")
+  if sub == "" then
+    Probe:ShowPanel()
+  elseif sub == "dump" then
+    Probe:ShowDump()
+  elseif sub == "clear" then
+    Probe.Clear()
+    print("lmtyas probe: log cleared.")
+  elseif sub == "tag" and arg ~= "" then
+    Probe:SetTag(arg)
+    print("lmtyas probe: tag is now " .. Probe.tag)
+  elseif sub == "run" and arg ~= "" then
+    Probe:Run(arg, "slash")
+  elseif sub == "armcompartment" and Probe.KINDS[arg] then
+    Probe.armed = arg
+    print("lmtyas probe: next AddOn Compartment click runs " .. Probe.KINDS[arg] .. ".")
+  else
+    print(HELP)
+  end
+end

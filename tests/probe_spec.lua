@@ -170,4 +170,78 @@ T.eq(LMTYAS_DB.probe.cold.count, 1, "counter from scratch")
 for _ = 1, 15 do reload() end
 T.ok(#LMTYAS_DB.probe.cold.reads <= 10, "reads capped")
 
+-- 12. slash subcommands, panel and dump window
+local slash = SlashCmdList["LMTYAS"]
+reset()
+slash("probe")
+T.eq(LMTYASProbeFrame:IsShown(), true, "probe panel shown")
+slash("probe dump")
+T.eq(LMTYASProbeDumpFrame:IsShown(), true, "dump frame shown")
+local shown = ns.Probe.dumpEdit:GetText()
+T.eq(shown:sub(1, 15), "lmtyas-probe v1", "dump edit text")
+T.eq(shown:find("|", 1, true), nil, "dump edit has no pipe")
+slash("probe tag indoors")
+T.eq(ns.Probe.tag, "indoors", "slash tag")
+slash("probe tag none")
+slash("probe run q7-say")
+T.eq(#WowStub.calls, 1, "slash run sends once")
+WowStub.RunTimers()
+local lastRec = LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log]
+T.eq(lastRec.case, "Q7-say", "slash run case (case-insensitive)")
+T.eq(lastRec.path, "slash", "slash run path")
+slash("probe clear")
+T.eq(#LMTYAS_DB.probe.log, 0, "slash clear")
+WowStub.printed = {}
+slash("probe bogus")
+T.eq(WowStub.printed[1],
+  "lmtyas probe: /lmtyas probe [dump | clear | tag <label> | run <case> | armcompartment say|emote|anim]",
+  "probe help line")
+
+-- panel button
+reset()
+WowStub.Click(ns.Probe.buttons["Q2"])
+T.eq(#WowStub.calls, 1, "button sends once")
+T.eq(WowStub.calls[1].args[2], "EMOTE", "Q2 is EMOTE")
+WowStub.RunTimers()
+T.eq(LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log].path, "button", "button path")
+T.eq(ns.Probe.buttons["Q7-say"], nil, "no Q7 grid button")
+
+-- EditBox Enter
+reset()
+local eb = ns.Probe.editBox
+eb:SetText("emote")
+eb._scripts.OnEnterPressed(eb)
+T.eq(#WowStub.calls, 1, "editbox sends once")
+T.eq(WowStub.calls[1].args[2], "EMOTE", "editbox emote")
+WowStub.RunTimers()
+T.eq(LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log].path, "editbox", "editbox path")
+T.eq(LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log].case, "Q7-emote", "editbox case")
+
+-- keybind globals
+reset()
+T.eq(BINDING_NAME_LMTYAS_PROBE_A, "Probe: say (dev)", "binding A name")
+T.eq(BINDING_NAME_LMTYAS_PROBE_B, "Probe: emote (dev)", "binding B name")
+T.eq(BINDING_NAME_LMTYAS_PROBE_C, "Probe: animation (dev)", "binding C name")
+ns.UI:Hide()
+LMTYAS_ProbeKey("A"); WowStub.RunTimers()
+LMTYAS_ProbeKey("B"); WowStub.RunTimers()
+LMTYAS_ProbeKey("C"); WowStub.RunTimers()
+T.eq(#WowStub.calls, 3, "three key presses")
+T.eq(WowStub.calls[3].fn, "PerformEmote", "key C is animation")
+T.eq(LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log].path, "binding", "binding path")
+T.eq(LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log].case, "Q7-anim", "key C case")
+
+-- armed compartment click is one-shot
+reset()
+slash("probe armcompartment say")
+LMTYAS_OnAddonCompartmentClick("lmtyas", "LeftButton")
+T.eq(ns.UI:IsShown(), false, "armed click does not toggle")
+T.eq(#WowStub.calls, 1, "armed click sends")
+WowStub.RunTimers()
+T.eq(LMTYAS_DB.probe.log[#LMTYAS_DB.probe.log].path, "compartment", "compartment path")
+LMTYAS_OnAddonCompartmentClick("lmtyas", "LeftButton")
+T.eq(ns.UI:IsShown(), true, "next click toggles again")
+T.eq(#WowStub.calls, 1, "no second send")
+ns.UI:Hide()
+
 return T.failures()

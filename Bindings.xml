@@ -2,4 +2,15 @@
   <Binding name="LMTYAS_TOGGLE" header="LMTYAS">
     LMTYAS_Toggle()
   </Binding>
+  <!--@do-not-package@-->
+  <Binding name="LMTYAS_PROBE_A">
+    if LMTYAS_ProbeKey then LMTYAS_ProbeKey("A") end
+  </Binding>
+  <Binding name="LMTYAS_PROBE_B">
+    if LMTYAS_ProbeKey then LMTYAS_ProbeKey("B") end
+  </Binding>
+  <Binding name="LMTYAS_PROBE_C">
+    if LMTYAS_ProbeKey then LMTYAS_ProbeKey("C") end
+  </Binding>
+  <!--@end-do-not-package@-->
 </Bindings>
