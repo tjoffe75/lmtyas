@@ -468,12 +468,16 @@ sys.exit(1 if failed else 0)
 | A7 | `PerformEmote(token,"none")` yields untargeted text on Forever | Pitfall 3 | Probe Q3 settles. |
 | A8 | The probe's quiet-spot, few-lines pacing avoids spam enforcement | Pitfall 8 | Low-probability account chat penalty. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **VOICE-01 asterisk style.** Roadmap criterion 4 shows gesture lines as `/e` text "*throws a branch on the fire*". `/e` text is server-prefixed with the character name and needs no asterisks ("Name throws a branch on the fire."). Recommendation: store emote text without name and without asterisks and send via `EMOTE`; treat asterisks as a display/authoring convention only. Confirm with the user during plan check.
+   - RESOLVED: CONTEXT D-01/D-02. Plain `EMOTE` with no asterisks, and stored text has no name. D-03: the prompter shows the name for display only.
 2. **Where is the WoW Forever install?** Not found in common paths on this machine. The human provides `<WoW>\_forever_` for the junction and for reading the SavedVariables file path (`...\_forever_\WTF\Account\<ACCOUNT>\SavedVariables\lmtyas.lua`).
+   - RESOLVED: CONTEXT D-19/D-21. There is no junction and the path is not needed. The user unzips the build into `<WoW>\_forever_\Interface\AddOns\`. Probe evidence comes back by copy-paste dump (D-16), not from the SavedVariables file.
 3. **Is the SavedVariables cold-start bug still present on the current build?** Only Q9 answers.
+   - RESOLVED (by procedure): probe case Q9 (Plan 01-02 cold-start record, Plan 01-03 full client restart + DUMP 2). The result becomes `COLD_START_SV` in 01-PROBE-REPORT.md.
 4. **Is "outdoors" enough, or does the camping/campfire mechanic change anything?** CAMP-01 is deferred; the probe should note whether standing at a Forever campfire behaves like open world.
+   - RESOLVED (by procedure): CONTEXT D-15 adds a `campfire` probe case (Plan 01-03 step 7, tag `campfire`). The result becomes `CAMPFIRE_DIFFERS` in 01-PROBE-REPORT.md.
 
 ## Environment Availability
 

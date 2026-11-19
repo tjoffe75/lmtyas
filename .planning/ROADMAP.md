@@ -7,6 +7,7 @@ lmtyas goes from an empty folder to a public CurseForge release for WoW: Forever
 ## Phases
 
 **Phase Numbering:**
+
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
@@ -21,71 +22,104 @@ Decimal phases appear between their surrounding integers in numeric order.
 ## Phase Details
 
 ### Phase 1: Probe & First Campfire Line
+
 **Goal**: The teller's character can tell a short placeholder story at a real campfire outdoors, one line per press, using a send design proven by in-game tests
 **Mode:** mvp
 **Depends on**: Nothing (first phase)
 **Requirements**: FND-01, FND-02, FND-03, PLAY-01, PLAY-02, PLAY-08, VOICE-01
 **Success Criteria** (what must be TRUE):
+
   1. lmtyas loads on the WoW: Forever client from a plain `lmtyas.toc` (Interface 16001) with no "out of date" warning, and `/lmtyas` plus the AddOn Compartment entry open and close its window
   2. A written probe report answers the in-game questions on EMOTE, PerformEmote, sends per press, input paths, failure signals and cold-start SavedVariables. The send design follows the report.
   3. Standing outdoors, the teller sends a placeholder story one line at a time with a button click or a keybind (window shown or hidden), and each press sends at most one chat message
   4. Spoken lines appear as the character's `/say`, gesture lines as `/e` text (e.g. "*throws a branch on the fire*"), and animation lines play a built-in emote that never targets anyone
   5. Nothing is sent unless the teller presses something: no timer, no auto-play, no queued burst
-**Plans**: TBD
+
+**Plans:** 5 plans
+Plans:
+**Wave 1**
+
+- [ ] 01-01-PLAN.md — Walking-skeleton shell: TOC 16001, window, /lmtyas, compartment, toggle bind, SavedVariables, offline toolchain, zip build (release/dev)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 01-02-PLAN.md — Dev-only probe harness (Dev/Probe.lua): Q1-Q12 cases, all input paths, copyable dump, cold-start record, dev zip
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 01-03-PLAN.md — In-game probe session (human) -> 01-PROBE-REPORT.md with Send Design Contract -> owner approval
+- [ ] 01-04-PLAN.md — Story schema 1 + validator, owner-approved starter story, Sender/Player one-press-one-action engine
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 01-05-PLAN.md — Final send path per probe report, prompter UI, release zip, outdoor campfire verification
+
 **UI hint**: yes
 **Notes**: The story data model is a node graph from the start (a linear story is a single node), with a schema version in SavedVariables. Branching and import can then be added later without data migrations.
 
 ### Phase 2: Full Teleprompter
+
 **Goal**: The teller has the whole story in front of them and can tell it smoothly. They can navigate, read private notes, edit lines on the fly and resume later, and every send failure is shown to them.
 **Mode:** mvp
 **Depends on**: Phase 1
 **Requirements**: PLAY-03, PLAY-04, PLAY-05, PLAY-06, PLAY-07, PROMPT-01, PROMPT-02, PROMPT-03, PROMPT-04, PROMPT-05
 **Success Criteria** (what must be TRUE):
+
   1. The prompter shows the whole story as a scrolling list with the current line highlighted, upcoming lines visible, a channel badge on each line (say / emote / animation / note) and a byte counter that warns near 255 bytes
   2. Teller-only notes appear in a distinct style and are never sent. The teller can open the story's background sheet while telling.
   3. The teller can go back, skip, jump to any line, restart, and edit the current line before sending without changing the saved story
   4. Lines over 255 bytes, including non-ASCII text, show as extra prompter lines split on UTF-8 and word boundaries, with `|` and control characters cleaned out. If a send is blocked (combat, lockdown, restriction), the teller sees the reason and the story does not advance.
   5. After `/reload` or relog, the story resumes at the same line. If the story changed in the meantime, the teller is told and the position is safely reset or remapped. Window position and size persist as well.
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 3: Own Stories: Import, Library & Branching
+
 **Goal**: The teller can turn pasted text into their own saved story, find it in the library, and tell branching stories by choosing options based on the audience's reaction
 **Mode:** mvp
 **Depends on**: Phase 2
 **Requirements**: IMP-01, IMP-02, IMP-03, IMP-04, LIB-01, BRANCH-01, BRANCH-02, BRANCH-03
 **Success Criteria** (what must be TRUE):
+
   1. The teller pastes a block of text into the import window with simple markup (default say lines, `*...*` or `/e` emotes, `#` notes, animation lines, choice markers) and sees a preview with line kinds and byte warnings. They set a title and save.
   2. Imported stories stay in the teller's own library across sessions and client restarts. The library lists bundled and own stories, and any of them can be started from there.
   3. At a choice point the prompter shows two or more labelled options. The teller picks one and playback continues on that branch.
   4. Going back past a choice returns the teller to the choice point, where they can pick again
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 4: Bundled Lore Library
+
 **Goal**: A new user opens lmtyas and finds a rich, searchable library of original Warcraft lore retellings, ready to tell around the fire in the storyteller's own voice
 **Mode:** mvp
 **Depends on**: Phase 3 (needs branching for CONT-04 and the library browser). Writing stories can start in parallel once Phase 1 fixes the schema.
 **Requirements**: VOICE-02, CONT-01, CONT-02, CONT-03, CONT-04, LIB-02, LIB-03, LIB-04
 **Success Criteria** (what must be TRUE):
+
   1. The library holds at least 8 bundled original lore retellings of 15–40 lines each. Every one is told in first person by a storyteller speaking to listeners around a fire, and at least one branches.
   2. Every bundled story shows title, zones, faction, tone, length, author (the human editor) and Warcraft Wiki / Wowpedia source references, and has a background sheet the teller can open while telling
   3. The teller can filter and search by title, zone, tone/tag and faction, and press "pick for me" to get a random story within the current filter
   4. Bundled stories cannot be changed. The teller can duplicate one into their own stories to customize it.
   5. A content review confirms that no bundled story contains verbatim Blizzard or wiki text
+
 **Plans**: TBD
 **UI hint**: yes
 **Notes**: Lore verification needs its own research. Candidate topics: Stalvan, Stonemasons/Defias, Hogger, Karazhan/Medivh, Hakkar, Mu'sha & An'she, Grom & Cenarius, Naralex. Forever zone IDs need checking in-game.
 
 ### Phase 5: Release
+
 **Goal**: Forever roleplayers can install lmtyas from CurseForge, and it works the first time
 **Mode:** mvp
 **Depends on**: Phase 4
 **Requirements**: REL-01, REL-02, REL-03
 **Success Criteria** (what must be TRUE):
+
   1. Pushing a tag builds the addon with the BigWigsMods packager via GitHub Actions and publishes it to the CurseForge project for WoW: Forever
   2. The package contains a code license and a separate story-content license, and the addon complies with Blizzard's UI Add-On Development Policy (free, readable code, no ads or donation prompts in-game)
   3. The release checklist passes on a live Forever client: outdoor send test matrix, non-ASCII 255-byte test, fresh install, and saved data kept after a cold client restart
+
 **Plans**: TBD
 
 ## Future Milestones (not in v1)
@@ -100,7 +134,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (Phase 4 content writ
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Probe & First Campfire Line | 0/TBD | Not started | - |
+| 1. Probe & First Campfire Line | 0/5 | Not started | - |
 | 2. Full Teleprompter | 0/TBD | Not started | - |
 | 3. Own Stories: Import, Library & Branching | 0/TBD | Not started | - |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
