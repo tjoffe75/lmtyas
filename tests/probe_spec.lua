@@ -53,7 +53,7 @@ T.eq(WowStub.printed[1], "lmtyas probe: wait for the current case to finish.", "
 
 -- echoes
 chat("CHAT_MSG_SAY", "lmtyas probe Q1 |cffff0000x|r", PLAYER_GUID)
-chat("CHAT_MSG_SAY", "hi there", "Player-1-2")
+chat("CHAT_MSG_SAY", "hi there", "Player-1-2", "Other-Realm")
 WowStub.RunTimers()
 T.eq(ns.Probe.windowOpen, false, "window closed")
 local log = LMTYAS_DB.probe.log
@@ -134,7 +134,7 @@ T.eq(ns.Probe.tag, "abc", "tag sanitized")
 ns.Probe:SetTag("none")
 
 -- 7. dump text
-local dump = ns.Probe:DumpText()
+local dump = ns.Probe.DumpText()
 local firstLine = dump:match("^[^\n]*")
 T.eq(firstLine:sub(1, 15), "lmtyas-probe v1", "dump header")
 T.ok(firstLine:find("interface=16001", 1, true), "dump interface")
@@ -144,7 +144,7 @@ T.ok(dump:find("case=Q1", 1, true), "dump has records")
 T.ok(dump:find("cold:", 1, true), "dump has cold lines")
 
 -- 8. clear keeps cold
-ns.Probe:Clear()
+ns.Probe.Clear()
 T.eq(#LMTYAS_DB.probe.log, 0, "log cleared")
 T.eq(type(LMTYAS_DB.probe.cold), "table", "cold kept")
 

@@ -14,3 +14,7 @@ Core.lua
 DB.lua
 UI.lua
 Entry.lua
+
+#@do-not-package@
+Dev\Probe.lua
+#@end-do-not-package@
