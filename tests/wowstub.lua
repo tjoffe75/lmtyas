@@ -1,0 +1,139 @@
+-- Minimal WoW API stub for offline tests. Frames only record, never draw.
+WowStub = { calls = {}, pendingTimers = {}, timersForbidden = true, printed = {}, frames = {}, namedFrames = {} }
+WowStub.state = {
+  lockdown = false, inCombat = false, targetExists = false,
+  playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = true,
+}
+
+local frameMT = {}
+frameMT.__index = function(_, k)
+  local m = rawget(frameMT, k)
+  if m then return m end
+  return function() end
+end
+
+function frameMT.SetScript(self, name, fn) self._scripts[name] = fn end
+function frameMT.GetScript(self, name) return self._scripts[name] end
+function frameMT.Show(self) self._shown = true end
+function frameMT.Hide(self) self._shown = false end
+function frameMT.IsShown(self) return self._shown end
+function frameMT.RegisterEvent(self, e) self._events[e] = true end
+function frameMT.UnregisterEvent(self, e) self._events[e] = nil end
+function frameMT.SetText(self, s) self._text = s end
+function frameMT.GetText(self) return self._text end
+function frameMT.SetEnabled(self, v) self._enabled = v and true or false end
+function frameMT.IsEnabled(self) return self._enabled end
+function frameMT.Enable(self) self._enabled = true end
+function frameMT.Disable(self) self._enabled = false end
+
+local function newFrame()
+  local f = setmetatable({ _scripts = {}, _events = {}, _shown = true, _enabled = true }, frameMT)
+  table.insert(WowStub.frames, f)
+  return f
+end
+function frameMT.CreateFontString() return newFrame() end
+function frameMT.CreateTexture() return newFrame() end
+
+function CreateFrame(_, name)
+  local f = newFrame()
+  if name then
+    _G[name] = f
+    WowStub.namedFrames[name] = f
+  end
+  return f
+end
+
+UIParent = newFrame()
+UISpecialFrames = {}
+SlashCmdList = {}
+
+function WowStub.Fire(event, ...)
+  for _, f in ipairs(WowStub.frames) do
+    if f._events[event] and f._scripts.OnEvent then
+      f._scripts.OnEvent(f, event, ...)
+    end
+  end
+end
+
+function WowStub.Click(f)
+  if type(f) == "string" then f = _G[f] end
+  local h = f._scripts.OnClick
+  if h then h(f, "LeftButton", false) end
+end
+
+C_ChatInfo = {
+  SendChatMessage = function(...)
+    table.insert(WowStub.calls, { fn = "SendChatMessage", args = { ... } })
+  end,
+  PerformEmote = function(...)
+    table.insert(WowStub.calls, { fn = "PerformEmote", args = { ... } })
+    return WowStub.state.emoteReturn
+  end,
+  InChatMessagingLockdown = function() return WowStub.state.lockdown end,
+}
+
+local function guardTimer()
+  if WowStub.timersForbidden then error("timer forbidden") end
+end
+C_Timer = {
+  After = function(_, fn)
+    guardTimer(); table.insert(WowStub.pendingTimers, fn)
+  end,
+  NewTimer = function(_, fn)
+    guardTimer(); table.insert(WowStub.pendingTimers, fn); return {}
+  end,
+  NewTicker = function(_, fn)
+    guardTimer(); table.insert(WowStub.pendingTimers, fn); return {}
+  end,
+}
+function WowStub.RunTimers()
+  local p = WowStub.pendingTimers
+  WowStub.pendingTimers = {}
+  for _, fn in ipairs(p) do fn() end
+end
+
+GameTooltip = { lines = {} }
+function GameTooltip:SetOwner(o, a) self.owner = o; self.anchor = a; self.lines = {} end
+function GameTooltip:SetText(s) table.insert(self.lines, s) end
+function GameTooltip:AddLine(s) table.insert(self.lines, s) end
+function GameTooltip:Show() self.shown = true end
+function GameTooltip:Hide() self.shown = false end
+
+function UnitName() return WowStub.state.playerName end
+function UnitGUID() return "Player-0000-00000000" end
+function UnitExists() return WowStub.state.targetExists end
+function InCombatLockdown() return WowStub.state.inCombat end
+function IsInInstance() return WowStub.state.inInstance end
+function IsInGroup() return WowStub.state.inGroup end
+function GetBuildInfo() return "1.60.1", "70959", "Nov 2026", 16001 end
+function GetTime() return 0 end
+function GetZoneText() return "Stub Zone" end
+function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+tinsert = table.insert
+
+WowStub.rawPrint = print
+function print(...)
+  local parts = {}
+  for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
+  table.insert(WowStub.printed, table.concat(parts, " "))
+end
+
+NORMAL_FONT_COLOR = { r = 1, g = 0.82, b = 0 }
+HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
+RED_FONT_COLOR = { r = 1, g = 0.1, b = 0.1 }
+GRAY_FONT_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
+
+T = { _fail = 0 }
+function T.eq(a, b, label)
+  if a ~= b then
+    T._fail = T._fail + 1
+    WowStub.rawPrint(("FAIL: %s (expected %s got %s)"):format(tostring(label), tostring(b), tostring(a)))
+  end
+end
+function T.ok(c, label)
+  if not c then
+    T._fail = T._fail + 1
+    WowStub.rawPrint(("FAIL: %s (expected truthy got %s)"):format(tostring(label), tostring(c)))
+  end
+end
+function T.failures() return T._fail end

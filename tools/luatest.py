@@ -1,0 +1,77 @@
+"""Run tests/*_spec.lua under lupa (Lua 5.1) with the WoW stub.
+
+Usage: .venv/Scripts/python tools/luatest.py [--release]
+"""
+import glob
+import pathlib
+import sys
+
+from lupa.lua51 import LuaRuntime
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def toc_lua_files(release):
+    toc = ROOT / "lmtyas.toc"
+    if not toc.exists():
+        return None
+    out, skipping = [], False
+    for raw in toc.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("#@do-not-package@"):
+            skipping = release or skipping
+            continue
+        if line.startswith("#@end-do-not-package@"):
+            skipping = False
+            continue
+        if skipping or not line or line.startswith("#"):
+            continue
+        line = line.replace("\\", "/")
+        if line.lower().endswith(".lua"):
+            out.append(line)
+    return out
+
+
+def main():
+    release = "--release" in sys.argv
+    specs = sorted(glob.glob(str(ROOT / "tests" / "*_spec.lua")))
+    if not specs:
+        print("luatest: no specs found")
+        return 1
+    files = toc_lua_files(release)
+    if files is None:
+        print("luatest: lmtyas.toc not found")
+        return 1
+    failed = 0
+    for spec in specs:
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        lua.execute((ROOT / "tests" / "wowstub.lua").read_text(encoding="utf-8"))
+        loadfile = lua.eval("loadfile")
+        ns = lua.eval("{}")
+        for f in files:
+            chunk, err = loadfile(str(ROOT / f))
+            if chunk is None:
+                print(f"luatest: cannot load {f}: {err}")
+                failed += 1
+                continue
+            try:
+                chunk("lmtyas", ns)
+            except Exception as e:  # noqa: BLE001
+                print(f"luatest: error in {f}: {e}")
+                failed += 1
+        chunk, err = loadfile(spec)
+        if chunk is None:
+            print(f"luatest: cannot load {spec}: {err}")
+            failed += 1
+            continue
+        try:
+            failed += int(chunk("lmtyas", ns) or 0)
+        except Exception as e:  # noqa: BLE001
+            print(f"luatest: error in {spec}: {e}")
+            failed += 1
+    print(f"{len(specs)} specs, {failed} failures")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

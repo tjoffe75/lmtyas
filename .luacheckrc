@@ -1,0 +1,41 @@
+std = "lua51"
+max_line_length = false
+exclude_files = {".venv/**", "tools/**", "dist/**"}
+
+globals = {
+  "LMTYAS_DB",
+  "SLASH_LMTYAS1",
+  "BINDING_HEADER_LMTYAS",
+  "BINDING_NAME_LMTYAS_TOGGLE",
+  "BINDING_NAME_LMTYAS_SEND_NEXT",
+  "BINDING_NAME_LMTYAS_PROBE_A",
+  "BINDING_NAME_LMTYAS_PROBE_B",
+  "BINDING_NAME_LMTYAS_PROBE_C",
+  "LMTYAS_Toggle",
+  "LMTYAS_SendNext",
+  "LMTYAS_ProbeKey",
+  "LMTYAS_OnAddonCompartmentClick",
+  "LMTYAS_OnAddonCompartmentEnter",
+  "LMTYAS_OnAddonCompartmentLeave",
+  "LMTYASMainFrame",
+  "LMTYASSendButton",
+  "LMTYASProbeFrame",
+  "LMTYASProbeDumpFrame",
+  "SlashCmdList",
+  "UISpecialFrames",
+}
+
+read_globals = {
+  "CreateFrame", "UIParent", "GameTooltip",
+  "C_ChatInfo", "C_Timer", "C_SocialRestrictions", "C_RestrictedActions",
+  "GetTime", "GetBuildInfo", "GetZoneText", "GetSubZoneText",
+  "UnitName", "UnitGUID", "UnitExists", "InCombatLockdown",
+  "IsInInstance", "IsInGroup", "IsIndoors", "IsResting", "issecretvalue",
+  "strtrim", "tinsert", "date", "time",
+  "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
+}
+
+files["tests/**"] = {
+  read_globals = { "WowStub", "T" },
+  globals = { "WowStub", "T", "LMTYAS_DB" },
+}
