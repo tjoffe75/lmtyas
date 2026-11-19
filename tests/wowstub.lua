@@ -1,5 +1,5 @@
 -- Minimal WoW API stub for offline tests. Frames only record, never draw.
-WowStub = { calls = {}, pendingTimers = {}, timersForbidden = true, printed = {}, frames = {}, namedFrames = {} }
+WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = true, printed = {}, frames = {}, namedFrames = {} }
 WowStub.state = {
   lockdown = false, inCombat = false, targetExists = false,
   playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = true,
@@ -78,8 +78,9 @@ local function guardTimer()
   if WowStub.timersForbidden then error("timer forbidden") end
 end
 C_Timer = {
-  After = function(_, fn)
+  After = function(delay, fn)
     guardTimer(); table.insert(WowStub.pendingTimers, fn)
+    table.insert(WowStub.timerDelays, delay)
   end,
   NewTimer = function(_, fn)
     guardTimer(); table.insert(WowStub.pendingTimers, fn); return {}
@@ -91,6 +92,7 @@ C_Timer = {
 function WowStub.RunTimers()
   local p = WowStub.pendingTimers
   WowStub.pendingTimers = {}
+  WowStub.timerDelays = {}
   for _, fn in ipairs(p) do fn() end
 end
 
@@ -108,7 +110,9 @@ function InCombatLockdown() return WowStub.state.inCombat end
 function IsInInstance() return WowStub.state.inInstance end
 function IsInGroup() return WowStub.state.inGroup end
 function GetBuildInfo() return "1.60.1", "70959", "Nov 2026", 16001 end
-function GetTime() return 0 end
+function GetTime() return WowStub.now or 0 end
+time = os.time
+date = os.date
 function GetZoneText() return "Stub Zone" end
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 tinsert = table.insert

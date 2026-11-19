@@ -44,6 +44,14 @@ def main():
         return 1
     failed = 0
     for spec in specs:
+        # Optional first-line marker: "-- mode: dev" (skipped under --release)
+        # or "-- mode: release" (runs only under --release).
+        with open(spec, encoding="utf-8") as fh:
+            first = fh.readline().strip()
+        if first == "-- mode: dev" and release:
+            continue
+        if first == "-- mode: release" and not release:
+            continue
         lua = LuaRuntime(unpack_returned_tuples=True)
         lua.execute((ROOT / "tests" / "wowstub.lua").read_text(encoding="utf-8"))
         _lf = lua.eval("function(p) local f, e = loadfile(p) return {f, e} end")
