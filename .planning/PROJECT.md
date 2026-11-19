@@ -16,23 +16,23 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 
 ### Active
 
-**v1 — playable core**
-- [ ] Teleprompter window shows the current story, the current line and what comes next
+**v1** (full list with IDs in REQUIREMENTS.md)
+- [ ] The teller's own character tells the story: spoken lines as `/say`, gestures as `/e`, plus built-in emote animations
 - [ ] "Send next" button and keybind send the next line (one hardware event = one chat message)
-- [ ] Lines can be `/say`, `/e` (emote text) or a built-in emote/animation (e.g. `/sit`, `/point`)
-- [ ] Teller can jump to any line, skip, go back, and edit a line before sending
-- [ ] Story library: browse/select stories; at least a few bundled stories to test with
-- [ ] Progress is remembered (SavedVariables) so a story can be resumed after `/reload`
+- [ ] Full teleprompter: whole story visible, channel badges, byte counter, teller-only notes, background sheet
+- [ ] Teller can jump to any line, skip, go back, restart, and edit a line before sending
+- [ ] Progress is resumed after `/reload`/relog
+- [ ] Import: paste text and split it into lines with simple markup
+- [ ] Branching stories: choice points; teller picks the branch based on the audience's reaction
+- [ ] Library browser with filters and "pick for me"
+- [ ] ≥8 bundled original lore retellings in first-person storyteller voice, with sources
 - [ ] English UI; story text in any language
+- [ ] Published on CurseForge for WoW: Forever
 
 **Later milestones**
-- [ ] In-game editor to write and save own stories
-- [ ] Import: paste a block of text and split it into lines automatically
-- [ ] Branching stories: choice points; teller picks the branch based on the audience's reaction
-- [ ] Share stories with other players who have lmtyas (addon messages)
-- [ ] Zone-aware suggestions: propose stories tied to the zone you're in
-- [ ] Bundled library of original lore retellings with source references (Wowpedia/Warcraft Wiki)
-- [ ] Possible integration with common RP addons (e.g. Total RP 3) — to be researched
+- [ ] v1.x: zone-aware suggestions; in-game editor
+- [ ] Share stories with other players who have lmtyas
+- [ ] Total RP 3 integration / NPC-speech lines (Total RP 3 has a Forever build)
 
 ### Out of Scope
 
@@ -68,7 +68,8 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 | Teller picks branches manually (no voting) | Works even when listeners don't have the addon | — Pending |
 | Publish on CurseForge, English UI | Target the wider Forever RP community | — Pending |
 | Original lore retellings with sources, not copied text | Avoid copyright issues; keep lore authenticity | — Pending |
-| v1 = teleprompter core only | Get a playable campfire experience first; editor/import/sharing/branching later | — Pending |
+| v1 = teleprompter + import + branching + ≥8 lore stories | Sending the next line is not enough on its own; own stories and branching make it useful from day one | — Pending |
+| Story told in character by the teller's own character | Owner's core intent: my character tells the story to the other players | — Pending |
 
 ## Evolution
 
