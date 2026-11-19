@@ -1,7 +1,8 @@
 ---
 phase: 1
 slug: probe-first-campfire-line
-status: draft
+status: approved
+reviewed_at: 2026-11-19
 shadcn_initialized: false
 preset: not applicable
 created: 2026-11-19
@@ -31,43 +32,68 @@ Rules: all frames are standalone children of `UIParent` (never anchored to Blizz
 
 ## Spacing Scale
 
-Declared values (multiples of 4, UI pixels):
+Spacing tokens (multiples of 4, UI pixels). Only these values are used for gaps and padding:
 
 | Token | Value | Usage |
 |-------|-------|-------|
 | xs | 4 | Gap between badge and text, inline padding |
-| sm | 8 | Gap between stacked labels, button-to-edge gap inside inset |
-| md | 16 | Inset padding of window content, gap between blocks |
-| lg | 24 | Gap between current-line block and button row |
-| xl | 32 | Not used in Phase 1 window (reserved) |
+| sm | 8 | Gap between title row and line block, gap between button row and status line |
+| md | 16 | Inset padding on all sides, gap between line block and up-next |
+| lg | 24 | Gap between up-next and button row |
+| xl | 32 | Not used in Phase 1 (reserved) |
 | 2xl | 48 | Not used |
 | 3xl | 64 | Not used |
 
-Exceptions:
-- Send button height is 28 (multiple of 4, matches `UIPanelButtonTemplate` default; sets the minimum touch/click target).
-- Title bar height and close button are owned by `BasicFrameTemplateWithInset` and not overridden.
+Title bar height and close button are owned by `BasicFrameTemplateWithInset` and not overridden.
+
+### Declared component-size exceptions
+
+Component dimensions are not spacing. They are fixed sizes, declared here with a reason:
+
+| Component | Size (w x h) | Reason |
+|-----------|--------------|--------|
+| Main window | 400 x 272 | Single fixed size; fits 4 wrapped lines of body text plus controls. Not resizable in Phase 1 (PROMPT-05, Phase 2) |
+| Template title bar | height 24 | Owned by `BasicFrameTemplateWithInset`; counted in window height, not overridden |
+| Story title row | 368 x 20 | Fits 16 px heading at 1.2 line height (19.2, rounded up to a multiple of 4) |
+| Current-line block | 368 x 80 | 4 visible lines at 18 px body spacing = 72, plus 8 for badge offset; fixed so layout does not jump between lines |
+| Up-next row | 368 x 16 | One 10 px label line, single-line truncated |
+| Send next line button | 160 x 28 | Primary action; 28 is the `UIPanelButtonTemplate` default height and the minimum click target; 160 fits `Continue (note)` and `Story finished` |
+| Restart story button | 112 x 28 | Fits label `Restart story` at 12 px; same height as Send for a uniform row |
+| Status line | 368 x 16 | One 10 px label line, single-line |
+| Probe window | 480 x 360 | Dev-only; fits a 5-column grid of case buttons plus result lines |
+| Probe case button | 72 x 24 | Fits ids like `Q4-emote`; dev-only, compact |
 
 ### Window geometry (Phase 1, main window)
 
 | Property | Value |
 |----------|-------|
-| Size | 400 x 240 (fixed; not resizable in Phase 1, resize/persistence is PROMPT-05 in Phase 2) |
+| Size | 400 x 272 (one fixed size, see arithmetic below) |
 | Default anchor | `CENTER`, offset 0, 120 on `UIParent` |
 | Strata | `MEDIUM` (default for `CreateFrame`; never read strata from Blizzard frames) |
 | Movable | yes: drag on title bar (`RegisterForDrag("LeftButton")`, `SetMovable(true)`, `SetClampedToScreen(true)`). Position is not persisted in Phase 1 |
 | Close | native X button, `Esc` closes via `UISpecialFrames` registration |
 | Content padding | md (16) from inset edge on all sides |
 
-### Layout (top to bottom inside inset, left-aligned, width 368 = 400 - 2 x 16)
+### Layout (top to bottom inside inset, left-aligned, content width 368 = 400 - 2 x 16)
 
-1. Story title row: story title (left), position counter `3 / 8` (right-aligned). Height 16.
-2. sm (8) gap, then a 1px divider is NOT used (no custom textures).
-3. Current-line block: kind badge (xs gap) + line text. Wrapping, max 4 visible lines, height 80 fixed. Justified left, top.
-4. md (16) gap, then "Up next" block: 1 preview line of the following line, `GameFontHighlightSmall`, height 16 (truncates with ellipsis through single-line `SetWordWrap(false)`).
-5. lg (24) gap, then button row: `Send next line` (width 160, height 28, left) and `Restart` (width 96, height 28, right). Row height 28.
-6. sm (8) gap, then status line: height 16, single line, shows the result of the last press (see Status Line contract).
+1. md (16) top padding.
+2. Story title row (height 20): story title (left), position counter `3 / 8` (right-aligned).
+3. sm (8) gap. No divider (no custom textures).
+4. Current-line block (height 80): kind badge (xs gap) + line text. Wrapping, max 4 visible lines. Justified left, top.
+5. md (16) gap.
+6. "Up next" row (height 16): 1 preview line of the following line, `GameFontHighlightSmall`, single-line `SetWordWrap(false)` with ellipsis.
+7. lg (24) gap.
+8. Button row (height 28): `Send next line` (160 wide, left) and `Restart story` (112 wide, right).
+9. sm (8) gap.
+10. Status line (height 16): single line, last-press result (see Copywriting Contract).
+11. md (16) bottom padding.
 
-Total: 16 + 16 + 8 + 80 + 16 + 16 + 24 + 28 + 8 + 16 + 16 = 244; executor adjusts the 80 line-block to 76 or window height to 244 to fit. Window height is the controlling value: use 248 (multiple of 4) if 240 clips.
+Arithmetic: content = 16 + 20 + 8 + 80 + 16 + 16 + 24 + 28 + 8 + 16 + 16 = 248. Window height = 24 (template title bar) + 248 = 272. No other choice is permitted; the executor must not adjust any value.
+
+### Focal point
+
+- Visual anchor: the current-line block. It is the largest element (80 px high), uses the brightest text (white `GameFontHighlight` 12 px body) and carries the kind badge, so the eye lands on what will be sent.
+- Primary action: the `Send next line` button (largest button, left-aligned, directly below the anchor with a lg gap). `Restart story` is secondary and narrower.
 
 ---
 
@@ -78,7 +104,7 @@ Font objects (Friz Quadrata). WoW has no variable font weights: the two declared
 | Role | Size | Weight | Line Height | FontObject |
 |------|------|--------|-------------|------------|
 | Body (current line text, buttons) | 12 | Regular | 1.5 (18 px spacing via `SetSpacing(6)`) | `GameFontHighlight` (white) |
-| Label (badge, counter, status, up-next) | 10 | Regular | 1.2 | `GameFontNormalSmall` (gold) / `GameFontHighlightSmall` (white) / `GameFontDisableSmall` (grey) |
+| Label (badge, counter, status, up-next) | 10 | Regular | 1.2 | `GameFontNormalSmall` (gold, kind badge only) / `GameFontHighlightSmall` (white, counter, status, up-next) / `GameFontDisableSmall` (grey, NOTE badge and finished status) |
 | Heading (story title) | 16 | Outline | 1.2 | `GameFontNormalLarge` |
 
 Display role: none in Phase 1 (3 sizes declared: 10, 12, 16; 2 weights: Regular, Outline).
@@ -97,24 +123,24 @@ WoW constants, RGB 0-1 floats given for the executor. 60/30/10 split is interpre
 | Role | Value | Usage |
 |------|-------|-------|
 | Dominant (60%) | Blizzard dark panel background from `BasicFrameTemplateWithInset` inset (approx 0.05, 0.05, 0.05) | Window body, inset |
-| Secondary (30%) | Blizzard frame border/title bar texture + `HIGHLIGHT_FONT_COLOR` white (1.0, 1.0, 1.0) text | Title bar, line text, borders |
+| Secondary (30%) | Blizzard frame border/title bar texture + `HIGHLIGHT_FONT_COLOR` white (1.0, 1.0, 1.0) text | Title bar and window title, line text, position counter, up-next, status, borders |
 | Accent (10%) | `NORMAL_FONT_COLOR` Blizzard gold (1.0, 0.82, 0.0) | See list below |
 | Destructive | `RED_FONT_COLOR` (1.0, 0.1, 0.1) | Blocked/failed-send status only. No destructive actions exist in Phase 1 |
 
-Accent (gold, `NORMAL_FONT_COLOR`) reserved for:
-- Story title in the heading row
-- Kind badge text of the current line (`SAY`, `EMOTE`, `ANIM`)
-- Position counter `n / N`
-- Window title text (native)
+Accent (gold, `NORMAL_FONT_COLOR`) reserved for exactly two roles:
+- Story title in the heading row (`GameFontNormalLarge`)
+- Kind badge text for sent kinds (`SAY`, `EMOTE`, `ANIM`)
 
-Kind badge variants (badge text only; color is secondary signal, the text label is primary so it is not color-only):
+Not accent: the position counter `n / N` uses `GameFontHighlightSmall` (white, secondary). The window title is rendered by `BasicFrameTemplateWithInset` as native chrome and is part of the secondary surface, not an accent decision of this contract.
 
-| Kind | Badge text | Color |
-|------|-----------|-------|
-| say | `SAY` | `NORMAL_FONT_COLOR` gold |
-| emote | `EMOTE` | `ORANGE_FONT_COLOR` (1.0, 0.5, 0.25) |
-| anim | `ANIM` | `LIGHTBLUE_FONT_COLOR` (0.53, 0.67, 1.0) |
-| note | `NOTE` | `GRAY_FONT_COLOR` (0.5, 0.5, 0.5) |
+Kind badge variants (two colors only; the text label is the primary cue, color is redundant):
+
+| Kind | Badge text | Color | Role |
+|------|-----------|-------|------|
+| say | `SAY` | `NORMAL_FONT_COLOR` gold | Sent kind |
+| emote | `EMOTE` | `NORMAL_FONT_COLOR` gold | Sent kind |
+| anim | `ANIM` | `NORMAL_FONT_COLOR` gold | Sent kind |
+| note | `NOTE` | `GRAY_FONT_COLOR` (0.5, 0.5, 0.5) | Never sent; de-emphasized |
 
 Status line colors: neutral/last-sent = `GameFontHighlightSmall` white; blocked/failed = `RED_FONT_COLOR`; finished = `GRAY_FONT_COLOR`.
 
@@ -134,7 +160,7 @@ Governing rules (from PLAY-01/PLAY-08, CLAUDE.md): one press = at most one chat 
 | `/lmtyas` (no args) or `/lmtyas toggle` | Toggles main window; never sends |
 | AddOn Compartment click | Toggles main window; never sends. Tooltip on enter: title `Let Me Tell You A Story`, line `Click to open or close the teleprompter.`. Leave hides tooltip |
 | `/lmtyas probe` | Opens the dev probe panel (see below). Dev-only |
-| `Restart` button | Resets cursor to line 1, sends nothing. Status line: `Story restarted at line 1.` |
+| `Restart story` button | Resets cursor to line 1, sends nothing. Status line: `Story restarted at line 1.` |
 | Note line is current | Button label becomes `Continue (note)`; press advances without sending any chat message and status reads `Note skipped. Nothing was sent.` |
 | Hold / rapid repeat | No auto-repeat handling: each discrete press is one action. No debounce timers (timers forbidden in send path) |
 | Window shown while telling | Highlights follow `CURSOR_CHANGED` event from Player; the frame never owns the cursor |
@@ -143,18 +169,18 @@ Keyboard: `Esc` closes the window. No other in-window shortcuts in Phase 1 (the 
 
 States of the Send button:
 - Enabled: default.
-- Story finished: label `Send next line` is replaced by `Story finished` and the button is disabled (`SetEnabled(false)`); `Restart` stays enabled.
+- Story finished: label `Send next line` is replaced by `Story finished` and the button is disabled (`SetEnabled(false)`); `Restart story` stays enabled.
 - No story loaded (should not happen with bundled placeholder): disabled, label `Send next line`.
 
 ### Probe panel (dev-only, `Dev/Probe.lua`)
 
-Secondary window opened by `/lmtyas probe`. Same template, 480 x 360, anchored `CENTER` offset -440, 0 so it does not overlap the main window. Content padding md (16).
+Secondary window opened by `/lmtyas probe`. Same template, size per exceptions table, anchored `CENTER` offset -440, 0 so it does not overlap the main window. Content padding md (16).
 
 | Element | Spec |
 |---------|------|
-| Header text | `GameFontNormalLarge`: `lmtyas probe`. Below it (`GameFontHighlightSmall`, wraps): `Stand outdoors in a quiet spot. Each button sends at most a few short lines. Wait 2 seconds between tests.` |
-| Case buttons | One `UIPanelButtonTemplate` per case id (`Q1`, `Q2`, `Q3a`, `Q3b`, `Q4-say`, `Q4-emote`, `Q4-anim`, `Q5`, `Q6a`..`Q6e`, `Q7`). Width 72, height 24, gap sm (8), wrap in a grid of 5 columns |
-| Target indicator | `GameFontNormalSmall`: `Target selected: yes` / `Target selected: no`, mirrors `UnitExists("target")`, refreshes on `PLAYER_TARGET_CHANGED` |
+| Header text | `GameFontHighlightLarge`: `lmtyas probe`. Below it (`GameFontHighlightSmall`, wraps): `Stand outdoors in a quiet spot. Each button sends at most a few short lines. Wait 2 seconds between tests.` |
+| Case buttons | One `UIPanelButtonTemplate` per case id (`Q1`, `Q2`, `Q3a`, `Q3b`, `Q4-say`, `Q4-emote`, `Q4-anim`, `Q5`, `Q6a`..`Q6e`, `Q7`). Size per component-size exceptions table, gap sm (8), wrap in a grid of 5 columns |
+| Target indicator | `GameFontHighlightSmall`: `Target selected: yes` / `Target selected: no`, mirrors `UnitExists("target")`, refreshes on `PLAYER_TARGET_CHANGED` |
 | Result line | `GameFontHighlightSmall`, one line per completed case: `Q1: echo seen (0.12 s)` or `Q1: no echo within 2 s` |
 | Buttons row | `Dump log` (opens a scrolling EditBox in a child frame for copy/paste), `Clear log` |
 | Safety | No case runs at login; none runs without a click/keypress. Probe code is unreachable from `Player`/`Sender` |
@@ -171,7 +197,7 @@ Tone: plain, short, second person to the teller ("you"), no exclamation marks, n
 |---------|------|
 | Window title | `Let Me Tell You A Story` |
 | Primary CTA | `Send next line` |
-| Secondary button | `Restart` |
+| Secondary button | `Restart story` |
 | Note CTA | `Continue (note)` |
 | Finished CTA (disabled) | `Story finished` |
 | Position counter | `3 / 8` (current / total including notes) |
@@ -181,8 +207,8 @@ Tone: plain, short, second person to the teller ("you"), no exclamation marks, n
 | Status: before first press | `Ready. Press the button or your keybind to send line 1.` |
 | Status: after send | `Sent line {n} as {SAY\|EMOTE\|ANIM}. Press again for the next line.` |
 | Status: note skipped | `Note skipped. Nothing was sent.` |
-| Status: finished | `That was the last line. Press Restart to tell it again.` |
-| Error: chat lockdown | `Cannot send right now: chat is restricted here. The story did not advance.` |
+| Status: finished | `That was the last line. Press Restart story to tell it again.` |
+| Error: chat lockdown | `Cannot send right now: chat is restricted here. The story did not advance — move out of the restricted area and press again.` |
 | Error: API call failed | `The game refused that line. The story did not advance. Press again to retry.` |
 | Error: emote rejected | `The emote animation did not play. The story did not advance. Press again to retry.` |
 | Hidden-window feedback (keybind) | Status text still updates; additionally one `print` line to the chat frame: `lmtyas: sent line {n}/{N}.` or the matching error copy above prefixed `lmtyas:`. Never `print` to say/emote channel |
@@ -191,7 +217,7 @@ Tone: plain, short, second person to the teller ("you"), no exclamation marks, n
 | Key Bindings: send | `Send next line` (`BINDING_NAME_LMTYAS_SEND_NEXT`) |
 | Key Bindings: toggle | `Show / hide window` (`BINDING_NAME_LMTYAS_TOGGLE`) |
 | Slash help (unknown arg) | `lmtyas: /lmtyas to open or close the window.` |
-| Destructive confirmation | none in Phase 1 (no destructive actions; `Restart` only resets a cursor and is non-destructive, so no confirmation dialog) |
+| Destructive confirmation | none in Phase 1 (no destructive actions; `Restart story` only resets a cursor and is non-destructive, so no confirmation dialog) |
 
 Delivery honesty (Pitfall 1 in research): `SendChatMessage` returns nothing, so copy never says "delivered". Use "Sent" only, meaning the call did not throw. If the probe finds a reliable echo signal, the planner may add `confirmed` wording in Phase 2.
 
@@ -206,7 +232,7 @@ Story `b:placeholder` is original text in a first-person storyteller voice (full
 - Contrast: white (`GameFontHighlight`) body on Blizzard dark panel, gold labels on the same; both exceed 4.5:1 on the dark inset. Grey (`GRAY_FONT_COLOR`) is used only for non-essential text (notes, finished status) with a text badge so meaning is not color-only.
 - Every channel cue has a text label (`SAY`, `EMOTE`, `ANIM`, `NOTE`); color is redundant.
 - Minimum body font 12, labels 10 (Blizzard small font standard). Respects the client UI scale.
-- Hit targets: buttons 28 high minimum; the drag area is the title bar.
+- Hit targets: buttons 28 high; the drag area is the title bar.
 
 ---
 
@@ -231,11 +257,11 @@ Third-party registries: none. No embedded libraries (LibStub, Ace3, LibDBIcon) i
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
 - [ ] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-11-19
