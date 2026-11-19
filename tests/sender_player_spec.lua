@@ -88,10 +88,12 @@ T.eq(P:State().index, idx, "lockdown index unchanged")
 T.eq(failed, fb + 1, "SEND_FAILED fired")
 
 -- Throwing send
+-- luacheck: push ignore 122
 local orig = C_ChatInfo.SendChatMessage
 C_ChatInfo.SendChatMessage = function() error("boom") end
 local re = P:Next()
 C_ChatInfo.SendChatMessage = orig
+-- luacheck: pop
 T.eq(re.ok, false, "error not ok")
 T.eq(re.reason, "error", "error reason")
 T.ok(tostring(re.detail):find("boom", 1, true) ~= nil, "error detail")
