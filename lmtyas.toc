@@ -24,6 +24,7 @@ UI.lua
 UI_Sheet.lua
 UI_Window.lua
 UI_Import.lua
+UI_Library.lua
 Minimap.lua
 Entry.lua
 

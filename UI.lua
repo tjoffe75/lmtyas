@@ -51,9 +51,16 @@ UI.counterText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"
 UI.counterText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, TOP)
 UI.counterText:SetJustifyH("RIGHT")
 
+-- Library button lives in the header (the bottom bar is full at MIN_W).
+UI.libraryButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.libraryButton:SetSize(64, 18)
+UI.libraryButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
+UI.libraryButton:SetText("Library")
+UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
+
 UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
-UI.titleText:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
+UI.titleText:SetPoint("RIGHT", UI.libraryButton, "LEFT", -8, 0)
 UI.titleText:SetHeight(HEADER_H)
 UI.titleText:SetJustifyH("LEFT")
 
