@@ -87,13 +87,31 @@ end
 function frameMT.CreateFontString() return newFrame() end
 function frameMT.CreateTexture() return newFrame() end
 
-function CreateFrame(_, name)
+function frameMT.SetMaxBytes(self, n) self._maxBytes = n end
+
+function CreateFrame(_, name, _, template)
   local f = newFrame()
+  if template == "ScrollingEditBoxTemplate" then
+    -- Mixin surface of Blizzard's ScrollingEditBoxTemplate that the addon touches.
+    f._editBox = newFrame()
+    f._callbacks = {}
+    f.GetEditBox = function(self) return self._editBox end
+    f.GetScrollBox = function() return newFrame() end
+    f.RegisterCallback = function(self, event, fn, owner)
+      self._callbacks[event] = { fn = fn, owner = owner }
+    end
+  end
   if name then
     _G[name] = f
     WowStub.namedFrames[name] = f
   end
   return f
+end
+
+-- Fires a ScrollingEditBoxTemplate callback the way the mixin does: fn(owner, ...).
+function WowStub.FireCallback(frame, event, ...)
+  local cb = frame._callbacks and frame._callbacks[event]
+  if cb then cb.fn(cb.owner, ...) end
 end
 
 -- ScrollBox / DataProvider stubs: they record what the addon wires up, nothing is laid out.
@@ -108,6 +126,7 @@ function CreateScrollBoxListLinearView()
 end
 ScrollUtil = {
   InitScrollBoxListWithScrollBar = function(box, _, view) box._view = view end,
+  RegisterScrollBoxWithScrollBar = function(scrollBox, bar) scrollBox._bar = bar end,
 }
 ScrollBoxConstants = { UpdateImmediately = true, NoScrollInterpolation = true }
 
