@@ -26,7 +26,8 @@ Not in this phase: import, library browser and branching (Phase 3); bundled lore
 - **D-06:** The window **resizes freely** from a corner grip, with a minimum of about 360x240. The list reflows to the width. Position and size are saved (PROMPT-05).
 
 ### Notes and byte counter
-- **D-07:** Note lines appear **inline in the list** in a distinct grey italic style and are never sent. **The cursor passes over notes automatically.** One Send press sends the next say, emote or anim line, and notes never use up a press. This changes Phase 1, where a note took a press labelled "Continue". Back and Skip also land only on sendable lines. Clicking a note row should select the next sendable line after it (Claude's discretion).
+- **D-07:** Note lines appear **inline in the list** in a distinct grey style with the NOTE badge (no italics: stock fonts have no italic face; owner accepted 2026-11-20, custom font possible in Phase 4.1) and are never sent. **The cursor passes over notes automatically.** One Send press sends the next say, emote or anim line, and notes never use up a press. This changes Phase 1, where a note took a press labelled "Continue". Back and Skip also land only on sendable lines. Clicking a note row should select the next sendable line after it (Claude's discretion).
+- **D-07a:** (decided at plan time, 2026-11-20) The **run of note lines directly before the current line stays undimmed** (normal note style, not the "already sent" dim), and the auto-scroll anchors so that note run stays visible above the gold line. These are the stage directions the teller reads right before the next line.
 - **D-08:** The byte counter is **shown only near or over the limit**. It appears from about 200 bytes in orange, and red or flagged on rows that came from an automatic split. Otherwise it is hidden to keep the list clean. The inline edit box always shows a live counter.
 
 ### Edit before send
@@ -36,7 +37,7 @@ Not in this phase: import, library browser and branching (Phase 3); bundled lore
 - **D-12:** Inserting new improvised lines is **not** part of Phase 2. Improvised lines go through normal chat. See Deferred.
 
 ### Background sheet
-- **D-13:** The background sheet (PROMPT-04) opens as a **side panel docked to the right of the prompter**. A `Background` button toggles it, and it closes with that button or Esc. The prompter and the sheet are visible at the same time.
+- **D-13:** The background sheet (PROMPT-04) opens as a **side panel docked to the right of the prompter**. A `Background` button toggles it, and the sheet alone closes with that button or its X. Esc closes the prompter and the sheet together (a sheet-only Esc handler is combat-restricted; owner accepted 2026-11-20). The prompter and the sheet are visible at the same time.
 - **D-14:** Data shape: a story gets an optional `background` field holding a **list of titled free-text sections**, `{ { heading = "Names", text = "..." }, ... }`, for example Names, Places, Facts, If asked..., Sources. The panel renders them as headed, scrolling text. When a story has no background, the button is disabled or shows an empty-state message.
 - **D-15:** Sheet text is shown in a **read-only, selectable EditBox**, so the teller can highlight and Ctrl+C a name, fact or URL.
 
@@ -118,6 +119,7 @@ Not in this phase: import, library browser and branching (Phase 3); bundled lore
 - The list should feel like a real teleprompter: the teller always sees what they just said (dimmed), what comes now (gold) and what follows.
 - Notes are read as they scroll by and never cost a press.
 - Clicking around the list must never send anything by accident.
+- **Function first, look later:** Phase 2 uses a plain Blizzard-default style. A custom look comes in Phase 4.1 (GUI Design). Keep all visual code in the UI layer, driven by `ns.Events`, so Phase 4.1 can restyle it without touching Story, Player or Sender.
 
 </specifics>
 

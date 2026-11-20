@@ -75,15 +75,36 @@ Plans:
 **Plans:** 9 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 02-01-PLAN.md — Scrolling list prompter: playlist with UTF-8 splits, notes auto-pass, row phases, byte flags (PROMPT-01/02/03, PLAY-06)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 02-02-PLAN.md — Navigation: back/skip/click-to-jump/restart confirm, new keybinds under own header (PLAY-03)
 - [ ] 02-03-PLAN.md — Background sheet: validated `background` field, starter sheet, docked read-only panel (PROMPT-04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 02-04-PLAN.md — Inline edit before send with session overrides and live byte counter (PLAY-04)
 - [ ] 02-05-PLAN.md — Resizable window with persisted geometry/shown state, native minimap button (PROMPT-05)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 02-06-PLAN.md — Blocked sends: guarded pre-checks, synchronous block detection, red row, listener isolation (PLAY-07)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
 - [ ] 02-07-PLAN.md — Echo backstop: pending sends, 1.5 s timeout rollback, unconfirmed/late handling (PLAY-07)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
 - [ ] 02-08-PLAN.md — Per-character resume with fingerprint remap and notices (PLAY-05)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
 - [ ] 02-09-PLAN.md — Dev test stories, builds and in-game campfire UAT (all Phase 2 requirements)
+
 **UI hint**: yes
 
 ### Phase 3: Own Stories: Import, Library & Branching
@@ -130,7 +151,9 @@ Plans:
 **Plans:** 0 plans
 
 Plans:
+
 - [ ] TBD (run /gsd-plan-phase 04.1 to break down)
+
 **UI hint**: yes
 
 ### Phase 5: Release
