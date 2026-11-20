@@ -189,3 +189,99 @@ T.eq(x, 30, "valid x restored")
 
 -- Only the one explicit Player.Next above sent anything
 T.eq(#WowStub.calls, calls + 1, "library itself never sends chat")
+
+-- ===== Switch confirm, Edit text, Delete =====
+do
+  local function lastPopup() return WowStub.popupArgs[#WowStub.popupArgs] end
+  local function pickRow(id)
+    Lib:Refresh()
+    local rs = WowStub.InitRows(Lib.list)
+    for _, row in ipairs(rs) do
+      if row.storyId == id then WowStub.Click(row) return end
+    end
+  end
+  local sendsBefore = #WowStub.calls
+  local _, tale = ns.Own.Save("Tale", "t1\nt2\nt3\nt4")
+  local _, other = ns.Own.Save("Other", "o1\no2")
+
+  -- mid-story: confirm first
+  P:Load(tale)
+  P.Next()
+  T.eq(P:IsMidStory(), true, "mid-story before switching")
+  local popups = #WowStub.popupArgs
+  pickRow(other)
+  WowStub.Click(Lib.tellButton)
+  T.eq(#WowStub.popupArgs, popups + 1, "switch popup shown")
+  T.eq(lastPopup().name, "LMTYAS_SWITCH", "switch popup name")
+  T.eq(lastPopup().text_arg1, "Switch story? You're on line 2 of Tale.", "switch popup text")
+  T.eq(lastPopup().data.id, other, "switch popup carries the target id")
+  T.eq(st().storyId, tale, "nothing loads before accepting")
+  StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, lastPopup().data)
+  T.eq(st().storyId, other, "accepting loads the target")
+  T.eq(StaticPopupDialogs["LMTYAS_SWITCH"].text, "%s", "popup text is a plain %s")
+
+  -- switching back resumes
+  P:Load(tale, { resume = true })
+  T.eq(st().pos, 2, "resumed on line 2 of Tale")
+
+  -- already loaded: just show
+  ns.UI:Hide()
+  popups = #WowStub.popupArgs
+  pickRow(tale)
+  WowStub.Click(Lib.tellButton)
+  T.eq(#WowStub.popupArgs, popups, "no popup for the loaded story")
+  T.ok(ns.UI:IsShown(), "loaded story just shows the prompter")
+  T.eq(st().pos, 2, "loaded story not reloaded")
+
+  -- not mid-story: no confirm
+  P:Load(other)
+  popups = #WowStub.popupArgs
+  pickRow(tale)
+  WowStub.Click(Lib.tellButton)
+  T.eq(#WowStub.popupArgs, popups, "no popup when not mid-story")
+  T.eq(st().storyId, tale, "loaded directly when not mid-story")
+
+  -- Edit text
+  pickRow(tale)
+  WowStub.Click(Lib.editButton)
+  T.ok(ns.Import.frame:IsShown(), "import window opened")
+  T.eq(ns.Import.editingId, tale, "import edits the selected story")
+  T.eq(ns.Import.titleBox:GetText(), "Tale", "import shows the title")
+  T.eq(ns.Import.box:GetText(), "t1\nt2\nt3\nt4", "import shows the source")
+  ns.Import.frame:Hide()
+
+  -- Bundled: handlers do nothing
+  pickRow("b:starter")
+  T.eq(Lib.editButton._enabled, false, "bundled Edit disabled")
+  T.eq(Lib.deleteButton._enabled, false, "bundled Delete disabled")
+  ns.Import.frame:Hide()
+  popups = #WowStub.popupArgs
+  Lib:Edit("b:starter")
+  Lib:Delete("b:starter")
+  T.ok(not ns.Import.frame:IsShown(), "Edit on bundled does nothing")
+  T.eq(#WowStub.popupArgs, popups, "Delete on bundled does nothing")
+  StaticPopupDialogs["LMTYAS_DELETE"].OnAccept({}, { id = "b:starter" })
+  T.ok(ns.Library["b:starter"] ~= nil, "delete accept refuses bundled ids")
+
+  -- Delete with confirm
+  pickRow(other)
+  WowStub.Click(Lib.deleteButton)
+  T.eq(lastPopup().name, "LMTYAS_DELETE", "delete popup shown")
+  T.eq(lastPopup().text_arg1, "Delete \"Other\"? This cannot be undone.", "delete popup text")
+  T.ok(ns.Own.Get(other) ~= nil, "nothing deleted before accepting")
+  StaticPopupDialogs["LMTYAS_DELETE"].OnAccept({}, lastPopup().data)
+  T.eq(ns.Own.Get(other), nil, "accepting deletes the story")
+  T.eq(Lib.selectedId, nil, "row gone and selection cleared")
+
+  -- Deleting the loaded story leaves the starter loaded
+  P:Load(tale)
+  Lib:Delete(tale)
+  StaticPopupDialogs["LMTYAS_DELETE"].OnAccept({}, lastPopup().data)
+  T.eq(st().storyId, "b:starter", "deleting the loaded story falls back to the starter")
+
+  -- Titles cannot inject format codes
+  local _, odd = ns.Own.Save("100%s done", "x1")
+  Lib:Delete(odd)
+  T.eq(lastPopup().text_arg1, "Delete \"100%s done\"? This cannot be undone.", "title with percent signs is safe")
+  T.eq(#WowStub.calls, sendsBefore + 1, "popups and buttons sent no chat")
+end

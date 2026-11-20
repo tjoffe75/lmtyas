@@ -147,8 +147,10 @@ end
 
 StaticPopupDialogs = {}
 WowStub.popups = {}
-function StaticPopup_Show(name, ...)
+WowStub.popupArgs = {}
+function StaticPopup_Show(name, text_arg1, _, data)
   table.insert(WowStub.popups, name)
+  table.insert(WowStub.popupArgs, { name = name, text_arg1 = text_arg1, data = data })
   return newFrame()
 end
 YES = "Yes"

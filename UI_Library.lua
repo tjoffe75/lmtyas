@@ -185,13 +185,68 @@ function L:Toggle()
   if frame:IsShown() then frame:Hide() else self:Open() end
 end
 
-function L:Tell(id)
+-- Loads the story with its saved position and shows the prompter.
+function L:DoTell(id)
   if not id or not ns.Library[id] then return end
   ns.Player:Load(id, { resume = true })
   ns.UI:Show()
 end
 
+-- Dialogs are built on first use: ns.Copy (Entry.lua) loads after this file. The text is
+-- "%s" and the caller passes the finished sentence, so titles can never inject format codes.
+local function ensureDialogs()
+  local Copy = ns.Copy
+  if not StaticPopupDialogs["LMTYAS_SWITCH"] then
+    StaticPopupDialogs["LMTYAS_SWITCH"] = {
+      text = "%s",
+      button1 = Copy.switchLabel,
+      button2 = Copy.cancelLabel,
+      OnAccept = function(_, data)
+        if data and data.id then L:DoTell(data.id) end
+      end,
+      timeout = 0, whileDead = true, hideOnEscape = true,
+    }
+  end
+  if not StaticPopupDialogs["LMTYAS_DELETE"] then
+    StaticPopupDialogs["LMTYAS_DELETE"] = {
+      text = "%s",
+      button1 = Copy.deleteLabel,
+      button2 = Copy.cancelLabel,
+      OnAccept = function(_, data)
+        if data and data.id and ns.Own.IsOwnId(data.id) then ns.Own.Delete(data.id) end
+      end,
+      timeout = 0, whileDead = true, hideOnEscape = true,
+    }
+  end
+end
+
+function L:Tell(id)
+  if not id or not ns.Library[id] then return end
+  local state = ns.Player:State()
+  if id == state.storyId then
+    ns.UI:Show()
+  elseif ns.Player:IsMidStory() then
+    ensureDialogs()
+    StaticPopup_Show("LMTYAS_SWITCH", ns.Copy.switchConfirm:format(state.pos, sanitize(state.title)), nil, { id = id })
+  else
+    self:DoTell(id)
+  end
+end
+
+function L:Edit(id)
+  if id and ns.Own.IsOwnId(id) and ns.Own.Get(id) then ns.Import:Open(id) end
+end
+
+function L:Delete(id)
+  local record = id and ns.Own.IsOwnId(id) and ns.Own.Get(id)
+  if not record then return end
+  ensureDialogs()
+  StaticPopup_Show("LMTYAS_DELETE", ns.Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
+end
+
 L.tellButton:SetScript("OnClick", function() L:Tell(L.selectedId) end)
+L.editButton:SetScript("OnClick", function() L:Edit(L.selectedId) end)
+L.deleteButton:SetScript("OnClick", function() L:Delete(L.selectedId) end)
 
 local function onChanged()
   if frame:IsShown() then L:Refresh() end
