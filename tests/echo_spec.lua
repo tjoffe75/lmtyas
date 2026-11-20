@@ -185,12 +185,12 @@ local function e2eStart(row)
   WowStub.printed = {}
 end
 
--- Say press schedules a 1.5 s timer; echo before RunTimers confirms it
+-- Say press schedules a 3 s timer; echo before RunTimers confirms it
 UI:Show()
 e2eStart(3)
 LMTYAS_SendNext()
 T.eq(#WowStub.timerDelays, 1, "one timer after a say press")
-T.eq(WowStub.timerDelays[1], 1.5, "timer delay 1.5")
+T.eq(WowStub.timerDelays[1], 3.0, "timer delay 3.0")
 WowStub.Echo("say", sayText)
 T.eq(P.PendingCount(), 0, "echo confirmed")
 WowStub.RunTimers()

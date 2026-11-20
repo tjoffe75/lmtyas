@@ -8,7 +8,9 @@ local Echo = {}
 ns.Echo = Echo
 
 -- Probe: own echo arrives 0.12-0.28 s, max seen 0.56 s (RESEARCH Open Question 2).
-Echo.ECHO_TIMEOUT = 1.5
+-- 3 s leaves headroom for world lag: a timeout that fires on a delivered line makes the
+-- teller press again and the campfire hears it twice (a late echo still corrects the cursor).
+Echo.ECHO_TIMEOUT = 3.0
 
 -- Trim, collapse whitespace runs, lower-case: the contract Player's matcher also follows.
 function Echo.Normalize(text)

@@ -36,7 +36,7 @@ ns.Copy = {
     lockdown = "Cannot send right now: chat is restricted here. The story did not advance \226\128\148 move out of the restricted area and press again.",
     error = "The game refused that line. The story did not advance. Press again to retry.",
     invalid = "The game refused that line. The story did not advance. Press again to retry.",
-    no_echo = "Not sent: chat did not echo that line. The story stepped back to it \226\128\148 press again to retry.",
+    no_echo = "No chat echo for that line, so it may not have been sent. The story stepped back to it \226\128\148 check chat, then press again only if nobody heard it.",
     blocked = "Not sent: chat is blocked here. The story did not advance \226\128\148 press again to retry.",
     restricted = "Not sent: addon chat is restricted here (instance or encounter). The story did not advance.",
   },
