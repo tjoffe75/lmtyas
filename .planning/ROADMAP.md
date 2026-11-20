@@ -72,7 +72,7 @@ Plans:
   4. Lines over 255 bytes, including non-ASCII text, show as extra prompter lines split on UTF-8 and word boundaries, with `|` and control characters cleaned out. If a send is blocked (combat, lockdown, restriction), the teller sees the reason and the story does not advance.
   5. After `/reload` or relog, the story resumes at the same line. If the story changed in the meantime, the teller is told and the position is safely reset or remapped. Window position and size persist as well.
 
-**Plans:** 8/9 plans executed
+**Plans:** 9/9 plans complete
 
 Plans:
 **Wave 1**
@@ -103,7 +103,7 @@ Plans:
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
-- [ ] 02-09-PLAN.md — Dev test stories, builds and in-game campfire UAT (all Phase 2 requirements)
+- [x] 02-09-PLAN.md — Dev test stories, builds and in-game campfire UAT (all Phase 2 requirements)
 
 **UI hint**: yes
 
@@ -183,7 +183,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
-| 2. Full Teleprompter | 8/9 | In Progress|  |
+| 2. Full Teleprompter | 9/9 | In Progress|  |
 | 3. Own Stories: Import, Library & Branching | 0/TBD | Not started | - |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
