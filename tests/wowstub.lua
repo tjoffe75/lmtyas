@@ -86,6 +86,15 @@ function WowStub.Extent(box, i)
   return box._view._extent(i, box._dp.elements[i])
 end
 
+StaticPopupDialogs = {}
+WowStub.popups = {}
+function StaticPopup_Show(name, ...)
+  table.insert(WowStub.popups, name)
+  return newFrame()
+end
+YES = "Yes"
+NO = "No"
+
 UIParent = newFrame()
 UISpecialFrames = {}
 SlashCmdList = {}

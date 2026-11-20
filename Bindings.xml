@@ -1,18 +1,27 @@
 <Bindings>
-  <Binding name="LMTYAS_TOGGLE" header="LMTYAS">
+  <Binding name="LMTYAS_TOGGLE" header="LMTYAS" category="BINDING_HEADER_LMTYAS">
     LMTYAS_Toggle()
   </Binding>
-  <Binding name="LMTYAS_SEND_NEXT">
+  <Binding name="LMTYAS_SEND_NEXT" category="BINDING_HEADER_LMTYAS">
     LMTYAS_SendNext()
   </Binding>
+  <Binding name="LMTYAS_PREV" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Prev()
+  </Binding>
+  <Binding name="LMTYAS_SKIP" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Skip()
+  </Binding>
+  <Binding name="LMTYAS_RESTART" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Restart()
+  </Binding>
   <!--@do-not-package@-->
-  <Binding name="LMTYAS_PROBE_A">
+  <Binding name="LMTYAS_PROBE_A" category="BINDING_HEADER_LMTYAS">
     if LMTYAS_ProbeKey then LMTYAS_ProbeKey("A") end
   </Binding>
-  <Binding name="LMTYAS_PROBE_B">
+  <Binding name="LMTYAS_PROBE_B" category="BINDING_HEADER_LMTYAS">
     if LMTYAS_ProbeKey then LMTYAS_ProbeKey("B") end
   </Binding>
-  <Binding name="LMTYAS_PROBE_C">
+  <Binding name="LMTYAS_PROBE_C" category="BINDING_HEADER_LMTYAS">
     if LMTYAS_ProbeKey then LMTYAS_ProbeKey("C") end
   </Binding>
   <!--@end-do-not-package@-->

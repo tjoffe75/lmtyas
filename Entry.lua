@@ -3,6 +3,9 @@ local _, ns = ...
 BINDING_HEADER_LMTYAS = "Let Me Tell You A Story"
 BINDING_NAME_LMTYAS_TOGGLE = "Show / hide window"
 BINDING_NAME_LMTYAS_SEND_NEXT = "Send next line"
+BINDING_NAME_LMTYAS_PREV = "Previous line"
+BINDING_NAME_LMTYAS_SKIP = "Skip line"
+BINDING_NAME_LMTYAS_RESTART = "Restart story"
 
 -- Canonical UI copy (UI-SPEC). UI.lua reads this at render time.
 ns.Copy = {
@@ -13,7 +16,14 @@ ns.Copy = {
   sendLabel = "Send next line",
   finishedLabel = "Story finished",
   hiddenSent = "lmtyas: sent line %d/%d.",
+  restartConfirm = "Restart from line 1?",
+  movedBack = "Back to line %d.",
+  skipped = "Skipped to line %d. Nothing was sent.",
+  jumped = "Now at line %d. Nothing was sent.",
+  hiddenAt = "lmtyas: now at line %d/%d.",
   errors = {
+    at_start = "Already at the first line.",
+    no_story = "No story is loaded. Type /reload. If this repeats, reinstall the addon.",
     lockdown = "Cannot send right now: chat is restricted here. The story did not advance \226\128\148 move out of the restricted area and press again.",
     error = "The game refused that line. The story did not advance. Press again to retry.",
     invalid = "The game refused that line. The story did not advance. Press again to retry.",
@@ -33,11 +43,58 @@ function LMTYAS_SendNext()
       end
     elseif result.reason == "finished" then
       print("lmtyas: " .. ns.Copy.finished)
+    elseif result.reason == "no_story" then
+      print("lmtyas: " .. ns.Copy.errors.no_story)
     else
       print("lmtyas: " .. (ns.Copy.errors[result.reason] or ns.Copy.errors.error))
     end
   end
   return result
+end
+
+-- Navigation never sends. Hidden window: report through chat; shown: the UI status line.
+local function reportNav(result)
+  if ns.UI:IsShown() then
+    if not result.ok and ns.UI.ShowNavRefusal then ns.UI:ShowNavRefusal(result.reason) end
+    return
+  end
+  if result.ok then
+    local s = ns.Player:State()
+    print(ns.Copy.hiddenAt:format(s.pos, s.sendableTotal))
+  else
+    print("lmtyas: " .. (ns.Copy.errors[result.reason] or ns.Copy.errors.error))
+  end
+end
+
+function LMTYAS_Prev()
+  local result = ns.Player:Prev()
+  reportNav(result)
+  return result
+end
+
+function LMTYAS_Skip()
+  local result = ns.Player:Skip()
+  reportNav(result)
+  return result
+end
+
+StaticPopupDialogs["LMTYAS_RESTART"] = {
+  text = ns.Copy.restartConfirm,
+  button1 = YES,
+  button2 = NO,
+  OnAccept = function() ns.Player:Restart() end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+}
+
+-- Mid-story restart asks first; shown even with the window hidden.
+function LMTYAS_Restart()
+  if ns.Player:IsMidStory() then
+    StaticPopup_Show("LMTYAS_RESTART")
+  else
+    ns.Player:Restart()
+  end
 end
 
 function LMTYAS_Toggle()

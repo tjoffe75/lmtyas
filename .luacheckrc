@@ -11,6 +11,13 @@ globals = {
   "BINDING_NAME_LMTYAS_PROBE_A",
   "BINDING_NAME_LMTYAS_PROBE_B",
   "BINDING_NAME_LMTYAS_PROBE_C",
+  "BINDING_NAME_LMTYAS_PREV",
+  "BINDING_NAME_LMTYAS_SKIP",
+  "BINDING_NAME_LMTYAS_RESTART",
+  "LMTYAS_Prev",
+  "LMTYAS_Skip",
+  "LMTYAS_Restart",
+  "StaticPopupDialogs",
   "LMTYAS_Toggle",
   "LMTYAS_SendNext",
   "LMTYAS_ProbeKey",
@@ -34,10 +41,10 @@ read_globals = {
   "strtrim", "tinsert", "date", "time",
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
   "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
-  "ORANGE_FONT_COLOR",
+  "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
 }
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "StaticPopupDialogs" },
 }
