@@ -1,0 +1,107 @@
+local _, ns = ...
+
+-- Background sheet (D-13..D-15): a side panel docked to the prompter, showing the story's
+-- optional background sections as read-only, selectable text. Local display only; nothing
+-- here ever sends chat.
+local Sheet = {}
+ns.Sheet = Sheet
+
+Sheet.SHEET_W = 300
+Sheet.GAP = 2
+Sheet.BUTTON_W = 88
+Sheet.BUTTON_H = 20
+Sheet.EMPTY = "This story has no background sheet."
+Sheet.renderedId = nil
+
+local SHEET_W = Sheet.SHEET_W
+local GAP = Sheet.GAP
+local PAD = ns.UI.PAD
+local parent = ns.UI.frame
+
+-- Pure: "== Heading ==", blank line, text, blank line per section. "|" is escaped as "||".
+function Sheet.Format(background)
+  if type(background) ~= "table" or #background == 0 then return Sheet.EMPTY end
+  local out = {}
+  for _, sec in ipairs(background) do
+    out[#out + 1] = "== " .. (tostring(sec.heading):gsub("|", "||")) .. " =="
+    out[#out + 1] = ""
+    out[#out + 1] = (tostring(sec.text):gsub("|", "||"))
+    out[#out + 1] = ""
+  end
+  return table.concat(out, "\n")
+end
+
+local frame = CreateFrame("Frame", "LMTYASSheetFrame", parent, "BasicFrameTemplateWithInset")
+Sheet.frame = frame
+frame:SetWidth(SHEET_W)
+if frame.TitleText then frame.TitleText:SetText("Background") end
+frame:Hide()
+
+local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD / 2, -28)
+scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -28, 8)
+Sheet.scroll = scroll
+
+-- Read-only trick (D-15): the full text lives in an upvalue; any user edit is reverted.
+local fullText = ""
+local editBox = CreateFrame("EditBox", nil, scroll)
+Sheet.editBox = editBox
+editBox:SetMultiLine(true)
+editBox:SetAutoFocus(false)
+editBox:SetFontObject("GameFontHighlight")
+editBox:SetWidth(SHEET_W - 48)
+scroll:SetScrollChild(editBox)
+editBox:SetScript("OnTextChanged", function(self, userInput)
+  if userInput then self:SetText(fullText) end
+end)
+editBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+
+function Sheet:Render(storyId)
+  local story = storyId and ns.Library[storyId]
+  fullText = Sheet.Format(story and story.background)
+  editBox:SetText(fullText)
+  self.renderedId = storyId
+end
+
+-- Docks to the right of the prompter; flips to the left when it would leave the screen.
+function Sheet.Dock()
+  local right, screen = parent:GetRight(), UIParent:GetRight()
+  local flip = type(right) == "number" and type(screen) == "number" and right + SHEET_W + GAP > screen
+  frame:ClearAllPoints()
+  if flip then
+    frame:SetPoint("TOPRIGHT", parent, "TOPLEFT", -GAP, 0)
+    frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMLEFT", -GAP, 0)
+  else
+    frame:SetPoint("TOPLEFT", parent, "TOPRIGHT", GAP, 0)
+    frame:SetPoint("BOTTOMLEFT", parent, "BOTTOMRIGHT", GAP, 0)
+  end
+end
+
+function Sheet.IsShown() return frame:IsShown() and true or false end
+
+function Sheet.Toggle()
+  if Sheet.IsShown() then
+    frame:Hide()
+  else
+    Sheet.Dock()
+    frame:Show()
+  end
+end
+
+-- Header button: sits left of the "pos / total" counter; the title ends before it.
+local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+Sheet.button = button
+button:SetSize(Sheet.BUTTON_W, Sheet.BUTTON_H)
+button:SetPoint("RIGHT", ns.UI.counterText, "LEFT", -8, 0)
+button:SetText("Background")
+button:SetScript("OnClick", function() Sheet:Toggle() end)
+ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -8, 0)
+
+ns.Events:On("CURSOR_CHANGED", function(state)
+  if state and state.storyId and state.storyId ~= Sheet.renderedId then
+    Sheet:Render(state.storyId)
+  end
+end)
+
+local st = ns.Player and ns.Player:State()
+if st and st.storyId then Sheet:Render(st.storyId) end

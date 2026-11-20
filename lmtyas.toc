@@ -17,6 +17,7 @@ Stories\Starter.lua
 Sender.lua
 Player.lua
 UI.lua
+UI_Sheet.lua
 Entry.lua
 
 #@do-not-package@

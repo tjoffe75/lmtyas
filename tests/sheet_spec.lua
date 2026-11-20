@@ -55,3 +55,56 @@ if st and st.background then
   end
   T.ok(total < 2000, "starter background under 2000 bytes")
 end
+
+-- UI: panel, button, Format, render, read-only
+LMTYAS_DB = nil
+WowStub.Fire("ADDON_LOADED", "lmtyas")
+local Sh = ns.Sheet
+T.ok(Sh ~= nil, "ns.Sheet exists")
+T.eq(Sh.button:GetText(), "Background", "button text")
+T.eq(Sh.frame:IsShown(), false, "sheet hidden at load")
+T.eq(Sh:IsShown(), false, "IsShown false at load")
+WowStub.Click(Sh.button)
+T.eq(Sh:IsShown(), true, "click shows sheet")
+WowStub.Click(Sh.button)
+T.eq(Sh:IsShown(), false, "click hides sheet")
+
+T.eq(Sh.Format(nil), Sh.EMPTY, "Format(nil) is EMPTY")
+T.eq(Sh.Format({}), Sh.EMPTY, "Format({}) is EMPTY")
+T.eq(Sh.EMPTY, "This story has no background sheet.", "EMPTY text")
+local fmt = Sh.Format(st.background)
+T.ok(fmt:find("^== Names ==") ~= nil, "Format starts with first heading")
+for _, sec in ipairs(st.background) do
+  T.ok(fmt:find("== " .. sec.heading .. " ==", 1, true) ~= nil, "Format has " .. sec.heading)
+end
+T.ok(Sh.Format({ { heading = "H", text = "a|b" } }):find("a||b", 1, true) ~= nil, "pipe escaped")
+
+T.eq(Sh.renderedId, "b:starter", "rendered starter")
+T.eq(Sh.editBox:GetText(), fmt, "editBox shows starter sheet")
+
+-- Story without background re-renders to the empty message
+ns.Story.Register({
+  id = "t:nobg", schema = 1, rev = 1, title = "NoBG", start = "main",
+  nodes = { main = { lines = { { kind = "say", text = "hi" } } } },
+})
+ns.Player:Load("t:nobg")
+T.eq(Sh.renderedId, "t:nobg", "renderedId follows story")
+T.eq(Sh.editBox:GetText(), Sh.EMPTY, "editBox shows empty message")
+ns.Player:Load("b:starter")
+T.eq(Sh.editBox:GetText(), fmt, "back to starter sheet")
+
+-- Read-only: user typing is reverted, programmatic SetText is not
+local onChange = Sh.editBox:GetScript("OnTextChanged")
+Sh.editBox:SetText("typed")
+onChange(Sh.editBox, true)
+T.eq(Sh.editBox:GetText(), fmt, "user edit reverted")
+Sh.editBox:SetText("programmatic")
+onChange(Sh.editBox, false)
+T.eq(Sh.editBox:GetText(), "programmatic", "non-user change not reverted")
+Sh.editBox:SetText(fmt)
+
+-- Toggling never talks to chat
+local before = #WowStub.calls
+WowStub.Click(Sh.button)
+WowStub.Click(Sh.button)
+T.eq(#WowStub.calls, before, "toggle makes no chat calls")
