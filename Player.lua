@@ -6,6 +6,7 @@ local Player = {}
 ns.Player = Player
 
 local story, rows, index
+local navGen = 0
 
 -- First sendable row index after i, or #rows + 1 (END).
 function Player.NextSendable(i)
@@ -68,6 +69,7 @@ function Player.State()
     finished = finished,
     firstSendable = Player.NextSendable(0),
     leadStart = leadStartOf(),
+    navGen = navGen,
   }
 end
 
@@ -86,6 +88,7 @@ function Player.Load(_, storyId)
   story = s
   rows = ns.Story.BuildPlaylist(s)
   index = Player.NextSendable(0)
+  navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
   return true
 end
@@ -114,7 +117,46 @@ end
 function Player.Restart()
   if not story then return end
   index = Player.NextSendable(0)
+  navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")
+end
+
+-- Manual navigation (D-03, D-07). Never sends; lands only on sendable rows.
+local function moveTo(i, cause)
+  index = i
+  navGen = navGen + 1
+  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, cause)
+  return { ok = true, index = index }
+end
+
+function Player.Prev()
+  if not story then return { ok = false, reason = "no_story" } end
+  local p = Player.PrevSendable(index)
+  if not p then return { ok = false, reason = "at_start", index = index } end
+  return moveTo(p, "prev")
+end
+
+function Player.Skip()
+  if not story then return { ok = false, reason = "no_story" } end
+  if index > #rows then return { ok = false, reason = "finished", index = index } end
+  return moveTo(Player.NextSendable(index), "skip")
+end
+
+function Player.JumpTo(_, i)
+  if not story then return { ok = false, reason = "no_story" } end
+  i = math.max(1, math.min(math.floor(tonumber(i) or 1), #rows))
+  local target = i
+  if not ns.Story.IsSendable(rows[i].kind) then
+    target = Player.NextSendable(i)
+    if target > #rows then target = Player.PrevSendable(i) or target end
+  end
+  return moveTo(target, "jump")
+end
+
+-- Mid-story: past the first sendable line and not finished (D-05).
+function Player.IsMidStory()
+  if not story then return false end
+  return index > Player.NextSendable(0) and index <= #rows
 end
 
 ns.Events:On("DB_READY", function()
