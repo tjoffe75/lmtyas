@@ -31,6 +31,9 @@ def main():
         sv = [ln for ln in lines if ln.startswith("## SavedVariables:")]
         if not sv or sv[0].split(":", 1)[1].strip() != "LMTYAS_DB":
             errs.append("lmtyas.toc: '## SavedVariables:' must be exactly LMTYAS_DB")
+        svc = [ln for ln in lines if ln.startswith("## SavedVariablesPerCharacter:")]
+        if not svc or svc[0].split(":", 1)[1].strip() != "LMTYAS_CharDB":
+            errs.append("lmtyas.toc: '## SavedVariablesPerCharacter:' must be exactly LMTYAS_CharDB")
         for raw in lines:
             line = raw.strip()
             if not line or line.startswith("#"):

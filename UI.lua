@@ -281,7 +281,7 @@ function UI:Refresh(state, result, cause)
   self.titleText:SetText(state.title)
   self.counterText:SetText(state.pos .. " / " .. state.sendableTotal)
 
-  if cause == "load" or cause == "restart" or self.elementCount ~= #state.rows then
+  if cause == "load" or cause == "restart" or cause == "resume" or self.elementCount ~= #state.rows then
     local elements = {}
     for i, row in ipairs(state.rows) do
       elements[i] = { index = i, row = row }
@@ -315,6 +315,17 @@ function UI:Refresh(state, result, cause)
     setBaseStatus(Copy.jumped:format(state.pos), "neutral")
   elseif cause == "load" then
     setBaseStatus(Copy.ready, "neutral")
+  elseif cause == "resume" then
+    local notice = result and result.notice
+    if notice == "same" then
+      setBaseStatus(Copy.resumed:format(state.pos), "neutral")
+    elseif notice == "updated" then
+      setBaseStatus(Copy.resumeUpdated:format(state.pos), "neutral")
+    elseif notice == "changed" then
+      setBaseStatus(Copy.resumeChanged, "neutral")
+    else
+      setBaseStatus(Copy.ready, "neutral")
+    end
   elseif cause == "restart" then
     setBaseStatus(Copy.restarted, "neutral")
   elseif cause == "sent" then

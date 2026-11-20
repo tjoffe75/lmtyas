@@ -9,6 +9,7 @@
 ## AddonCompartmentFuncOnEnter: LMTYAS_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: LMTYAS_OnAddonCompartmentLeave
 ## SavedVariables: LMTYAS_DB
+## SavedVariablesPerCharacter: LMTYAS_CharDB
 
 Core.lua
 DB.lua
