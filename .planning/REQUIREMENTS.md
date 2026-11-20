@@ -13,19 +13,19 @@
 
 ### Storytelling in character (VOICE)
 
-- [ ] **VOICE-01**: The teller's own character tells the story to the other players: spoken lines go out as the character's `/say`, and the character's gestures/actions go out as `/e` (e.g. "*throws a branch on the fire*")
+- [x] **VOICE-01**: The teller's own character tells the story to the other players: spoken lines go out as the character's `/say`, and the character's gestures/actions go out as `/e` (e.g. "*throws a branch on the fire*")
 - [ ] **VOICE-02**: Bundled stories are written as first-person, in-world speech from a storyteller character addressing listeners around a fire (not a neutral narrator voice)
 
 ### Playback (PLAY)
 
-- [ ] **PLAY-01**: Teller can send the next line with one button click or one keybind press (one press = at most one chat message), also when the window is hidden
-- [ ] **PLAY-02**: Each line is sent as its declared kind: `/say`, `/e` (emote text) or a built-in emote animation (never auto-targeting)
+- [x] **PLAY-01**: Teller can send the next line with one button click or one keybind press (one press = at most one chat message), also when the window is hidden
+- [x] **PLAY-02**: Each line is sent as its declared kind: `/say`, `/e` (emote text) or a built-in emote animation (never auto-targeting)
 - [ ] **PLAY-03**: Teller can go back, skip forward, jump to any line, and restart the story
 - [ ] **PLAY-04**: Teller can edit the current line before sending without changing the saved story
 - [ ] **PLAY-05**: The current position in a story is resumed after `/reload` and relog; if the story changed since, the teller is told and the position is safely reset or remapped
 - [ ] **PLAY-06**: Lines over 255 bytes are split on UTF-8/word boundaries into extra prompter lines (never sent as a burst); `|` and control characters are sanitized
 - [ ] **PLAY-07**: When a send is blocked (combat, instance lockdown, chat restriction) the teller sees a clear reason and the story does not silently advance
-- [ ] **PLAY-08**: Nothing is ever sent automatically (no timers / auto-play)
+- [x] **PLAY-08**: Nothing is ever sent automatically (no timers / auto-play)
 
 ### Teleprompter (PROMPT)
 
@@ -108,16 +108,16 @@
 | FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Complete |
 | FND-03 | Phase 1 | Complete |
-| VOICE-01 | Phase 1 | Pending |
+| VOICE-01 | Phase 1 | Complete |
 | VOICE-02 | Phase 4 | Pending |
-| PLAY-01 | Phase 1 | Pending |
-| PLAY-02 | Phase 1 | Pending |
+| PLAY-01 | Phase 1 | Complete |
+| PLAY-02 | Phase 1 | Complete |
 | PLAY-03 | Phase 2 | Pending |
 | PLAY-04 | Phase 2 | Pending |
 | PLAY-05 | Phase 2 | Pending |
 | PLAY-06 | Phase 2 | Pending |
 | PLAY-07 | Phase 2 | Pending |
-| PLAY-08 | Phase 1 | Pending |
+| PLAY-08 | Phase 1 | Complete |
 | PROMPT-01 | Phase 2 | Pending |
 | PROMPT-02 | Phase 2 | Pending |
 | PROMPT-03 | Phase 2 | Pending |

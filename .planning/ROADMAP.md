@@ -13,7 +13,7 @@ lmtyas goes from an empty folder to a public CurseForge release for WoW: Forever
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Probe & First Campfire Line** - Addon loads on Forever, the in-game probe settles how sending works, and one placeholder story is sent line by line in character
+- [x] **Phase 1: Probe & First Campfire Line** - Addon loads on Forever, the in-game probe settles how sending works, and one placeholder story is sent line by line in character (completed 2026-11-20)
 - [ ] **Phase 2: Full Teleprompter** - Scrolling prompter with badges, teller notes, background sheet, navigation, edit-before-send, safe splitting, failure feedback and resume
 - [ ] **Phase 3: Own Stories: Import, Library & Branching** - Teller pastes text into a saved story, browses the library, and tells branching stories by picking options live
 - [ ] **Phase 4: Bundled Lore Library** - At least 8 original, sourced, in-character lore retellings with metadata, filters, "pick for me" and duplicate-to-customize
@@ -35,7 +35,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Spoken lines appear as the character's `/say`, gesture lines as `/e` text (e.g. "*throws a branch on the fire*"), and animation lines play a built-in emote that never targets anyone
   5. Nothing is sent unless the teller presses something: no timer, no auto-play, no queued burst
 
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans complete
 Plans:
 **Wave 1**
 
@@ -52,7 +52,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 01-05-PLAN.md — Final send path per probe report, prompter UI, release zip, outdoor campfire verification
+- [x] 01-05-PLAN.md — Final send path per probe report, prompter UI, release zip, outdoor campfire verification
 
 **UI hint**: yes
 **Notes**: The story data model is a node graph from the start (a linear story is a single node), with a schema version in SavedVariables. Branching and import can then be added later without data migrations.
@@ -134,7 +134,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (Phase 4 content writ
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Probe & First Campfire Line | 4/5 | In Progress|  |
+| 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
 | 2. Full Teleprompter | 0/TBD | Not started | - |
 | 3. Own Stories: Import, Library & Branching | 0/TBD | Not started | - |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
