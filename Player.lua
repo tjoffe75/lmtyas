@@ -10,6 +10,8 @@ local navGen = 0
 -- Session text overrides (D-10): index -> text. In memory only, never persisted, never written
 -- to the saved story; cleared on send of that line, Restart, Load and /reload.
 local overrides = {}
+-- index -> "failed" for lines the client refused; cleared on a successful send, Load, Restart.
+local rowStatus = {}
 
 -- First sendable row index after i, or #rows + 1 (END).
 function Player.NextSendable(i)
@@ -74,6 +76,7 @@ function Player.State()
     leadStart = leadStartOf(),
     navGen = navGen,
     overrides = overrides,
+    rowStatus = rowStatus,
   }
 end
 
@@ -86,12 +89,18 @@ function Player.RowPhase(i)
   return "lead"
 end
 
+-- "failed" when the client refused this line, else nil.
+function Player.RowStatus(i)
+  return rowStatus[i]
+end
+
 function Player.Load(_, storyId)
   local s = ns.Library[storyId]
   if not s then return false end
   story = s
   rows = ns.Story.BuildPlaylist(s)
   overrides = {}
+  rowStatus = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
@@ -113,9 +122,11 @@ function Player.Next()
   result.pos = pos
   if result.ok then
     overrides[acted] = nil
+    rowStatus[acted] = nil
     index = Player.NextSendable(index)
     ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
   else
+    rowStatus[acted] = "failed"
     ns.Events:Fire("SEND_FAILED", Player.State(), result)
   end
   return result
@@ -124,6 +135,7 @@ end
 function Player.Restart()
   if not story then return end
   overrides = {}
+  rowStatus = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")

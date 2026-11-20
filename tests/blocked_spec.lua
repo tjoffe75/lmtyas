@@ -88,4 +88,74 @@ T.eq(ran2, 1, "second WoW handler still ran")
 T.eq(#WowStub.errors, 1, "WoW event error reported once")
 WowStub.errors = {}
 
+-- ===== UI / Player: refused line stays current, red, explained =====
+local P = ns.Player
+P:Restart()
+WowStub.printed = {}
+WowStub.calls = {}
+local idx0 = P:State().index
+local function currentRow()
+  local rowsUI = WowStub.InitRows(ns.UI.list)
+  return rowsUI[P:State().index]
+end
+
+T.eq(ns.Copy.errors.emote_rejected, nil, "emote_rejected removed")
+ns.UI:Show()
+
+WowStub.state.blockSends = true
+local res = LMTYAS_SendNext()
+T.eq(res.reason, "blocked", "UI: blocked reason")
+T.eq(P:State().index, idx0, "UI: index unchanged")
+T.eq(P:State().rowStatus[idx0], "failed", "UI: rowStatus failed")
+local cr = currentRow()
+T.eq(cr.Text._color.r, RED_FONT_COLOR.r, "UI: failed row red r")
+T.eq(cr.Text._color.g, RED_FONT_COLOR.g, "UI: failed row red g")
+T.eq(ns.UI.statusText:GetText(), ns.Copy.errors.blocked, "UI: status copy blocked")
+
+-- Retry succeeds and advances, clears the failed mark
+WowStub.state.blockSends = false
+res = LMTYAS_SendNext()
+T.ok(res.ok, "UI: retry ok")
+T.eq(P:State().rowStatus[idx0], nil, "UI: rowStatus cleared on success")
+T.ok(P:State().index > idx0, "UI: advanced after retry")
+
+-- Navigation keeps rowStatus; Restart and Load clear it
+WowStub.state.blockSends = true
+local idx1 = P:State().index
+LMTYAS_SendNext()
+WowStub.state.blockSends = false
+T.eq(P:State().rowStatus[idx1], "failed", "UI: failed again")
+LMTYAS_Skip()
+T.eq(P:State().rowStatus[idx1], "failed", "UI: Skip keeps rowStatus")
+LMTYAS_Prev()
+T.eq(P:State().rowStatus[idx1], "failed", "UI: Prev keeps rowStatus")
+P:JumpTo(idx1)
+T.eq(P:State().rowStatus[idx1], "failed", "UI: JumpTo keeps rowStatus")
+P:Restart()
+T.eq(P:State().rowStatus[idx1], nil, "UI: Restart clears rowStatus")
+WowStub.state.blockSends = true
+LMTYAS_SendNext()
+WowStub.state.blockSends = false
+P:Load(ns.DEFAULT_STORY_ID)
+T.eq(next(P:State().rowStatus), nil, "UI: Load clears rowStatus")
+
+-- Restricted and lockdown copy
+WowStub.state.restricted = true
+LMTYAS_SendNext()
+T.eq(ns.UI.statusText:GetText(), ns.Copy.errors.restricted, "UI: restricted copy")
+WowStub.state.restricted = false
+WowStub.state.lockdown = true
+LMTYAS_SendNext()
+T.eq(ns.UI.statusText:GetText(), ns.Copy.errors.lockdown, "UI: lockdown copy")
+WowStub.state.lockdown = false
+
+-- Hidden window prints the reason and never claims a send
+ns.UI:Hide()
+WowStub.printed = {}
+WowStub.state.blockSends = true
+LMTYAS_SendNext()
+WowStub.state.blockSends = false
+T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errors.blocked, "hidden: blocked printed")
+T.eq(#WowStub.printed, 1, "hidden: only one line printed")
+
 return T.failures()
