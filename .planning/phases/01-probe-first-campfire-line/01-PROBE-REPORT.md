@@ -1,5 +1,7 @@
 # Phase 1 Probe Report (Plan 01-03)
 
+**Status: APPROVED by owner on 2026-11-20 (Send Design Contract approved as proposed).** Owner decisions: Key Bindings header location is verified in Plan 05 owner step; out-of-date flag, compartment, `/lmtyas` toggle and red errors are deferred to the Plan 05 campfire session; no reruns before Plan 05.
+
 Evidence: one owner-pasted final dump (supersedes an earlier partial dump) plus the owner's verbal notes. Record ids (`#n`) refer to that dump. Action triples read `API:pcallOk/return/err`.
 
 ## Session
