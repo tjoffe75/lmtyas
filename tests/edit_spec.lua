@@ -84,5 +84,80 @@ P:ClearOverride(3)
 T.eq(edits, 1, "EDIT_CHANGED once on clear")
 T.eq(P:GetOverride(3), nil, "cleared")
 
+-- ===== UI inline edit =====
+local UI = ns.UI
+local Copy = ns.Copy
+local function rowsFor() return WowStub.InitRows(UI.list) end
+P:Restart()
+P:JumpTo(3)
+UI:Show()
+local R = rowsFor()
+T.eq(R[3].EditButton:IsShown(), true, "edit button on current say")
+T.eq(R[2].EditButton:IsShown(), false, "hidden on passed row")
+T.eq(R[5].EditButton:IsShown(), false, "hidden on upcoming")
+P:JumpTo(4)
+R = rowsFor()
+T.eq(R[4].EditButton:IsShown(), false, "hidden on anim current")
+T.eq(R[1].EditButton:IsShown(), false, "hidden on note")
+
+P:JumpTo(3)
+R = rowsFor()
+local calls0 = #WowStub.calls
+WowStub.Click(R[3].EditButton)
+T.eq(UI.editingIndex, 3, "editingIndex set")
+T.eq(UI.editBox:GetText(), P.State().rows[3].text, "editbox seeded with row text")
+T.eq(WowStub.Extent(UI.list, 3), UI.EDIT_EXTENT, "edit extent")
+
+local function typeText(s)
+  UI.editBox:SetText(s)
+  UI.editBox._scripts.OnTextChanged(UI.editBox)
+end
+typeText("short")
+T.eq(UI.editCounter:GetText(), "5 / 255", "counter")
+T.eq(UI.editCounter._color.b, HIGHLIGHT_FONT_COLOR.b, "white below warn")
+typeText(string.rep("a", 200))
+T.eq(UI.editCounter._color.g, ORANGE_FONT_COLOR.g, "orange at 200")
+typeText(string.rep("a", 256))
+T.eq(UI.editCounter._color.g, RED_FONT_COLOR.g, "red above 255")
+
+-- too long: refused, stays open
+UI.editBox._scripts.OnEnterPressed(UI.editBox)
+T.eq(UI.editingIndex, 3, "stays open when too long")
+T.eq(UI.statusText:GetText(), Copy.editTooLong:format(256), "too long status")
+T.eq(UI.statusText._color.g, RED_FONT_COLOR.g, "too long in error colour")
+
+-- Esc cancels
+UI.editBox._scripts.OnEscapePressed(UI.editBox)
+T.eq(UI.editingIndex, nil, "esc ends edit")
+T.eq(UI.frame:IsShown(), true, "window still shown")
+T.eq(P:GetOverride(3), nil, "esc leaves no override")
+
+-- empty cancels
+WowStub.Click(R[3].EditButton)
+typeText("   ")
+UI.editBox._scripts.OnEnterPressed(UI.editBox)
+T.eq(UI.editingIndex, nil, "empty cancels")
+T.eq(P:GetOverride(3), nil, "empty no override")
+
+-- commit
+WowStub.Click(R[3].EditButton)
+typeText("Come closer, friends.")
+UI.editBox._scripts.OnEnterPressed(UI.editBox)
+T.eq(UI.editingIndex, nil, "commit ends edit")
+T.eq(P:GetOverride(3), "Come closer, friends.", "override committed")
+T.eq(UI.statusText:GetText(), Copy.editKept, "kept status")
+R = rowsFor()
+T.ok(R[3].Text:GetText():find("Come closer, friends.", 1, true), "row shows edit")
+T.ok(R[3].Text:GetText():find(Copy.editedTag, 1, true), "row shows edited tag")
+T.eq(#WowStub.calls, calls0, "no chat calls from edit flow")
+
+-- reopen seeds with override; a cursor change ends the edit without committing
+WowStub.Click(R[3].EditButton)
+T.eq(UI.editBox:GetText(), "Come closer, friends.", "reopen seeded with override")
+typeText("not committed")
+P:Skip()
+T.eq(UI.editingIndex, nil, "cursor change ends edit")
+T.eq(P:GetOverride(3), "Come closer, friends.", "uncommitted text dropped")
+T.eq(#WowStub.calls, calls0, "still no chat calls")
 
 return T.failures()

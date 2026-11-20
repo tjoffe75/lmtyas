@@ -21,6 +21,9 @@ UI.SCROLLBAR_W = 20
 UI.BUTTON_H = 28
 UI.STATUS_H = 14
 UI.PASSED_ALPHA = 0.45
+UI.EDIT_EXTENT = 96
+UI.EDIT_W = 40
+UI.EDIT_H = 18
 
 local PAD = UI.PAD
 local TOP = -24 - 16 -- below the 24 px title bar plus padding
@@ -108,6 +111,11 @@ local function setColor(fs, c)
   fs:SetTextColor(c.r, c.g, c.b)
 end
 
+-- Only the current say/emote row can be edited (D-09, D-11).
+local function isEditable(i, r)
+  return (r.kind == "say" or r.kind == "emote") and ns.Player.RowPhase(i) == "current"
+end
+
 -- Row initializer: badge, wrapped text, byte flag and a highlight for the current row.
 UI.view:SetElementInitializer("Button", function(row, element)
   if not row.lmtyasInit then
@@ -125,6 +133,13 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
     row.Flag:SetJustifyH("RIGHT")
+    row.EditButton = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    row.EditButton:SetSize(UI.EDIT_W, UI.EDIT_H)
+    row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -2)
+    row.EditButton:SetText(ns.Copy.editLabel)
+    row.EditButton:SetScript("OnClick", function()
+      if row.dataIndex then UI:BeginEdit(row.dataIndex) end
+    end)
     row.Highlight = row:CreateTexture(nil, "BACKGROUND")
     row.Highlight:SetAllPoints(row)
     row.Highlight:SetColorTexture(1, 0.82, 0, 0.12)
@@ -139,7 +154,35 @@ UI.view:SetElementInitializer("Button", function(row, element)
   local r = element.row
   local phase = ns.Player.RowPhase(element.index)
   row.Badge:SetText(ns.Story.BadgeFor(r.kind))
-  row.Text:SetText(ns.Story.DisplayText(r, UnitName("player")))
+  local override = ns.Player:GetOverride(element.index)
+  local shown = ns.Story.DisplayText(r, UnitName("player"), override)
+  if override then shown = shown .. " " .. ns.Copy.editedTag end
+  row.Text:SetText(shown)
+
+  local editing = element.index == UI.editingIndex
+  local editable = isEditable(element.index, r)
+  if editable and not editing then row.EditButton:Show() else row.EditButton:Hide() end
+  row.Text:ClearAllPoints()
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", editable and -(UI.EDIT_W + 6) or -4, -4)
+  if editing then
+    row.Text:Hide()
+    UI.editBox:SetParent(row)
+    UI.editBox:ClearAllPoints()
+    UI.editBox:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+    UI.editBox:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, UI.FLAG_H + 2)
+    UI.editBox:Show()
+    UI.editCounter:SetParent(row)
+    UI.editCounter:ClearAllPoints()
+    UI.editCounter:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    UI.editCounter:Show()
+  else
+    row.Text:Show()
+    if UI.editBox:GetParent() == row then
+      UI.editBox:Hide()
+      UI.editCounter:Hide()
+    end
+  end
 
   if phase == "current" then
     setColor(row.Text, NORMAL_FONT_COLOR)
@@ -156,7 +199,8 @@ UI.view:SetElementInitializer("Button", function(row, element)
   setColor(row.Badge, r.kind == "note" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
 
-  local level, label = ns.Story.ByteFlag(r)
+  local level, label = ns.Story.ByteFlag(r, override)
+  if editing then level = nil end
   if level == "warn" then
     setColor(row.Flag, ORANGE_FONT_COLOR)
   elseif level then
@@ -167,10 +211,17 @@ end)
 
 UI.view:SetElementExtentCalculator(function(_, element)
   local r = element.row
-  UI.measure:SetWidth(textWidth())
-  UI.measure:SetText(ns.Story.DisplayText(r, UnitName("player")))
+  if element.index == UI.editingIndex then return UI.EDIT_EXTENT end
+  local override = ns.Player:GetOverride(element.index)
+  local w = textWidth()
+  if isEditable(element.index, r) then w = w - (UI.EDIT_W + 2) end
+  UI.measure:SetWidth(w)
+  local shown = ns.Story.DisplayText(r, UnitName("player"), override)
+  if override then shown = shown .. " " .. ns.Copy.editedTag end
+  UI.measure:SetText(shown)
   local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
-  if ns.Story.ByteFlag(r) then h = h + UI.FLAG_H end
+  if ns.Story.ByteFlag(r, override) then h = h + UI.FLAG_H end
+  if isEditable(element.index, r) then h = math.max(h, UI.EDIT_H + 6) end
   return h
 end)
 
@@ -276,6 +327,7 @@ function UI:ShowNavRefusal(reason)
 end
 
 ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
+  UI:EndEdit()
   UI:Refresh(state, result, cause)
 end)
 
@@ -292,6 +344,85 @@ UI.restartButton:SetScript("OnClick", function() LMTYAS_Restart() end)
 UI.frame:SetScript("OnShow", function()
   UI:Refresh(ns.Player:State(), nil, nil)
   UI:Relayout()
+end)
+
+-- Shared inline editor (D-09): one multi-line EditBox moved into the row being edited.
+UI.editBox = CreateFrame("EditBox", nil, UI.list)
+UI.editBox:SetMultiLine(true)
+UI.editBox:SetAutoFocus(false)
+UI.editBox:SetFontObject("GameFontHighlight")
+-- The client counts the terminator; the commit-time #text check in Player is authoritative.
+UI.editBox:SetMaxBytes(ns.Story.MAX_BYTES + 1)
+UI.editBox:Hide()
+UI.editCounter = UI.list:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+UI.editCounter:Hide()
+
+local function updateCounter()
+  local n = #(UI.editBox:GetText() or "")
+  UI.editCounter:SetText(("%d / %d"):format(n, ns.Story.MAX_BYTES))
+  local c = HIGHLIGHT_FONT_COLOR
+  if n > ns.Story.MAX_BYTES then
+    c = RED_FONT_COLOR
+  elseif n >= ns.Story.BYTE_WARN then
+    c = ORANGE_FONT_COLOR
+  end
+  UI.editCounter:SetTextColor(c.r, c.g, c.b)
+end
+
+function UI:BeginEdit(i)
+  local state = ns.Player:State()
+  local row = state.rows[i]
+  if not row or (row.kind ~= "say" and row.kind ~= "emote") then return end
+  self.editingIndex = i
+  self.editBox:SetText(ns.Player:GetOverride(i) or row.text)
+  updateCounter()
+  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  self.editBox:SetFocus()
+end
+
+function UI:EndEdit()
+  if not self.editingIndex then return end
+  self.editingIndex = nil
+  self.editBox:ClearFocus()
+  self.editBox:Hide()
+  self.editCounter:Hide()
+  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+end
+
+-- Enter commits (never sends; only the Send button does). Esc cancels.
+local function commitEdit()
+  local i = UI.editingIndex
+  if not i then return end
+  local text = UI.editBox:GetText() or ""
+  local ok, reason = ns.Player:SetOverride(i, text)
+  if ok then
+    UI:EndEdit()
+    setBaseStatus(ns.Copy.editKept, "neutral")
+  elseif reason == "empty" then
+    UI:EndEdit()
+  elseif reason == "too_long" then
+    setBaseStatus(ns.Copy.editTooLong:format(#text), "error")
+  else
+    UI:EndEdit()
+  end
+end
+
+UI.editBox:SetScript("OnTextChanged", function(_, userInput)
+  local text = UI.editBox:GetText() or ""
+  -- A multi-line box may insert a newline on Enter: treat it as a commit.
+  if userInput and text:find("[\r\n]") then
+    UI.editBox:SetText((text:gsub("[\r\n]", "")))
+    updateCounter()
+    commitEdit()
+    return
+  end
+  updateCounter()
+end)
+UI.editBox:SetScript("OnEnterPressed", commitEdit)
+UI.editBox:SetScript("OnEscapePressed", function() UI:EndEdit() end)
+
+ns.Events:On("EDIT_CHANGED", function()
+  UI.list:ReinitializeFrames()
 end)
 
 function UI:Show() self.frame:Show() end
