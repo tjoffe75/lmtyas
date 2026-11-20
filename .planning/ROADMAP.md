@@ -120,7 +120,29 @@ Plans:
   3. At a choice point the prompter shows two or more labelled options. The teller picks one and playback continues on that branch.
   4. Going back past a choice returns the teller to the choice point, where they can pick again
 
-**Plans**: TBD
+**Plans:** 6 plans
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — Branching engine: graph validate/walk/fingerprint, Player picks and back-across-choice, resume with picks, Choose option 1-9 binds, dev story d:branch
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 03-02-PLAN.md — Paste to told story: markup parser, own-story store in LMTYAS_DB, thin import window, /lmtyas import
+- [ ] 03-03-PLAN.md — Prompter choice UI: numbered clickable option rows, Pick-an-option send state, reopen on click/Prev
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 03-04-PLAN.md — Story Library window: grouped list with progress, Tell with switch confirm, Edit text, Delete, per-story positions
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 03-05-PLAN.md — Import preview and save rules: live debounced per-line preview, resizable window, Replace/Save as new, edit-replace
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 03-06-PLAN.md — In-game campfire UAT with dev zip (owner checkpoint)
+
 **UI hint**: yes
 
 ### Phase 4: Bundled Lore Library
