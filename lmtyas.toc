@@ -14,6 +14,7 @@
 Core.lua
 DB.lua
 Story.lua
+Parse.lua
 Stories\Starter.lua
 Sender.lua
 Player.lua
