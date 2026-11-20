@@ -103,8 +103,12 @@ T.eq(R[1].EditButton:IsShown(), false, "hidden on note")
 P:JumpTo(3)
 R = rowsFor()
 local calls0 = #WowStub.calls
+local reinit0 = rawget(UI.list, "_reinit") or 0
 WowStub.Click(R[3].EditButton)
 T.eq(UI.editingIndex, 3, "editingIndex set")
+-- In the real client FullUpdate does not re-run initializers; BeginEdit must reinitialize
+-- the shown rows or the EditBox is never placed (UAT bug: Edit did nothing).
+T.ok((rawget(UI.list, "_reinit") or 0) > reinit0, "BeginEdit reinitializes rows")
 T.eq(UI.editBox:GetText(), P.State().rows[3].text, "editbox seeded with row text")
 T.eq(WowStub.Extent(UI.list, 3), UI.EDIT_EXTENT, "edit extent")
 
@@ -127,8 +131,10 @@ T.eq(UI.statusText:GetText(), Copy.editTooLong:format(256), "too long status")
 T.eq(UI.statusText._color.g, RED_FONT_COLOR.g, "too long in error colour")
 
 -- Esc cancels
+local reinitEsc = rawget(UI.list, "_reinit") or 0
 UI.editBox._scripts.OnEscapePressed(UI.editBox)
 T.eq(UI.editingIndex, nil, "esc ends edit")
+T.ok((rawget(UI.list, "_reinit") or 0) > reinitEsc, "EndEdit reinitializes rows")
 T.eq(UI.frame:IsShown(), true, "window still shown")
 T.eq(P:GetOverride(3), nil, "esc leaves no override")
 

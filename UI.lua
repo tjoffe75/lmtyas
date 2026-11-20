@@ -411,7 +411,11 @@ function UI:BeginEdit(i)
   self.editingIndex = i
   self.editBox:SetText(ns.Player:GetOverride(i) or row.text)
   updateCounter()
+  -- FullUpdate recalculates extents but does NOT re-run the row initializer on frames
+  -- already shown (Blizzard ScrollBox.lua: "FullUpdate ... existing frames will [not] be
+  -- reinitialized"), so the row would never place and show the EditBox. Reinitialize too.
   self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  self.list:ReinitializeFrames()
   self.editBox:SetFocus()
 end
 
@@ -422,6 +426,7 @@ function UI:EndEdit()
   self.editBox:Hide()
   self.editCounter:Hide()
   self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  self.list:ReinitializeFrames()
 end
 
 -- Enter commits (never sends; only the Send button does). Esc cancels.
