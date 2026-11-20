@@ -170,7 +170,15 @@ function Player.Resume(_)
       end
     end
   else
-    loadStory(ns.Library[ns.DEFAULT_STORY_ID])
+    local def = ns.Library[ns.DEFAULT_STORY_ID]
+    if not def then
+      -- Default story missing (failed validation / file removed): show the UI's
+      -- "No story loaded" state instead of throwing on every login.
+      story, rows, index = nil, {}, 1
+      ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "resume")
+      return false
+    end
+    loadStory(def)
   end
   saveResume()
   local st = Player.State()

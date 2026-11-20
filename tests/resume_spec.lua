@@ -9,6 +9,20 @@ local function st() return P:State() end
 local function rec() return LMTYAS_CharDB.resume end
 local function lastPrint() return WowStub.printed[#WowStub.printed] end
 
+-- ===== Missing default story (WR-02) =====
+do
+  local def = ns.Library[ns.DEFAULT_STORY_ID]
+  ns.Library[ns.DEFAULT_STORY_ID] = nil
+  LMTYAS_CharDB = {}
+  ns.DB:Init()
+  T.eq(st().storyId, nil, "no story when default missing")
+  T.eq(P.Next().reason, "no_story", "Next refuses with no story")
+  ns.Library[ns.DEFAULT_STORY_ID] = def
+  LMTYAS_CharDB = {}
+  ns.DB:Init()
+  T.eq(st().storyId, ns.DEFAULT_STORY_ID, "default restored")
+end
+
 -- ===== Fingerprint =====
 local linesA = { { kind = "say", text = "Hello" }, { kind = "anim", token = "BOW" } }
 local linesA2 = { { kind = "say", text = "Hello" }, { kind = "anim", token = "BOW" } }
