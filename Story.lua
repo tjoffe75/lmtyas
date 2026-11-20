@@ -10,6 +10,18 @@ Story.SCHEMA = 1
 Story.MAX_BYTES = 255
 Story.KINDS = { say = true, emote = true, anim = true, note = true }
 
+-- Branching graph limits (Phase 3). Choice rows are playlist rows only, never authored kinds.
+Story.MAX_OPTIONS = 9
+Story.LABEL_MAX = 80
+Story.PROMPT_MAX = 255
+Story.TITLE_MAX = 60
+Story.MAX_NODES = 100
+Story.MAX_LINES = 600
+Story.MAX_ROWS = 2000
+Story.MAX_WALK_STEPS = 500
+Story.MAX_SOURCE_BYTES = 32768
+Story.MAX_PICKS = 100
+
 -- Whitelisted animation tokens (D-07) with friendly display names (D-08).
 Story.ANIM_TOKENS = { "TALK", "BOW", "WAVE", "LAUGH", "POINT", "SIT", "STAND", "KNEEL", "CRY", "SHY", "SALUTE", "APPLAUD" }
 Story.ANIM_NAMES = {
@@ -17,7 +29,7 @@ Story.ANIM_NAMES = {
   STAND = "Stand", KNEEL = "Kneel", CRY = "Cry", SHY = "Shy", SALUTE = "Salute", APPLAUD = "Applaud",
 }
 
-local BADGES = { say = "SAY", emote = "EMOTE", anim = "ANIM", note = "NOTE" }
+local BADGES = { say = "SAY", emote = "EMOTE", anim = "ANIM", note = "NOTE", choice = "CHOICE" }
 
 local function isToken(token)
   for _, t in ipairs(Story.ANIM_TOKENS) do
@@ -25,6 +37,7 @@ local function isToken(token)
   end
   return false
 end
+Story.IsAnimToken = isToken
 
 -- Removes "|" (FontString escape introducer) and control bytes.
 function Story.Sanitize(text)
@@ -120,22 +133,19 @@ function Story.Split(text, max)
   return parts
 end
 
-function Story.Validate(story)
-  local errors, warnings = {}, {}
-  local function fail(msg) errors[#errors + 1] = msg; return false, errors, warnings end
-
-  if type(story) ~= "table" then return fail("story is not a table") end
-  if type(story.id) ~= "string" or story.id == "" then return fail("missing id") end
-  if story.schema ~= Story.SCHEMA then return fail("unsupported schema " .. tostring(story.schema)) end
-  if type(story.title) ~= "string" then return fail("missing title") end
-  if type(story.start) ~= "string" then return fail("missing start") end
-  local node = type(story.nodes) == "table" and story.nodes[story.start]
-  if type(node) ~= "table" or type(node.lines) ~= "table" then
-    return fail("start node '" .. story.start .. "' missing or has no lines")
+-- Sorted string keys of story.nodes (never rely on pairs order for output).
+function Story.SortedNodeNames(story)
+  local names = {}
+  for k in pairs(story.nodes or {}) do
+    if type(k) == "string" then names[#names + 1] = k end
   end
+  table.sort(names)
+  return names
+end
 
-  for i, line in ipairs(node.lines) do
-    local where = "line " .. i .. ": "
+local function validateLines(lines, errors, warnings, prefix)
+  for i, line in ipairs(lines) do
+    local where = prefix .. "line " .. i .. ": "
     if type(line) ~= "table" or not Story.KINDS[line.kind] then
       errors[#errors + 1] = where .. "unknown kind " .. tostring(type(line) == "table" and line.kind or line)
     elseif line.kind == "anim" then
@@ -158,15 +168,143 @@ function Story.Validate(story)
       end
     end
   end
+end
+
+local function badText(s, max)
+  return type(s) ~= "string" or s == "" or #s > max or s:find("[|%z\1-\31\127]") ~= nil
+end
+
+local function validateChoice(choice, where, nodes, errors)
+  if type(choice) ~= "table" then
+    errors[#errors + 1] = where .. "choice must be a table"
+    return
+  end
+  if badText(choice.prompt, Story.PROMPT_MAX) then
+    errors[#errors + 1] = where .. "choice prompt must be 1-" .. Story.PROMPT_MAX .. " bytes without '|' or control bytes"
+  end
+  local opts = choice.options
+  if type(opts) ~= "table" or #opts < 2 or #opts > Story.MAX_OPTIONS then
+    errors[#errors + 1] = where .. "choice needs 2-" .. Story.MAX_OPTIONS .. " options"
+    return
+  end
+  for k, opt in ipairs(opts) do
+    local ow = where .. "option " .. k .. ": "
+    if type(opt) ~= "table" then
+      errors[#errors + 1] = ow .. "must be a table"
+    else
+      if badText(opt.label, Story.LABEL_MAX) then
+        errors[#errors + 1] = ow .. "label must be 1-" .. Story.LABEL_MAX .. " bytes without '|' or control bytes"
+      end
+      if type(opt.target) ~= "string" or type(nodes[opt.target]) ~= "table" then
+        errors[#errors + 1] = ow .. "points at missing section '" .. Story.Sanitize(tostring(opt.target)) .. "'"
+      end
+    end
+  end
+end
+
+function Story.Validate(story)
+  local errors, warnings = {}, {}
+  local function fail(msg) errors[#errors + 1] = msg; return false, errors, warnings end
+
+  if type(story) ~= "table" then return fail("story is not a table") end
+  if type(story.id) ~= "string" or story.id == "" then return fail("missing id") end
+  if story.schema ~= Story.SCHEMA then return fail("unsupported schema " .. tostring(story.schema)) end
+  if type(story.title) ~= "string" then return fail("missing title") end
+  if type(story.start) ~= "string" then return fail("missing start") end
+  local node = type(story.nodes) == "table" and story.nodes[story.start]
+  if type(node) ~= "table" or type(node.lines) ~= "table" then
+    return fail("start node '" .. story.start .. "' missing or has no lines")
+  end
+
+  local nodes = story.nodes
+  for k in pairs(nodes) do
+    if type(k) ~= "string" then
+      errors[#errors + 1] = "section name must be a string: " .. tostring(k)
+    end
+  end
+  local names = Story.SortedNodeNames(story)
+  if #names > Story.MAX_NODES then
+    errors[#errors + 1] = "too many sections (" .. #names .. ", max " .. Story.MAX_NODES .. ")"
+  end
+
+  for _, name in ipairs(names) do
+    local n = nodes[name]
+    local where = "section '" .. name .. "' "
+    if type(n) ~= "table" or type(n.lines) ~= "table" then
+      errors[#errors + 1] = where .. "missing or has no lines"
+    else
+      validateLines(n.lines, errors, warnings, name == story.start and "" or where)
+      if n.choice ~= nil and n.next ~= nil then
+        errors[#errors + 1] = where .. "has both a choice and a goto"
+      end
+      if n.choice ~= nil then validateChoice(n.choice, where, nodes, errors) end
+      if n.next ~= nil and (type(n.next) ~= "string" or type(nodes[n.next]) ~= "table") then
+        errors[#errors + 1] = where .. "goto points at missing section '" .. Story.Sanitize(tostring(n.next)) .. "'"
+      end
+    end
+  end
 
   if story.background ~= nil then validateBackground(story.background, errors) end
 
-  local sendable = false
-  for _, line in ipairs(node.lines) do
-    if type(line) == "table" and Story.IsSendable(line.kind) then sendable = true; break end
+  -- Goto-only cycles (choice loops stay legal).
+  local done = {}
+  for _, name in ipairs(names) do
+    local onPath, cur = {}, name
+    while type(cur) == "string" and not done[cur] and type(nodes[cur]) == "table" do
+      if onPath[cur] then
+        errors[#errors + 1] = "gotos form a cycle at section '" .. cur .. "'"
+        break
+      end
+      onPath[cur] = true
+      local n = nodes[cur]
+      if n.choice ~= nil then break end
+      cur = n.next
+    end
+    for k in pairs(onPath) do done[k] = true end
+  end
+
+  -- Reachability from the start node.
+  local reached, queue = { [story.start] = true }, { story.start }
+  local function visit(t)
+    if type(t) == "string" and type(nodes[t]) == "table" and not reached[t] then
+      reached[t] = true
+      queue[#queue + 1] = t
+    end
+  end
+  local qi = 1
+  while qi <= #queue do
+    local n = nodes[queue[qi]]
+    qi = qi + 1
+    if type(n.choice) == "table" and type(n.choice.options) == "table" then
+      for _, opt in ipairs(n.choice.options) do
+        if type(opt) == "table" then visit(opt.target) end
+      end
+    end
+    visit(n.next)
+  end
+
+  local sendable, anyNext, terminals = false, false, {}
+  for _, name in ipairs(names) do
+    local n = nodes[name]
+    if type(n) == "table" and type(n.lines) == "table" then
+      if reached[name] then
+        for _, line in ipairs(n.lines) do
+          if type(line) == "table" and Story.IsSendable(line.kind) then sendable = true; break end
+        end
+        if n.next ~= nil then anyNext = true end
+        if n.choice == nil and n.next == nil then terminals[#terminals + 1] = name end
+      else
+        warnings[#warnings + 1] = "section '" .. name .. "' is unreachable"
+      end
+    end
   end
   if not sendable then
     errors[#errors + 1] = "story has no sendable line"
+  end
+  if anyNext and #terminals >= 2 then
+    for i = 2, #terminals do
+      warnings[#warnings + 1] = "section '" .. terminals[i] .. "' ends without rejoining"
+    end
   end
 
   return #errors == 0, errors, warnings
@@ -200,31 +338,116 @@ function Story.Fingerprint(lines)
   return h
 end
 
+-- Fingerprint of the whole graph. A linear one-node story keeps the Phase 2 value so saved
+-- resume records stay valid.
+function Story.GraphFingerprint(story)
+  local names = Story.SortedNodeNames(story)
+  if #names == 1 and names[1] == story.start then
+    local n = story.nodes[names[1]]
+    if not n.choice and not n.next then
+      return Story.Fingerprint(Story.LinearLines(story))
+    end
+  end
+  local h = 5381
+  local function feed(str)
+    for i = 1, #str do
+      h = (h * 33 + str:byte(i)) % 4294967296
+    end
+  end
+  for _, name in ipairs(names) do
+    local n = story.nodes[name]
+    feed(name .. "\3")
+    for _, line in ipairs(n.lines or {}) do
+      feed(tostring(line.kind) .. "\1" .. (line.token or "") .. "\1" .. (line.text or "") .. "\2")
+    end
+    if n.choice then
+      feed("C" .. tostring(n.choice.prompt) .. "\4")
+      for _, opt in ipairs(n.choice.options or {}) do
+        feed(tostring(opt.label) .. "\1" .. tostring(opt.target) .. "\4")
+      end
+    end
+    if n.next then feed("N" .. tostring(n.next) .. "\4") end
+  end
+  return h
+end
+
+function Story.Stats(story)
+  local sendable, count, branching = 0, 0, false
+  for _, name in ipairs(Story.SortedNodeNames(story)) do
+    local n = story.nodes[name]
+    count = count + 1
+    for _, line in ipairs(n.lines or {}) do
+      if Story.IsSendable(line.kind) then sendable = sendable + 1 end
+    end
+    if n.choice then branching = true end
+  end
+  return { sendable = sendable, nodes = count, branching = branching }
+end
+
 function Story.BadgeFor(kind)
   return BADGES[kind]
 end
 
--- Flattens the start node into playlist rows: over-long say/emote lines become split rows
+-- Flattens one node into playlist rows: over-long say/emote lines become split rows
 -- (one press each, D-21); notes are rows too (never sent). Text is sanitized (T-02-01).
-function Story.BuildPlaylist(story)
-  local rows = {}
-  for src, line in ipairs(Story.LinearLines(story)) do
+local function appendLineRows(rows, node, name)
+  for src, line in ipairs(node.lines) do
     if line.kind == "anim" then
-      rows[#rows + 1] = { kind = "anim", token = line.token, src = src, part = 1, parts = 1, split = false, bytes = 0 }
+      rows[#rows + 1] = { kind = "anim", token = line.token, src = src, part = 1, parts = 1, split = false, bytes = 0, node = name }
     elseif line.kind == "note" then
       local text = Story.Sanitize(line.text or "")
-      rows[#rows + 1] = { kind = "note", text = text, src = src, part = 1, parts = 1, split = false, bytes = #text }
+      rows[#rows + 1] = { kind = "note", text = text, src = src, part = 1, parts = 1, split = false, bytes = #text, node = name }
     else
       local parts = Story.Split(line.text or "", Story.MAX_BYTES)
       for i, text in ipairs(parts) do
         rows[#rows + 1] = {
           kind = line.kind, text = text, src = src, part = i, parts = #parts,
-          split = #parts > 1, bytes = #text,
+          split = #parts > 1, bytes = #text, node = name,
         }
       end
     end
   end
+end
+
+function Story.BuildPlaylist(story)
+  local rows = {}
+  appendLineRows(rows, story.nodes[story.start], story.start)
   return rows
+end
+
+-- Walks the graph from the start node following picks (one per choice, in order).
+-- Returns rows, pendingRow (the unresolved trailing choice row or nil), consumed picks.
+-- Bounded by MAX_WALK_STEPS and MAX_ROWS so a malformed graph cannot loop forever.
+function Story.Walk(story, picks)
+  picks = picks or {}
+  local rows, name, steps, pi, consumed = {}, story.start, 0, 1, 0
+  while name and steps < Story.MAX_WALK_STEPS and #rows < Story.MAX_ROWS do
+    steps = steps + 1
+    local node = story.nodes[name]
+    if type(node) ~= "table" then break end
+    appendLineRows(rows, node, name)
+    local c = node.choice
+    if c then
+      local labels = {}
+      for i, o in ipairs(c.options) do labels[i] = o.label end
+      local prompt = Story.Sanitize(c.prompt)
+      local row = { kind = "choice", node = name, prompt = prompt, text = prompt, options = labels, bytes = 0 }
+      rows[#rows + 1] = row
+      local k = picks[pi]
+      if type(k) == "number" and k == math.floor(k) and k >= 1 and k <= #c.options then
+        row.picked = k
+        pi = pi + 1
+        consumed = consumed + 1
+        name = c.options[k].target
+      else
+        return rows, row, consumed
+      end
+    else
+      name = node.next
+    end
+  end
+  while #rows > Story.MAX_ROWS do rows[#rows] = nil end
+  return rows, nil, consumed
 end
 
 -- Byte counter level for a row: nil | "warn" | "split" | "over" plus a plain ASCII label (D-08).
