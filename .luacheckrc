@@ -44,10 +44,10 @@ read_globals = {
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
   "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
   "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
-  "Minimap", "GetCursorPosition",
+  "Minimap", "GetCursorPosition", "geterrorhandler", "Enum",
 }
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB", "StaticPopupDialogs" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum" },
 }

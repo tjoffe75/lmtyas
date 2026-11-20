@@ -1,5 +1,13 @@
 local addonName, ns = ...
 
+-- Runs fn so that one failing listener is reported but never stops the others (WR-04).
+-- Lua 5.1 xpcall takes no extra arguments, hence the closure.
+function ns.SafeCall(fn, ...)
+  local n = select("#", ...)
+  local args = { ... }
+  return xpcall(function() return fn(unpack(args, 1, n)) end, geterrorhandler())
+end
+
 -- Single event frame; several handlers per WoW event are allowed.
 local frame = CreateFrame("Frame")
 local handlers = {}
@@ -16,7 +24,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
   local list = handlers[event]
   if not list then return end
   for i = 1, #list do
-    list[i](event, ...)
+    ns.SafeCall(list[i], event, ...)
   end
 end)
 
@@ -36,7 +44,7 @@ function ns.Events:Fire(name, ...)
   local list = self._cb[name]
   if not list then return end
   for i = 1, #list do
-    list[i](...)
+    ns.SafeCall(list[i], ...)
   end
 end
 

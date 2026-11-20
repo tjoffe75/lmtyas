@@ -1,8 +1,8 @@
 -- Minimal WoW API stub for offline tests. Frames only record, never draw.
-WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = true, printed = {}, frames = {}, namedFrames = {} }
+WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = true, printed = {}, errors = {}, frames = {}, namedFrames = {} }
 WowStub.state = {
   lockdown = false, inCombat = false, targetExists = false,
-  playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = false,
+  playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = false, blockSends = false, restricted = false,
 }
 
 local frameMT = {}
@@ -159,6 +159,10 @@ end
 
 C_ChatInfo = {
   SendChatMessage = function(...)
+    if WowStub.state.blockSends then
+      WowStub.Fire("ADDON_ACTION_BLOCKED", "lmtyas", "UNKNOWN()")
+      return
+    end
     table.insert(WowStub.calls, { fn = "SendChatMessage", args = { ... } })
   end,
   PerformEmote = function(...)
@@ -167,6 +171,17 @@ C_ChatInfo = {
   end,
   InChatMessagingLockdown = function() return WowStub.state.lockdown end,
 }
+
+Enum = {
+  AddOnRestrictionType = { Chat = 5 },
+  AddOnRestrictionState = { Active = 2 },
+}
+C_RestrictedActions = {
+  GetAddOnRestrictionState = function() return WowStub.state.restricted and 2 or 0 end,
+}
+function geterrorhandler()
+  return function(err) table.insert(WowStub.errors, tostring(err)); return err end
+end
 
 local function guardTimer()
   if WowStub.timersForbidden then error("timer forbidden") end

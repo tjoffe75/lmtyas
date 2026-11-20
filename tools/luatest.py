@@ -82,6 +82,10 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(f"luatest: error in {spec}: {e}")
             failed += 1
+        errs = lua.eval("WowStub.errors")
+        for k in range(1, len(errs) + 1):
+            print(f"luatest: listener error in {pathlib.Path(spec).name}: {errs[k]}")
+            failed += 1
     print(f"{len(specs)} specs, {failed} failures")
     return 1 if failed else 0
 

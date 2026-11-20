@@ -196,6 +196,10 @@ UI.view:SetElementInitializer("Button", function(row, element)
       setColor(row.Text, HIGHLIGHT_FONT_COLOR)
     end
   end
+  -- Player rowStatus "failed" (D-16): a refused line stays current and is shown red.
+  if ns.Player.RowStatus(element.index) == "failed" then
+    setColor(row.Text, RED_FONT_COLOR)
+  end
   setColor(row.Badge, r.kind == "note" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
 
