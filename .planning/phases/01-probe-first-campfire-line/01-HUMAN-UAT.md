@@ -37,5 +37,6 @@ blocked: 0
 
 - id: G-01
   test: 2
-  status: failed
+  status: deferred
+  todo: .planning/todos/pending/keybinding-header.md (owner: fix later)
   summary: The addon's bindings have no clear header or category in the Forever Keybindings UI. Bindings.xml only sets header="LMTYAS" on the first binding. A fix is likely an explicit category for the addon's bindings, so that they appear as their own "Let Me Tell You A Story" section; verify this against the Forever client.
