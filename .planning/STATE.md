@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 3 context gathered
-last_updated: "2026-11-20T16:41:33.317Z"
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-11-20T16:52:18.845Z"
 last_activity: 2026-11-20
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 20
-  completed_plans: 15
+  completed_plans: 21
   percent: 33
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-19)
 ## Current Position
 
 Phase: 03 (own-stories-import-library-branching) — EXECUTING
-Plan: 2 of 6
+Plan: 5 of 6 next (03-01..03-04 complete)
 Status: Ready to execute
 Last activity: 2026-11-20
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -56,6 +56,9 @@ Progress: [████████░░] 75%
 | Phase 01 P01 | 25min | 3 tasks | 15 files |
 | Phase 01 P02 | 30min | 2 tasks | 7 files |
 | Phase 03 P01 | 35min | 3 tasks | 8 files |
+| Phase 03 P02 | 40min | 3 tasks | 10 files |
+| Phase 03 P03 | - | 2 tasks | 3 files |
+| Phase 03 P04 | 40min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -74,6 +77,7 @@ Recent decisions affecting current work:
 - [Roadmap]: Bundled content (Phase 4) can be written in parallel once the Phase 1 schema is fixed
 - [Phase 01]: Cold-start first read hooks ADDON_LOADED_PRE; counter bumped on DB_READY after the raw read
 - [Phase 03]: 03-01: linear stories keep Phase 2 fingerprint; goto-only cycles rejected; picks stored in resume record
+- [Phase 03]: 03-04: PositionOf.pos is lines told (cursor ordinal - 1, total when finished); library popups use text %s with pre-formatted arg; id-less LIBRARY_CHANGED ignored by Player
 
 ### Pending Todos
 
@@ -92,6 +96,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-20T16:41:28.973Z
+Last session: 2026-11-20T16:52:18.831Z
 Stopped at: Phase 3 context gathered
 Resume file: None
