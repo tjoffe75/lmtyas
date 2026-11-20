@@ -39,6 +39,66 @@ ns.Story.Register({
   },
 })
 
+ns.Story.Register({
+  id = "d:branch",
+  schema = 1,
+  rev = 1,
+  title = "Dev: branch test",
+  start = "main",
+  meta = { lang = "en" },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "say", text = "Gather round, and I will tell you a tale." },
+        { kind = "note", text = "Tell them they choose" },
+        { kind = "emote", text = "pokes the fire with a stick." },
+      },
+      choice = {
+        prompt = "Which tale?",
+        options = {
+          { label = "The bell", target = "bell" },
+          { label = "The fox", target = "fox" },
+          { label = "The wolf", target = "wolf" },
+        },
+      },
+    },
+    bell = {
+      lines = {
+        { kind = "say", text = "Far away a bell rang, though no one had touched it." },
+        { kind = "say", text = "It rang until the sun came up." },
+      },
+      next = "ending",
+    },
+    fox = {
+      lines = { { kind = "say", text = "A fox crept close to the fire, sly and silent." } },
+      choice = {
+        prompt = "Happy or sad end?",
+        options = {
+          { label = "Happy", target = "happy" },
+          { label = "Sad", target = "sad" },
+        },
+      },
+    },
+    wolf = {
+      lines = { { kind = "emote", text = "lowers their voice to a growl." } },
+      next = "ending",
+    },
+    happy = {
+      lines = { { kind = "say", text = "The fox found a warm den and slept well." } },
+      next = "ending",
+    },
+    sad = {
+      lines = { { kind = "say", text = "The fox wandered on and was never seen again." } },
+    },
+    ending = {
+      lines = {
+        { kind = "say", text = "And that is the tale." },
+        { kind = "anim", token = "BOW" },
+      },
+    },
+  },
+})
+
 ns.SlashHandlers.load = function(rest)
   if not ns.Player:Load(rest) then
     print("lmtyas: no story " .. tostring(rest))

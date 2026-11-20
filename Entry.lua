@@ -6,6 +6,9 @@ BINDING_NAME_LMTYAS_SEND_NEXT = "Send next line"
 BINDING_NAME_LMTYAS_PREV = "Previous line"
 BINDING_NAME_LMTYAS_SKIP = "Skip line"
 BINDING_NAME_LMTYAS_RESTART = "Restart story"
+for i = 1, 9 do
+  _G["BINDING_NAME_LMTYAS_CHOOSE_" .. i] = "Choose option " .. i
+end
 
 -- Canonical UI copy (UI-SPEC). UI.lua reads this at render time.
 ns.Copy = {
@@ -31,7 +34,13 @@ ns.Copy = {
   resumeUpdated = "Story was updated \226\128\148 resumed at line %d.",
   resumeChanged = "Story changed \226\128\148 starting from the beginning.",
   hiddenAt = "lmtyas: now at line %d/%d.",
+  choiceHeader = "Choice: %s",
+  choiceOption = "%d) %s",
+  picked = "Picked %d: %s",
+  pickLabel = "Pick an option",
+  choiceStatus = "Choose how the story goes on.",
   errors = {
+    choice_pending = "Pick an option first (Choose option 1-9, or click it).",
     at_start = "Already at the first line.",
     no_story = "No story is loaded. Type /reload. If this repeats, reinstall the addon.",
     lockdown = "Cannot send right now: chat is restricted here. The story did not advance \226\128\148 move out of the restricted area and press again.",
@@ -51,6 +60,16 @@ ns.Events:On("RESUME_NOTICE", function(notice, pos)
   end
 end)
 
+-- Hidden window: show the pending choice in chat so the teller can pick by number.
+local function printChoice(state)
+  local c = state.choice
+  if not c then return end
+  print("lmtyas: " .. ns.Copy.choiceHeader:format(c.prompt))
+  for i, label in ipairs(c.options) do
+    print("lmtyas: " .. ns.Copy.choiceOption:format(i, label))
+  end
+end
+
 -- One synchronous Player:Next() per press; the caller is a hardware event (button or keybind).
 function LMTYAS_SendNext()
   local before = ns.Player:State()
@@ -61,10 +80,14 @@ function LMTYAS_SendNext()
       if ns.Player:State().finished then
         print("lmtyas: " .. ns.Copy.finished)
       end
+      printChoice(ns.Player:State())
     elseif result.reason == "finished" then
       print("lmtyas: " .. ns.Copy.finished)
     elseif result.reason == "no_story" then
       print("lmtyas: " .. ns.Copy.errors.no_story)
+    elseif result.reason == "choice_pending" then
+      print("lmtyas: " .. ns.Copy.errors.choice_pending)
+      printChoice(ns.Player:State())
     else
       print("lmtyas: " .. (ns.Copy.errors[result.reason] or ns.Copy.errors.error))
     end
@@ -95,6 +118,18 @@ end
 function LMTYAS_Skip()
   local result = ns.Player:Skip()
   reportNav(result)
+  return result
+end
+
+-- Picking sends nothing (pure navigation). Silent when there is no choice to pick (D-11).
+function LMTYAS_Choose(n)
+  local result = ns.Player:Choose(n)
+  if not result.ok then return result end
+  if not ns.UI:IsShown() then
+    print("lmtyas: " .. ns.Copy.picked:format(result.option, result.label))
+    local s = ns.Player:State()
+    print(ns.Copy.hiddenAt:format(s.pos, s.sendableTotal))
+  end
   return result
 end
 

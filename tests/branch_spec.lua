@@ -161,4 +161,68 @@ P:Resume()
 T.eq(resumeResult.notice, "same", "phase 2 record resumes silently")
 T.eq(idx(), 3, "phase 2 record index kept")
 
+-- ===== Entry: Choose keybinds and hidden-window feedback =====
+for i = 1, 9 do
+  T.eq(_G["BINDING_NAME_LMTYAS_CHOOSE_" .. i], "Choose option " .. i, "binding name " .. i)
+end
+T.ok(ns.Copy.errors.choice_pending ~= nil, "choice_pending copy")
+
+local function printedHas(needle)
+  for _, line in ipairs(WowStub.printed) do
+    if line:find(needle, 1, true) then return true end
+  end
+  return false
+end
+
+ns.UI:Hide()
+P:Load("t:branch")
+WowStub.printed = {}
+LMTYAS_SendNext()
+LMTYAS_SendNext()
+T.ok(printedHas("Choice: Which tale?"), "hidden send prints the prompt at a choice")
+T.ok(printedHas("1) Alpha") and printedHas("2) Beta"), "hidden send prints numbered options")
+
+WowStub.printed = {}
+calls = #WowStub.calls
+LMTYAS_SendNext()
+T.ok(printedHas(ns.Copy.errors.choice_pending), "hidden send on choice prints the error")
+T.ok(printedHas("2) Beta"), "hidden send on choice reprints options")
+T.eq(#WowStub.calls, calls, "refused hidden send sends nothing")
+
+WowStub.printed = {}
+r = LMTYAS_Choose(2)
+T.ok(r.ok, "LMTYAS_Choose picks")
+T.ok(printedHas("Picked 2: Beta"), "hidden choose prints the label")
+T.eq(#WowStub.calls, calls, "choose keybind sends nothing")
+
+WowStub.printed = {}
+r = LMTYAS_Choose(5)
+T.eq(r.reason, "no_choice", "choose without a choice")
+T.eq(#WowStub.printed, 0, "no-op choose prints nothing")
+
+-- ===== Bindings.xml =====
+local bf = io.open("Bindings.xml", "rb")
+T.ok(bf ~= nil, "Bindings.xml readable")
+if bf then
+  local x = bf:read("*a"); bf:close()
+  local stop = x:find("@do-not-package@", 1, true)
+  for i = 1, 9 do
+    local at = x:find('name="LMTYAS_CHOOSE_' .. i .. '" category="BINDING_HEADER_LMTYAS"', 1, true)
+    T.ok(at ~= nil and at < stop, "choose binding " .. i .. " packaged")
+  end
+  T.ok(x:find("key=", 1, true) == nil, "no default keys")
+end
+
+-- ===== Dev story =====
+local dev = ns.Library["d:branch"]
+if dev then
+  local ok = ns.Story.Validate(dev)
+  T.ok(ok, "d:branch validates")
+  local st = ns.Story.Stats(dev)
+  T.eq(st.branching, true, "d:branch branches")
+  T.eq(#dev.nodes.main.choice.options, 3, "d:branch has a 3-option choice")
+  T.eq(#dev.nodes.fox.choice.options, 2, "d:branch has a 2-option choice")
+  T.eq(dev.nodes.bell.next, "ending", "d:branch has a goto rejoin")
+end
+
 return T.failures()

@@ -14,6 +14,33 @@
   <Binding name="LMTYAS_RESTART" category="BINDING_HEADER_LMTYAS">
     LMTYAS_Restart()
   </Binding>
+  <Binding name="LMTYAS_CHOOSE_1" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(1)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_2" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(2)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_3" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(3)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_4" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(4)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_5" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(5)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_6" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(6)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_7" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(7)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_8" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(8)
+  </Binding>
+  <Binding name="LMTYAS_CHOOSE_9" category="BINDING_HEADER_LMTYAS">
+    LMTYAS_Choose(9)
+  </Binding>
   <!--@do-not-package@-->
   <Binding name="LMTYAS_PROBE_A" category="BINDING_HEADER_LMTYAS">
     if LMTYAS_ProbeKey then LMTYAS_ProbeKey("A") end
