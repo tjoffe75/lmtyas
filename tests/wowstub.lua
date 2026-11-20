@@ -1,8 +1,8 @@
 -- Minimal WoW API stub for offline tests. Frames only record, never draw.
-WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = true, printed = {}, errors = {}, frames = {}, namedFrames = {} }
+WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = false, printed = {}, errors = {}, frames = {}, namedFrames = {} }
 WowStub.state = {
   lockdown = false, inCombat = false, targetExists = false,
-  playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = false, blockSends = false, restricted = false,
+  playerName = "Tjoff", secret = false, inInstance = false, inGroup = false, emoteReturn = false, blockSends = false, restricted = false,
 }
 
 local frameMT = {}
@@ -214,6 +214,12 @@ function GameTooltip:Hide() self.shown = false end
 
 function UnitName() return WowStub.state.playerName end
 function UnitGUID() return "Player-0000-00000000" end
+function issecretvalue() return WowStub.state.secret == true end
+-- Fires the player's own chat echo (payload order: text, name, ..., guid is the 12th value).
+function WowStub.Echo(kind, text, guid)
+  local event = kind == "say" and "CHAT_MSG_SAY" or "CHAT_MSG_EMOTE"
+  WowStub.Fire(event, text, "Tjoff", "", "", "Tjoff", "", 0, 0, "", 0, 1, guid or UnitGUID())
+end
 function UnitExists() return WowStub.state.targetExists end
 function InCombatLockdown() return WowStub.state.inCombat end
 function IsInInstance() return WowStub.state.inInstance end

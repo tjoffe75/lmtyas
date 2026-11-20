@@ -29,7 +29,7 @@ T.eq(P.RowPhase(1), "lead", "opening note is lead")
 T.eq(P.RowPhase(2), "current", "row 2 current")
 T.eq(P.RowPhase(3), "upcoming", "row 3 upcoming")
 
--- Full walk (timers forbidden by default): exactly sendableTotal presses, one call each
+-- Full walk: exactly sendableTotal presses, one call each
 P:Restart()
 local presses = 0
 while not P:State().finished do
@@ -156,6 +156,13 @@ T.eq(rn.ok, true, "press before note ok")
 T.eq(#WowStub.calls, 1, "exactly one call, none for the note")
 T.eq(P:State().index, 9, "note passed")
 T.eq(events[#events], "sent", "cause sent")
+
+-- Timers are bookkeeping only: running them never sends anything
+do
+  local callsBefore = #WowStub.calls
+  WowStub.RunTimers()
+  T.eq(#WowStub.calls, callsBefore, "RunTimers makes zero chat calls")
+end
 
 -- Invalid lines (a note never reaches the Sender)
 T.eq(Snd.Send({ kind = "note", text = "n" }).reason, "invalid", "note invalid in Sender")
