@@ -33,6 +33,8 @@ read_globals = {
   "IsInInstance", "IsInGroup", "IsIndoors", "IsResting", "issecretvalue",
   "strtrim", "tinsert", "date", "time",
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
+  "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
+  "ORANGE_FONT_COLOR",
 }
 
 files["tests/**"] = {

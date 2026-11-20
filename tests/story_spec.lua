@@ -92,4 +92,73 @@ T.eq(S.BadgeFor("emote"), "EMOTE", "badge emote")
 T.eq(S.BadgeFor("anim"), "ANIM", "badge anim")
 T.eq(S.Sanitize("a|cffb\1c"), "acffbc", "sanitize")
 
+-- ===== Split / BuildPlaylist / ByteFlag / sendable (02-01) =====
+T.eq(S.BYTE_WARN, 200, "BYTE_WARN")
+T.eq(S.IsSendable("say"), true, "say sendable")
+T.eq(S.IsSendable("anim"), true, "anim sendable")
+T.eq(S.IsSendable("note"), false, "note not sendable")
+local sp = S.Split(("a"):rep(255), 255)
+T.eq(#sp, 1, "255 bytes one part")
+sp = S.Split(("word "):rep(60), 255)
+T.ok(#sp >= 2, "300 bytes splits")
+for i, part in ipairs(sp) do
+  T.ok(#part <= 255 and #part > 0, "part size " .. i)
+  T.ok(not part:find("^ ") and not part:find(" $"), "part trimmed " .. i)
+end
+T.eq(sp[1]:sub(-4), "word", "cut at space")
+-- 2-byte char straddling byte 255
+local two = ("a"):rep(254) .. "\195\165" .. ("b"):rep(10)
+sp = S.Split(two, 255)
+T.eq(#sp, 2, "2-byte split count")
+T.eq(sp[1], ("a"):rep(254), "2-byte not cut inside")
+T.eq(sp[2], "\195\165" .. ("b"):rep(10), "2-byte second part")
+-- 4-byte char straddling byte 255
+local four = ("a"):rep(253) .. "\240\159\148\165" .. ("b"):rep(10)
+sp = S.Split(four, 255)
+T.eq(sp[1], ("a"):rep(253), "4-byte not cut inside")
+T.eq(sp[2]:sub(1, 4), "\240\159\148\165", "4-byte intact in part 2")
+-- 300-byte token without spaces
+sp = S.Split(("x"):rep(300), 255)
+T.eq(#sp, 2, "token hard cut")
+T.eq(#sp[1] + #sp[2], 300, "token no loss")
+-- sanitize before measuring
+sp = S.Split("a|b\1c", 255)
+T.eq(sp[1], "abc", "split sanitizes")
+
+local pl = S.BuildPlaylist(mk({
+  { kind = "note", text = "n" },
+  { kind = "say", text = ("word "):rep(60) },
+  { kind = "anim", token = "BOW" },
+  { kind = "say", text = "end" },
+}))
+T.eq(#pl, 5, "playlist rows")
+local kinds, srcs = {}, {}
+for i, r in ipairs(pl) do kinds[i] = r.kind; srcs[i] = r.src end
+T.eq(table.concat(kinds, ","), "note,say,say,anim,say", "playlist kinds")
+T.eq(table.concat(srcs, ","), "1,2,2,3,4", "playlist src")
+T.eq(pl[2].split, true, "part 1 split")
+T.eq(pl[3].split, true, "part 2 split")
+T.eq(pl[2].part, 1, "part index")
+T.eq(pl[3].parts, 2, "parts count")
+T.ok(not pl[1].split and not pl[5].split, "unsplit rows")
+T.eq(pl[4].token, "BOW", "anim token")
+T.eq(pl[4].bytes, 0, "anim bytes 0")
+T.eq(pl[5].bytes, 3, "bytes")
+
+T.eq(S.ByteFlag({ kind = "say", text = ("a"):rep(199), bytes = 199 }), nil, "199 no flag")
+local lv, lb = S.ByteFlag({ kind = "say", text = ("a"):rep(200), bytes = 200 })
+T.eq(lv, "warn", "200 warn")
+T.eq(lb, "200 bytes", "200 label")
+lv, lb = S.ByteFlag({ kind = "say", text = ("a"):rep(240), bytes = 240, split = true, part = 1, parts = 2 })
+T.eq(lv, "split", "split level")
+T.eq(lb, "part 1/2, 240 bytes", "split label")
+T.eq(S.ByteFlag({ kind = "anim", token = "BOW", bytes = 0 }), nil, "anim no flag")
+T.eq(S.ByteFlag({ kind = "note", text = ("a"):rep(250), bytes = 250 }), nil, "note no flag")
+T.eq(S.ByteFlag({ kind = "say", text = "x", bytes = 1 }, ("a"):rep(300)), "over", "override over")
+
+bad(mk({}), "no sendable line", "empty lines")
+bad(mk({ { kind = "note", text = "only" } }), "no sendable line", "all notes")
+T.eq(S.DisplayText({ kind = "say", text = "hi" }, "Tjoff", "bye"), "bye", "override text")
+T.eq(S.DisplayText({ kind = "emote", text = "hi" }, "Tjoff", "bye"), "Tjoff bye", "override emote")
+
 return T.failures()

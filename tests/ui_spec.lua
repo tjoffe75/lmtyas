@@ -3,20 +3,19 @@ local _, ns = ...
 LMTYAS_DB = nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
 
-local lines = ns.Story.LinearLines(ns.Library["b:starter"])
-local N = #lines
+local rows = ns.Player:State().rows
+local SN = ns.Player:State().sendableTotal
 
--- Entry point: window hidden, full walk, at most one chat call per press
+-- Entry point: window hidden, full walk, one chat call per sendable press, notes cost no press
 ns.UI:Hide()
 WowStub.printed = {}
-for i, line in ipairs(lines) do
+for i = 1, SN do
   local before = #WowStub.calls
   local r = LMTYAS_SendNext()
   T.ok(r.ok, "hidden press ok " .. i)
-  T.ok(#WowStub.calls - before <= 1, "at most one call per press " .. i)
+  T.eq(#WowStub.calls - before, 1, "one call per press " .. i)
   T.eq(WowStub.printed[#WowStub.printed - (ns.Player:State().finished and 1 or 0)],
-    ("lmtyas: sent line %d/%d."):format(i, N), "hidden print " .. i)
-  if line.kind == "note" then T.eq(#WowStub.calls - before, 0, "note sends nothing " .. i) end
+    ("lmtyas: sent line %d/%d."):format(i, SN), "hidden print " .. i)
 end
 WowStub.printed = {}
 LMTYAS_SendNext()
@@ -31,151 +30,150 @@ T.eq(#WowStub.printed, 0, "no print while shown")
 ns.UI:Hide()
 ns.Player:Restart()
 
--- Failure copy while hidden (stand on a say line; notes never hit lockdown)
-for i, l in ipairs(lines) do
-  if l.kind == "say" then
-    for _ = 1, i - 1 do ns.Player:Next() end
-    break
-  end
-end
+-- Failure copy while hidden (the cursor always rests on a sendable row)
 WowStub.printed = {}
 WowStub.state.lockdown = true
 LMTYAS_SendNext()
 WowStub.state.lockdown = false
 T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errors.lockdown, "hidden lockdown print")
 
--- Target warning (optional, off per probe report)
-ns.Sender.ANIM_TARGET_WARNING = true
-WowStub.state.targetExists = true
-ns.Player:Restart()
-for i, l in ipairs(lines) do
-  if l.kind == "anim" then
-    for _ = 1, i - 1 do ns.Player:Next() end
-    break
-  end
-end
-WowStub.printed = {}
-WowStub.calls = {}
-LMTYAS_SendNext()
-T.eq(WowStub.printed[2], "lmtyas: " .. ns.Copy.targetWarning, "hidden target warning")
-T.eq(#WowStub.calls, 1, "emote still sent with target warning")
-ns.Sender.ANIM_TARGET_WARNING = false
-WowStub.state.targetExists = false
-
 -- Bindings.xml: parsed text checks
-local f = io.open("Bindings.xml", "rb")
-if f then
-  local x = f:read("*a"); f:close()
+local bf = io.open("Bindings.xml", "rb")
+if bf then
+  local x = bf:read("*a"); bf:close()
   T.ok(x:find('name="LMTYAS_SEND_NEXT"', 1, true) ~= nil, "binding present")
   T.ok(x:find("default=", 1, true) == nil, "no default key")
   T.ok(x:find("runOnUp", 1, true) == nil, "no runOnUp")
 end
 
--- ===== Prompter rendering =====
-local UI = ns.UI
-local C = ns.Copy
-local function seek(i)
-  ns.Player:Restart()
-  for _ = 1, i - 1 do ns.Player:Next() end
-  WowStub.calls = {}
+-- Shown window walked through to the finished state never errors
+ns.UI:Show()
+ns.Player:Restart()
+for _ = 1, SN do WowStub.Click("LMTYASSendButton") end
+T.eq(ns.Player:State().finished, true, "shown walk reaches finished")
+T.eq(#rows > 0, true, "rows exist")
+
+-- ===== Scrolling list prompter =====
+local UI, C, P = ns.UI, ns.Copy, ns.Player
+local N = #rows
+local function colorIs(f, c, label)
+  T.ok(f._color ~= nil and f._color.r == c.r and f._color.g == c.g and f._color.b == c.b, label)
 end
-local function firstIndex(kind)
-  for i, l in ipairs(lines) do if l.kind == kind then return i end end
+local function seek(i)
+  P:Restart()
+  while P:State().index < i and not P:State().finished do P:Next() end
 end
 
 ns.UI:Show()
-ns.Player:Restart()
--- Fresh load render
-ns.Player:Load(ns.DEFAULT_STORY_ID)
+P:Load(ns.DEFAULT_STORY_ID)
+local st = P:State()
+T.eq(#UI.list._dp.elements, N, "one element per playlist row")
+T.eq(UI.list._dp.elements[3].index, 3, "element index")
+T.eq(UI.list._dp.elements[3].row, st.rows[3], "element row")
+T.eq(UI.list._scrollTo.index, st.leadStart, "scroll anchors on leadStart after load")
+T.eq(UI.list._scrollTo.align, 0.33, "scroll align one third")
 T.eq(UI.titleText:GetText(), ns.Library["b:starter"].title, "title")
-T.eq(UI.counterText:GetText(), "1 / " .. N, "counter 1")
-T.eq(UI.statusText:GetText(), "Ready. Press the button or your keybind to send line 1.", "ready status")
-T.eq(UI.lineText:GetText(), ns.Story.DisplayText(lines[1], "Tjoff"), "line 1 text")
-T.eq(UI.badgeText:GetText(), ns.Story.BadgeFor(lines[1].kind), "line 1 badge")
-
--- Emote / anim / note display
-local ie = firstIndex("emote")
-seek(ie)
-T.eq(UI.lineText:GetText(), "Tjoff " .. lines[ie].text, "emote shows name (D-03)")
-T.eq(UI.badgeText:GetText(), "EMOTE", "emote badge")
-local ia = firstIndex("anim")
-seek(ia)
-T.eq(UI.lineText:GetText(), ns.Story.ANIM_NAMES[lines[ia].token], "anim friendly name (D-08)")
-T.eq(UI.badgeText:GetText(), "ANIM", "anim badge")
-local inn = firstIndex("note")
-seek(inn)
-T.eq(UI.badgeText:GetText(), "NOTE", "note badge")
-T.eq(UI.sendButton:GetText(), "Continue (note)", "note button label")
-
--- Click on a say line
-local isay = firstIndex("say")
-seek(isay)
+T.eq(UI.counterText:GetText(), "1 / " .. SN, "counter 1")
+T.eq(UI.statusText:GetText(), C.ready, "ready status")
 T.eq(UI.sendButton:GetText(), "Send next line", "send label")
+
+-- Row phases and colours: cursor on row 2 with the opening note as lead (D-07a)
+local frames = WowStub.InitRows(UI.list)
+colorIs(frames[2].Text, NORMAL_FONT_COLOR, "current row gold")
+T.eq(frames[2].Highlight:IsShown(), true, "current highlight shown")
+T.eq(frames[1].Badge:GetText(), "NOTE", "note badge")
+colorIs(frames[1].Text, GRAY_FONT_COLOR, "lead note grey")
+T.eq(frames[1]._alpha, 1, "lead note undimmed")
+T.eq(frames[3].Highlight:IsShown(), false, "upcoming no highlight")
+colorIs(frames[3].Text, HIGHLIGHT_FONT_COLOR, "upcoming normal")
+T.eq(frames[3]._alpha, 1, "upcoming alpha 1")
+T.eq(frames[2].Text:GetText(), "Tjoff " .. rows[2].text, "emote shows name")
+T.eq(frames[2].Badge:GetText(), "EMOTE", "emote badge")
+T.eq(frames[4].Text:GetText(), ns.Story.ANIM_NAMES[rows[4].token], "anim friendly name")
+T.eq(frames[4].Badge:GetText(), "ANIM", "anim badge")
+T.eq(frames[3].Flag:GetText(), "", "short row no flag")
+
+-- After the press that passes the note: rows 1-7 passed (dimmed), row 8 lead (undimmed)
+seek(9)
+T.eq(UI.list._scrollTo.index, 8, "scroll anchors on the lead note")
+frames = WowStub.InitRows(UI.list)
+T.ok(frames[1]._alpha < 1, "passed row dimmed")
+T.ok(frames[7]._alpha < 1, "passed row 7 dimmed")
+T.eq(frames[8]._alpha, 1, "lead note row 8 alpha 1")
+colorIs(frames[8].Text, GRAY_FONT_COLOR, "lead note grey")
+colorIs(frames[9].Text, NORMAL_FONT_COLOR, "row 9 current gold")
+T.eq(UI.counterText:GetText(), P:State().pos .. " / " .. SN, "counter follows pos")
+
+-- Sent status and scroll after a press
+seek(7)
 WowStub.Click("LMTYASSendButton")
-T.eq(#WowStub.calls, 1, "click sends one call")
-T.eq(WowStub.calls[1].args[2], "SAY", "click SAY")
-T.eq(UI.counterText:GetText(), (isay + 1) .. " / " .. N, "counter advanced")
-if not lines[isay + 1] or lines[isay + 1].kind ~= "note" then
-  T.eq(UI.statusText:GetText(), C.sent:format(isay, "SAY"), "sent status")
-end
+T.eq(UI.statusText:GetText(), C.sent:format(6, "SAY"), "sent status uses pos")
+T.eq(UI.list._scrollTo.align, 0.33, "scroll after send")
 
--- Next row
-seek(1)
-T.eq(UI.nextText:GetText(), "Next: " .. ns.Story.DisplayText(lines[2], "Tjoff"), "next row")
-seek(N)
-T.eq(UI.nextText:GetText(), "Next: end of story", "next row end")
-
--- Lockdown on a say line: red, counter unchanged
-seek(isay)
+-- Lockdown: red, cursor unchanged
+seek(7)
 WowStub.state.lockdown = true
 WowStub.Click("LMTYASSendButton")
 WowStub.state.lockdown = false
 T.eq(UI.statusText:GetText(), C.errors.lockdown, "lockdown status")
 T.eq(UI.statusColor, "error", "lockdown red")
-T.eq(UI.counterText:GetText(), isay .. " / " .. N, "counter unchanged on lockdown")
+T.eq(P:State().index, 7, "cursor unchanged on lockdown")
 
--- Note status
-seek(inn)
-WowStub.Click("LMTYASSendButton")
-if inn < N then
-  T.eq(UI.statusText:GetText(), C.note, "note status")
-  T.eq(#WowStub.calls, 0, "note click sends nothing")
-end
-
--- End state and restart
-seek(N)
-WowStub.Click("LMTYASSendButton")
+-- Finished state
+seek(N + 1)
 T.eq(UI.sendButton:GetText(), "Story finished", "finished label")
 T.eq(UI.sendButton:IsEnabled(), false, "finished disabled")
-T.eq(UI.statusText:GetText(), C.finished, "finished status")
-T.eq(UI.statusColor, "finished", "finished grey")
-WowStub.calls = {}
+T.eq(UI.counterText:GetText(), SN .. " / " .. SN, "finished counter")
 WowStub.Click(UI.restartButton)
-T.eq(UI.counterText:GetText(), "1 / " .. N, "restart counter")
-T.eq(UI.statusText:GetText(), "Story restarted at line 1.", "restart status")
-T.eq(UI.sendButton:GetText(), lines[1].kind == "note" and "Continue (note)" or "Send next line", "restart label")
+T.eq(UI.statusText:GetText(), C.restarted, "restart status")
 T.eq(UI.sendButton:IsEnabled(), true, "restart enabled")
-T.eq(#WowStub.calls, 0, "restart sends nothing")
 
--- D-06 warning (off per probe report; code stays)
-T.eq(ns.Sender.ANIM_TARGET_WARNING, false, "warning off per probe report")
-ns.Sender.ANIM_TARGET_WARNING = true
-seek(ia)
-WowStub.state.targetExists = true
-WowStub.Fire("PLAYER_TARGET_CHANGED")
-T.eq(UI.statusText:GetText(), C.targetWarning, "target warning shown")
-T.eq(UI.statusColor, "error", "target warning red")
-T.eq(UI.sendButton:IsEnabled(), true, "warning never disables")
-WowStub.state.targetExists = false
-WowStub.Fire("PLAYER_TARGET_CHANGED")
-T.ok(UI.statusText:GetText() ~= C.targetWarning, "warning cleared")
-ns.Sender.ANIM_TARGET_WARNING = false
+-- Byte flags and split rows
+ns.Story.Register({
+  id = "t:flags", schema = 1, rev = 1, title = "Flags", start = "main",
+  nodes = { main = { lines = {
+    { kind = "say", text = ("word "):rep(60) },
+    { kind = "say", text = ("a"):rep(210) },
+    { kind = "say", text = ("b"):rep(50) },
+    { kind = "anim", token = "BOW" },
+  } } },
+})
+T.ok(P:Load("t:flags"), "flags story loads")
+T.eq(#UI.list._dp.elements, 5, "split adds a row")
+frames = WowStub.InitRows(UI.list)
+local f1 = frames[1].Flag:GetText()
+T.ok(f1:find("^part 1/2, %d+ bytes$") ~= nil, "split flag text")
+colorIs(frames[1].Flag, RED_FONT_COLOR, "split flag red")
+T.eq(frames[3].Flag:GetText(), "210 bytes", "warn flag text")
+colorIs(frames[3].Flag, ORANGE_FONT_COLOR, "warn flag orange")
+T.eq(frames[4].Flag:GetText(), "", "50-byte row no flag")
+for i = 1, 5 do
+  T.ok(WowStub.Extent(UI.list, i) >= UI.ROW_MIN, "extent >= min " .. i)
+end
+ns.Library["t:flags"] = nil
+P:Load(ns.DEFAULT_STORY_ID)
+
+-- No story / finished states never error (WR-02)
+UI:Refresh({ index = 1, total = 0, sendableTotal = 0, pos = 0, finished = false, rows = {} }, nil, nil)
+UI:Refresh(P:State(), nil, nil)
+
+-- Constants (IN-04)
+T.eq(UI.DEFAULT_W, 420, "DEFAULT_W")
+T.eq(UI.DEFAULT_H, 380, "DEFAULT_H")
+T.eq(UI.MIN_W, 360, "MIN_W")
+T.eq(UI.MIN_H, 240, "MIN_H")
+T.eq(UI.ANCHOR, 0.33, "ANCHOR")
 
 -- No "|" in anything displayed
-for i = 1, N do
+for i = 1, N + 1 do
   seek(i)
-  for _, fs in ipairs({ UI.titleText, UI.counterText, UI.badgeText, UI.lineText, UI.nextText, UI.statusText }) do
+  for _, fs in ipairs({ UI.titleText, UI.counterText, UI.statusText, UI.sendButton }) do
     T.ok(not tostring(fs:GetText()):find("|", 1, true), "no pipe " .. i)
+  end
+end
+for _, fr in ipairs(WowStub.InitRows(UI.list)) do
+  for _, fs in ipairs({ fr.Badge, fr.Text, fr.Flag }) do
+    T.ok(not tostring(fs:GetText()):find("|", 1, true), "no pipe in row")
   end
 end
 

@@ -3,9 +3,34 @@ local _, ns = ...
 ns.UI = {}
 local UI = ns.UI
 
+-- Named layout constants (IN-04).
+UI.DEFAULT_W = 420
+UI.DEFAULT_H = 380
+UI.MIN_W = 360
+UI.MIN_H = 240
+UI.PAD = 16
+UI.ANCHOR = 0.33 -- the current row sits about one third from the top of the list
+UI.ROW_MIN = 20
+UI.ROW_GAP = 2
+UI.BADGE_W = 48
+UI.BADGE_GAP = 8
+UI.FLAG_H = 14
+UI.ROW_VPAD = 8
+UI.ROW_FALLBACK_W = 300
+UI.SCROLLBAR_W = 20
+UI.BUTTON_H = 28
+UI.STATUS_H = 14
+UI.PASSED_ALPHA = 0.45
+
+local PAD = UI.PAD
+local TOP = -24 - 16 -- below the 24 px title bar plus padding
+local HEADER_H = 20
+local BUTTON_Y = PAD + UI.STATUS_H + 8
+local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
+
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent, "BasicFrameTemplateWithInset")
 UI.frame = frame
-frame:SetSize(400, 272)
+frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
 frame:SetPoint("CENTER", 0, 120)
 frame:SetMovable(true)
 frame:EnableMouse(true)
@@ -18,60 +43,117 @@ if frame.TitleText then
 end
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
--- Content area: 16 px padding, below the 24 px title bar.
-local PAD, TOP = 16, -24 - 16
-
-UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
-UI.titleText:SetSize(368, 20)
-UI.titleText:SetJustifyH("LEFT")
-
+-- Header: story title on the left, "pos / total" counter on the right.
 UI.counterText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 UI.counterText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, TOP)
 UI.counterText:SetJustifyH("RIGHT")
 
-UI.badgeText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-UI.badgeText:SetPoint("TOPLEFT", UI.titleText, "BOTTOMLEFT", 0, -8)
-UI.badgeText:SetJustifyH("LEFT")
+UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
+UI.titleText:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
+UI.titleText:SetHeight(HEADER_H)
+UI.titleText:SetJustifyH("LEFT")
 
-UI.lineText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-UI.lineText:SetPoint("TOPLEFT", UI.badgeText, "BOTTOMLEFT", 0, -4)
-UI.lineText:SetSize(368, 80)
-UI.lineText:SetSpacing(6)
-UI.lineText:SetWordWrap(true)
-UI.lineText:SetJustifyH("LEFT")
-UI.lineText:SetJustifyV("TOP")
-
-UI.nextText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.nextText:SetPoint("TOPLEFT", UI.lineText, "BOTTOMLEFT", 0, -16)
-UI.nextText:SetSize(368, 14)
-UI.nextText:SetWordWrap(false)
-UI.nextText:SetJustifyH("LEFT")
+-- Status line at the bottom, button bar above it, list in between.
+UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+UI.statusText:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
+UI.statusText:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
+UI.statusText:SetJustifyH("LEFT")
 
 UI.sendButton = CreateFrame("Button", "LMTYASSendButton", frame, "UIPanelButtonTemplate")
-UI.sendButton:SetSize(160, 28)
-UI.sendButton:SetPoint("TOPLEFT", UI.nextText, "BOTTOMLEFT", 0, -24)
+UI.sendButton:SetSize(140, UI.BUTTON_H)
+UI.sendButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
 UI.sendButton:SetText("Send next line")
 UI.sendButton:RegisterForClicks("LeftButtonUp")
 
 UI.restartButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-UI.restartButton:SetSize(112, 28)
-UI.restartButton:SetPoint("LEFT", UI.sendButton, "RIGHT", 96, 0)
+UI.restartButton:SetSize(104, UI.BUTTON_H)
+UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
 UI.restartButton:SetText("Restart story")
 
-UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.statusText:SetPoint("TOPLEFT", UI.sendButton, "BOTTOMLEFT", 0, -8)
-UI.statusText:SetJustifyH("LEFT")
+UI.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
+UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - HEADER_H - 8)
+UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM)
+UI.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
+UI.scrollBar:SetPoint("TOPLEFT", UI.list, "TOPRIGHT", 4, 0)
+UI.scrollBar:SetPoint("BOTTOMLEFT", UI.list, "BOTTOMRIGHT", 4, 0)
+UI.view = CreateScrollBoxListLinearView(0, 0, 0, 0, UI.ROW_GAP)
+ScrollUtil.InitScrollBoxListWithScrollBar(UI.list, UI.scrollBar, UI.view)
 
--- Initial empty state (a story replaces this once one is loaded).
-UI.titleText:SetText("No story loaded")
-UI.lineText:SetText("lmtyas could not find a story to tell. Type /reload. If this repeats, reinstall the addon.")
-UI.badgeText:SetText("")
-UI.counterText:SetText("")
-UI.nextText:SetText("")
-UI.statusText:SetText("")
-UI.sendButton:SetEnabled(false)
-UI.restartButton:SetEnabled(false)
+-- Hidden FontString that measures wrapped row text for the extent calculator.
+UI.measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+UI.measure:SetWordWrap(true)
+UI.measure:Hide()
+
+local function textWidth()
+  local w = UI.list:GetWidth()
+  if not w or w <= 0 then return UI.ROW_FALLBACK_W end
+  return math.max(w - UI.BADGE_W - UI.BADGE_GAP - 4, 40)
+end
+
+local function setColor(fs, c)
+  fs:SetTextColor(c.r, c.g, c.b)
+end
+
+-- Row initializer: badge, wrapped text, byte flag and a highlight for the current row.
+UI.view:SetElementInitializer("Button", function(row, element)
+  if not row.lmtyasInit then
+    row.lmtyasInit = true
+    row.Badge = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.Badge:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -4)
+    row.Badge:SetWidth(UI.BADGE_W)
+    row.Badge:SetJustifyH("LEFT")
+    row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
+    row.Text:SetWordWrap(true)
+    row.Text:SetJustifyH("LEFT")
+    row.Text:SetJustifyV("TOP")
+    row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    row.Flag:SetJustifyH("RIGHT")
+    row.Highlight = row:CreateTexture(nil, "BACKGROUND")
+    row.Highlight:SetAllPoints(row)
+    row.Highlight:SetColorTexture(1, 0.82, 0, 0.12)
+  end
+
+  local r = element.row
+  local phase = ns.Player.RowPhase(element.index)
+  row.Badge:SetText(ns.Story.BadgeFor(r.kind))
+  row.Text:SetText(ns.Story.DisplayText(r, UnitName("player")))
+
+  if phase == "current" then
+    setColor(row.Text, NORMAL_FONT_COLOR)
+    row.Highlight:Show()
+  else
+    row.Highlight:Hide()
+    if r.kind == "note" then
+      -- D-07 deviation: grey without italics (no stock italic font, RESEARCH A9); owner sign-off in 02-09 UAT
+      setColor(row.Text, GRAY_FONT_COLOR)
+    else
+      setColor(row.Text, HIGHLIGHT_FONT_COLOR)
+    end
+  end
+  setColor(row.Badge, r.kind == "note" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
+  row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
+
+  local level, label = ns.Story.ByteFlag(r)
+  if level == "warn" then
+    setColor(row.Flag, ORANGE_FONT_COLOR)
+  elseif level then
+    setColor(row.Flag, RED_FONT_COLOR)
+  end
+  row.Flag:SetText(level and label or "")
+end)
+
+UI.view:SetElementExtentCalculator(function(_, element)
+  local r = element.row
+  UI.measure:SetWidth(textWidth())
+  UI.measure:SetText(ns.Story.DisplayText(r, UnitName("player")))
+  local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
+  if ns.Story.ByteFlag(r) then h = h + UI.FLAG_H end
+  return h
+end)
 
 local COLORS = {
   neutral = HIGHLIGHT_FONT_COLOR,
@@ -86,49 +168,55 @@ function UI:SetStatus(text, colorKey)
   self.statusText:SetText(text or "")
 end
 
--- Status that survives a transient warning (D-06): restored when the warning no longer applies.
+-- Status that survives a refresh with no cause (window shown again).
 local lastStatus = { text = "", color = "neutral" }
 local function setBaseStatus(text, colorKey)
   lastStatus.text, lastStatus.color = text, colorKey
   UI:SetStatus(text, colorKey)
 end
 
-local function targetWarningApplies(state)
-  return ns.Sender.ANIM_TARGET_WARNING and state.line and state.line.kind == "anim"
-    and not state.finished and UnitExists("target") and true or false
+-- Anchors the list so the first row of the lead-note run sits at ANCHOR from the top.
+function UI:ScrollToCurrent(state)
+  if not state or not state.total or state.total <= 0 then return end
+  self.list:ScrollToElementDataIndex(math.min(state.leadStart, state.total), UI.ANCHOR, 0, ScrollBoxConstants.NoScrollInterpolation)
 end
 
-local BADGE_COLORS = { SAY = NORMAL_FONT_COLOR, EMOTE = NORMAL_FONT_COLOR, ANIM = NORMAL_FONT_COLOR, NOTE = GRAY_FONT_COLOR }
+function UI:Relayout()
+  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  self:ScrollToCurrent(ns.Player:State())
+end
 
--- Renders the prompter body from Player state. Status copy is set only when cause is given.
-function UI:Render(state, result, cause)
-  if not state or not state.storyId then return end
+-- Renders the prompter from Player state. Status copy is set only when cause is given.
+function UI:Refresh(state, result, cause)
   local Copy = ns.Copy
-  local name = UnitName("player")
+  if not state or not state.storyId then
+    self.titleText:SetText("No story loaded")
+    self.counterText:SetText("")
+    self.sendButton:SetEnabled(false)
+    self.restartButton:SetEnabled(false)
+    self:SetStatus("lmtyas could not find a story to tell. Type /reload. If this repeats, reinstall the addon.", "error")
+    return
+  end
+
   self.titleText:SetText(state.title)
-  local shown = state.finished and state.total or state.index
-  self.counterText:SetText(shown .. " / " .. state.total)
+  self.counterText:SetText(state.pos .. " / " .. state.sendableTotal)
 
-  local line = state.line or ns.Story.LinearLines(ns.Library[state.storyId])[state.total]
-  local badge = ns.Story.BadgeFor(line.kind)
-  local bc = BADGE_COLORS[badge] or NORMAL_FONT_COLOR
-  self.badgeText:SetText(badge)
-  self.badgeText:SetTextColor(bc.r, bc.g, bc.b)
-  self.lineText:SetText(ns.Story.DisplayText(line, name))
-  local lc = (line.kind == "note") and GRAY_FONT_COLOR or HIGHLIGHT_FONT_COLOR
-  self.lineText:SetTextColor(lc.r, lc.g, lc.b)
-
-  if state.nextLine then
-    self.nextText:SetText("Next: " .. ns.Story.DisplayText(state.nextLine, name))
+  if cause == "load" or cause == "restart" or self.elementCount ~= #state.rows then
+    local elements = {}
+    for i, row in ipairs(state.rows) do
+      elements[i] = { index = i, row = row }
+    end
+    self.elementCount = #elements
+    self.list:SetDataProvider(CreateDataProvider(elements))
   else
-    self.nextText:SetText("Next: end of story")
+    self.list:ReinitializeFrames()
   end
 
   if state.finished then
     self.sendButton:SetText(Copy.finishedLabel)
     self.sendButton:SetEnabled(false)
   else
-    self.sendButton:SetText(line.kind == "note" and Copy.noteLabel or Copy.sendLabel)
+    self.sendButton:SetText(Copy.sendLabel)
     self.sendButton:SetEnabled(true)
   end
   self.restartButton:SetEnabled(true)
@@ -137,39 +225,35 @@ function UI:Render(state, result, cause)
     setBaseStatus(Copy.ready, "neutral")
   elseif cause == "restart" then
     setBaseStatus(Copy.restarted, "neutral")
-  elseif cause == "sent" or cause == "note" then
+  elseif cause == "sent" then
     if state.finished then
       setBaseStatus(Copy.finished, "finished")
-    elseif cause == "note" then
-      setBaseStatus(Copy.note, "neutral")
     else
-      setBaseStatus(Copy.sent:format(result.index, ns.Story.BadgeFor(result.kind)), "neutral")
+      setBaseStatus(Copy.sent:format(result.pos, ns.Story.BadgeFor(result.kind)), "neutral")
     end
-  end
-  if targetWarningApplies(state) then
-    self:SetStatus(Copy.targetWarning, "error")
   elseif cause == nil then
     self:SetStatus(lastStatus.text, lastStatus.color)
   end
+
+  self:ScrollToCurrent(state)
 end
 
 ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
-  UI:Render(state, result, cause)
+  UI:Refresh(state, result, cause)
 end)
 
 ns.Events:On("SEND_FAILED", function(state, result)
-  UI:Render(state, result, "failed")
+  UI:Refresh(state, result, "failed")
   local Copy = ns.Copy
   setBaseStatus(Copy.errors[result.reason] or Copy.errors.error, "error")
 end)
 
-ns.RegisterEvent("PLAYER_TARGET_CHANGED", function()
-  UI:Render(ns.Player:State(), nil, nil)
-end)
-
 UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)
 UI.restartButton:SetScript("OnClick", function() ns.Player:Restart() end)
-UI.frame:SetScript("OnShow", function() UI:Render(ns.Player:State(), nil, nil) end)
+UI.frame:SetScript("OnShow", function()
+  UI:Refresh(ns.Player:State(), nil, nil)
+  UI:Relayout()
+end)
 
 function UI:Show() self.frame:Show() end
 function UI:Hide() self.frame:Hide() end
@@ -178,4 +262,6 @@ function UI:Toggle()
   if self:IsShown() then self:Hide() else self:Show() end
 end
 
+-- Initial empty state (a story replaces this once one is loaded).
+UI:Refresh(nil)
 frame:Hide()

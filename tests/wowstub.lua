@@ -10,7 +10,7 @@ frameMT.__index = function(_, k)
   local m = rawget(frameMT, k)
   if m then return m end
   -- Template child regions (e.g. TitleText) are properties, not methods.
-  if k == "TitleText" then return nil end
+  if k == "TitleText" or k:find("^[a-z_]") then return nil end
   return function() end
 end
 
@@ -27,6 +27,17 @@ function frameMT.SetEnabled(self, v) self._enabled = v and true or false end
 function frameMT.IsEnabled(self) return self._enabled end
 function frameMT.Enable(self) self._enabled = true end
 function frameMT.Disable(self) self._enabled = false end
+function frameMT.SetDataProvider(self, dp) self._dp = dp end
+function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
+function frameMT.GetStringHeight() return 14 end
+function frameMT.GetWidth(self) return rawget(self, "_w") or 400 end
+function frameMT.GetHeight(self) return rawget(self, "_h") or 300 end
+function frameMT.SetSize(self, w, h) self._w, self._h = w, h end
+function frameMT.SetWidth(self, w) self._w = w end
+function frameMT.SetHeight(self, h) self._h = h end
+function frameMT.SetTextColor(self, r, g, b) self._color = { r = r, g = g, b = b } end
+function frameMT.SetAlpha(self, a) self._alpha = a end
+function frameMT.ReinitializeFrames(self) self._reinit = (rawget(self, "_reinit") or 0) + 1 end
 
 local function newFrame()
   local f = setmetatable({ _scripts = {}, _events = {}, _shown = true, _enabled = true }, frameMT)
@@ -43,6 +54,36 @@ function CreateFrame(_, name)
     WowStub.namedFrames[name] = f
   end
   return f
+end
+
+-- ScrollBox / DataProvider stubs: they record what the addon wires up, nothing is laid out.
+function CreateDataProvider(tbl)
+  return { elements = tbl, GetSize = function() return #tbl end }
+end
+function CreateScrollBoxListLinearView()
+  local view = {}
+  function view.SetElementInitializer(self, _, fn) self._init = fn end
+  function view.SetElementExtentCalculator(self, fn) self._extent = fn end
+  return view
+end
+ScrollUtil = {
+  InitScrollBoxListWithScrollBar = function(box, _, view) box._view = view end,
+}
+ScrollBoxConstants = { UpdateImmediately = true, NoScrollInterpolation = true }
+
+-- Creates one fake row frame per element and runs the initializer on it.
+function WowStub.InitRows(box)
+  local out = {}
+  for i, element in ipairs(box._dp.elements) do
+    local row = newFrame()
+    box._view._init(row, element)
+    out[i] = row
+  end
+  return out
+end
+
+function WowStub.Extent(box, i)
+  return box._view._extent(i, box._dp.elements[i])
 end
 
 UIParent = newFrame()
@@ -128,6 +169,7 @@ NORMAL_FONT_COLOR = { r = 1, g = 0.82, b = 0 }
 HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
 RED_FONT_COLOR = { r = 1, g = 0.1, b = 0.1 }
 GRAY_FONT_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
+ORANGE_FONT_COLOR = { r = 1, g = 0.5, b = 0.25 }
 
 T = { _fail = 0 }
 function T.eq(a, b, label)
