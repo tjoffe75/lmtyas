@@ -24,6 +24,8 @@ ns.Copy = {
   editedTag = "(edited)",
   editKept = "Edit kept for this telling. Press Send to say it.",
   editTooLong = "Too long: %d of 255 bytes. Shorten the line.",
+  unconfirmed = "Line %d may not have been sent (no chat echo).",
+  late = "Line %d arrived late. The story moved on again.",
   hiddenAt = "lmtyas: now at line %d/%d.",
   errors = {
     at_start = "Already at the first line.",
@@ -31,6 +33,7 @@ ns.Copy = {
     lockdown = "Cannot send right now: chat is restricted here. The story did not advance \226\128\148 move out of the restricted area and press again.",
     error = "The game refused that line. The story did not advance. Press again to retry.",
     invalid = "The game refused that line. The story did not advance. Press again to retry.",
+    no_echo = "Not sent: chat did not echo that line. The story stepped back to it \226\128\148 press again to retry.",
     blocked = "Not sent: chat is blocked here. The story did not advance \226\128\148 press again to retry.",
     restricted = "Not sent: addon chat is restricted here (instance or encounter). The story did not advance.",
   },

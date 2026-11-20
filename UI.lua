@@ -199,6 +199,9 @@ UI.view:SetElementInitializer("Button", function(row, element)
   -- Player rowStatus "failed" (D-16): a refused line stays current and is shown red.
   if ns.Player.RowStatus(element.index) == "failed" then
     setColor(row.Text, RED_FONT_COLOR)
+  elseif ns.Player.RowStatus(element.index) == "unconfirmed" then
+    -- Echo never arrived but the teller moved on: the line's fate is unknown (D-17).
+    setColor(row.Text, ORANGE_FONT_COLOR)
   end
   setColor(row.Badge, r.kind == "note" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
@@ -232,6 +235,7 @@ end)
 local COLORS = {
   neutral = HIGHLIGHT_FONT_COLOR,
   error = RED_FONT_COLOR,
+  warning = ORANGE_FONT_COLOR,
   finished = GRAY_FONT_COLOR,
 }
 
@@ -319,6 +323,8 @@ function UI:Refresh(state, result, cause)
     else
       setBaseStatus(Copy.sent:format(result.pos, ns.Story.BadgeFor(result.kind)), "neutral")
     end
+  elseif cause == "late" then
+    setBaseStatus(Copy.late:format(state.finished and state.pos or state.pos - 1), "neutral")
   elseif cause == nil then
     self:SetStatus(lastStatus.text, lastStatus.color)
   end
@@ -338,7 +344,21 @@ end)
 ns.Events:On("SEND_FAILED", function(state, result)
   UI:Refresh(state, result, "failed")
   local Copy = ns.Copy
-  setBaseStatus(Copy.errors[result.reason] or Copy.errors.error, "error")
+  local copy = Copy.errors[result.reason] or Copy.errors.error
+  setBaseStatus(copy, "error")
+  -- An async failure (echo timeout) has no press to report it; tell the teller in chat too.
+  if result.async and not UI:IsShown() then print("lmtyas: " .. copy) end
+end)
+
+ns.Events:On("SEND_UNCONFIRMED", function(state, p)
+  UI:Refresh(state, nil, "unconfirmed")
+  local pos = 0
+  for i = 1, math.min(p.idx, #state.rows) do
+    if ns.Story.IsSendable(state.rows[i].kind) then pos = pos + 1 end
+  end
+  local copy = ns.Copy.unconfirmed:format(pos)
+  setBaseStatus(copy, "warning")
+  if not UI:IsShown() then print("lmtyas: " .. copy) end
 end)
 
 UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)

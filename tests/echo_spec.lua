@@ -176,4 +176,94 @@ for _ = 1, 12 do
 end
 T.eq(P.PendingCount(), 20, "cap exactly 20")
 
+-- ===== Part 2: end to end (press, echo, timers, UI) =====
+local UI, Copy = ns.UI, ns.Copy
+local function e2eStart(row)
+  P:Restart()
+  P:JumpTo(row)
+  reset()
+  WowStub.printed = {}
+end
+
+-- Say press schedules a 1.5 s timer; echo before RunTimers confirms it
+UI:Show()
+e2eStart(3)
+LMTYAS_SendNext()
+T.eq(#WowStub.timerDelays, 1, "one timer after a say press")
+T.eq(WowStub.timerDelays[1], 1.5, "timer delay 1.5")
+WowStub.Echo("say", sayText)
+T.eq(P.PendingCount(), 0, "echo confirmed")
+WowStub.RunTimers()
+T.eq(idx(), 4, "timer after echo changes nothing")
+T.eq(status(3), nil, "no mark")
+
+-- No echo: rollback, red row, status copy
+e2eStart(3)
+LMTYAS_SendNext()
+WowStub.RunTimers()
+T.eq(idx(), 3, "rolled back")
+T.eq(status(3), "failed", "red row")
+T.eq(UI.statusText:GetText(), Copy.errors.no_echo, "status no_echo")
+T.eq(UI.statusColor, "error", "status colour error")
+T.eq(#WowStub.printed, 0, "window shown: nothing printed")
+
+-- Hidden window: printed once
+UI:Hide()
+e2eStart(3)
+LMTYAS_SendNext()
+WowStub.printed = {}
+WowStub.RunTimers()
+local noEchoPrints = 0
+for _, line in ipairs(WowStub.printed) do
+  if line == "lmtyas: " .. Copy.errors.no_echo then noEchoPrints = noEchoPrints + 1 end
+end
+T.eq(noEchoPrints, 1, "hidden: no_echo printed once")
+UI:Show()
+
+-- Press twice quickly, echo only the second: first row orange, warning status
+e2eStart(3)
+LMTYAS_SendNext() -- row 3 say
+LMTYAS_SendNext() -- row 4 anim
+LMTYAS_SendNext() -- row 5 say
+T.eq(#WowStub.timerDelays, 2, "two say timers, none for anim")
+WowStub.Echo("say", rows[5].text)
+WowStub.RunTimers()
+T.eq(status(3), "unconfirmed", "first row unconfirmed")
+T.eq(idx(), 6, "position kept")
+T.eq(UI.statusText:GetText(), Copy.unconfirmed:format(2), "status unconfirmed")
+T.eq(UI.statusColor, "warning", "status colour warning")
+
+-- Foreign GUID and secret values confirm nothing and raise no error
+e2eStart(3)
+LMTYAS_SendNext()
+local errs = #WowStub.errors
+WowStub.Echo("say", sayText, "Player-9999-DEADBEEF")
+T.eq(P.PendingCount(), 1, "foreign GUID confirms nothing")
+WowStub.state.secret = true
+WowStub.Echo("say", sayText)
+T.eq(P.PendingCount(), 1, "secret value confirms nothing")
+WowStub.state.secret = false
+T.eq(#WowStub.errors, errs, "no errors raised")
+
+-- Late echo after rollback advances with the late copy
+e2eStart(3)
+LMTYAS_SendNext()
+WowStub.RunTimers()
+T.eq(idx(), 3, "rolled back before late echo")
+WowStub.Echo("say", sayText)
+T.eq(idx(), 4, "late echo advances")
+T.eq(UI.statusText:GetText(), Copy.late:format(2), "late status")
+
+-- Anim presses schedule no timer
+e2eStart(4)
+LMTYAS_SendNext()
+T.eq(#WowStub.timerDelays, 0, "anim: no timer")
+
+-- Timers never send
+e2eStart(3)
+LMTYAS_SendNext()
+local callsNow = #WowStub.calls
+WowStub.RunTimers()
+T.eq(#WowStub.calls, callsNow, "timer sent nothing")
+
 return T.failures()
