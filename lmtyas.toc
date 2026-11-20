@@ -16,6 +16,7 @@ DB.lua
 Story.lua
 Parse.lua
 Stories\Starter.lua
+Own.lua
 Sender.lua
 Player.lua
 Echo.lua

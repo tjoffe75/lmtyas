@@ -23,13 +23,18 @@ function ns.DB:Init()
   -- Per-feature tables: reuse saved ones when they are tables; otherwise create fresh
   -- ones, attached to the saved data only when the schema is not newer than ours.
   local attach = LMTYAS_DB.schema <= SCHEMA
-  for _, key in ipairs({ "ui", "minimap" }) do
+  for _, key in ipairs({ "ui", "minimap", "stories" }) do
     local t = LMTYAS_DB[key]
     if type(t) ~= "table" then
       t = {}
       if attach then LMTYAS_DB[key] = t end
     end
     self[key] = t
+  end
+  -- Id allocator for own stories (u:<n>); must be a non-negative integer.
+  local seq = LMTYAS_DB.storySeq
+  if attach and (type(seq) ~= "number" or seq ~= seq or seq < 0 or seq ~= math.floor(seq) or seq == math.huge) then
+    LMTYAS_DB.storySeq = 0
   end
   ns.Events:Fire("DB_READY")
 end
