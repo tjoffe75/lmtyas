@@ -113,7 +113,21 @@ end
 
 -- Only the current say/emote row can be edited (D-09, D-11).
 local function isEditable(i, r)
+  if not r or r.kind == "choice" then return false end
   return (r.kind == "say" or r.kind == "emote") and ns.Player.RowPhase(i) == "current"
+end
+
+-- Text shown for a choice row (prompt, plus the picked label once resolved) or an option element.
+local function choiceText(r)
+  local text = ns.Story.Sanitize(r.prompt or r.text or "")
+  if r.picked and r.options and r.options[r.picked] then
+    text = text .. "  -> " .. ns.Story.Sanitize(r.options[r.picked])
+  end
+  return text
+end
+
+local function optionText(element)
+  return element.option .. ". " .. ns.Story.Sanitize(element.label or "")
 end
 
 -- Row initializer: badge, wrapped text, byte flag and a highlight for the current row.
@@ -146,17 +160,39 @@ UI.view:SetElementInitializer("Button", function(row, element)
     -- Clicking a row only moves the cursor; it never sends (D-03).
     row:RegisterForClicks("LeftButtonUp")
     row:SetScript("OnClick", function(self)
-      if self.dataIndex then ns.Player:JumpTo(self.dataIndex) end
+      if self.optionIndex then
+        LMTYAS_Choose(self.optionIndex)
+      elseif self.dataIndex then
+        ns.Player:JumpTo(self.dataIndex)
+      end
     end)
   end
 
   row.dataIndex = element.index
+  row.optionIndex = element.option
+  if element.option then
+    -- Tail option row (D-09): numbered, clickable, never sends (D-10).
+    row.Badge:SetText(tostring(element.option))
+    row.Text:SetText(optionText(element))
+    row.EditButton:Hide()
+    row.Text:Show()
+    row.Text:ClearAllPoints()
+    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
+    setColor(row.Text, HIGHLIGHT_FONT_COLOR)
+    setColor(row.Badge, NORMAL_FONT_COLOR)
+    row.Highlight:Show()
+    row.Flag:SetText("")
+    row:SetAlpha(1)
+    return
+  end
   local r = element.row
   local phase = ns.Player.RowPhase(element.index)
   row.Badge:SetText(ns.Story.BadgeFor(r.kind))
   local override = ns.Player:GetOverride(element.index)
   local shown = ns.Story.DisplayText(r, UnitName("player"), override)
   if override then shown = shown .. " " .. ns.Copy.editedTag end
+  if r.kind == "choice" then shown = choiceText(r) end
   row.Text:SetText(shown)
 
   local editing = element.index == UI.editingIndex
@@ -185,11 +221,11 @@ UI.view:SetElementInitializer("Button", function(row, element)
   end
 
   if phase == "current" then
-    setColor(row.Text, NORMAL_FONT_COLOR)
+    setColor(row.Text, r.kind == "choice" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
     row.Highlight:Show()
   else
     row.Highlight:Hide()
-    if r.kind == "note" then
+    if r.kind == "note" or r.kind == "choice" then
       -- D-07 deviation: grey without italics (no stock italic font, RESEARCH A9); owner sign-off in 02-09 UAT
       setColor(row.Text, GRAY_FONT_COLOR)
     else
@@ -203,7 +239,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
     -- Echo never arrived but the teller moved on: the line's fate is unknown (D-17).
     setColor(row.Text, ORANGE_FONT_COLOR)
   end
-  setColor(row.Badge, r.kind == "note" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
+  setColor(row.Badge, (r.kind == "note" or r.kind == "choice") and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
 
   local level, label = ns.Story.ByteFlag(r, override)
@@ -217,7 +253,17 @@ UI.view:SetElementInitializer("Button", function(row, element)
 end)
 
 UI.view:SetElementExtentCalculator(function(_, element)
+  if element.option then
+    UI.measure:SetWidth(textWidth())
+    UI.measure:SetText(optionText(element))
+    return math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
+  end
   local r = element.row
+  if r.kind == "choice" then
+    UI.measure:SetWidth(textWidth())
+    UI.measure:SetText(choiceText(r))
+    return math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
+  end
   if element.index == UI.editingIndex then return UI.EDIT_EXTENT end
   local override = ns.Player:GetOverride(element.index)
   local w = textWidth()
@@ -256,6 +302,11 @@ end
 -- Anchors the list so the first row of the lead-note run sits at ANCHOR from the top.
 function UI:ScrollToCurrent(state)
   if not state or not state.total or state.total <= 0 then return end
+  if state.choice and self.elementCount and self.elementCount > 0 then
+    -- A pending choice: show the options (the last elements) at the bottom.
+    self.list:ScrollToElementDataIndex(self.elementCount, 1, 0, ScrollBoxConstants.NoScrollInterpolation)
+    return
+  end
   self.list:ScrollToElementDataIndex(math.min(state.leadStart, state.total), UI.ANCHOR, 0, ScrollBoxConstants.NoScrollInterpolation)
 end
 
@@ -286,20 +337,30 @@ function UI:Refresh(state, result, cause)
   end
 
   self.titleText:SetText(state.title)
-  self.counterText:SetText(state.pos .. " / " .. state.sendableTotal)
+  self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
 
-  if cause == "load" or cause == "restart" or cause == "resume" or self.elementCount ~= #state.rows then
-    local elements = {}
-    for i, row in ipairs(state.rows) do
-      elements[i] = { index = i, row = row }
+  -- Option elements are tail elements after the pending choice row (never in the middle).
+  local elements = {}
+  for i, row in ipairs(state.rows) do
+    elements[i] = { index = i, row = row }
+  end
+  if state.choice then
+    for k, label in ipairs(state.choice.options) do
+      elements[#elements + 1] = { index = state.choice.index, option = k, label = label }
     end
+  end
+  if cause == "load" or cause == "restart" or cause == "resume" or cause == "pick" or cause == "unpick"
+    or self.elementCount ~= #elements then
     self.elementCount = #elements
     self.list:SetDataProvider(CreateDataProvider(elements))
   else
     self:RelayoutRows()
   end
 
-  if state.finished then
+  if state.choice then
+    self.sendButton:SetText(Copy.pickLabel)
+    self.sendButton:SetEnabled(false)
+  elseif state.finished then
     self.sendButton:SetText(Copy.finishedLabel)
     self.sendButton:SetEnabled(false)
   else
@@ -343,8 +404,22 @@ function UI:Refresh(state, result, cause)
     end
   elseif cause == "late" then
     setBaseStatus(Copy.late:format(state.finished and state.pos or state.pos - 1), "neutral")
+  elseif cause == "pick" and not state.choice then
+    -- The event fires before Choose fills result.option, so read the newest picked choice row.
+    for i = #state.rows, 1, -1 do
+      local r = state.rows[i]
+      if r.kind == "choice" and r.picked then
+        setBaseStatus(Copy.picked:format(r.picked, r.options[r.picked]), "neutral")
+        break
+      end
+    end
   elseif cause == nil then
     self:SetStatus(lastStatus.text, lastStatus.color)
+  end
+  -- A waiting choice outranks the per-cause message (D-09).
+  if state.choice and cause ~= nil and cause ~= "failed" and cause ~= "unconfirmed" and cause ~= "late"
+    and cause ~= "lateclear" then
+    setBaseStatus(Copy.choiceStatus, "neutral")
   end
 
   self:ScrollToCurrent(state)
