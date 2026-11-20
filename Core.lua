@@ -61,13 +61,14 @@ end)
 
 SLASH_LMTYAS1 = "/lmtyas"
 SlashCmdList["LMTYAS"] = function(msg)
-  msg = strtrim(string.lower(msg or ""))
-  if msg == "" or msg == "toggle" then
+  -- Only the subcommand is case-insensitive; arguments (story ids, import data) keep their case.
+  msg = strtrim(msg or "")
+  if msg == "" or msg:lower() == "toggle" then
     ns.UI:Toggle()
     return
   end
   local first, rest = msg:match("^(%S+)%s*(.*)$")
-  local handler = first and ns.SlashHandlers[first]
+  local handler = first and ns.SlashHandlers[first:lower()]
   if handler then
     handler(rest)
   else

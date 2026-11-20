@@ -58,6 +58,13 @@ WowStub.printed = {}
 slash("nonsense")
 T.eq(WowStub.printed[1], "lmtyas: /lmtyas to open or close the window.", "help text")
 
+-- WR-05: subcommand is case-insensitive, arguments keep their case
+local got
+ns.SlashHandlers.echoargs = function(rest) got = rest end
+slash("EchoArgs u:MyStory")
+T.eq(got, "u:MyStory", "slash args keep case")
+ns.SlashHandlers.echoargs = nil
+
 -- 4. compartment and binding entry points
 LMTYAS_OnAddonCompartmentClick("lmtyas", "LeftButton")
 T.eq(ns.UI:IsShown(), true, "compartment shows")
