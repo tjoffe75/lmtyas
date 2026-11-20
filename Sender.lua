@@ -7,14 +7,10 @@ ns.Sender = Sender
 
 -- Send Design Contract (01-PROBE-REPORT.md): "none" keeps the emote untargeted; omitting names the target.
 Sender.ANIM_TARGET_ARG = "none"
-Sender.ANIM_TARGET_WARNING = false
 
 -- ok = true means only "the call did not throw"; it does not prove delivery.
 function Sender.Send(line)
   local kind = line and line.kind
-  if kind == "note" then
-    return { ok = true, sent = false, kind = "note" }
-  end
   if kind ~= "say" and kind ~= "emote" and kind ~= "anim" then
     return { ok = false, sent = false, kind = tostring(kind), reason = "invalid", detail = "unknown kind" }
   end

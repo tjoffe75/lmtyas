@@ -1,36 +1,91 @@
 local _, ns = ...
 
--- Story cursor. In-memory only (resume is Phase 2). One Next() = at most one chat action.
+-- Story cursor over the playlist. In-memory only (resume is a later plan). One Next() = at most
+-- one chat action; notes are passed over and never cost a press (D-07).
 local Player = {}
 ns.Player = Player
 
-local story, lines, index
+local story, rows, index
 
-local function nextLineOf()
-  return lines and lines[index + 1] or nil
+-- First sendable row index after i, or #rows + 1 (END).
+function Player.NextSendable(i)
+  local r = rows or {}
+  for j = i + 1, #r do
+    if ns.Story.IsSendable(r[j].kind) then return j end
+  end
+  return #r + 1
+end
+
+-- Last sendable row index before i, or nil when there is none.
+function Player.PrevSendable(i)
+  local r = rows or {}
+  for j = math.min(i, #r + 1) - 1, 1, -1 do
+    if ns.Story.IsSendable(r[j].kind) then return j end
+  end
+  return nil
+end
+
+local function leadStartOf()
+  local s = index
+  while s > 1 and rows[s - 1].kind == "note" do s = s - 1 end
+  return s
+end
+
+local function sendableCount()
+  local n = 0
+  for _, r in ipairs(rows) do
+    if ns.Story.IsSendable(r.kind) then n = n + 1 end
+  end
+  return n
+end
+
+-- Ordinal of row i among sendable rows (the count of sendable rows up to and including i).
+local function ordinalOf(i)
+  local n = 0
+  for j = 1, math.min(i, #rows) do
+    if ns.Story.IsSendable(rows[j].kind) then n = n + 1 end
+  end
+  return n
 end
 
 function Player.State()
   if not story then
-    return { index = 1, total = 0, finished = false }
+    return { index = 1, total = 0, sendableTotal = 0, pos = 0, finished = false, rows = {} }
   end
+  local total = #rows
+  local sendableTotal = sendableCount()
+  local finished = index > total
   return {
     storyId = story.id,
     title = story.title,
+    rows = rows,
     index = index,
-    total = #lines,
-    line = lines[index],
-    nextLine = nextLineOf(),
-    finished = index > #lines,
+    total = total,
+    sendableTotal = sendableTotal,
+    pos = finished and sendableTotal or ordinalOf(index),
+    line = rows[index],
+    nextLine = rows[Player.NextSendable(index)],
+    finished = finished,
+    firstSendable = Player.NextSendable(0),
+    leadStart = leadStartOf(),
   }
+end
+
+-- passed: before the lead notes; lead: notes directly before the cursor; current; upcoming.
+function Player.RowPhase(i)
+  if not story then return "upcoming" end
+  if i == index then return "current" end
+  if i > index then return "upcoming" end
+  if i < leadStartOf() then return "passed" end
+  return "lead"
 end
 
 function Player.Load(_, storyId)
   local s = ns.Library[storyId]
   if not s then return false end
   story = s
-  lines = ns.Story.LinearLines(s)
-  index = 1
+  rows = ns.Story.BuildPlaylist(s)
+  index = Player.NextSendable(0)
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
   return true
 end
@@ -39,15 +94,17 @@ function Player.Next()
   if not story then
     return { ok = false, sent = false, reason = "no_story" }
   end
-  if index > #lines then
+  if index > #rows then
     return { ok = false, sent = false, reason = "finished", index = index }
   end
   local acted = index
-  local result = ns.Sender.Send(lines[acted])
+  local pos = ordinalOf(acted)
+  local result = ns.Sender.Send(rows[acted])
   result.index = acted
+  result.pos = pos
   if result.ok then
-    index = index + 1
-    ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, result.kind == "note" and "note" or "sent")
+    index = Player.NextSendable(index)
+    ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
   else
     ns.Events:Fire("SEND_FAILED", Player.State(), result)
   end
@@ -56,7 +113,7 @@ end
 
 function Player.Restart()
   if not story then return end
-  index = 1
+  index = Player.NextSendable(0)
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")
 end
 

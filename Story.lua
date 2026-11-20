@@ -31,6 +31,50 @@ function Story.Sanitize(text)
   return (tostring(text):gsub("[|%z\1-\31\127]", ""))
 end
 
+Story.BYTE_WARN = 200
+
+local SENDABLE = { say = true, emote = true, anim = true }
+function Story.IsSendable(kind)
+  return SENDABLE[kind] == true
+end
+
+local function trim(s)
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function isContinuation(b)
+  return b ~= nil and b >= 0x80 and b <= 0xBF
+end
+
+-- Splits text into parts of at most max bytes (D-21). Sanitizes first, cuts on the last
+-- space in the back half of the window, else hard-cuts on a UTF-8 boundary. Never returns
+-- an empty part; every pass consumes at least one byte, so it always terminates.
+function Story.Split(text, max)
+  max = max or Story.MAX_BYTES
+  local rest = trim(Story.Sanitize(text))
+  local parts = {}
+  while #rest > max do
+    local cut = max
+    while cut > 1 and isContinuation(rest:byte(cut + 1)) do cut = cut - 1 end
+    if isContinuation(rest:byte(cut + 1)) then cut = max end -- invalid UTF-8: plain cut
+    local part, nextStart
+    for i = math.min(cut + 1, #rest), math.floor(max / 2), -1 do
+      if rest:byte(i) == 32 then
+        part, nextStart = rest:sub(1, i - 1), i + 1
+        break
+      end
+    end
+    if not part then
+      part, nextStart = rest:sub(1, cut), cut + 1
+    end
+    part = trim(part)
+    if part ~= "" then parts[#parts + 1] = part end
+    rest = trim(rest:sub(nextStart))
+  end
+  if rest ~= "" then parts[#parts + 1] = rest end
+  return parts
+end
+
 function Story.Validate(story)
   local errors, warnings = {}, {}
   local function fail(msg) errors[#errors + 1] = msg; return false, errors, warnings end
@@ -70,6 +114,14 @@ function Story.Validate(story)
     end
   end
 
+  local sendable = false
+  for _, line in ipairs(node.lines) do
+    if type(line) == "table" and Story.IsSendable(line.kind) then sendable = true; break end
+  end
+  if not sendable then
+    errors[#errors + 1] = "story has no sendable line"
+  end
+
   return #errors == 0, errors, warnings
 end
 
@@ -92,12 +144,51 @@ function Story.BadgeFor(kind)
   return BADGES[kind]
 end
 
+-- Flattens the start node into playlist rows: over-long say/emote lines become split rows
+-- (one press each, D-21); notes are rows too (never sent). Text is sanitized (T-02-01).
+function Story.BuildPlaylist(story)
+  local rows = {}
+  for src, line in ipairs(Story.LinearLines(story)) do
+    if line.kind == "anim" then
+      rows[#rows + 1] = { kind = "anim", token = line.token, src = src, part = 1, parts = 1, split = false, bytes = 0 }
+    elseif line.kind == "note" then
+      local text = Story.Sanitize(line.text or "")
+      rows[#rows + 1] = { kind = "note", text = text, src = src, part = 1, parts = 1, split = false, bytes = #text }
+    else
+      local parts = Story.Split(line.text or "", Story.MAX_BYTES)
+      for i, text in ipairs(parts) do
+        rows[#rows + 1] = {
+          kind = line.kind, text = text, src = src, part = i, parts = #parts,
+          split = #parts > 1, bytes = #text,
+        }
+      end
+    end
+  end
+  return rows
+end
+
+-- Byte counter level for a row: nil | "warn" | "split" | "over" plus a plain ASCII label (D-08).
+function Story.ByteFlag(row, text)
+  if row.kind ~= "say" and row.kind ~= "emote" then return nil end
+  text = text or row.text or ""
+  local n = #text
+  if row.split then
+    return "split", ("part %d/%d, %d bytes"):format(row.part, row.parts, n)
+  elseif n > Story.MAX_BYTES then
+    return "over", n .. " bytes"
+  elseif n >= Story.BYTE_WARN then
+    return "warn", n .. " bytes"
+  end
+  return nil
+end
+
 -- Display only: emotes are shown with the player's name (D-03); stored text never has it.
-function Story.DisplayText(line, playerName)
+function Story.DisplayText(line, playerName, overrideText)
+  local text = overrideText or line.text
   if line.kind == "emote" then
-    return (playerName or "") .. " " .. line.text
+    return (playerName or "") .. " " .. text
   elseif line.kind == "anim" then
     return Story.ANIM_NAMES[line.token]
   end
-  return line.text
+  return text
 end

@@ -93,11 +93,6 @@ local function setBaseStatus(text, colorKey)
   UI:SetStatus(text, colorKey)
 end
 
-local function targetWarningApplies(state)
-  return ns.Sender.ANIM_TARGET_WARNING and state.line and state.line.kind == "anim"
-    and not state.finished and UnitExists("target") and true or false
-end
-
 local BADGE_COLORS = { SAY = NORMAL_FONT_COLOR, EMOTE = NORMAL_FONT_COLOR, ANIM = NORMAL_FONT_COLOR, NOTE = GRAY_FONT_COLOR }
 
 -- Renders the prompter body from Player state. Status copy is set only when cause is given.
@@ -106,10 +101,10 @@ function UI:Render(state, result, cause)
   local Copy = ns.Copy
   local name = UnitName("player")
   self.titleText:SetText(state.title)
-  local shown = state.finished and state.total or state.index
-  self.counterText:SetText(shown .. " / " .. state.total)
+  self.counterText:SetText(state.pos .. " / " .. state.sendableTotal)
 
-  local line = state.line or ns.Story.LinearLines(ns.Library[state.storyId])[state.total]
+  local line = state.line or state.rows[#state.rows]
+  if not line then return end
   local badge = ns.Story.BadgeFor(line.kind)
   local bc = BADGE_COLORS[badge] or NORMAL_FONT_COLOR
   self.badgeText:SetText(badge)
@@ -128,7 +123,7 @@ function UI:Render(state, result, cause)
     self.sendButton:SetText(Copy.finishedLabel)
     self.sendButton:SetEnabled(false)
   else
-    self.sendButton:SetText(line.kind == "note" and Copy.noteLabel or Copy.sendLabel)
+    self.sendButton:SetText(Copy.sendLabel)
     self.sendButton:SetEnabled(true)
   end
   self.restartButton:SetEnabled(true)
@@ -137,18 +132,14 @@ function UI:Render(state, result, cause)
     setBaseStatus(Copy.ready, "neutral")
   elseif cause == "restart" then
     setBaseStatus(Copy.restarted, "neutral")
-  elseif cause == "sent" or cause == "note" then
+  elseif cause == "sent" then
     if state.finished then
       setBaseStatus(Copy.finished, "finished")
-    elseif cause == "note" then
-      setBaseStatus(Copy.note, "neutral")
     else
-      setBaseStatus(Copy.sent:format(result.index, ns.Story.BadgeFor(result.kind)), "neutral")
+      setBaseStatus(Copy.sent:format(result.pos, ns.Story.BadgeFor(result.kind)), "neutral")
     end
   end
-  if targetWarningApplies(state) then
-    self:SetStatus(Copy.targetWarning, "error")
-  elseif cause == nil then
+  if cause == nil then
     self:SetStatus(lastStatus.text, lastStatus.color)
   end
 end
@@ -161,10 +152,6 @@ ns.Events:On("SEND_FAILED", function(state, result)
   UI:Render(state, result, "failed")
   local Copy = ns.Copy
   setBaseStatus(Copy.errors[result.reason] or Copy.errors.error, "error")
-end)
-
-ns.RegisterEvent("PLAYER_TARGET_CHANGED", function()
-  UI:Render(ns.Player:State(), nil, nil)
 end)
 
 UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)
