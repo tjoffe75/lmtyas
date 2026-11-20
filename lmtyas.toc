@@ -26,4 +26,5 @@ Entry.lua
 
 #@do-not-package@
 Dev\Probe.lua
+Dev\TestStories.lua
 #@end-do-not-package@
