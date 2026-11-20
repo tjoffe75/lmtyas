@@ -16,8 +16,47 @@ end
 
 function frameMT.SetScript(self, name, fn) self._scripts[name] = fn end
 function frameMT.GetScript(self, name) return self._scripts[name] end
-function frameMT.Show(self) self._shown = true end
-function frameMT.Hide(self) self._shown = false end
+function frameMT.HookScript(self, name, fn)
+  self._hooks[name] = self._hooks[name] or {}
+  table.insert(self._hooks[name], fn)
+end
+local function runScript(self, name)
+  local fn = self._scripts[name]
+  if fn then fn(self) end
+  for _, h in ipairs(self._hooks[name] or {}) do h(self) end
+end
+function frameMT.Show(self)
+  local was = self._shown
+  self._shown = true
+  if not was then runScript(self, "OnShow") end
+end
+function frameMT.Hide(self)
+  local was = self._shown
+  self._shown = false
+  if was then runScript(self, "OnHide") end
+end
+function frameMT.ClearAllPoints(self) self._points = {} end
+function frameMT.SetPoint(self, point, a, b, c, d)
+  local rel, relPoint, x, y
+  if type(a) == "number" or a == nil then
+    rel, relPoint, x, y = UIParent, point, a or 0, b or 0
+  elseif type(b) == "string" then
+    rel, relPoint, x, y = a, b, c or 0, d or 0
+  else
+    rel, relPoint, x, y = a, point, b or 0, c or 0
+  end
+  self._points = rawget(self, "_points") or {}
+  table.insert(self._points, { point, rel, relPoint, x, y })
+end
+function frameMT.GetPoint(self, i)
+  local p = (rawget(self, "_points") or {})[i or 1]
+  if not p then return nil end
+  return p[1], p[2], p[3], p[4], p[5]
+end
+function frameMT.StartSizing(self, corner) self._sizing = corner end
+function frameMT.SetResizeBounds(self, minW, minH, maxW, maxH) self._bounds = { minW, minH, maxW, maxH } end
+function frameMT.GetEffectiveScale() return 1 end
+function frameMT.GetCenter() return 100, 100 end
 function frameMT.IsShown(self) return self._shown end
 function frameMT.RegisterEvent(self, e) self._events[e] = true end
 function frameMT.UnregisterEvent(self, e) self._events[e] = nil end
@@ -40,7 +79,7 @@ function frameMT.SetAlpha(self, a) self._alpha = a end
 function frameMT.ReinitializeFrames(self) self._reinit = (rawget(self, "_reinit") or 0) + 1 end
 
 local function newFrame()
-  local f = setmetatable({ _scripts = {}, _events = {}, _shown = true, _enabled = true }, frameMT)
+  local f = setmetatable({ _scripts = {}, _hooks = {}, _events = {}, _shown = true, _enabled = true }, frameMT)
   table.insert(WowStub.frames, f)
   return f
 end
@@ -96,6 +135,11 @@ YES = "Yes"
 NO = "No"
 
 UIParent = newFrame()
+UIParent._w, UIParent._h = 1920, 1080
+Minimap = newFrame()
+Minimap._w, Minimap._h = 140, 140
+WowStub.cursor = { x = 0, y = 0 }
+function GetCursorPosition() return WowStub.cursor.x, WowStub.cursor.y end
 UISpecialFrames = {}
 SlashCmdList = {}
 

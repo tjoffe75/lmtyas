@@ -1,4 +1,5 @@
 std = "lua51"
+self = false
 max_line_length = false
 exclude_files = {".venv/**", "tools/**", "dist/**", "tests/wowstub.lua"}
 
@@ -28,6 +29,7 @@ globals = {
   "LMTYASSendButton",
   "LMTYASProbeFrame",
   "LMTYASProbeDumpFrame",
+  "LMTYASMinimapButton",
   "SlashCmdList",
   "UISpecialFrames",
 }
@@ -42,6 +44,7 @@ read_globals = {
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
   "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
   "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
+  "Minimap", "GetCursorPosition",
 }
 
 files["tests/**"] = {
