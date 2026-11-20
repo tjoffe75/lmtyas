@@ -9,9 +9,13 @@ local ref = "say: Come close, friends.\n*pokes the fire*\n? Which tale do they w
   .. "-> The drowned bell @bell\n-> The red fox @fox\n\n@bell\nThey say a bell rings...\n-> @ending\n\n"
   .. "@fox\nA fox outwitted a village...\n-> @ending\n\n@ending\n/bow\n"
 
-local function typeSource(text)
+local function rawType(text)
   I.box:SetText(text)
   WowStub.FireCallback(I.box, "OnTextChanged", I.box:GetEditBox(), true)
+end
+local function typeSource(text)
+  rawType(text)
+  WowStub.RunTimers()
 end
 local function typeTitle(text)
   I.titleBox:SetText(text)
@@ -19,6 +23,11 @@ local function typeTitle(text)
 end
 local function summary() return I.summary:GetText() or "" end
 local function status() return I.status:GetText() or "" end
+local function countStories()
+  local n = 0
+  for _ in pairs(LMTYAS_DB.stories) do n = n + 1 end
+  return n
+end
 
 -- Structure
 T.eq(I.frame, _G.LMTYASImportFrame, "frame is LMTYASImportFrame")
@@ -49,9 +58,9 @@ T.eq(I.saveButton:IsEnabled(), true, "Save enabled with title")
 -- Parse error
 typeSource("Hi\n\n/dance")
 T.ok(summary():find("1 error", 1, true) ~= nil, "summary 1 error")
-T.ok(summary():find("line 3:", 1, true) ~= nil, "summary quotes line number")
+T.eq(I.preview._dp.elements[#I.preview._dp.elements].line, 3, "error shown on its line in the preview")
 T.eq(I.saveButton:IsEnabled(), false, "Save disabled with errors")
-T.ok(summary():find("|", 1, true) == nil or summary():find("|c", 1, true) ~= nil, "only our colour codes")
+T.ok(summary():find("|", 1, true) == nil, "summary has no colour codes")
 
 -- Save loads the story and sends nothing
 typeSource(ref)
@@ -65,36 +74,177 @@ T.ok(ns.Own.Get("u:1") ~= nil, "story stored")
 T.eq(ns.Own.Get("u:1").title, "Drowned Bell", "stored title")
 T.eq(I.titleBox:GetText(), "", "draft cleared")
 
--- Title clash refused
+-- Title clash asks Replace or Save as new
 SlashCmdList.LMTYAS("import")
 typeSource("Hello\n/bow")
 typeTitle("  drowned bell ")
 WowStub.Click(I.saveButton)
-T.eq(status(), "A story with that title already exists.", "clash status")
+local pa = WowStub.popupArgs[#WowStub.popupArgs]
+T.eq(pa.name, "LMTYAS_TITLE_CLASH", "clash popup shown")
+T.ok(pa.text_arg1:find("drowned bell", 1, true) ~= nil, "popup names the title")
 T.eq(I.frame:IsShown(), true, "window stays open on clash")
-local n = 0
-for _ in pairs(LMTYAS_DB.stories) do n = n + 1 end
-T.eq(n, 1, "nothing stored on clash")
+T.eq(countStories(), 1, "nothing stored before the choice")
+local dlg = StaticPopupDialogs["LMTYAS_TITLE_CLASH"]
+T.eq(dlg.button1, "Replace", "button1 Replace")
+T.eq(dlg.button2, "Cancel", "button2 Cancel")
+T.eq(dlg.button3, "Save as new", "button3 Save as new")
+T.eq(dlg.text, "%s", "popup text is a plain %s")
+T.eq(ns.Own.Get("u:1").source, ref, "cancel leaves the story alone")
+T.eq(I.box:GetText(), "Hello\n/bow", "draft kept while the popup is open")
+
+-- Save as new
+local c2 = #WowStub.calls
+dlg.OnAlt(nil, pa.data)
+T.eq(ns.Own.Get("u:2").title, "drowned bell (2)", "Save as new suffixes the title")
+T.eq(ns.Player:State().storyId, "u:2", "new copy is loaded")
+T.eq(#WowStub.calls, c2, "save flow sends no chat")
+
+-- Replace
+SlashCmdList.LMTYAS("import")
+typeSource("Brand new\n/bow")
+typeTitle("Drowned Bell")
+WowStub.Click(I.saveButton)
+pa = WowStub.popupArgs[#WowStub.popupArgs]
+dlg.OnAccept(nil, pa.data)
+T.eq(ns.Own.Get("u:1").source, "Brand new\n/bow", "Replace keeps the id, swaps the source")
+T.eq(ns.Player:State().storyId, "u:1", "replaced story loaded")
+T.eq(countStories(), 2, "replace added no story")
+
+-- Bundled title does not clash
+SlashCmdList.LMTYAS("import")
+typeSource("Hi\n/bow")
+typeTitle("Embers and Roads")
+local pops = #WowStub.popups
+WowStub.Click(I.saveButton)
+T.eq(#WowStub.popups, pops, "bundled title never clashes")
+T.eq(I.frame:IsShown(), false, "saved directly")
+ns.Own.Delete("u:3")
 
 -- Cancel keeps the draft
+SlashCmdList.LMTYAS("import")
+typeSource("Hello\n/bow")
 WowStub.Click(I.cancelButton)
 T.eq(I.frame:IsShown(), false, "Cancel hides")
 I:Open()
 T.eq(I.box:GetText(), "Hello\n/bow", "draft kept after Cancel")
 WowStub.Click(I.cancelButton)
 
--- Edit an existing story replaces it
+-- Edit an existing story replaces it (same title: no popup)
+ns.Own.Save("Drowned Bell", ref, "u:1")
 I:Open("u:1")
 T.eq(I.editingId, "u:1", "editingId set")
 T.eq(I.titleBox:GetText(), "Drowned Bell", "title prefilled")
 T.eq(I.box:GetText(), ref, "source prefilled")
 typeSource("Changed line\n/bow")
+pops = #WowStub.popups
 WowStub.Click(I.saveButton)
+T.eq(#WowStub.popups, pops, "no popup when editing under the same title")
 T.eq(ns.Own.Get("u:1").source, "Changed line\n/bow", "edit replaced source")
 T.eq(ns.Player:State().storyId, "u:1", "edited story loaded, same id")
-n = 0
-for _ in pairs(LMTYAS_DB.stories) do n = n + 1 end
-T.eq(n, 1, "edit did not create a second story")
+T.eq(countStories(), 2, "edit did not create another story")
 T.eq(I.editingId, nil, "editingId cleared after save")
+
+-- Rename while editing
+I:Open("u:1")
+typeTitle("Renamed Tale")
+pops = #WowStub.popups
+WowStub.Click(I.saveButton)
+T.eq(ns.Own.Get("u:1").title, "Renamed Tale", "rename replaces in place")
+T.eq(#WowStub.popups, pops, "no popup for an unused title")
+
+-- Preview contents
+local els = I:BuildPreview(ns.Parse.Run(ref))
+local badges = {}
+for _, e in ipairs(els) do badges[#badges + 1] = e.badge end
+T.eq(table.concat(badges, ","), "SAY,EMOTE,CHOICE,OPTION,OPTION,SECTION,SAY,GOTO,SECTION,SAY,GOTO,SECTION,ANIM",
+  "reference example badges in order")
+els = I:BuildPreview(ns.Parse.Run("say: " .. string.rep("a", 300)))
+T.eq(els[1].parts, 2, "long line has two parts")
+T.ok(els[1].flag ~= nil and els[1].flag:find("part 1/2", 1, true) ~= nil, "byte flag label")
+els = I:BuildPreview(ns.Parse.Run("Hi\n/dance"))
+T.eq(els[2].badge, "ERROR", "error badge")
+T.eq(els[2].kind, "error", "error kind")
+T.ok(els[2].text:find("/dance is not a storyteller animation", 1, true) ~= nil, "error message")
+els = I:BuildPreview(ns.Parse.Run("Hi |cffff0000there|r\n/bow"))
+local warned = false
+for _, e in ipairs(els) do
+  T.ok(e.text:find("|", 1, true) == nil, "no pipe in element text")
+  if #e.msgs > 0 and e.msgs[1].sev == "warning" then warned = true end
+end
+T.ok(warned, "warning attached to its line")
+els = I:BuildPreview(ns.Parse.Run(string.rep("x", 40000)))
+T.eq(els[1].kind, "error", "story-level message leads")
+T.eq(els[1].line, nil, "story-level element has no line")
+
+-- Preview rows render coloured problems
+SlashCmdList.LMTYAS("import")
+typeSource("Hi\n/dance")
+local rows = WowStub.InitRows(I.preview)
+T.eq(#rows, 2, "one row per element")
+T.eq(rows[2].Text._color.r, RED_FONT_COLOR.r, "error row is red")
+
+-- Debounce
+typeSource("")
+T.ok(summary():find("Paste your story", 1, true) ~= nil, "empty hint after clearing")
+WowStub.timerDelays = {}
+rawType("One\n/bow")
+T.ok(summary():find("Paste your story", 1, true) ~= nil, "no parse before the timer")
+T.eq(WowStub.timerDelays[1], 0.3, "debounce delay is 0.3 s")
+rawType("One\nTwo\n/bow")
+rawType("One\nTwo\nThree\n/bow")
+local parses = 0
+local origRun = ns.Parse.Run
+ns.Parse.Run = function(...) parses = parses + 1; return origRun(...) end
+WowStub.RunTimers()
+ns.Parse.Run = origRun
+T.eq(parses, 1, "three changes parse once")
+T.ok(summary():find("0 errors, 0 warnings", 1, true) ~= nil, "summary counts after the timer")
+T.eq(#I.preview._dp.elements, 4, "preview has one row per line")
+typeSource("Hi\n/dance")
+T.ok(summary():find("1 error, 0 warnings", 1, true) ~= nil, "singular error")
+
+-- Save forces a fresh parse
+typeTitle("Forced")
+rawType("Hello there\n/bow")
+WowStub.Click(I.saveButton)
+T.ok(ns.Own.FindByTitle("Forced") ~= nil, "Save used the latest text without waiting")
+T.eq(ns.Own.Get(ns.Own.FindByTitle("Forced")).source, "Hello there\n/bow", "saved text is the latest")
+WowStub.RunTimers()
+
+-- Geometry persists and the window is resizable
+T.eq(I.frame._bounds[1], 560, "min width")
+T.eq(I.frame._bounds[2], 320, "min height")
+I.frame:SetSize(800, 500)
+I.frame._scripts.OnDragStop(I.frame)
+T.eq(LMTYAS_DB.ui.import.w, 800, "geometry saved")
+T.ok(status() == "" or status() ~= nil, "status readable")
+
+-- The send path works while a debounce timer is pending, and a timer never sends
+rawType("Pending text\n/bow")
+local before = #WowStub.calls
+T.ok(pcall(LMTYAS_SendNext), "send works with a debounce timer pending")
+WowStub.RunTimers()
+T.ok(#WowStub.calls <= before + 1, "running the debounce timer sends nothing")
+
+-- Edit-replace keeps the teller's place
+ns.Own.Save("Place Tale", "One\nTwo\nThree\n/bow", nil)
+local pid = ns.Own.FindByTitle("Place Tale")
+ns.Player:Load(pid)
+LMTYAS_SendNext()
+LMTYAS_SendNext()
+local at = ns.Player:State().pos
+local notices = {}
+ns.Events:On("RESUME_NOTICE", function(k) notices[#notices + 1] = k end)
+I:Open(pid)
+rawType("One\nTwo\nThree\nFour\n/bow")
+WowStub.Click(I.saveButton)
+T.eq(ns.Player:State().storyId, pid, "same story still loaded")
+T.eq(ns.Player:State().pos, at, "cursor kept on the same line")
+T.ok(notices[#notices] ~= "changed", "place survived the edit")
+I:Open(pid)
+rawType("Alpha\nBeta\n/bow")
+WowStub.Click(I.saveButton)
+T.eq(ns.Player:State().pos, 1, "cursor restarted when its line is gone")
+T.eq(notices[#notices], "changed", "changed notice fired")
 
 return T.failures()
