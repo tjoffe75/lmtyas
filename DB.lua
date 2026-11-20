@@ -15,6 +15,10 @@ function ns.DB:Init()
   if LMTYAS_DB.schema > SCHEMA then
     print("lmtyas: saved data is from a newer version; it was left unchanged.")
   end
+  if type(LMTYAS_CharDB) ~= "table" then
+    LMTYAS_CharDB = {}
+  end
+  self.charDb = LMTYAS_CharDB
   self.db = LMTYAS_DB
   -- Per-feature tables: reuse saved ones when they are tables; otherwise create fresh
   -- ones, attached to the saved data only when the schema is not newer than ours.

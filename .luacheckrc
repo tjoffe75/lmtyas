@@ -5,6 +5,7 @@ exclude_files = {".venv/**", "tools/**", "dist/**", "tests/wowstub.lua"}
 
 globals = {
   "LMTYAS_DB",
+  "LMTYAS_CharDB",
   "SLASH_LMTYAS1",
   "BINDING_HEADER_LMTYAS",
   "BINDING_NAME_LMTYAS_TOGGLE",
@@ -49,5 +50,5 @@ read_globals = {
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum" },
 }

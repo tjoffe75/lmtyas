@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Story cursor over the playlist. In-memory only (resume is a later plan). One Next() = at most
+-- Story cursor over the playlist. The position is saved per character (LMTYAS_CharDB.resume). One Next() = at most
 -- one chat action; notes are passed over and never cost a press (D-07).
 local Player = {}
 ns.Player = Player
@@ -18,6 +18,18 @@ local rowStatus = {}
 local pending = {}
 local seqCounter = 0
 local MAX_PENDING = 20
+local storyFp
+
+-- Persists the cursor (D-18). Must run after every index change.
+local function saveResume()
+  local cdb = ns.DB and ns.DB.charDb
+  if not cdb or not story then return end
+  local row = rows[index]
+  cdb.resume = {
+    storyId = story.id, fp = storyFp, index = index,
+    kind = row and row.kind or nil, text = row and row.text or nil, token = row and row.token or nil,
+  }
+end
 
 -- First sendable row index after i, or #rows + 1 (END).
 function Player.NextSendable(i)
@@ -100,17 +112,72 @@ function Player.RowStatus(i)
   return rowStatus[i]
 end
 
-function Player.Load(_, storyId)
-  local s = ns.Library[storyId]
-  if not s then return false end
+local function loadStory(s)
   story = s
   rows = ns.Story.BuildPlaylist(s)
+  storyFp = ns.Story.Fingerprint(ns.Story.LinearLines(s))
   overrides = {}
   rowStatus = {}
   pending = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
+end
+
+function Player.Load(_, storyId)
+  local s = ns.Library[storyId]
+  if not s then return false end
+  loadStory(s)
+  saveResume()
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
+  return true
+end
+
+local function validRecord(r)
+  if type(r) ~= "table" then return false end
+  if type(r.storyId) ~= "string" or not ns.Library[r.storyId] then return false end
+  if type(r.fp) ~= "number" then return false end
+  if type(r.index) ~= "number" or r.index < 1 or r.index ~= math.floor(r.index) then return false end
+  if r.kind ~= nil and (type(r.kind) ~= "string" or not ns.Story.KINDS[r.kind]) then return false end
+  if r.text ~= nil and type(r.text) ~= "string" then return false end
+  if r.token ~= nil and type(r.token) ~= "string" then return false end
+  return true
+end
+
+-- Restores the saved position (D-18); remaps by row content when the story changed (D-19).
+function Player.Resume(_)
+  local cdb = ns.DB and ns.DB.charDb
+  local r = cdb and cdb.resume
+  local notice = "none"
+  if validRecord(r) then
+    loadStory(ns.Library[r.storyId])
+    local i = r.index
+    if r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or ns.Story.IsSendable(rows[i].kind)) then
+      index = i
+      notice = "same"
+    else
+      local best
+      for j, row in ipairs(rows) do
+        if ns.Story.IsSendable(row.kind) and row.kind == r.kind
+          and row.text == r.text and row.token == r.token then
+          if not best or math.abs(j - i) < math.abs(best - i) then best = j end
+        end
+      end
+      if best then
+        index = best
+        notice = "updated"
+      else
+        notice = "changed"
+      end
+    end
+  else
+    loadStory(ns.Library[ns.DEFAULT_STORY_ID])
+  end
+  saveResume()
+  local st = Player.State()
+  ns.Events:Fire("CURSOR_CHANGED", st, { notice = notice, pos = st.pos }, "resume")
+  if notice == "updated" or notice == "changed" then
+    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
+  end
   return true
 end
 
@@ -144,6 +211,7 @@ function Player.Next()
       pending[#pending + 1] = p
       if #pending > MAX_PENDING then table.remove(pending, 1) end
     end
+    saveResume()
     ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
     if p then ns.Events:Fire("SEND_PENDING", p) end
   else
@@ -160,6 +228,7 @@ function Player.Restart()
   pending = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
+  saveResume()
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")
 end
 
@@ -193,6 +262,7 @@ end
 local function moveTo(i, cause)
   index = i
   navGen = navGen + 1
+  saveResume()
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, cause)
   return { ok = true, index = index }
 end
@@ -268,6 +338,7 @@ function Player:ConfirmEcho(kind, text)
   if p.state == "rolledBack" and index == p.idx and p.navGen == navGen then
     rowStatus[p.idx] = nil
     index = Player.NextSendable(p.idx)
+    saveResume()
     ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "late")
   else
     rowStatus[p.idx] = nil
@@ -291,6 +362,7 @@ function Player:EchoTimeout(seq)
     if p.override then overrides[p.idx] = p.override end
     rowStatus[p.idx] = "failed"
     p.state = "rolledBack"
+    saveResume()
     ns.Events:Fire("SEND_FAILED", Player.State(),
       { ok = false, sent = false, kind = p.kind, reason = "no_echo", index = p.idx, pos = ordinalOf(p.idx), async = true })
   else
@@ -307,5 +379,5 @@ function Player.IsMidStory()
 end
 
 ns.Events:On("DB_READY", function()
-  Player:Load(ns.DEFAULT_STORY_ID)
+  Player:Resume()
 end)
