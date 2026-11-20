@@ -187,6 +187,19 @@ function Story.LinearLines(story)
   return story.nodes[story.start].lines
 end
 
+-- 32-bit djb2-style content hash of the ORIGINAL authored lines (pass Story.LinearLines(story),
+-- never the split playlist rows). Changes only when a line's kind, text or token changes.
+function Story.Fingerprint(lines)
+  local h = 5381
+  for _, line in ipairs(lines) do
+    local s = tostring(line.kind) .. "\1" .. (line.token or "") .. "\1" .. (line.text or "") .. "\2"
+    for i = 1, #s do
+      h = (h * 33 + s:byte(i)) % 4294967296
+    end
+  end
+  return h
+end
+
 function Story.BadgeFor(kind)
   return BADGES[kind]
 end

@@ -26,6 +26,9 @@ ns.Copy = {
   editTooLong = "Too long: %d of 255 bytes. Shorten the line.",
   unconfirmed = "Line %d may not have been sent (no chat echo).",
   late = "Line %d arrived late. The story moved on again.",
+  resumed = "Resumed at line %d.",
+  resumeUpdated = "Story was updated \226\128\148 resumed at line %d.",
+  resumeChanged = "Story changed \226\128\148 starting from the beginning.",
   hiddenAt = "lmtyas: now at line %d/%d.",
   errors = {
     at_start = "Already at the first line.",
@@ -38,6 +41,14 @@ ns.Copy = {
     restricted = "Not sent: addon chat is restricted here (instance or encounter). The story did not advance.",
   },
 }
+
+ns.Events:On("RESUME_NOTICE", function(notice, pos)
+  if notice == "updated" then
+    print("lmtyas: " .. ns.Copy.resumeUpdated:format(pos))
+  else
+    print("lmtyas: " .. ns.Copy.resumeChanged)
+  end
+end)
 
 -- One synchronous Player:Next() per press; the caller is a hardware event (button or keybind).
 function LMTYAS_SendNext()
