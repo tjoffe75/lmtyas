@@ -255,6 +255,14 @@ Third-party registries: none. No embedded libraries (LibStub, Ace3, LibDBIcon) i
 
 ---
 
+## Phase 1 Overrides (from 01-CONTEXT.md)
+
+- **D-03:** emote lines are displayed with the player's character name prepended, exactly as listeners see them. This replaces the "display exactly the stored text" default in the Placeholder story text section.
+- **D-08:** anim lines display the friendly token name (for example `Bow`) with the ANIM badge.
+- **D-06:** target warning copy `You have a target selected. This emote may name them. Clear your target first.` shown red on the status line, never blocking. The probe showed `PerformEmote(token, "none")` stays untargeted, so the warning is off (`ANIM_TARGET_WARNING = false`) but the code remains.
+- **D-01/D-02:** no asterisks in emote text.
+- **D-12:** end state: the button reads `Story finished` (disabled); `Restart story` returns to line 1 without sending.
+
 ## Checker Sign-Off
 
 - [x] Dimension 1 Copywriting: FLAG (non-blocking)

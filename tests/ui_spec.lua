@@ -71,4 +71,112 @@ if f then
   T.ok(x:find("runOnUp", 1, true) == nil, "no runOnUp")
 end
 
+-- ===== Prompter rendering =====
+local UI = ns.UI
+local C = ns.Copy
+local function seek(i)
+  ns.Player:Restart()
+  for _ = 1, i - 1 do ns.Player:Next() end
+  WowStub.calls = {}
+end
+local function firstIndex(kind)
+  for i, l in ipairs(lines) do if l.kind == kind then return i end end
+end
+
+ns.UI:Show()
+ns.Player:Restart()
+-- Fresh load render
+ns.Player:Load(ns.DEFAULT_STORY_ID)
+T.eq(UI.titleText:GetText(), ns.Library["b:starter"].title, "title")
+T.eq(UI.counterText:GetText(), "1 / " .. N, "counter 1")
+T.eq(UI.statusText:GetText(), "Ready. Press the button or your keybind to send line 1.", "ready status")
+T.eq(UI.lineText:GetText(), ns.Story.DisplayText(lines[1], "Tjoff"), "line 1 text")
+T.eq(UI.badgeText:GetText(), ns.Story.BadgeFor(lines[1].kind), "line 1 badge")
+
+-- Emote / anim / note display
+local ie = firstIndex("emote")
+seek(ie)
+T.eq(UI.lineText:GetText(), "Tjoff " .. lines[ie].text, "emote shows name (D-03)")
+T.eq(UI.badgeText:GetText(), "EMOTE", "emote badge")
+local ia = firstIndex("anim")
+seek(ia)
+T.eq(UI.lineText:GetText(), ns.Story.ANIM_NAMES[lines[ia].token], "anim friendly name (D-08)")
+T.eq(UI.badgeText:GetText(), "ANIM", "anim badge")
+local inn = firstIndex("note")
+seek(inn)
+T.eq(UI.badgeText:GetText(), "NOTE", "note badge")
+T.eq(UI.sendButton:GetText(), "Continue (note)", "note button label")
+
+-- Click on a say line
+local isay = firstIndex("say")
+seek(isay)
+T.eq(UI.sendButton:GetText(), "Send next line", "send label")
+WowStub.Click("LMTYASSendButton")
+T.eq(#WowStub.calls, 1, "click sends one call")
+T.eq(WowStub.calls[1].args[2], "SAY", "click SAY")
+T.eq(UI.counterText:GetText(), (isay + 1) .. " / " .. N, "counter advanced")
+if not lines[isay + 1] or lines[isay + 1].kind ~= "note" then
+  T.eq(UI.statusText:GetText(), C.sent:format(isay, "SAY"), "sent status")
+end
+
+-- Next row
+seek(1)
+T.eq(UI.nextText:GetText(), "Next: " .. ns.Story.DisplayText(lines[2], "Tjoff"), "next row")
+seek(N)
+T.eq(UI.nextText:GetText(), "Next: end of story", "next row end")
+
+-- Lockdown on a say line: red, counter unchanged
+seek(isay)
+WowStub.state.lockdown = true
+WowStub.Click("LMTYASSendButton")
+WowStub.state.lockdown = false
+T.eq(UI.statusText:GetText(), C.errors.lockdown, "lockdown status")
+T.eq(UI.statusColor, "error", "lockdown red")
+T.eq(UI.counterText:GetText(), isay .. " / " .. N, "counter unchanged on lockdown")
+
+-- Note status
+seek(inn)
+WowStub.Click("LMTYASSendButton")
+if inn < N then
+  T.eq(UI.statusText:GetText(), C.note, "note status")
+  T.eq(#WowStub.calls, 0, "note click sends nothing")
+end
+
+-- End state and restart
+seek(N)
+WowStub.Click("LMTYASSendButton")
+T.eq(UI.sendButton:GetText(), "Story finished", "finished label")
+T.eq(UI.sendButton:IsEnabled(), false, "finished disabled")
+T.eq(UI.statusText:GetText(), C.finished, "finished status")
+T.eq(UI.statusColor, "finished", "finished grey")
+WowStub.calls = {}
+WowStub.Click(UI.restartButton)
+T.eq(UI.counterText:GetText(), "1 / " .. N, "restart counter")
+T.eq(UI.statusText:GetText(), "Story restarted at line 1.", "restart status")
+T.eq(UI.sendButton:GetText(), lines[1].kind == "note" and "Continue (note)" or "Send next line", "restart label")
+T.eq(UI.sendButton:IsEnabled(), true, "restart enabled")
+T.eq(#WowStub.calls, 0, "restart sends nothing")
+
+-- D-06 warning (off per probe report; code stays)
+T.eq(ns.Sender.ANIM_TARGET_WARNING, false, "warning off per probe report")
+ns.Sender.ANIM_TARGET_WARNING = true
+seek(ia)
+WowStub.state.targetExists = true
+WowStub.Fire("PLAYER_TARGET_CHANGED")
+T.eq(UI.statusText:GetText(), C.targetWarning, "target warning shown")
+T.eq(UI.statusColor, "error", "target warning red")
+T.eq(UI.sendButton:IsEnabled(), true, "warning never disables")
+WowStub.state.targetExists = false
+WowStub.Fire("PLAYER_TARGET_CHANGED")
+T.ok(UI.statusText:GetText() ~= C.targetWarning, "warning cleared")
+ns.Sender.ANIM_TARGET_WARNING = false
+
+-- No "|" in anything displayed
+for i = 1, N do
+  seek(i)
+  for _, fs in ipairs({ UI.titleText, UI.counterText, UI.badgeText, UI.lineText, UI.nextText, UI.statusText }) do
+    T.ok(not tostring(fs:GetText()):find("|", 1, true), "no pipe " .. i)
+  end
+end
+
 return T.failures()
