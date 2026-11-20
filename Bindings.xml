@@ -2,6 +2,9 @@
   <Binding name="LMTYAS_TOGGLE" header="LMTYAS">
     LMTYAS_Toggle()
   </Binding>
+  <Binding name="LMTYAS_SEND_NEXT">
+    LMTYAS_SendNext()
+  </Binding>
   <!--@do-not-package@-->
   <Binding name="LMTYAS_PROBE_A">
     if LMTYAS_ProbeKey then LMTYAS_ProbeKey("A") end

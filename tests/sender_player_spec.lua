@@ -43,6 +43,7 @@ for i, line in ipairs(lines) do
       T.eq(c.fn, "PerformEmote", "anim fn")
       T.eq(c.args[1], line.token, "anim token")
       T.eq(c.args[2], "none", "anim none")
+      T.eq(Snd.ANIM_TARGET_ARG, "none", "ANIM_TARGET_ARG per probe report")
     end
   end
 end
@@ -99,15 +100,25 @@ T.eq(re.reason, "error", "error reason")
 T.ok(tostring(re.detail):find("boom", 1, true) ~= nil, "error detail")
 T.eq(P:State().index, idx, "error index unchanged")
 
--- Emote rejected
+-- PerformEmote returns false on success on Forever (probe): that is not a failure signal
 seek(firstIndex("anim"))
 idx = P:State().index
-WowStub.state.emoteReturn = false
 local rj = P:Next()
-WowStub.state.emoteReturn = true
-T.eq(rj.ok, false, "rejected not ok")
-T.eq(rj.reason, "emote_rejected", "rejected reason")
-T.eq(P:State().index, idx, "rejected index unchanged")
+T.eq(rj.ok, true, "anim ok despite false return")
+T.eq(P:State().index, idx + 1, "anim advances despite false return")
+
+-- Throwing PerformEmote is a failure
+seek(firstIndex("anim"))
+idx = P:State().index
+-- luacheck: push ignore 122
+local origPE = C_ChatInfo.PerformEmote
+C_ChatInfo.PerformEmote = function() error("boom") end
+local rp = P:Next()
+C_ChatInfo.PerformEmote = origPE
+-- luacheck: pop
+T.eq(rp.ok, false, "anim throw not ok")
+T.eq(rp.reason, "error", "anim throw reason")
+T.eq(P:State().index, idx, "anim throw index unchanged")
 
 -- Note advances with cause "note"
 seek(firstIndex("note"))

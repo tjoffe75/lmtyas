@@ -5,8 +5,9 @@ local _, ns = ...
 local Sender = {}
 ns.Sender = Sender
 
--- Provisional until the probe report decides: "none" or "omit".
+-- Send Design Contract (01-PROBE-REPORT.md): "none" keeps the emote untargeted; omitting names the target.
 Sender.ANIM_TARGET_ARG = "none"
+Sender.ANIM_TARGET_WARNING = false
 
 -- ok = true means only "the call did not throw"; it does not prove delivery.
 function Sender.Send(line)
@@ -36,9 +37,8 @@ function Sender.Send(line)
     if not pok then
       return { ok = false, sent = false, kind = kind, reason = "error", detail = tostring(ret) }
     end
-    if ret ~= true then
-      return { ok = false, sent = false, kind = kind, reason = "emote_rejected" }
-    end
+    -- PerformEmote returns false even when the animation played (probe Q3): the
+    -- return value is not a failure signal, only a throw is.
     return { ok = true, sent = true, kind = kind }
   end
 

@@ -2,7 +2,7 @@
 WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = true, printed = {}, frames = {}, namedFrames = {} }
 WowStub.state = {
   lockdown = false, inCombat = false, targetExists = false,
-  playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = true,
+  playerName = "Tjoff", inInstance = false, inGroup = false, emoteReturn = false,
 }
 
 local frameMT = {}
