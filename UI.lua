@@ -60,11 +60,24 @@ UI.statusText:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
 UI.statusText:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
 UI.statusText:SetJustifyH("LEFT")
 
+UI.NAV_W = 32
+UI.BUTTON_GAP = 4
+
+UI.prevButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.prevButton:SetSize(UI.NAV_W, UI.BUTTON_H)
+UI.prevButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
+UI.prevButton:SetText("<")
+
 UI.sendButton = CreateFrame("Button", "LMTYASSendButton", frame, "UIPanelButtonTemplate")
 UI.sendButton:SetSize(140, UI.BUTTON_H)
-UI.sendButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
+UI.sendButton:SetPoint("BOTTOMLEFT", UI.prevButton, "BOTTOMRIGHT", UI.BUTTON_GAP, 0)
 UI.sendButton:SetText("Send next line")
 UI.sendButton:RegisterForClicks("LeftButtonUp")
+
+UI.skipButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.skipButton:SetSize(UI.NAV_W, UI.BUTTON_H)
+UI.skipButton:SetPoint("BOTTOMLEFT", UI.sendButton, "BOTTOMRIGHT", UI.BUTTON_GAP, 0)
+UI.skipButton:SetText(">")
 
 UI.restartButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 UI.restartButton:SetSize(104, UI.BUTTON_H)
@@ -115,8 +128,14 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.Highlight = row:CreateTexture(nil, "BACKGROUND")
     row.Highlight:SetAllPoints(row)
     row.Highlight:SetColorTexture(1, 0.82, 0, 0.12)
+    -- Clicking a row only moves the cursor; it never sends (D-03).
+    row:RegisterForClicks("LeftButtonUp")
+    row:SetScript("OnClick", function(self)
+      if self.dataIndex then ns.Player:JumpTo(self.dataIndex) end
+    end)
   end
 
+  row.dataIndex = element.index
   local r = element.row
   local phase = ns.Player.RowPhase(element.index)
   row.Badge:SetText(ns.Story.BadgeFor(r.kind))
@@ -193,6 +212,8 @@ function UI:Refresh(state, result, cause)
     self.titleText:SetText("No story loaded")
     self.counterText:SetText("")
     self.sendButton:SetEnabled(false)
+    self.prevButton:SetEnabled(false)
+    self.skipButton:SetEnabled(false)
     self.restartButton:SetEnabled(false)
     self:SetStatus("lmtyas could not find a story to tell. Type /reload. If this repeats, reinstall the addon.", "error")
     return
@@ -220,8 +241,20 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetEnabled(true)
   end
   self.restartButton:SetEnabled(true)
+  self.prevButton:SetEnabled(ns.Player.PrevSendable(state.index) ~= nil)
+  self.skipButton:SetEnabled(not state.finished)
 
-  if cause == "load" then
+  if cause == "prev" then
+    setBaseStatus(Copy.movedBack:format(state.pos), "neutral")
+  elseif cause == "skip" then
+    if state.finished then
+      setBaseStatus(Copy.finished, "finished")
+    else
+      setBaseStatus(Copy.skipped:format(state.pos), "neutral")
+    end
+  elseif cause == "jump" then
+    setBaseStatus(Copy.jumped:format(state.pos), "neutral")
+  elseif cause == "load" then
     setBaseStatus(Copy.ready, "neutral")
   elseif cause == "restart" then
     setBaseStatus(Copy.restarted, "neutral")
@@ -238,6 +271,10 @@ function UI:Refresh(state, result, cause)
   self:ScrollToCurrent(state)
 end
 
+function UI:ShowNavRefusal(reason)
+  self:SetStatus(ns.Copy.errors[reason] or ns.Copy.errors.error, "error")
+end
+
 ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
   UI:Refresh(state, result, cause)
 end)
@@ -249,7 +286,9 @@ ns.Events:On("SEND_FAILED", function(state, result)
 end)
 
 UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)
-UI.restartButton:SetScript("OnClick", function() ns.Player:Restart() end)
+UI.prevButton:SetScript("OnClick", function() LMTYAS_Prev() end)
+UI.skipButton:SetScript("OnClick", function() LMTYAS_Skip() end)
+UI.restartButton:SetScript("OnClick", function() LMTYAS_Restart() end)
 UI.frame:SetScript("OnShow", function()
   UI:Refresh(ns.Player:State(), nil, nil)
   UI:Relayout()

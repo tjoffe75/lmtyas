@@ -135,6 +135,46 @@ if bf then
   T.ok(x:find("default=", 1, true) == nil, "no default key")
   T.ok(x:find("runOnUp", 1, true) == nil, "no runOnUp")
 end
+-- ===== UI: buttons and row clicks =====
+local UI = ns.UI
+ns.UI:Show()
+P:Restart()
+T.eq(UI.prevButton:GetText(), "<", "prev button text")
+T.eq(UI.skipButton:GetText(), ">", "skip button text")
+T.eq(UI.prevButton:IsEnabled(), false, "prev disabled at start")
+T.eq(UI.skipButton:IsEnabled(), true, "skip enabled")
+T.eq(UI.restartButton:IsEnabled(), true, "restart enabled")
+
+local c0 = #WowStub.calls
+WowStub.Click(UI.skipButton)
+T.eq(idx(), 3, "skip button moves")
+T.eq(UI.statusText:GetText(), ns.Copy.skipped:format(2), "skip status")
+T.eq(UI.prevButton:IsEnabled(), true, "prev enabled after skip")
+WowStub.Click(UI.prevButton)
+T.eq(idx(), 2, "prev button moves")
+T.eq(UI.statusText:GetText(), ns.Copy.movedBack:format(1), "prev status")
+WowStub.Click(UI.prevButton)
+T.eq(UI.statusText:GetText(), ns.Copy.errors.at_start, "refused prev status")
+T.eq(idx(), 2, "refused prev keeps index")
+
+WowStub.popups = {}
+P:JumpTo(5)
+WowStub.Click(UI.restartButton)
+T.eq(WowStub.popups[1], "LMTYAS_RESTART", "restart button pops confirm")
+T.eq(idx(), 5, "restart button does not move mid-story")
+
+local rowFrames = WowStub.InitRows(UI.list)
+local click = rowFrames[5]:GetScript("OnClick")
+T.ok(click ~= nil, "row has OnClick")
+P:Restart()
+click(rowFrames[5], "LeftButton")
+T.eq(idx(), 5, "row click -> 5")
+T.eq(UI.statusText:GetText(), ns.Copy.jumped:format(4), "jump status")
+rowFrames[8]:GetScript("OnClick")(rowFrames[8], "LeftButton")
+T.eq(idx(), 9, "note row click -> next sendable")
+T.eq(#WowStub.calls, c0, "buttons and row clicks send nothing")
+ns.UI:Hide()
+
 T.eq(BINDING_NAME_LMTYAS_PREV, "Previous line", "prev name")
 T.eq(BINDING_NAME_LMTYAS_SKIP, "Skip line", "skip name")
 T.eq(BINDING_NAME_LMTYAS_RESTART, "Restart story", "restart name")
