@@ -19,6 +19,19 @@ local pending = {}
 local seqCounter = 0
 local MAX_PENDING = 20
 local storyFp
+-- Choice picks (option numbers, one per resolved choice on the walked path).
+local picks = {}
+
+local function copyList(t)
+  local c = {}
+  for i, v in ipairs(t) do c[i] = v end
+  return c
+end
+
+-- A row the cursor may rest on: a sendable line or a choice still waiting for a pick.
+local function isStop(row)
+  return ns.Story.IsSendable(row.kind) or (row.kind == "choice" and not row.picked)
+end
 
 -- Persists the cursor (D-18). Must run after every index change.
 local function saveResume()
@@ -28,6 +41,7 @@ local function saveResume()
   cdb.resume = {
     storyId = story.id, fp = storyFp, index = index,
     kind = row and row.kind or nil, text = row and row.text or nil, token = row and row.token or nil,
+    picks = copyList(picks),
   }
 end
 
@@ -35,7 +49,7 @@ end
 function Player.NextSendable(i)
   local r = rows or {}
   for j = i + 1, #r do
-    if ns.Story.IsSendable(r[j].kind) then return j end
+    if isStop(r[j]) then return j end
   end
   return #r + 1
 end
@@ -44,14 +58,16 @@ end
 function Player.PrevSendable(i)
   local r = rows or {}
   for j = math.min(i, #r + 1) - 1, 1, -1 do
-    if ns.Story.IsSendable(r[j].kind) then return j end
+    if isStop(r[j]) then return j end
   end
   return nil
 end
 
 local function leadStartOf()
   local s = index
-  while s > 1 and rows[s - 1].kind == "note" do s = s - 1 end
+  while s > 1 and (rows[s - 1].kind == "note" or (rows[s - 1].kind == "choice" and rows[s - 1].picked)) do
+    s = s - 1
+  end
   return s
 end
 
@@ -72,6 +88,12 @@ local function ordinalOf(i)
   return n
 end
 
+local function pendingChoiceIndex()
+  local row = rows and rows[index]
+  if row and row.kind == "choice" and not row.picked then return index end
+  return nil
+end
+
 function Player.State()
   if not story then
     return { index = 1, total = 0, sendableTotal = 0, pos = 0, finished = false, rows = {} }
@@ -79,7 +101,12 @@ function Player.State()
   local total = #rows
   local sendableTotal = sendableCount()
   local finished = index > total
+  local choice
+  local ci = pendingChoiceIndex()
+  if ci then choice = { index = ci, prompt = rows[ci].prompt, options = rows[ci].options } end
   return {
+    choice = choice,
+    picks = copyList(picks),
     storyId = story.id,
     title = story.title,
     rows = rows,
@@ -112,15 +139,18 @@ function Player.RowStatus(i)
   return rowStatus[i]
 end
 
-local function loadStory(s)
+local function loadStory(s, p)
   story = s
-  rows = ns.Story.BuildPlaylist(s)
-  storyFp = ns.Story.Fingerprint(ns.Story.LinearLines(s))
+  picks = p or {}
+  local consumed
+  rows, _, consumed = ns.Story.Walk(s, picks)
+  storyFp = ns.Story.GraphFingerprint(s)
   overrides = {}
   rowStatus = {}
   pending = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
+  return consumed
 end
 
 function Player.Load(_, storyId)
@@ -137,7 +167,21 @@ local function validRecord(r)
   if type(r.storyId) ~= "string" or not ns.Library[r.storyId] then return false end
   if type(r.fp) ~= "number" then return false end
   if type(r.index) ~= "number" or r.index < 1 or r.index ~= math.floor(r.index) then return false end
-  if r.kind ~= nil and (type(r.kind) ~= "string" or not ns.Story.KINDS[r.kind]) then return false end
+  if r.kind ~= nil and (type(r.kind) ~= "string" or not (ns.Story.KINDS[r.kind] or r.kind == "choice")) then
+    return false
+  end
+  if r.picks ~= nil then
+    if type(r.picks) ~= "table" then return false end
+    local n = 0
+    for k, v in pairs(r.picks) do
+      if type(k) ~= "number" or type(v) ~= "number" or v ~= math.floor(v)
+        or v < 1 or v > ns.Story.MAX_OPTIONS then
+        return false
+      end
+      n = n + 1
+    end
+    if n > ns.Story.MAX_PICKS or n ~= #r.picks then return false end
+  end
   if r.text ~= nil and type(r.text) ~= "string" then return false end
   if r.token ~= nil and type(r.token) ~= "string" then return false end
   return true
@@ -149,15 +193,20 @@ function Player.Resume(_)
   local r = cdb and cdb.resume
   local notice = "none"
   if validRecord(r) then
-    loadStory(ns.Library[r.storyId])
+    local saved = copyList(r.picks or {})
+    local consumed = loadStory(ns.Library[r.storyId], saved)
     local i = r.index
-    if r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or ns.Story.IsSendable(rows[i].kind)) then
+    if consumed < #saved then
+      -- A saved pick no longer resolves (D-14): start from the beginning.
+      loadStory(ns.Library[r.storyId], {})
+      notice = "changed"
+    elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i])) then
       index = i
       notice = "same"
     else
       local best
       for j, row in ipairs(rows) do
-        if ns.Story.IsSendable(row.kind) and row.kind == r.kind
+        if isStop(row) and row.kind == r.kind
           and row.text == r.text and row.token == r.token then
           if not best or math.abs(j - i) < math.abs(best - i) then best = j end
         end
@@ -196,6 +245,9 @@ function Player.Next()
   if index > #rows then
     return { ok = false, sent = false, reason = "finished", index = index }
   end
+  if rows[index].kind == "choice" then
+    return { ok = false, sent = false, reason = "choice_pending", index = index }
+  end
   local acted = index
   local pos = ordinalOf(acted)
   local row = rows[acted]
@@ -231,6 +283,8 @@ end
 
 function Player.Restart()
   if not story then return end
+  picks = {}
+  rows = ns.Story.Walk(story, picks)
   overrides = {}
   rowStatus = {}
   pending = {}
@@ -275,24 +329,65 @@ local function moveTo(i, cause)
   return { ok = true, index = index }
 end
 
+-- Drops the pick at choice row ci and every row after it; the choice becomes pending again.
+local function unpickAt(ci)
+  local k = 0
+  for j = 1, ci do
+    if rows[j].kind == "choice" then k = k + 1 end
+  end
+  for j = #picks, k, -1 do picks[j] = nil end
+  rows = ns.Story.Walk(story, picks)
+  for key in pairs(overrides) do
+    if key > #rows then overrides[key] = nil end
+  end
+  for key in pairs(rowStatus) do
+    if key > #rows then rowStatus[key] = nil end
+  end
+  for i = #pending, 1, -1 do
+    if pending[i].idx > #rows then table.remove(pending, i) end
+  end
+  return moveTo(ci, "unpick")
+end
+
+-- Picks option n at the pending choice. Pure navigation: never sends (D-10).
+function Player.Choose(_, n)
+  if not story then return { ok = false, reason = "no_story" } end
+  local ci = pendingChoiceIndex()
+  if not ci or type(n) ~= "number" or n ~= math.floor(n) or n < 1 or n > #rows[ci].options then
+    return { ok = false, reason = "no_choice" }
+  end
+  local label = rows[ci].options[n]
+  picks[#picks + 1] = n
+  rows = ns.Story.Walk(story, picks)
+  local r = moveTo(Player.NextSendable(ci), "pick")
+  r.option = n
+  r.label = label
+  return r
+end
+
 function Player.Prev()
   if not story then return { ok = false, reason = "no_story" } end
-  local p = Player.PrevSendable(index)
-  if not p then return { ok = false, reason = "at_start", index = index } end
-  return moveTo(p, "prev")
+  for j = math.min(index, #rows + 1) - 1, 1, -1 do
+    local row = rows[j]
+    if row.kind == "choice" and row.picked then return unpickAt(j) end
+    if isStop(row) then return moveTo(j, "prev") end
+  end
+  return { ok = false, reason = "at_start", index = index }
 end
 
 function Player.Skip()
   if not story then return { ok = false, reason = "no_story" } end
   if index > #rows then return { ok = false, reason = "finished", index = index } end
+  if pendingChoiceIndex() then return { ok = false, reason = "choice_pending", index = index } end
   return moveTo(Player.NextSendable(index), "skip")
 end
 
 function Player.JumpTo(_, i)
   if not story then return { ok = false, reason = "no_story" } end
   i = math.max(1, math.min(math.floor(tonumber(i) or 1), #rows))
+  if rows[i].kind == "choice" and rows[i].picked then return unpickAt(i) end
   local target = i
-  if not ns.Story.IsSendable(rows[i].kind) then
+  if not isStop(rows[i]) then
     target = Player.NextSendable(i)
     if target > #rows then target = Player.PrevSendable(i) or target end
   end
@@ -383,6 +478,7 @@ end
 -- Mid-story: past the first sendable line and not finished (D-05).
 function Player.IsMidStory()
   if not story then return false end
+  if pendingChoiceIndex() then return true end
   return index > Player.NextSendable(0) and index <= #rows
 end
 
