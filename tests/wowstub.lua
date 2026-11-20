@@ -10,7 +10,7 @@ frameMT.__index = function(_, k)
   local m = rawget(frameMT, k)
   if m then return m end
   -- Template child regions (e.g. TitleText) are properties, not methods.
-  if k == "TitleText" then return nil end
+  if k == "TitleText" or k:find("^[a-z_]") then return nil end
   return function() end
 end
 
@@ -30,14 +30,14 @@ function frameMT.Disable(self) self._enabled = false end
 function frameMT.SetDataProvider(self, dp) self._dp = dp end
 function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
 function frameMT.GetStringHeight() return 14 end
-function frameMT.GetWidth(self) return self._w or 400 end
-function frameMT.GetHeight(self) return self._h or 300 end
+function frameMT.GetWidth(self) return rawget(self, "_w") or 400 end
+function frameMT.GetHeight(self) return rawget(self, "_h") or 300 end
 function frameMT.SetSize(self, w, h) self._w, self._h = w, h end
 function frameMT.SetWidth(self, w) self._w = w end
 function frameMT.SetHeight(self, h) self._h = h end
 function frameMT.SetTextColor(self, r, g, b) self._color = { r = r, g = g, b = b } end
 function frameMT.SetAlpha(self, a) self._alpha = a end
-function frameMT.ReinitializeFrames(self) self._reinit = (self._reinit or 0) + 1 end
+function frameMT.ReinitializeFrames(self) self._reinit = (rawget(self, "_reinit") or 0) + 1 end
 
 local function newFrame()
   local f = setmetatable({ _scripts = {}, _events = {}, _shown = true, _enabled = true }, frameMT)

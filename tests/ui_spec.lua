@@ -38,9 +38,9 @@ WowStub.state.lockdown = false
 T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errors.lockdown, "hidden lockdown print")
 
 -- Bindings.xml: parsed text checks
-local f = io.open("Bindings.xml", "rb")
-if f then
-  local x = f:read("*a"); f:close()
+local bf = io.open("Bindings.xml", "rb")
+if bf then
+  local x = bf:read("*a"); bf:close()
   T.ok(x:find('name="LMTYAS_SEND_NEXT"', 1, true) ~= nil, "binding present")
   T.ok(x:find("default=", 1, true) == nil, "no default key")
   T.ok(x:find("runOnUp", 1, true) == nil, "no runOnUp")
@@ -69,7 +69,7 @@ P:Load(ns.DEFAULT_STORY_ID)
 local st = P:State()
 T.eq(#UI.list._dp.elements, N, "one element per playlist row")
 T.eq(UI.list._dp.elements[3].index, 3, "element index")
-T.eq(UI.list._dp.elements[3].row, rows[3], "element row")
+T.eq(UI.list._dp.elements[3].row, st.rows[3], "element row")
 T.eq(UI.list._scrollTo.index, st.leadStart, "scroll anchors on leadStart after load")
 T.eq(UI.list._scrollTo.align, 0.33, "scroll align one third")
 T.eq(UI.titleText:GetText(), ns.Library["b:starter"].title, "title")
