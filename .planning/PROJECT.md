@@ -12,13 +12,14 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] The teller's own character tells the story: spoken lines as `/say`, gestures as `/e`, plus built-in emote animations. Validated in Phase 1: probe-first-campfire-line, approved in-game at a campfire.
+- [x] The "Send next" button and keybind send the next line (one hardware event = one chat message). Validated in Phase 1: probe-first-campfire-line, where the send design was proven by the in-game probe.
+
+**Current state:** Phase 1 is complete. A placeholder story ("Embers and Roads") can be told at a real outdoor campfire, one line per press. Phase 2 (full teleprompter) is next. Deferred follow-ups are in `.planning/todos/pending/`.
 
 ### Active
 
 **v1** (full list with IDs in REQUIREMENTS.md)
-- [ ] The teller's own character tells the story: spoken lines as `/say`, gestures as `/e`, plus built-in emote animations
-- [ ] "Send next" button and keybind send the next line (one hardware event = one chat message)
 - [ ] Full teleprompter: whole story visible, channel badges, byte counter, teller-only notes, background sheet
 - [ ] Teller can jump to any line, skip, go back, restart, and edit a line before sending
 - [ ] Progress is resumed after `/reload`/relog
@@ -89,4 +90,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-19 after initialization*
+*Last updated: 2026-11-20 after Phase 1*
