@@ -35,7 +35,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Spoken lines appear as the character's `/say`, gesture lines as `/e` text (e.g. "*throws a branch on the fire*"), and animation lines play a built-in emote that never targets anyone
   5. Nothing is sent unless the teller presses something: no timer, no auto-play, no queued burst
 
-**Plans:** 2/5 plans executed
+**Plans:** 4/5 plans executed
 Plans:
 **Wave 1**
 
@@ -47,8 +47,8 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — In-game probe session (human) -> 01-PROBE-REPORT.md with Send Design Contract -> owner approval
-- [ ] 01-04-PLAN.md — Story schema 1 + validator, owner-approved starter story, Sender/Player one-press-one-action engine
+- [x] 01-03-PLAN.md — In-game probe session (human) -> 01-PROBE-REPORT.md with Send Design Contract -> owner approval
+- [x] 01-04-PLAN.md — Story schema 1 + validator, owner-approved starter story, Sender/Player one-press-one-action engine
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -134,7 +134,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (Phase 4 content writ
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Probe & First Campfire Line | 2/5 | In Progress|  |
+| 1. Probe & First Campfire Line | 4/5 | In Progress|  |
 | 2. Full Teleprompter | 0/TBD | Not started | - |
 | 3. Own Stories: Import, Library & Branching | 0/TBD | Not started | - |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
