@@ -18,6 +18,8 @@ Sender.lua
 Player.lua
 UI.lua
 UI_Sheet.lua
+UI_Window.lua
+Minimap.lua
 Entry.lua
 
 #@do-not-package@
