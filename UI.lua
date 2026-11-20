@@ -259,6 +259,13 @@ function UI:ScrollToCurrent(state)
   self.list:ScrollToElementDataIndex(math.min(state.leadStart, state.total), UI.ANCHOR, 0, ScrollBoxConstants.NoScrollInterpolation)
 end
 
+-- Row extents depend on cursor/override state, so recompute them, then re-run the initializers
+-- (FullUpdate alone skips shown frames; ReinitializeFrames alone skips extents).
+function UI:RelayoutRows()
+  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  self.list:ReinitializeFrames()
+end
+
 function UI:Relayout()
   self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
   self:ScrollToCurrent(ns.Player:State())
@@ -289,7 +296,7 @@ function UI:Refresh(state, result, cause)
     self.elementCount = #elements
     self.list:SetDataProvider(CreateDataProvider(elements))
   else
-    self.list:ReinitializeFrames()
+    self:RelayoutRows()
   end
 
   if state.finished then
@@ -462,7 +469,7 @@ UI.editBox:SetScript("OnEnterPressed", commitEdit)
 UI.editBox:SetScript("OnEscapePressed", function() UI:EndEdit() end)
 
 ns.Events:On("EDIT_CHANGED", function()
-  UI.list:ReinitializeFrames()
+  UI:RelayoutRows()
 end)
 
 function UI:Show() self.frame:Show() end

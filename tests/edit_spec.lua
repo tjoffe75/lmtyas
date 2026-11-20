@@ -166,4 +166,14 @@ T.eq(UI.editingIndex, nil, "cursor change ends edit")
 T.eq(P:GetOverride(3), "Come closer, friends.", "uncommitted text dropped")
 T.eq(#WowStub.calls, calls0, "still no chat calls")
 
+-- WR-01: extents depend on cursor/override, so a non-load refresh and EDIT_CHANGED must
+-- recompute extents (FullUpdate) AND re-run initializers (ReinitializeFrames).
+local full1, re1 = rawget(UI.list, "_full") or 0, rawget(UI.list, "_reinit") or 0
+P:SetOverride(5, "Another improvised line.")
+T.ok((rawget(UI.list, "_full") or 0) > full1, "EDIT_CHANGED recalculates extents")
+T.ok((rawget(UI.list, "_reinit") or 0) > re1, "EDIT_CHANGED reinitializes rows")
+full1 = rawget(UI.list, "_full") or 0
+P:Skip()
+T.ok((rawget(UI.list, "_full") or 0) > full1, "cursor refresh recalculates extents")
+
 return T.failures()

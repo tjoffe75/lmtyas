@@ -76,6 +76,7 @@ function frameMT.SetWidth(self, w) self._w = w end
 function frameMT.SetHeight(self, h) self._h = h end
 function frameMT.SetTextColor(self, r, g, b) self._color = { r = r, g = g, b = b } end
 function frameMT.SetAlpha(self, a) self._alpha = a end
+function frameMT.FullUpdate(self) self._full = (rawget(self, "_full") or 0) + 1 end
 function frameMT.ReinitializeFrames(self) self._reinit = (rawget(self, "_reinit") or 0) + 1 end
 
 local function newFrame()
