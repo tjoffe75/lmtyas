@@ -74,7 +74,11 @@ end
 function LMTYAS_SendNext()
   local before = ns.Player:State()
   local result = ns.Player:Next()
-  if not ns.UI:IsShown() then
+  if ns.UI:IsShown() then
+    if not result.ok and result.reason == "choice_pending" and ns.UI.ShowNavRefusal then
+      ns.UI:ShowNavRefusal(result.reason)
+    end
+  else
     if result.ok then
       print(ns.Copy.hiddenSent:format(result.pos, before.sendableTotal))
       if ns.Player:State().finished then
