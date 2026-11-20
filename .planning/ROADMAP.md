@@ -14,7 +14,7 @@ lmtyas goes from an empty folder to a public CurseForge release for WoW: Forever
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Probe & First Campfire Line** - Addon loads on Forever, the in-game probe settles how sending works, and one placeholder story is sent line by line in character (completed 2026-11-20)
-- [ ] **Phase 2: Full Teleprompter** - Scrolling prompter with badges, teller notes, background sheet, navigation, edit-before-send, safe splitting, failure feedback and resume
+- [x] **Phase 2: Full Teleprompter** - Scrolling prompter with badges, teller notes, background sheet, navigation, edit-before-send, safe splitting, failure feedback and resume (completed 2026-11-20)
 - [ ] **Phase 3: Own Stories: Import, Library & Branching** - Teller pastes text into a saved story, browses the library, and tells branching stories by picking options live
 - [ ] **Phase 4: Bundled Lore Library** - At least 8 original, sourced, in-character lore retellings with metadata, filters, "pick for me" and duplicate-to-customize
 - [ ] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
@@ -183,7 +183,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
-| 2. Full Teleprompter | 9/9 | In Progress|  |
+| 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
 | 3. Own Stories: Import, Library & Branching | 0/TBD | Not started | - |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |

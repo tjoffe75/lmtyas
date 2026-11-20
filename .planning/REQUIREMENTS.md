@@ -20,20 +20,20 @@
 
 - [x] **PLAY-01**: Teller can send the next line with one button click or one keybind press (one press = at most one chat message), also when the window is hidden
 - [x] **PLAY-02**: Each line is sent as its declared kind: `/say`, `/e` (emote text) or a built-in emote animation (never auto-targeting)
-- [ ] **PLAY-03**: Teller can go back, skip forward, jump to any line, and restart the story
-- [ ] **PLAY-04**: Teller can edit the current line before sending without changing the saved story
-- [ ] **PLAY-05**: The current position in a story is resumed after `/reload` and relog; if the story changed since, the teller is told and the position is safely reset or remapped
-- [ ] **PLAY-06**: Lines over 255 bytes are split on UTF-8/word boundaries into extra prompter lines (never sent as a burst); `|` and control characters are sanitized
-- [ ] **PLAY-07**: When a send is blocked (combat, instance lockdown, chat restriction) the teller sees a clear reason and the story does not silently advance
+- [x] **PLAY-03**: Teller can go back, skip forward, jump to any line, and restart the story
+- [x] **PLAY-04**: Teller can edit the current line before sending without changing the saved story
+- [x] **PLAY-05**: The current position in a story is resumed after `/reload` and relog; if the story changed since, the teller is told and the position is safely reset or remapped
+- [x] **PLAY-06**: Lines over 255 bytes are split on UTF-8/word boundaries into extra prompter lines (never sent as a burst); `|` and control characters are sanitized
+- [x] **PLAY-07**: When a send is blocked (combat, instance lockdown, chat restriction) the teller sees a clear reason and the story does not silently advance
 - [x] **PLAY-08**: Nothing is ever sent automatically (no timers / auto-play)
 
 ### Teleprompter (PROMPT)
 
-- [ ] **PROMPT-01**: Teleprompter window shows the whole story as a scrolling list with the current line highlighted and upcoming lines visible
-- [ ] **PROMPT-02**: Each line shows a channel badge (say / emote / animation / note) and a byte counter warning near the 255-byte limit
-- [ ] **PROMPT-03**: Teller-only notes (stage directions, background facts) are shown in the prompter in a distinct style and are never sent to chat
-- [ ] **PROMPT-04**: Each story can have a background sheet (lore facts, names, sources) the teller can open while telling, to improvise and answer questions
-- [ ] **PROMPT-05**: Window is movable, resizable, and its position/size persists
+- [x] **PROMPT-01**: Teleprompter window shows the whole story as a scrolling list with the current line highlighted and upcoming lines visible
+- [x] **PROMPT-02**: Each line shows a channel badge (say / emote / animation / note) and a byte counter warning near the 255-byte limit
+- [x] **PROMPT-03**: Teller-only notes (stage directions, background facts) are shown in the prompter in a distinct style and are never sent to chat
+- [x] **PROMPT-04**: Each story can have a background sheet (lore facts, names, sources) the teller can open while telling, to improvise and answer questions
+- [x] **PROMPT-05**: Window is movable, resizable, and its position/size persists
 
 ### Branching (BRANCH)
 
@@ -112,17 +112,17 @@
 | VOICE-02 | Phase 4 | Pending |
 | PLAY-01 | Phase 1 | Complete |
 | PLAY-02 | Phase 1 | Complete |
-| PLAY-03 | Phase 2 | Pending |
-| PLAY-04 | Phase 2 | Pending |
-| PLAY-05 | Phase 2 | Pending |
-| PLAY-06 | Phase 2 | Pending |
-| PLAY-07 | Phase 2 | Pending |
+| PLAY-03 | Phase 2 | Complete |
+| PLAY-04 | Phase 2 | Complete |
+| PLAY-05 | Phase 2 | Complete |
+| PLAY-06 | Phase 2 | Complete |
+| PLAY-07 | Phase 2 | Complete |
 | PLAY-08 | Phase 1 | Complete |
-| PROMPT-01 | Phase 2 | Pending |
-| PROMPT-02 | Phase 2 | Pending |
-| PROMPT-03 | Phase 2 | Pending |
-| PROMPT-04 | Phase 2 | Pending |
-| PROMPT-05 | Phase 2 | Pending |
+| PROMPT-01 | Phase 2 | Complete |
+| PROMPT-02 | Phase 2 | Complete |
+| PROMPT-03 | Phase 2 | Complete |
+| PROMPT-04 | Phase 2 | Complete |
+| PROMPT-05 | Phase 2 | Complete |
 | BRANCH-01 | Phase 3 | Pending |
 | BRANCH-02 | Phase 3 | Pending |
 | BRANCH-03 | Phase 3 | Pending |
