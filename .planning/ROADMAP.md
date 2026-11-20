@@ -17,6 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 2: Full Teleprompter** - Scrolling prompter with badges, teller notes, background sheet, navigation, edit-before-send, safe splitting, failure feedback and resume
 - [ ] **Phase 3: Own Stories: Import, Library & Branching** - Teller pastes text into a saved story, browses the library, and tells branching stories by picking options live
 - [ ] **Phase 4: Bundled Lore Library** - At least 8 original, sourced, in-character lore retellings with metadata, filters, "pick for me" and duplicate-to-customize
+- [ ] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -71,7 +72,18 @@ Plans:
   4. Lines over 255 bytes, including non-ASCII text, show as extra prompter lines split on UTF-8 and word boundaries, with `|` and control characters cleaned out. If a send is blocked (combat, lockdown, restriction), the teller sees the reason and the story does not advance.
   5. After `/reload` or relog, the story resumes at the same line. If the story changed in the meantime, the teller is told and the position is safely reset or remapped. Window position and size persist as well.
 
-**Plans**: TBD
+**Plans:** 9 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Scrolling list prompter: playlist with UTF-8 splits, notes auto-pass, row phases, byte flags (PROMPT-01/02/03, PLAY-06)
+- [ ] 02-02-PLAN.md — Navigation: back/skip/click-to-jump/restart confirm, new keybinds under own header (PLAY-03)
+- [ ] 02-03-PLAN.md — Background sheet: validated `background` field, starter sheet, docked read-only panel (PROMPT-04)
+- [ ] 02-04-PLAN.md — Inline edit before send with session overrides and live byte counter (PLAY-04)
+- [ ] 02-05-PLAN.md — Resizable window with persisted geometry/shown state, native minimap button (PROMPT-05)
+- [ ] 02-06-PLAN.md — Blocked sends: guarded pre-checks, synchronous block detection, red row, listener isolation (PLAY-07)
+- [ ] 02-07-PLAN.md — Echo backstop: pending sends, 1.5 s timeout rollback, unconfirmed/late handling (PLAY-07)
+- [ ] 02-08-PLAN.md — Per-character resume with fingerprint remap and notices (PLAY-05)
+- [ ] 02-09-PLAN.md — Dev test stories, builds and in-game campfire UAT (all Phase 2 requirements)
 **UI hint**: yes
 
 ### Phase 3: Own Stories: Import, Library & Branching
@@ -108,6 +120,19 @@ Plans:
 **UI hint**: yes
 **Notes**: Lore verification needs its own research. Candidate topics: Stalvan, Stonemasons/Defias, Hogger, Karazhan/Medivh, Hakkar, Mu'sha & An'she, Grom & Cenarius, Naralex. Forever zone IDs need checking in-game.
 
+### Phase 04.1: GUI Design (INSERTED)
+
+**Goal**: The lmtyas windows (prompter, background sheet, library, import) get a look the owner and their RP group chose themselves, once all features work. Only the UI layer is restyled; the engine (Story, Player, Sender) is untouched.
+**Mode:** mvp
+**Depends on**: Phase 4
+**Requirements**: none new (visual polish of PROMPT-*, LIB-*, IMP-* UI)
+**Approach**: `/gsd-sketch` mockups to compare styles -> `/gsd-ui-phase 04.1` design spec -> plan and build -> in-game check and `/gsd-ui-review`
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 04.1 to break down)
+**UI hint**: yes
+
 ### Phase 5: Release
 
 **Goal**: Forever roleplayers can install lmtyas from CurseForge, and it works the first time
@@ -130,7 +155,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (Phase 4 content writing may run alongside Phases 2–3)
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 content writing may run alongside Phases 2–3)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -138,4 +163,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (Phase 4 content writ
 | 2. Full Teleprompter | 0/TBD | Not started | - |
 | 3. Own Stories: Import, Library & Branching | 0/TBD | Not started | - |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
+| 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 0/TBD | Not started | - |
