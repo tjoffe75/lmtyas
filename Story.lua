@@ -33,6 +33,51 @@ end
 
 Story.BYTE_WARN = 200
 
+-- Optional background sheet limits (D-14, T-02-10).
+Story.BG_MAX_SECTIONS = 20
+Story.BG_MAX_BYTES = 20000
+local BG_HEADING_MAX = 64
+
+-- Validates story.background = { { heading, text }, ... }; appends "background: ..." errors.
+local function validateBackground(bg, errors)
+  local function err(msg) errors[#errors + 1] = "background: " .. msg end
+  if type(bg) ~= "table" then return err("must be a table") end
+  if #bg == 0 then return err("has no sections") end
+  if #bg > Story.BG_MAX_SECTIONS then
+    err("has " .. #bg .. " sections (max " .. Story.BG_MAX_SECTIONS .. ")")
+  end
+  local total = 0
+  for i, sec in ipairs(bg) do
+    local where = "background section " .. i .. ": "
+    if type(sec) ~= "table" then
+      errors[#errors + 1] = where .. "must be a table"
+    else
+      local h, t = sec.heading, sec.text
+      if type(h) ~= "string" or h == "" then
+        errors[#errors + 1] = where .. "needs a non-empty heading"
+      elseif #h > BG_HEADING_MAX then
+        errors[#errors + 1] = where .. "heading over " .. BG_HEADING_MAX .. " bytes"
+      elseif h:find("[|%z\1-\31\127]") then
+        errors[#errors + 1] = where .. "heading contains '|' or control byte"
+      else
+        total = total + #h
+      end
+      if type(t) ~= "string" or t == "" then
+        errors[#errors + 1] = where .. "needs non-empty text"
+      elseif t:find("|", 1, true) then
+        errors[#errors + 1] = where .. "text contains '|' escape character"
+      elseif t:find("[%z\1-\9\11-\31\127]") then
+        errors[#errors + 1] = where .. "text contains control byte"
+      else
+        total = total + #t
+      end
+    end
+  end
+  if total > Story.BG_MAX_BYTES then
+    err("is " .. total .. " bytes (max " .. Story.BG_MAX_BYTES .. ")")
+  end
+end
+
 local SENDABLE = { say = true, emote = true, anim = true }
 function Story.IsSendable(kind)
   return SENDABLE[kind] == true
@@ -113,6 +158,8 @@ function Story.Validate(story)
       end
     end
   end
+
+  if story.background ~= nil then validateBackground(story.background, errors) end
 
   local sendable = false
   for _, line in ipairs(node.lines) do

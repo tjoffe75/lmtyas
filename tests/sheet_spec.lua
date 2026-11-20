@@ -1,0 +1,110 @@
+local _, ns = ...
+local S = ns.Story
+
+local function has(list, needle)
+  for _, e in ipairs(list) do if e:find(needle, 1, true) then return true end end
+  return false
+end
+local function mk(bg)
+  return {
+    id = "t:bg", schema = 1, rev = 1, title = "T", start = "main", background = bg,
+    nodes = { main = { lines = { { kind = "say", text = "x" } } } },
+  }
+end
+local function bad(bg, label)
+  local ok, errs = S.Validate(mk(bg))
+  T.eq(ok, false, label .. " rejected")
+  T.ok(has(errs, "background"), label .. " error mentions background")
+end
+
+-- Validation: accepted shapes
+T.ok(S.Validate(mk(nil)), "no background validates")
+T.ok(S.Validate(mk({ { heading = "Names", text = "Line one\nLine two" } })), "newline in text allowed")
+
+-- Validation: rejections
+bad("text", "background not a table")
+bad({}, "empty background")
+local many = {}
+for i = 1, S.BG_MAX_SECTIONS + 1 do many[i] = { heading = "H" .. i, text = "t" } end
+bad(many, "too many sections")
+bad({ "str" }, "section not a table")
+bad({ { text = "t" } }, "missing heading")
+bad({ { heading = "", text = "t" } }, "empty heading")
+bad({ { heading = 5, text = "t" } }, "non-string heading")
+bad({ { heading = ("h"):rep(65), text = "t" } }, "heading over 64 bytes")
+bad({ { heading = "H" } }, "missing text")
+bad({ { heading = "H", text = "" } }, "empty text")
+bad({ { heading = "H", text = 5 } }, "non-string text")
+bad({ { heading = "H", text = "a|cffff0000b" } }, "pipe in text")
+bad({ { heading = "H|", text = "t" } }, "pipe in heading")
+bad({ { heading = "H", text = "a\1b" } }, "control byte in text")
+bad({ { heading = "H", text = ("x"):rep(S.BG_MAX_BYTES + 1) } }, "oversize total")
+
+-- Starter story background
+local st = ns.Library["b:starter"]
+T.ok(st and st.background, "starter has background")
+if st and st.background then
+  T.ok(S.Validate(st), "starter validates")
+  local want = { "Names", "Places", "Facts", "If asked...", "Sources" }
+  T.eq(#st.background, #want, "starter section count")
+  local total = 0
+  for i, sec in ipairs(st.background) do
+    T.eq(sec.heading, want[i], "starter heading " .. i)
+    total = total + #sec.heading + #sec.text
+    T.ok(not sec.text:find("[\128-\255]"), "ascii only " .. i)
+  end
+  T.ok(total < 2000, "starter background under 2000 bytes")
+end
+
+-- UI: panel, button, Format, render, read-only
+LMTYAS_DB = nil
+WowStub.Fire("ADDON_LOADED", "lmtyas")
+local Sh = ns.Sheet
+T.ok(Sh ~= nil, "ns.Sheet exists")
+T.eq(Sh.button:GetText(), "Background", "button text")
+T.eq(Sh.frame:IsShown(), false, "sheet hidden at load")
+T.eq(Sh:IsShown(), false, "IsShown false at load")
+WowStub.Click(Sh.button)
+T.eq(Sh:IsShown(), true, "click shows sheet")
+WowStub.Click(Sh.button)
+T.eq(Sh:IsShown(), false, "click hides sheet")
+
+T.eq(Sh.Format(nil), Sh.EMPTY, "Format(nil) is EMPTY")
+T.eq(Sh.Format({}), Sh.EMPTY, "Format({}) is EMPTY")
+T.eq(Sh.EMPTY, "This story has no background sheet.", "EMPTY text")
+local fmt = Sh.Format(st.background)
+T.ok(fmt:find("^== Names ==") ~= nil, "Format starts with first heading")
+for _, sec in ipairs(st.background) do
+  T.ok(fmt:find("== " .. sec.heading .. " ==", 1, true) ~= nil, "Format has " .. sec.heading)
+end
+T.ok(Sh.Format({ { heading = "H", text = "a|b" } }):find("a||b", 1, true) ~= nil, "pipe escaped")
+
+T.eq(Sh.renderedId, "b:starter", "rendered starter")
+T.eq(Sh.editBox:GetText(), fmt, "editBox shows starter sheet")
+
+-- Story without background re-renders to the empty message
+ns.Story.Register({
+  id = "t:nobg", schema = 1, rev = 1, title = "NoBG", start = "main",
+  nodes = { main = { lines = { { kind = "say", text = "hi" } } } },
+})
+ns.Player:Load("t:nobg")
+T.eq(Sh.renderedId, "t:nobg", "renderedId follows story")
+T.eq(Sh.editBox:GetText(), Sh.EMPTY, "editBox shows empty message")
+ns.Player:Load("b:starter")
+T.eq(Sh.editBox:GetText(), fmt, "back to starter sheet")
+
+-- Read-only: user typing is reverted, programmatic SetText is not
+local onChange = Sh.editBox:GetScript("OnTextChanged")
+Sh.editBox:SetText("typed")
+onChange(Sh.editBox, true)
+T.eq(Sh.editBox:GetText(), fmt, "user edit reverted")
+Sh.editBox:SetText("programmatic")
+onChange(Sh.editBox, false)
+T.eq(Sh.editBox:GetText(), "programmatic", "non-user change not reverted")
+Sh.editBox:SetText(fmt)
+
+-- Toggling never talks to chat
+local before = #WowStub.calls
+WowStub.Click(Sh.button)
+WowStub.Click(Sh.button)
+T.eq(#WowStub.calls, before, "toggle makes no chat calls")
