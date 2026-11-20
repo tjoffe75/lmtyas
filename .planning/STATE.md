@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 3 context gathered
-last_updated: "2026-11-20T16:26:44.557Z"
-last_activity: 2026-11-20 -- Phase 3 planning complete
+last_updated: "2026-11-20T16:41:33.317Z"
+last_activity: 2026-11-20
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 20
-  completed_plans: 14
+  completed_plans: 15
   percent: 33
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-19)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 03 — own stories: import, library & branching
+**Current focus:** Phase 03 — own-stories-import-library-branching
 
 ## Current Position
 
-Phase: 03
-Plan: Not started
+Phase: 03 (own-stories-import-library-branching) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-11-20 -- Phase 3 planning complete
+Last activity: 2026-11-20
 
-Progress: [██████████] 100%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Progress: [██████████] 100%
 *Updated after each plan completion*
 | Phase 01 P01 | 25min | 3 tasks | 15 files |
 | Phase 01 P02 | 30min | 2 tasks | 7 files |
+| Phase 03 P01 | 35min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,7 @@ Recent decisions affecting current work:
 - [Roadmap]: Plain `lmtyas.toc` (Interface 16001), no embedded libraries, `C_ChatInfo.SendChatMessage` / `PerformEmote("none")`
 - [Roadmap]: Bundled content (Phase 4) can be written in parallel once the Phase 1 schema is fixed
 - [Phase 01]: Cold-start first read hooks ADDON_LOADED_PRE; counter bumped on DB_READY after the raw read
+- [Phase 03]: 03-01: linear stories keep Phase 2 fingerprint; goto-only cycles rejected; picks stored in resume record
 
 ### Pending Todos
 
@@ -90,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-20T16:02:45.575Z
+Last session: 2026-11-20T16:41:28.973Z
 Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-own-stories-import-library-branching/03-CONTEXT.md
+Resume file: None

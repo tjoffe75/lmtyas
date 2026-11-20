@@ -37,9 +37,9 @@
 
 ### Branching (BRANCH)
 
-- [ ] **BRANCH-01**: A story can contain choice points with 2+ labelled options leading to different continuations
-- [ ] **BRANCH-02**: At a choice point the prompter shows the options and the teller picks one (based on the audience's reaction); playback continues on that branch
-- [ ] **BRANCH-03**: Back-navigation across a choice returns to the choice point
+- [x] **BRANCH-01**: A story can contain choice points with 2+ labelled options leading to different continuations
+- [x] **BRANCH-02**: At a choice point the prompter shows the options and the teller picks one (based on the audience's reaction); playback continues on that branch
+- [x] **BRANCH-03**: Back-navigation across a choice returns to the choice point
 
 ### Library (LIB)
 
@@ -123,9 +123,9 @@
 | PROMPT-03 | Phase 2 | Complete |
 | PROMPT-04 | Phase 2 | Complete |
 | PROMPT-05 | Phase 2 | Complete |
-| BRANCH-01 | Phase 3 | Pending |
-| BRANCH-02 | Phase 3 | Pending |
-| BRANCH-03 | Phase 3 | Pending |
+| BRANCH-01 | Phase 3 | Complete |
+| BRANCH-02 | Phase 3 | Complete |
+| BRANCH-03 | Phase 3 | Complete |
 | LIB-01 | Phase 3 | Pending |
 | LIB-02 | Phase 4 | Pending |
 | LIB-03 | Phase 4 | Pending |
