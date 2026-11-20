@@ -120,7 +120,7 @@ Plans:
   3. At a choice point the prompter shows two or more labelled options. The teller picks one and playback continues on that branch.
   4. Going back past a choice returns the teller to the choice point, where they can pick again
 
-**Plans:** 1/6 plans executed
+**Plans:** 3/6 plans executed
 Plans:
 **Wave 1**
 
@@ -128,8 +128,8 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — Paste to told story: markup parser, own-story store in LMTYAS_DB, thin import window, /lmtyas import
-- [ ] 03-03-PLAN.md — Prompter choice UI: numbered clickable option rows, Pick-an-option send state, reopen on click/Prev
+- [x] 03-02-PLAN.md — Paste to told story: markup parser, own-story store in LMTYAS_DB, thin import window, /lmtyas import
+- [x] 03-03-PLAN.md — Prompter choice UI: numbered clickable option rows, Pick-an-option send state, reopen on click/Prev
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -206,7 +206,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 |-------|----------------|--------|-----------|
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
 | 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
-| 3. Own Stories: Import, Library & Branching | 1/6 | In Progress|  |
+| 3. Own Stories: Import, Library & Branching | 3/6 | In Progress|  |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 0/TBD | Not started | - |
