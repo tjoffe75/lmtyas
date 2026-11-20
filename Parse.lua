@@ -1,0 +1,346 @@
+local _, ns = ...
+
+-- Markup parser (pure Lua, no WoW API): pasted text -> story graph + preview items +
+-- line-numbered errors and warnings. See CONTEXT D-01..D-08, D-17 for the grammar.
+local Parse = {}
+ns.Parse = Parse
+
+local OPTION = "^%->%s*(.-)%s*@([%w_%-]+)$"
+local BG_HEADING_MAX = 64
+
+local function trim(s)
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function buildStory(result, id, title, rev)
+  return {
+    id = id, schema = 1, rev = rev, title = title, start = "main",
+    nodes = result.nodes, background = result.background, meta = { own = true },
+  }
+end
+
+local function isEmptyNode(n)
+  return #n.lines == 0 and n.choice == nil and n.next == nil
+end
+
+-- Formats result.errors as plain strings ("line N: msg", line 0 without a prefix).
+function Parse.FormatErrors(result)
+  local out = {}
+  for _, e in ipairs(result.errors) do
+    out[#out + 1] = e.line > 0 and ("line " .. e.line .. ": " .. e.msg) or e.msg
+  end
+  return out
+end
+
+function Parse.Run(text)
+  local S = ns.Story
+  local result = {
+    nodes = {}, start = "main", background = nil, items = {}, errors = {}, warnings = {},
+    stats = { say = 0, emote = 0, note = 0, anim = 0, sections = 0, choices = 0 },
+  }
+  local nodes, items, stats = result.nodes, result.items, result.stats
+  if type(text) ~= "string" then text = "" end
+
+  local function err(line, msg)
+    result.errors[#result.errors + 1] = { line = line, msg = msg }
+    items[#items + 1] = { line = line, kind = "error", text = msg, bytes = 0, parts = 1 }
+  end
+  local function warn(line, msg)
+    result.warnings[#result.warnings + 1] = { line = line, msg = msg }
+  end
+  local function add(line, kind, fields)
+    fields.line, fields.kind = line, kind
+    fields.bytes = fields.bytes or (fields.text and #fields.text or 0)
+    fields.parts = fields.parts or 1
+    items[#items + 1] = fields
+  end
+
+  if #text > S.MAX_SOURCE_BYTES then
+    err(0, ("The story is too long (%d bytes; the limit is %d)."):format(#text, S.MAX_SOURCE_BYTES))
+    return result
+  end
+
+  text = text:gsub("^\239\187\191", ""):gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\t", " ")
+
+  -- Sanitized, trimmed copy of user text; warns once per line when something was removed.
+  local function clean(n, raw)
+    local c = S.Sanitize(raw)
+    if c ~= raw then warn(n, "removed | or control characters") end
+    return trim(c)
+  end
+
+  nodes.main = { lines = {} }
+  local sectionLine = { main = 0 }
+  local node, mode = nodes.main, "lines" -- mode: lines | choice | closed
+  local nodeCount, tooMany = 1, false
+  local mainImplicit = true
+  local choiceNode, choiceLine
+  local inBg, bgSeen, bgCur = false, false, nil
+  local bgLines = {}
+
+  local function closeChoice()
+    if choiceNode then
+      local n = #choiceNode.choice.options
+      if n < 2 or n > S.MAX_OPTIONS then
+        err(choiceLine, ("a choice needs 2-%d options (found %d)"):format(S.MAX_OPTIONS, n))
+      end
+      choiceNode = nil
+    end
+  end
+
+  local function speech(n, kind, raw)
+    local t = clean(n, raw)
+    if t == "" then
+      err(n, kind == "say" and "say: needs text" or "an emote needs text")
+      return
+    end
+    node.lines[#node.lines + 1] = { kind = kind, text = t }
+    local parts = #S.Split(t, S.MAX_BYTES)
+    if parts > 1 then
+      warn(n, ("%d bytes: will be sent as %d messages (%d max each)"):format(#t, parts, S.MAX_BYTES))
+    end
+    stats[kind] = stats[kind] + 1
+    add(n, kind, { text = t, parts = math.max(parts, 1) })
+  end
+
+  local function handle(n, line)
+    -- (a) section headers
+    if line:sub(1, 1) == "@" then
+      closeChoice()
+      inBg = false
+      local name = line:match("^@([%w_%-]+)$")
+      if not name then
+        err(n, "'@...' is not a valid section name (letters, digits, - and _ only)")
+        node, mode = { lines = {} }, "lines"
+        return
+      end
+      name = name:lower()
+      if name == "background" then
+        if bgSeen then err(n, "section '@background' appears twice") end
+        bgSeen, inBg, bgCur = true, true, nil
+        result.background = result.background or {}
+        add(n, "section", { text = "background" })
+        return
+      end
+      local existing = nodes[name]
+      if existing then
+        if name == "main" and mainImplicit and isEmptyNode(existing) then
+          mainImplicit = false
+          node = existing
+        else
+          err(n, "section '@" .. name .. "' appears twice")
+          node = { lines = {} }
+        end
+      elseif nodeCount >= S.MAX_NODES then
+        if not tooMany then
+          err(n, ("too many sections (max %d)"):format(S.MAX_NODES))
+          tooMany = true
+        end
+        node = { lines = {} }
+      else
+        node = { lines = {} }
+        nodes[name] = node
+        nodeCount = nodeCount + 1
+        sectionLine[name] = n
+      end
+      mode = "lines"
+      add(n, "section", { text = name })
+      return
+    end
+
+    -- (b) background sheet
+    if inBg then
+      local h = line:match("^##%s*(.-)$")
+      if h ~= nil then
+        h = clean(n, h)
+        if h == "" then
+          err(n, "a '##' heading needs a name")
+          bgCur = { text = "" }
+        elseif #h > BG_HEADING_MAX then
+          err(n, "heading is over " .. BG_HEADING_MAX .. " bytes")
+          bgCur = { text = "" }
+        else
+          bgCur = { heading = h, text = "" }
+          bgLines[bgCur] = n
+          result.background[#result.background + 1] = bgCur
+          add(n, "heading", { text = h })
+        end
+      else
+        local t = clean(n, line)
+        if not bgCur then
+          err(n, "text in @background must come after a '## heading'")
+        elseif t ~= "" then
+          bgCur.text = bgCur.text == "" and t or (bgCur.text .. "\n" .. t)
+          add(n, "body", { text = t })
+        end
+      end
+      return
+    end
+
+    -- (c) options of an open choice
+    if mode == "choice" then
+      local label, target = line:match(OPTION)
+      if label and label ~= "" then
+        local l = clean(n, label)
+        if l == "" then
+          err(n, "an option needs a label")
+        elseif #l > S.LABEL_MAX then
+          err(n, ("option label is %d bytes (max %d)"):format(#l, S.LABEL_MAX))
+        else
+          local opts = choiceNode.choice.options
+          opts[#opts + 1] = { label = l, target = target:lower() }
+          add(n, "option", { label = l, target = target:lower() })
+        end
+        return
+      elseif line:sub(1, 2) == "->" then
+        err(n, "options look like '-> Label @section'")
+        return
+      end
+      closeChoice()
+      mode = "closed"
+    end
+    if mode == "closed" then
+      err(n, "line is unreachable: it comes after a choice or goto (start a new @section)")
+      return
+    end
+
+    -- (d) say
+    local sayText = line:match("^[Ss][Aa][Yy]:%s*(.*)$") or line:match("^/[Ss]%s+(.*)$")
+    if sayText then return speech(n, "say", sayText) end
+    local low = line:lower()
+    if low == "/s" or low == "/e" or low == "/me" then
+      err(n, line .. " needs text after it")
+      return
+    end
+
+    -- (e) emote
+    local emoteText = line:match("^/[Ee]%s+(.+)$") or line:match("^/[Mm][Ee]%s+(.+)$")
+    if not emoteText and #line > 2 and line:sub(1, 1) == "*" and line:sub(-1) == "*" then
+      emoteText = line:sub(2, -2)
+    end
+    if emoteText then return speech(n, "emote", emoteText) end
+
+    -- (f) note
+    local noteText = line:match("^#%s*(.*)$")
+    if noteText then
+      local t = clean(n, noteText)
+      if t == "" then
+        warn(n, "empty note was ignored")
+      else
+        node.lines[#node.lines + 1] = { kind = "note", text = t }
+        stats.note = stats.note + 1
+        add(n, "note", { text = t })
+      end
+      return
+    end
+
+    -- (g) choice prompt
+    local prompt = line:match("^%?%s*(.*)$")
+    if prompt then
+      local p = clean(n, prompt)
+      if p == "" then
+        err(n, "a '?' choice needs a prompt")
+      elseif #p > S.PROMPT_MAX then
+        err(n, ("choice prompt is %d bytes (max %d)"):format(#p, S.PROMPT_MAX))
+      end
+      node.choice = { prompt = p, options = {} }
+      mode, choiceNode, choiceLine = "choice", node, n
+      stats.choices = stats.choices + 1
+      add(n, "choice", { text = p })
+      return
+    end
+
+    -- (h) goto / stray option
+    if line:sub(1, 2) == "->" then
+      local label, target = line:match(OPTION)
+      if label == nil then
+        err(n, "'->' lines look like '-> @section' or '-> Label @section'")
+      elseif label == "" then
+        node.next = target:lower()
+        mode = "closed"
+        add(n, "goto", { target = target:lower() })
+      else
+        err(n, "stray option: '-> Label @section' must follow a '? prompt' line")
+      end
+      return
+    end
+
+    -- (i) animations and other slash lines
+    if line:sub(1, 1) == "/" then
+      local word = line:match("^/(%a+)$")
+      if word and S.IsAnimToken(word:upper()) then
+        node.lines[#node.lines + 1] = { kind = "anim", token = word:upper() }
+        stats.anim = stats.anim + 1
+        add(n, "anim", { token = word:upper() })
+      elseif word then
+        err(n, "/" .. S.Sanitize(word):sub(1, 30) .. " is not a storyteller animation")
+      else
+        local w = S.Sanitize(line:match("^/(%S*)") or ""):sub(1, 30)
+        err(n, "/" .. w .. " is not a supported command (use say:, /e or an animation like /bow)")
+      end
+      return
+    end
+
+    -- (j) plain say
+    if line:sub(1, 1) == "*" then
+      warn(n, "starts with * but is not closed; use say: to keep it as speech")
+    end
+    speech(n, "say", line)
+  end
+
+  local lineNo, content = 0, 0
+  for raw in (text .. "\n"):gmatch("(.-)\n") do
+    lineNo = lineNo + 1
+    local line = trim(raw)
+    if line ~= "" then
+      content = content + 1
+      if content > S.MAX_LINES then
+        err(lineNo, ("too many lines (max %d)"):format(S.MAX_LINES))
+        break
+      end
+      handle(lineNo, line)
+    end
+  end
+  closeChoice()
+
+  if bgSeen then
+    local bg = result.background or {}
+    if #bg == 0 then
+      err(0, "@background needs at least one '## heading'")
+      result.background = nil
+    else
+      for _, sec in ipairs(bg) do
+        if sec.text == "" then
+          err(bgLines[sec] or 0, "background section '" .. sec.heading .. "' has no text")
+        end
+      end
+    end
+  end
+
+  for _, name in ipairs(S.SortedNodeNames({ nodes = nodes })) do
+    if isEmptyNode(nodes[name]) then
+      warn(sectionLine[name] or 0, "section '@" .. name .. "' is empty and ends the story")
+    end
+  end
+  stats.sections = nodeCount
+
+  if #result.errors == 0 then
+    local _, verrs, vwarns = S.Validate(buildStory(result, "u:preview", "preview", 0))
+    for _, m in ipairs(verrs) do err(0, S.Sanitize(m)) end
+    for _, m in ipairs(vwarns) do
+      if not m:find("text is %d+ bytes %(over") then warn(0, S.Sanitize(m)) end
+    end
+  end
+  return result
+end
+
+-- Builds the playable story for a saved record; nil plus error strings when it does not parse.
+function Parse.ToStory(record)
+  if type(record) ~= "table" or type(record.id) ~= "string"
+    or type(record.title) ~= "string" or type(record.source) ~= "string" then
+    return nil, { "saved story is malformed" }
+  end
+  local result = Parse.Run(record.source)
+  if #result.errors > 0 then return nil, Parse.FormatErrors(result) end
+  return buildStory(result, record.id, record.title, record.modified)
+end

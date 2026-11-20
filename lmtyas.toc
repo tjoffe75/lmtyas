@@ -14,13 +14,16 @@
 Core.lua
 DB.lua
 Story.lua
+Parse.lua
 Stories\Starter.lua
+Own.lua
 Sender.lua
 Player.lua
 Echo.lua
 UI.lua
 UI_Sheet.lua
 UI_Window.lua
+UI_Import.lua
 Minimap.lua
 Entry.lua
 
