@@ -164,6 +164,7 @@ typeText("not committed")
 P:Skip()
 T.eq(UI.editingIndex, nil, "cursor change ends edit")
 T.eq(P:GetOverride(3), "Come closer, friends.", "uncommitted text dropped")
+T.eq(UI.statusText:GetText(), Copy.editDiscarded, "discard is announced")
 T.eq(#WowStub.calls, calls0, "still no chat calls")
 
 -- WR-01: extents depend on cursor/override, so a non-load refresh and EDIT_CHANGED must

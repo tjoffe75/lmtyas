@@ -355,8 +355,21 @@ function UI:ShowNavRefusal(reason)
 end
 
 ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
-  UI:EndEdit()
+  local i = UI.editingIndex
+  local discarded = false
+  if i then
+    local row = state.rows and state.rows[i]
+    -- Late/lateclear is background echo bookkeeping, not the teller's action: keep the edit.
+    local keep = (cause == "late" or cause == "lateclear") and row and isEditable(i, row)
+    if not keep then
+      -- Never commit here: after a send the line is already out, so an override would
+      -- falsely mark it edited. Discard, but say so when typed text is thrown away.
+      discarded = (UI.editBox:GetText() or "") ~= (UI.editSeed or "")
+      UI:EndEdit()
+    end
+  end
   UI:Refresh(state, result, cause)
+  if discarded and state.storyId then UI:SetStatus(ns.Copy.editDiscarded, "warning") end
 end)
 
 ns.Events:On("SEND_FAILED", function(state, result)
@@ -416,7 +429,8 @@ function UI:BeginEdit(i)
   local row = state.rows[i]
   if not row or (row.kind ~= "say" and row.kind ~= "emote") then return end
   self.editingIndex = i
-  self.editBox:SetText(ns.Player:GetOverride(i) or row.text)
+  self.editSeed = ns.Player:GetOverride(i) or row.text
+  self.editBox:SetText(self.editSeed)
   updateCounter()
   -- FullUpdate recalculates extents but does NOT re-run the row initializer on frames
   -- already shown (Blizzard ScrollBox.lua: "FullUpdate ... existing frames will [not] be

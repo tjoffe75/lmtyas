@@ -22,6 +22,7 @@ ns.Copy = {
   jumped = "Now at line %d. Nothing was sent.",
   editLabel = "Edit",
   editedTag = "(edited)",
+  editDiscarded = "Unsaved edit discarded. Press Enter to keep an edit before moving on.",
   editKept = "Edit kept for this telling. Press Send to say it.",
   editTooLong = "Too long: %d of 255 bytes. Shorten the line.",
   unconfirmed = "Line %d may not have been sent (no chat echo).",
