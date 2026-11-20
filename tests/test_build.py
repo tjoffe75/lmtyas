@@ -16,6 +16,7 @@ TOC = """## Interface: 16001
 Core.lua
 #@do-not-package@
 Dev\\Probe.lua
+Dev\\TestStories.lua
 #@end-do-not-package@
 """
 
@@ -45,6 +46,7 @@ def make_fixture(root, with_dev=True, toc=TOC):
     if with_dev:
         (root / "Dev").mkdir()
         (root / "Dev" / "Probe.lua").write_text("-- probe\n", encoding="utf-8")
+        (root / "Dev" / "TestStories.lua").write_text("-- stories\n", encoding="utf-8")
 
 
 def run_build(root, dev=False):
@@ -89,6 +91,8 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(mds, ["lmtyas/README.md"])
             toc = z.read("lmtyas/lmtyas.toc").decode()
             self.assertNotIn("Probe", toc)
+            self.assertNotIn("TestStories", toc)
+            self.assertFalse(any("TestStories" in n for n in names))
             self.assertNotIn("do-not-package", toc)
             self.assertNotIn("@project-version@", toc)
             b = z.read("lmtyas/Bindings.xml").decode()
@@ -103,6 +107,7 @@ class BuildTests(unittest.TestCase):
             z = only_zip(d)
             names = z.namelist()
             self.assertIn("lmtyas/Dev/Probe.lua", names)
+            self.assertIn("lmtyas/Dev/TestStories.lua", names)
             self.assertIn("-dev.zip", r.stdout)
             self.assertIn("Dev\\Probe.lua", z.read("lmtyas/lmtyas.toc").decode())
             b = z.read("lmtyas/Bindings.xml").decode()
