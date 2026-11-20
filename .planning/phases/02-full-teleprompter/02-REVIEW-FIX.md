@@ -70,3 +70,7 @@ None.
 _Fixed: 2026-11-20_
 _Fixer: Claude (gsd-code-fixer)_
 _Iteration: 1_
+
+## In-game confirmation
+
+2026-11-20: owner installed `lmtyas-cf6dafd-dirty-dev.zip` (fresh folder, full client restart) and confirmed WR-01 (long wrapped rows lay out correctly after Send/Prev/Skip/edit), WR-03 (3 s timeout and new wording) and WR-04 (unsaved-edit warning) in the real client: "ok".
