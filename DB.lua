@@ -19,6 +19,10 @@ function ns.DB:Init()
     LMTYAS_CharDB = {}
   end
   self.charDb = LMTYAS_CharDB
+  -- Reading position per story, per character (D-23, D-25).
+  if type(LMTYAS_CharDB.positions) ~= "table" then
+    LMTYAS_CharDB.positions = {}
+  end
   self.db = LMTYAS_DB
   -- Per-feature tables: reuse saved ones when they are tables; otherwise create fresh
   -- ones, attached to the saved data only when the schema is not newer than ours.

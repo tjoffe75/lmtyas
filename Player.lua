@@ -33,16 +33,40 @@ local function isStop(row)
   return ns.Story.IsSendable(row.kind) or (row.kind == "choice" and not row.picked)
 end
 
--- Persists the cursor (D-18). Must run after every index change.
+Player.MAX_POSITIONS = 200
+
+local ordinalOf
+
+local function evictOldest(positions)
+  local count = 0
+  for _ in pairs(positions) do count = count + 1 end
+  while count > Player.MAX_POSITIONS do
+    local oldestKey, oldestT
+    for k, v in pairs(positions) do
+      local t = type(v) == "table" and type(v.t) == "number" and v.t or -math.huge
+      if oldestKey == nil or t < oldestT then oldestKey, oldestT = k, t end
+    end
+    positions[oldestKey] = nil
+    count = count - 1
+  end
+end
+
+-- Persists the cursor (D-18) and this story's own reading position (D-23). Must run after every index change.
 local function saveResume()
   local cdb = ns.DB and ns.DB.charDb
   if not cdb or not story then return end
   local row = rows[index]
-  cdb.resume = {
-    storyId = story.id, fp = storyFp, index = index,
-    kind = row and row.kind or nil, text = row and row.text or nil, token = row and row.token or nil,
-    picks = copyList(picks),
-  }
+  local function record()
+    return {
+      storyId = story.id, fp = storyFp, index = index,
+      kind = row and row.kind or nil, text = row and row.text or nil, token = row and row.token or nil,
+      picks = copyList(picks), pos = ordinalOf(index), done = index > #rows, t = time(),
+    }
+  end
+  cdb.resume = record()
+  if type(cdb.positions) ~= "table" then cdb.positions = {} end
+  cdb.positions[story.id] = record()
+  evictOldest(cdb.positions)
 end
 
 -- First sendable row index after i, or #rows + 1 (END).
@@ -80,7 +104,7 @@ local function sendableCount()
 end
 
 -- Ordinal of row i among sendable rows (the count of sendable rows up to and including i).
-local function ordinalOf(i)
+function ordinalOf(i)
   local n = 0
   for j = 1, math.min(i, #rows) do
     if ns.Story.IsSendable(rows[j].kind) then n = n + 1 end
@@ -153,15 +177,6 @@ local function loadStory(s, p)
   return consumed
 end
 
-function Player.Load(_, storyId)
-  local s = ns.Library[storyId]
-  if not s then return false end
-  loadStory(s)
-  saveResume()
-  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
-  return true
-end
-
 local function validRecord(r)
   if type(r) ~= "table" then return false end
   if type(r.storyId) ~= "string" or not ns.Library[r.storyId] then return false end
@@ -187,37 +202,110 @@ local function validRecord(r)
   return true
 end
 
--- Restores the saved position (D-18); remaps by row content when the story changed (D-19).
+-- Loads the record's story and puts the cursor back; remaps by row content when the story
+-- changed (D-19). Returns "same" | "updated" | "changed". The record must be valid.
+local function restore(r)
+  local notice
+  local saved = copyList(r.picks or {})
+  local consumed = loadStory(ns.Library[r.storyId], saved)
+  local i = r.index
+  if consumed < #saved then
+    -- A saved pick no longer resolves (D-14): start from the beginning.
+    loadStory(ns.Library[r.storyId], {})
+    notice = "changed"
+  elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i])) then
+    index = i
+    notice = "same"
+  else
+    local best
+    for j, row in ipairs(rows) do
+      if isStop(row) and row.kind == r.kind
+        and row.text == r.text and row.token == r.token then
+        if not best or math.abs(j - i) < math.abs(best - i) then best = j end
+      end
+    end
+    if best then
+      index = best
+      notice = "updated"
+    else
+      notice = "changed"
+    end
+  end
+  return notice
+end
+
+local function positionRecord(storyId)
+  local cdb = ns.DB and ns.DB.charDb
+  local r = cdb and type(cdb.positions) == "table" and cdb.positions[storyId]
+  if validRecord(r) and r.storyId == storyId then return r end
+  return nil
+end
+
+-- opts.resume: continue where this story was left (D-23); a finished story starts over (A5).
+function Player.Load(_, storyId, opts)
+  local s = ns.Library[storyId]
+  if not s then return false end
+  local notice
+  local r = opts and opts.resume and positionRecord(storyId)
+  if r then
+    notice = restore(r)
+    if index > #rows then
+      loadStory(s)
+      notice = nil
+    end
+  else
+    loadStory(s)
+  end
+  saveResume()
+  local st = Player.State()
+  ns.Events:Fire("CURSOR_CHANGED", st, notice and { notice = notice, pos = st.pos } or nil, "load")
+  if notice == "updated" or notice == "changed" then
+    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
+  end
+  return true
+end
+
+-- The loaded story object was replaced (edited own story): keep the place when possible (D-19).
+function Player.Reload()
+  if not story then return false end
+  local s = ns.Library[story.id]
+  if not s then return false end
+  local cdb = ns.DB and ns.DB.charDb
+  local r = positionRecord(story.id)
+  if not r and cdb and validRecord(cdb.resume) and cdb.resume.storyId == story.id then r = cdb.resume end
+  local notice = "none"
+  if r then
+    notice = restore(r)
+  else
+    loadStory(s)
+  end
+  saveResume()
+  local st = Player.State()
+  ns.Events:Fire("CURSOR_CHANGED", st, { notice = notice, pos = st.pos }, "resume")
+  if notice == "updated" or notice == "changed" then
+    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
+  end
+  return true
+end
+
+-- { pos, finished } of a story's saved reading position (pos = lines told so far), or nil when it has none.
+function Player.PositionOf(_, id)
+  local r = positionRecord(id)
+  if not r then return nil end
+  local pos = type(r.pos) == "number" and r.pos >= 0 and r.pos or 0
+  local finished = r.done == true
+  -- The stored ordinal is the line the cursor rests on; lines told are one fewer until the end.
+  if not finished then pos = math.max(0, pos - 1) end
+  return { pos = pos, finished = finished }
+end
+
+-- Restores the saved position (D-18).
 function Player.Resume(_)
   local cdb = ns.DB and ns.DB.charDb
   local r = cdb and cdb.resume
   local notice = "none"
   if validRecord(r) then
-    local saved = copyList(r.picks or {})
-    local consumed = loadStory(ns.Library[r.storyId], saved)
-    local i = r.index
-    if consumed < #saved then
-      -- A saved pick no longer resolves (D-14): start from the beginning.
-      loadStory(ns.Library[r.storyId], {})
-      notice = "changed"
-    elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i])) then
-      index = i
-      notice = "same"
-    else
-      local best
-      for j, row in ipairs(rows) do
-        if isStop(row) and row.kind == r.kind
-          and row.text == r.text and row.token == r.token then
-          if not best or math.abs(j - i) < math.abs(best - i) then best = j end
-        end
-      end
-      if best then
-        index = best
-        notice = "updated"
-      else
-        notice = "changed"
-      end
-    end
+    notice = restore(r)
   else
     local def = ns.Library[ns.DEFAULT_STORY_ID]
     if not def then
@@ -483,5 +571,26 @@ function Player.IsMidStory()
 end
 
 ns.Events:On("DB_READY", function()
+  local cdb = ns.DB.charDb
+  if cdb and type(cdb.positions) == "table" then
+    for k in pairs(cdb.positions) do
+      if type(k) ~= "string" or not ns.Library[k] then cdb.positions[k] = nil end
+    end
+  end
   Player:Resume()
+end)
+
+-- Library edits (D-19, D-24). id-less events (login registration) are handled by DB_READY/Resume.
+ns.Events:On("LIBRARY_CHANGED", function(id)
+  local cdb = ns.DB and ns.DB.charDb
+  if id == nil then return end
+  if ns.Library[id] == nil and cdb and type(cdb.positions) == "table" then
+    cdb.positions[id] = nil
+  end
+  if not story then return end
+  if ns.Library[story.id] == nil then
+    if ns.Library[ns.DEFAULT_STORY_ID] then Player:Load(ns.DEFAULT_STORY_ID) end
+  elseif ns.Library[story.id] ~= story then
+    Player:Reload()
+  end
 end)
