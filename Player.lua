@@ -7,6 +7,9 @@ ns.Player = Player
 
 local story, rows, index
 local navGen = 0
+-- Session text overrides (D-10): index -> text. In memory only, never persisted, never written
+-- to the saved story; cleared on send of that line, Restart, Load and /reload.
+local overrides = {}
 
 -- First sendable row index after i, or #rows + 1 (END).
 function Player.NextSendable(i)
@@ -70,6 +73,7 @@ function Player.State()
     firstSendable = Player.NextSendable(0),
     leadStart = leadStartOf(),
     navGen = navGen,
+    overrides = overrides,
   }
 end
 
@@ -87,6 +91,7 @@ function Player.Load(_, storyId)
   if not s then return false end
   story = s
   rows = ns.Story.BuildPlaylist(s)
+  overrides = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
@@ -102,10 +107,12 @@ function Player.Next()
   end
   local acted = index
   local pos = ordinalOf(acted)
-  local result = ns.Sender.Send(rows[acted])
+  local row = rows[acted]
+  local result = ns.Sender.Send({ kind = row.kind, text = overrides[acted] or row.text, token = row.token })
   result.index = acted
   result.pos = pos
   if result.ok then
+    overrides[acted] = nil
     index = Player.NextSendable(index)
     ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
   else
@@ -116,9 +123,36 @@ end
 
 function Player.Restart()
   if not story then return end
+  overrides = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")
+end
+
+-- Session edit of a say/emote row (D-09..D-11). Text only; the kind never changes.
+function Player.SetOverride(_, i, text)
+  if not story then return false, "no_story" end
+  local row = rows[i]
+  if not row or (row.kind ~= "say" and row.kind ~= "emote") then return false, "not_editable" end
+  text = strtrim(ns.Story.Sanitize(text or ""))
+  if text == "" then return false, "empty" end
+  if #text > ns.Story.MAX_BYTES then return false, "too_long" end
+  if text == row.text then
+    overrides[i] = nil
+  else
+    overrides[i] = text
+  end
+  ns.Events:Fire("EDIT_CHANGED", Player.State(), i)
+  return true
+end
+
+function Player.ClearOverride(_, i)
+  overrides[i] = nil
+  ns.Events:Fire("EDIT_CHANGED", Player.State(), i)
+end
+
+function Player.GetOverride(_, i)
+  return overrides[i]
 end
 
 -- Manual navigation (D-03, D-07). Never sends; lands only on sendable rows.
