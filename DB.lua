@@ -16,5 +16,16 @@ function ns.DB:Init()
     print("lmtyas: saved data is from a newer version; it was left unchanged.")
   end
   self.db = LMTYAS_DB
+  -- Per-feature tables: reuse saved ones when they are tables; otherwise create fresh
+  -- ones, attached to the saved data only when the schema is not newer than ours.
+  local attach = LMTYAS_DB.schema <= SCHEMA
+  for _, key in ipairs({ "ui", "minimap" }) do
+    local t = LMTYAS_DB[key]
+    if type(t) ~= "table" then
+      t = {}
+      if attach then LMTYAS_DB[key] = t end
+    end
+    self[key] = t
+  end
   ns.Events:Fire("DB_READY")
 end

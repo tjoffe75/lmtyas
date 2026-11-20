@@ -6,6 +6,8 @@ import xml.dom.minidom
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmote", "loadstring"]
+# Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
+ALLOWED = {"Minimap.lua": {"OnUpdate"}}
 SKIP_DIRS = {"Dev", "tests", "tools", ".venv", "dist", ".git", ".planning"}
 
 
@@ -51,7 +53,13 @@ def main():
         if any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts[:-1]):
             continue
         code = strip_comments(p.read_text(encoding="utf-8"))
+        if p.name == "Minimap.lua":
+            for tok in ("SendChatMessage", "PerformEmote"):
+                if tok in code:
+                    errs.append(f"{p.relative_to(ROOT)}: must not use {tok}")
         for tok in FORBIDDEN:
+            if tok in ALLOWED.get(p.name, set()):
+                continue
             if tok in code:
                 errs.append(f"{p.relative_to(ROOT)}: forbidden token {tok}")
         if re.search(r"(?<![\w.])SendChatMessage\(", code):
