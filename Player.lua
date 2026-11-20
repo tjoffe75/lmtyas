@@ -12,6 +12,12 @@ local navGen = 0
 local overrides = {}
 -- index -> "failed" for lines the client refused; cleared on a successful send, Load, Restart.
 local rowStatus = {}
+-- Sent say/emote lines still waiting for the teller's own chat echo (D-16, D-17):
+-- { seq, idx, kind, text, override, navGen, state = "waiting"|"rolledBack"|"unconfirmed" }.
+-- Bookkeeping only: nothing in here ever sends or retries.
+local pending = {}
+local seqCounter = 0
+local MAX_PENDING = 20
 
 -- First sendable row index after i, or #rows + 1 (END).
 function Player.NextSendable(i)
@@ -101,6 +107,7 @@ function Player.Load(_, storyId)
   rows = ns.Story.BuildPlaylist(s)
   overrides = {}
   rowStatus = {}
+  pending = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "load")
@@ -117,14 +124,28 @@ function Player.Next()
   local acted = index
   local pos = ordinalOf(acted)
   local row = rows[acted]
-  local result = ns.Sender.Send({ kind = row.kind, text = overrides[acted] or row.text, token = row.token })
+  local override = overrides[acted]
+  local result = ns.Sender.Send({ kind = row.kind, text = override or row.text, token = row.token })
   result.index = acted
   result.pos = pos
   if result.ok then
     overrides[acted] = nil
     rowStatus[acted] = nil
     index = Player.NextSendable(index)
+    -- Anim lines give no echo signal (probe), so only say/emote get a pending record.
+    local p
+    if row.kind == "say" or row.kind == "emote" then
+      seqCounter = seqCounter + 1
+      p = {
+        seq = seqCounter, idx = acted, kind = row.kind,
+        text = ns.Story.Sanitize(override or row.text),
+        override = override, navGen = navGen, state = "waiting",
+      }
+      pending[#pending + 1] = p
+      if #pending > MAX_PENDING then table.remove(pending, 1) end
+    end
     ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
+    if p then ns.Events:Fire("SEND_PENDING", p) end
   else
     rowStatus[acted] = "failed"
     ns.Events:Fire("SEND_FAILED", Player.State(), result)
@@ -136,6 +157,7 @@ function Player.Restart()
   if not story then return end
   overrides = {}
   rowStatus = {}
+  pending = {}
   index = Player.NextSendable(0)
   navGen = navGen + 1
   ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")
@@ -197,6 +219,85 @@ function Player.JumpTo(_, i)
     if target > #rows then target = Player.PrevSendable(i) or target end
   end
   return moveTo(target, "jump")
+end
+
+function Player.PendingCount()
+  return #pending
+end
+
+local function normalise(text)
+  return (strtrim(tostring(text)):gsub("%s+", " "):lower())
+end
+
+local function removePending(p)
+  for i, q in ipairs(pending) do
+    if q == p then
+      table.remove(pending, i)
+      return
+    end
+  end
+end
+
+-- Oldest pending of this kind whose text matches; waiting entries are preferred over
+-- rolled-back/unconfirmed ones. No blind FIFO fallback: a hand-typed /say must never
+-- confirm (and so mask) a dropped story line (D-17).
+local function findPending(kind, text)
+  local norm = normalise(text)
+  for pass = 1, 2 do
+    for _, wantWaiting in ipairs({ true, false }) do
+      for _, p in ipairs(pending) do
+        if p.kind == kind and (p.state == "waiting") == wantWaiting then
+          if (pass == 1 and p.text == text) or (pass == 2 and normalise(p.text) == norm) then
+            return p
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+
+-- Own chat echo seen. Returns true when it matched a pending line.
+function Player:ConfirmEcho(kind, text)
+  if not story or type(text) ~= "string" then return false end
+  local p = findPending(kind, text)
+  if not p then return false end
+  removePending(p)
+  if p.state == "waiting" then return true end
+  -- Late echo for a line we rolled back or marked unconfirmed.
+  if p.state == "rolledBack" and index == p.idx and p.navGen == navGen then
+    rowStatus[p.idx] = nil
+    index = Player.NextSendable(p.idx)
+    ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "late")
+  else
+    rowStatus[p.idx] = nil
+    ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "lateclear")
+  end
+  return true
+end
+
+-- No echo within ECHO_TIMEOUT. Snap back if the teller has not acted since, else flag it.
+function Player:EchoTimeout(seq)
+  local p
+  for _, q in ipairs(pending) do
+    if q.seq == seq then
+      p = q
+      break
+    end
+  end
+  if not p or p.state ~= "waiting" or not story then return end
+  if index == Player.NextSendable(p.idx) and p.navGen == navGen then
+    index = p.idx
+    if p.override then overrides[p.idx] = p.override end
+    rowStatus[p.idx] = "failed"
+    p.state = "rolledBack"
+    ns.Events:Fire("SEND_FAILED", Player.State(),
+      { ok = false, sent = false, kind = p.kind, reason = "no_echo", index = p.idx, pos = ordinalOf(p.idx), async = true })
+  else
+    p.state = "unconfirmed"
+    if rowStatus[p.idx] ~= "failed" then rowStatus[p.idx] = "unconfirmed" end
+    ns.Events:Fire("SEND_UNCONFIRMED", Player.State(), p)
+  end
 end
 
 -- Mid-story: past the first sendable line and not finished (D-05).

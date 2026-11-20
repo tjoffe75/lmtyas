@@ -16,6 +16,7 @@ Story.lua
 Stories\Starter.lua
 Sender.lua
 Player.lua
+Echo.lua
 UI.lua
 UI_Sheet.lua
 UI_Window.lua
