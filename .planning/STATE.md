@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4 context gathered
-last_updated: "2026-11-21T17:58:33.515Z"
+last_updated: "2026-11-21T17:58:36.057Z"
 last_activity: 2026-11-21
 progress:
   total_phases: 6
@@ -91,6 +91,7 @@ None yet.
 
 - [Phase 1]: Undocumented on Forever: PerformEmote hardware-event status, sends per press, send-failure signal, cold-start SavedVariables. Must be probed in-game outdoors.
 - [Phase 4]: Lore verification and Forever uiMapIDs need research; there must be no verbatim wiki (CC BY-SA) text
+- [Phase 4] Story.Register rejects invalid bundled stories silently; a bad bundled story vanishes from the Library with no error. Consider a dev-mode warning or per-story registration assertion.
 
 ### Quick Tasks Completed
 
