@@ -63,6 +63,16 @@ L.backgroundButton:SetSize(ACTION_W, BUTTON_H)
 L.backgroundButton:SetPoint("LEFT", L.duplicateButton, "RIGHT", 6, 0)
 L.backgroundButton:SetText("Background")
 
+-- Widen an action button to its text (floor ACTION_W) so longer labels are not clipped (WR-03).
+-- Budget: about 46px spare at the 480 minimum width.
+local function fitToText(btn)
+  local fs = btn.GetFontString and btn:GetFontString()
+  local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 0
+  btn:SetWidth(math.max(ACTION_W, math.ceil(w) + 24))
+end
+fitToText(L.duplicateButton)
+fitToText(L.backgroundButton)
+
 L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - LIST_TOP)
 L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
