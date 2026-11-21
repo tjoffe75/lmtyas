@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 4 context gathered
-last_updated: "2026-11-21T18:55:37.343Z"
+status: ready_to_plan
+stopped_at: Phase 04 complete (9/9) — ready to discuss Phase 04.1
+last_updated: 2026-11-21T19:00:31.033Z
 last_activity: 2026-11-21
 progress:
   total_phases: 6
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 04 — bundled-lore-library
+**Current focus:** Phase 04.1 — gui design
 
 ## Current Position
 
-Phase: 04 (bundled-lore-library) — EXECUTING
-Plan: 9 of 9 complete (next: 04-09)
-Status: Ready to execute
+Phase: 04.1
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-11-21
 
 Progress: [██████████] 100%
@@ -36,7 +36,7 @@ Progress: [██████████] 100%
 
 **Velocity:**
 
-- Total plans completed: 20
+- Total plans completed: 29
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -46,6 +46,7 @@ Progress: [██████████] 100%
 |-------|-------|-------|----------|
 | 01 | 5 | - | - |
 | 02 | 9 | - | - |
+| 04 | 9 | - | - |
 
 **Recent Trend:**
 

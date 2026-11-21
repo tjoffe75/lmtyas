@@ -44,9 +44,9 @@
 ### Library (LIB)
 
 - [x] **LIB-01**: Teller can browse all stories (bundled + own) and start one
-- [ ] **LIB-02**: Teller can filter/search stories by title, zone, tone/tag and faction
-- [ ] **LIB-03**: Teller can ask for a random story ("pick for me") within the current filter
-- [ ] **LIB-04**: Bundled stories are read-only; teller can duplicate one into their own stories to customize it
+- [x] **LIB-02**: Teller can filter/search stories by title, zone, tone/tag and faction
+- [x] **LIB-03**: Teller can ask for a random story ("pick for me") within the current filter
+- [x] **LIB-04**: Bundled stories are read-only; teller can duplicate one into their own stories to customize it
 
 ### Import (IMP)
 
@@ -127,9 +127,9 @@
 | BRANCH-02 | Phase 3 | Complete |
 | BRANCH-03 | Phase 3 | Complete |
 | LIB-01 | Phase 3 | Complete |
-| LIB-02 | Phase 4 | Pending |
-| LIB-03 | Phase 4 | Pending |
-| LIB-04 | Phase 4 | Pending |
+| LIB-02 | Phase 4 | Complete |
+| LIB-03 | Phase 4 | Complete |
+| LIB-04 | Phase 4 | Complete |
 | IMP-01 | Phase 3 | Complete |
 | IMP-02 | Phase 3 | Complete |
 | IMP-03 | Phase 3 | Complete |

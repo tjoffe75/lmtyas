@@ -19,14 +19,14 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 - [x] Progress is resumed after `/reload`/relog — Phase 2 (per story since Phase 3)
 - [x] Import: paste text and split it into lines with simple markup, live preview, title clash handling — Phase 3
 - [x] Branching stories: choice points; teller picks the branch based on the audience's reaction — Phase 3
+- [x] Library browser with search, zone/tone/faction filters, grouping and "pick for me"; bundled stories read-only with Duplicate — Validated in Phase 4: bundled-lore-library
+- [x] 8 bundled original lore retellings in first-person storyteller voice, with race/faction variants, background sheets and warcraft.wiki.gg sources; owner-approved, verbatim check clean — Validated in Phase 4: bundled-lore-library
 
-**Current state:** Phases 1-3 are complete. A teller can import their own (branching) stories, browse them in the Library and tell them line by line at a campfire. Phase 4 (bundled lore library, filters, "pick for me") is next. Deferred follow-ups are in `.planning/todos/pending/`.
+**Current state:** Phases 1-4 are complete. A new teller finds 8 bundled lore tales in a searchable, filterable Library, tells them in their own race/faction voice (or a chosen "Tell as"), and can duplicate any tale into their own stories. Phase 4.1 (GUI design) is next. Open from Phase 4: in-game re-check of the Library button row at 480 px and code-review findings CR-01/WR-01..03 (see 04-REVIEW.md). Deferred follow-ups are in `.planning/todos/pending/`.
 
 ### Active
 
 **v1** (full list with IDs in REQUIREMENTS.md)
-- [ ] Library browser with filters and "pick for me" (browser shipped in Phase 3; filters and pick-for-me in Phase 4)
-- [ ] ≥8 bundled original lore retellings in first-person storyteller voice, with sources
 - [ ] English UI; story text in any language
 - [ ] Published on CurseForge for WoW: Forever
 
@@ -90,4 +90,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-21 after Phase 3*
+*Last updated: 2026-11-21 after Phase 4*

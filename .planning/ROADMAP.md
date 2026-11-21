@@ -198,7 +198,7 @@ Plans:
 **Depends on**: Phase 4
 **Requirements**: none new (visual polish of PROMPT-*, LIB-*, IMP-* UI)
 **Approach**: `/gsd-sketch` mockups to compare styles -> `/gsd-ui-phase 04.1` design spec -> plan and build -> in-game check and `/gsd-ui-review`
-**Plans:** 0 plans
+**Plans:** 9/9 plans complete
 
 Plans:
 
