@@ -92,6 +92,15 @@ function Catalog.Entries(ctx)
   end
   table.sort(ids)
   for _, id in ipairs(ids) do out[#out + 1] = Catalog.Entry(id, ns.Library[id], ctx) end
+  -- Shipped stories that failed validation stay visible as "needs fixing" rows (WR-01).
+  for _, f in ipairs(ns.Story.loadFailures or {}) do
+    if not ns.Library[f.id] and not ownIds[f.id] then
+      out[#out + 1] = {
+        id = f.id, title = clean(f.id), own = false, broken = clean(f.errors and f.errors[1] or "?"),
+        zones = {}, tags = {}, suits = {}, explicitSuits = false, sources = 0,
+      }
+    end
+  end
   return out
 end
 

@@ -441,12 +441,29 @@ function Story.Validate(story)
   return #errors == 0, errors, warnings
 end
 
+-- Stories that failed validation, kept so the Library can show a "needs fixing" row (WR-01).
+Story.loadFailures = {}
+
+local function recordFailure(id, errors)
+  for _, f in ipairs(Story.loadFailures) do
+    if f.id == id then f.errors = errors; return end
+  end
+  Story.loadFailures[#Story.loadFailures + 1] = { id = id, errors = errors }
+end
+
 function Story.Register(story)
-  local ok, errors = Story.Validate(story)
+  local id = type(story) == "table" and type(story.id) == "string" and Story.Sanitize(story.id) or "?"
+  local pok, ok, errors = pcall(Story.Validate, story)
+  if not pok then
+    errors, ok = { "invalid structure: " .. Story.Sanitize(tostring(ok)) }, false
+  end
   if not ok then
-    local id = type(story) == "table" and tostring(story.id) or "?"
-    print("lmtyas: story " .. id .. " was not loaded: " .. errors[1])
+    recordFailure(id, errors)
+    print("lmtyas: story " .. id .. " was not loaded: " .. Story.Sanitize(tostring(errors[1])))
     return false
+  end
+  for i = #Story.loadFailures, 1, -1 do
+    if Story.loadFailures[i].id == id then table.remove(Story.loadFailures, i) end
   end
   ns.Library[story.id] = story
   return true

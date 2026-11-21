@@ -286,4 +286,22 @@ if EXPECTED_LORE >= 2 then
   T.ok(branching, "at least one lore story has a choice (CONT-04)")
 end
 
+-- ===== Every shipped story registers (WR-01) =====
+T.eq(#S.loadFailures, 0, "no shipped story failed to register")
+local shipped = 0
+for id in pairs(ns.Library) do
+  if id:sub(1, 2) == "b:" then shipped = shipped + 1 end
+end
+T.eq(shipped, 9, "starter plus 8 lore stories registered")
+
+-- A failing story is recorded and surfaced as a broken Library row
+T.ok(S.Register({ id = "b:broken", title = "Broken" }) == false, "invalid story refused")
+T.eq(#S.loadFailures, 1, "failure recorded")
+local brokenRow
+for _, e in ipairs(ns.Catalog.Entries({})) do
+  if e.id == "b:broken" then brokenRow = e end
+end
+T.ok(brokenRow ~= nil and brokenRow.broken ~= nil, "broken story listed as needs fixing")
+S.loadFailures = {}
+
 return T.failures()
