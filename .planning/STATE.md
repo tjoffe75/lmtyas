@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4 context gathered
-last_updated: "2026-11-21T17:00:10.045Z"
+last_updated: "2026-11-21T17:05:38.978Z"
 last_activity: 2026-11-21
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 29
-  completed_plans: 26
+  completed_plans: 27
   percent: 50
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 ## Current Position
 
 Phase: 04 (bundled-lore-library) — EXECUTING
-Plan: 2 of 9
+Plan: 7 of 9 complete (next: 04-08)
 Status: Ready to execute
 Last activity: 2026-11-21
 
@@ -81,6 +81,7 @@ Recent decisions affecting current work:
 - [Phase ?]: 03-05: import debounce only calls Refresh; Save forces an immediate parse; title clash uses 3-button LMTYAS_TITLE_CLASH popup
 - [Phase 04]: [04-06] Stalvan framing limit for batches B/C: mystery and grudge, no pupil fixation, killing kept at 'a terrible night, and an axe', Tilloa only via the flower
 - [Phase 04]: [04-06] Per-telling length 15-40 lines; tones eerie/tragic/heroic/humorous/mythic; sources cited as warcraft.wiki.gg
+- [Phase 04]: Karazhan tower visibility in Deadwind Pass on Forever deferred to 04-09 UAT (04-07)
 
 ### Pending Todos
 
