@@ -11,6 +11,7 @@ local ROW_H, HEADER_H = 20, 22
 local BUTTON_W, BUTTON_H = 90, 24
 local BROKEN_RGB = RED_FONT_COLOR
 local ROW2, ROW3, LIST_TOP = 28, 56, 84
+local DETAIL_H = 112
 
 local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent, "BasicFrameTemplateWithInset")
 L.frame = frame
@@ -52,7 +53,7 @@ L.editButton:SetText("Edit text")
 
 L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - LIST_TOP)
-L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + 8)
+L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
 L.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 4, 0)
 L.scrollBar:SetPoint("BOTTOMLEFT", L.list, "BOTTOMRIGHT", 4, 0)
@@ -261,14 +262,90 @@ local function rowText(e)
   if e.broken then
     return text .. "  " .. Copy.brokenTag .. ": " .. sanitize(e.broken)
   end
-  if e.stats then
-    text = text .. "   " .. Copy.linesFmt:format(e.stats.sendable)
-    if e.stats.branching then text = text .. "  " .. Copy.branchTag end
-  end
+  -- Short rows (D-19): title, length, first zone, branch and progress tags.
+  if e.stats then text = text .. "  " .. Copy.linesFmt:format(e.stats.sendable) end
+  if e.zone1 and e.zone1 ~= "" then text = text .. "  " .. sanitize(e.zone1) end
+  if e.stats and e.stats.branching then text = text .. "  " .. Copy.branchTag end
   if e.position and e.position.pos > 0 then
     text = text .. "  " .. Copy.progressFmt:format(e.position.pos)
   end
   return text
+end
+
+-- Detail panel (D-12, D-19, D-21): metadata of the selected story above the action buttons.
+L.detail = CreateFrame("Frame", nil, frame)
+L.detail:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD + BUTTON_H + 6)
+L.detail:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD + BUTTON_H + 6)
+L.detail:SetHeight(DETAIL_H)
+
+local function detailLine(template, y)
+  local fs = L.detail:CreateFontString(nil, "OVERLAY", template)
+  fs:SetPoint("TOPLEFT", L.detail, "TOPLEFT", 4, y)
+  fs:SetPoint("TOPRIGHT", L.detail, "TOPRIGHT", -4, y)
+  fs:SetJustifyH("LEFT")
+  fs:SetWordWrap(false)
+  return fs
+end
+L.detailTitle = detailLine("GameFontNormal", -2)
+L.detailInfo = detailLine("GameFontHighlightSmall", -20)
+L.detailLength = detailLine("GameFontHighlightSmall", -34)
+L.detailSuits = detailLine("GameFontHighlightSmall", -48)
+L.detailSources = detailLine("GameFontHighlightSmall", -62)
+L.detailSummary = detailLine("GameFontHighlightSmall", -76)
+L.detailSummary:SetWordWrap(true)
+L.detailSummary:SetMaxLines(2)
+L.detailSummary:SetHeight(28)
+
+local function joined(list)
+  local out = {}
+  for _, v in ipairs(list or {}) do out[#out + 1] = sanitize(v) end
+  return table.concat(out, ", ")
+end
+
+function L:UpdateDetail()
+  local Copy = ns.Copy
+  local id = self.selectedId
+  local e
+  for _, x in ipairs(self.filteredEntries or {}) do
+    if x.id == id then e = x break end
+  end
+  if not e then
+    self.detailTitle:SetText(Copy.detailEmpty)
+    self.detailInfo:SetText("")
+    self.detailLength:SetText("")
+    self.detailSuits:SetText("")
+    self.detailSources:SetText("")
+    self.detailSummary:SetText("")
+    return
+  end
+  self.detailTitle:SetText(sanitize(e.title))
+  if e.broken then
+    self.detailInfo:SetText(Copy.brokenTag .. ": " .. sanitize(e.broken))
+    self.detailLength:SetText("")
+    self.detailSuits:SetText("")
+    self.detailSources:SetText("")
+    self.detailSummary:SetText("")
+    return
+  end
+  local zones = joined(e.zones)
+  local toneTags = {}
+  if e.tone then toneTags[1] = sanitize(e.tone) end
+  for _, t in ipairs(e.tags or {}) do toneTags[#toneTags + 1] = sanitize(t) end
+  self.detailInfo:SetText(table.concat({
+    zones ~= "" and zones or Copy.unspecified,
+    e.faction and sanitize(e.faction) or Copy.unspecified,
+    #toneTags > 0 and table.concat(toneTags, ", ") or Copy.unspecified,
+  }, " \194\183 "))
+  local length = ns.Catalog.LengthText(e)
+  if e.author then length = length .. " \194\183 " .. Copy.byFmt:format(sanitize(e.author)) end
+  self.detailLength:SetText(length)
+  if e.explicitSuits then
+    self.detailSuits:SetText(Copy.suitsFmt:format(ns.Voice.FormatSuits(e.suits)))
+  else
+    self.detailSuits:SetText(Copy.suitsAny)
+  end
+  self.detailSources:SetText(e.sources and e.sources > 0 and Copy.sourcesFmt:format(e.sources) or "")
+  self.detailSummary:SetText(e.summary and sanitize(e.summary) or "")
 end
 
 L.view:SetElementInitializer("Button", function(row, e)
@@ -323,6 +400,7 @@ function L:UpdateButtons()
   self.tellButton:SetEnabled(registered)
   self.editButton:SetEnabled(own)
   self.deleteButton:SetEnabled(own)
+  self:UpdateDetail()
 end
 
 function L:Refresh()

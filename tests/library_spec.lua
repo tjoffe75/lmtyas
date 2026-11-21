@@ -442,3 +442,95 @@ do
   T.eq(ns.Copy.pickForMe, "Pick for me", "pick copy")
   T.eq(ns.Copy.forYouFmt:format("Dwarf"), "For you (Dwarf)", "for you copy")
 end
+
+-- ===== Phase 4: short rows and the detail panel =====
+do
+  local lines = {}
+  for i = 1, 6 do lines[i] = { kind = "say", text = "l" .. i } end
+  ns.Story.Register({
+    id = "b:det", schema = 1, rev = 1, title = "Detail Tale", start = "main",
+    meta = {
+      zones = { "Duskwood", "Westfall" }, faction = "Alliance", tone = "eerie", tags = { "ghost", "grief" },
+      suits = { "Human", "Alliance" }, author = "tjoffe75", summary = "A lantern in the dark.",
+    },
+    background = { { heading = "Sources", text = "https://warcraft.wiki.gg/wiki/A\nhttps://warcraft.wiki.gg/wiki/B\nhttps://warcraft.wiki.gg/wiki/C" } },
+    nodes = {
+      main = { lines = { lines[1], lines[2] }, choice = { prompt = "Which?", options = {
+        { label = "Left", target = "left" }, { label = "Right", target = "right" } } } },
+      left = { lines = { lines[3], lines[4], lines[5] } },
+      right = { lines = { lines[6] } },
+    },
+  })
+  ns.Library["b:pipe"] = {
+    id = "b:pipe", schema = 1, rev = 1, title = "Pi|pe Tale", start = "main",
+    meta = { zones = { "Zo|ne" }, tags = { "t|ag" }, tone = "ee|rie", author = "au|thor", summary = "su|mmary" },
+    nodes = { main = { lines = { { kind = "say", text = "x" } } } },
+  }
+  Lib:ClearFilters()
+  Lib.selectedId = nil
+  Lib:Refresh()
+  T.eq(Lib.detailTitle:GetText(), ns.Copy.detailEmpty, "empty selection shows the empty text")
+  T.eq(Lib.tellButton._enabled, false, "no selection: Tell off")
+  T.eq(Lib.editButton._enabled, false, "no selection: Edit text off")
+  T.eq(Lib.deleteButton._enabled, false, "no selection: Delete off")
+
+  -- row text
+  P:Load("b:starter")
+  local rs = WowStub.InitRows(Lib.list)
+  local detRow
+  for _, row in ipairs(rs) do if row.storyId == "b:det" then detRow = row end end
+  local rt = detRow.Text:GetText()
+  T.ok(rt:find("Detail Tale", 1, true) ~= nil, "row has the title")
+  T.ok(rt:find("6 lines", 1, true) ~= nil, "row has the line count")
+  T.ok(rt:find("Duskwood", 1, true) ~= nil, "row has the first zone")
+  T.ok(rt:find("Westfall", 1, true) == nil, "row shows only the first zone")
+  T.ok(rt:find("branch", 1, true) ~= nil, "row has the branch tag")
+  local starterRow
+  for _, row in ipairs(rs) do if row.storyId == "b:starter" then starterRow = row end end
+  T.ok(starterRow.Text:GetText():find("nil", 1, true) == nil, "row without a zone shows no nil")
+
+  -- detail panel for a bundled story
+  WowStub.Click(detRow)
+  T.eq(Lib.selectedId, "b:det", "bundled story selected")
+  T.eq(Lib.detailTitle:GetText(), "Detail Tale", "detail title")
+  local info = Lib.detailInfo:GetText()
+  T.ok(info:find("Duskwood, Westfall", 1, true) ~= nil, "detail lists zones")
+  T.ok(info:find("Alliance", 1, true) ~= nil, "detail shows the faction")
+  T.ok(info:find("eerie, ghost, grief", 1, true) ~= nil, "detail shows tone and tags")
+  T.eq(Lib.detailLength:GetText(), "3-5 lines (~1-1 min) \194\183 by tjoffe75", "detail length range and author")
+  T.eq(Lib.detailSuits:GetText(), "Suits: Human, Alliance", "detail suits")
+  T.eq(Lib.detailSources:GetText(), "Sources: 3", "detail sources count")
+  T.eq(Lib.detailSummary:GetText(), "A lantern in the dark.", "detail summary")
+  T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
+  T.eq(Lib.editButton._enabled, false, "bundled story: Edit text off")
+  T.eq(Lib.deleteButton._enabled, false, "bundled story: Delete off")
+  Lib.selectedId = "b:starter"
+  Lib:UpdateButtons()
+  T.eq(Lib.detailSuits:GetText(), ns.Copy.suitsAny, "no explicit suits reads anyone")
+  T.eq(Lib.detailSources:GetText() ~= "Sources: 3", true, "sources line follows the selection")
+  T.eq(Lib.editButton._enabled, false, "b:starter Edit text off")
+  T.eq(Lib.deleteButton._enabled, false, "b:starter Delete off")
+
+  -- no raw pipes from story data
+  Lib.selectedId = "b:pipe"
+  Lib:UpdateButtons()
+  for _, fs in ipairs({ Lib.detailTitle, Lib.detailInfo, Lib.detailLength, Lib.detailSuits, Lib.detailSummary }) do
+    T.ok(fs:GetText():find("|", 1, true) == nil, "detail text has no raw pipe")
+  end
+  rs = WowStub.InitRows(Lib.list)
+  for _, row in ipairs(rs) do
+    if row.storyId == "b:pipe" then T.ok(row.Text:GetText():find("|", 1, true) == nil, "row text has no raw pipe") end
+  end
+
+  -- own story: all three buttons
+  local _, mine = ns.Own.Save("Mine Tale", "m1\nm2")
+  Lib.selectedId = mine
+  Lib:Refresh()
+  T.eq(Lib.tellButton._enabled, true, "own: Tell on")
+  T.eq(Lib.editButton._enabled, true, "own: Edit text on")
+  T.eq(Lib.deleteButton._enabled, true, "own: Delete on")
+  T.eq(Lib.detailTitle:GetText(), "Mine Tale", "own detail title")
+  T.eq(Lib.detailInfo:GetText(), ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified, "own story without metadata is Unspecified")
+  T.eq(Lib.detailLength:GetText(), "2 lines (~1 min)", "own detail length without author")
+  ns.Own.Delete(mine)
+end
