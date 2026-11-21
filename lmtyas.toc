@@ -20,6 +20,8 @@ Catalog.lua
 Stories\Starter.lua
 Stories\Stalvan.lua
 Stories\Hogger.lua
+Stories\Defias.lua
+Stories\Karazhan.lua
 Own.lua
 Sender.lua
 Player.lua
