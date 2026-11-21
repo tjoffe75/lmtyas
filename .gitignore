@@ -1,5 +1,6 @@
 .venv/
 tools/bin/
+tools/.cache/
 dist/
 __pycache__/
 *.zip
