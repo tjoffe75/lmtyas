@@ -185,6 +185,17 @@ local function validateLines(lines, errors, warnings, prefix)
             verrs[#verrs + 1] = where .. "variant '" .. key .. "' must be 1-" .. Story.MAX_BYTES .. " bytes without '|' or control bytes"
           end
         end
+        -- Every voice must resolve to the same number of chat rows as the base text, or a
+        -- saved row index would land on a different line after a voice change (CR-01).
+        if type(line.text) == "string" and line.text ~= "" and not line.text:find("[|%z-W]") then
+          local base = #Story.Split(line.text, Story.MAX_BYTES)
+          for key, v in pairs(line.variants) do
+            if type(key) == "string" and ns.Voice and ns.Voice.IsVariantKey(key) and not badText(v, Story.MAX_BYTES)
+              and #Story.Split(v, Story.MAX_BYTES) ~= base then
+              verrs[#verrs + 1] = where .. "variant '" .. key .. "' splits into a different number of rows than the base text"
+            end
+          end
+        end
         table.sort(verrs)
         for _, e in ipairs(verrs) do errors[#errors + 1] = e end
       end

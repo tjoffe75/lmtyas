@@ -176,3 +176,15 @@ LMTYAS_CharDB = { tellAs = "Dwarf" }
 ns.DB:Init()
 T.eq(LMTYAS_CharDB.tellAs, "Dwarf", "valid tellAs kept")
 state.race, state.raceName, state.faction = nil, nil, nil
+
+-- ===== Validate: variant row count must match base (CR-01) =====
+do
+  local function mk(text, variants)
+    return { id = "b:rowcount", schema = 1, rev = 1, title = "Row count", start = "main", nodes = { main = {
+      lines = { { kind = "say", text = text, variants = variants } } } } }
+  end
+  T.ok(S.Validate(mk("Short.", { Dwarf = "Also short." })), "same row count accepted")
+  local ok, errs = S.Validate(mk(("word "):rep(70), { Dwarf = "Short variant." }))
+  T.ok(ok == false, "short variant of an oversized base rejected")
+  T.ok(errs[1] and errs[1]:find("different number of rows", 1, true), "row count error reported")
+end

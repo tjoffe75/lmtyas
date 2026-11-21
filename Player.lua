@@ -216,7 +216,8 @@ local function restore(r)
     -- A saved pick no longer resolves (D-14): start from the beginning.
     loadStory(ns.Library[r.storyId], {})
     notice = "changed"
-  elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i])) then
+  elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i]))
+    and (i == #rows + 1 or r.kind == nil or rows[i].kind == r.kind) then
     index = i
     notice = "same"
   else
