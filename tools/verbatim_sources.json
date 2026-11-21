@@ -8,6 +8,17 @@
     "b:hogger": [
       "https://warcraft.wiki.gg/wiki/Elwynn_Forest",
       "https://warcraft.wiki.gg/wiki/Goldshire"
+    ],
+    "b:defias": [
+      "https://warcraft.wiki.gg/wiki/Westfall",
+      "https://warcraft.wiki.gg/wiki/Sentinel_Hill"
+    ],
+    "b:karazhan": [
+      "https://warcraft.wiki.gg/wiki/Khadgar",
+      "https://warcraft.wiki.gg/wiki/Anduin_Lothar"
+    ],
+    "b:naralex": [
+      "https://warcraft.wiki.gg/wiki/The_Barrens"
     ]
   },
   "allow": []

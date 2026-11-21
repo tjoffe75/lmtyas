@@ -22,6 +22,7 @@ Stories\Stalvan.lua
 Stories\Hogger.lua
 Stories\Defias.lua
 Stories\Karazhan.lua
+Stories\Naralex.lua
 Own.lua
 Sender.lua
 Player.lua
