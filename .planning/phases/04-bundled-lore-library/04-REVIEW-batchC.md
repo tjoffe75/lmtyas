@@ -1,10 +1,10 @@
 ---
-status: pending
+status: approved
 batch: C
 stories: [b:hakkar, b:musha_anshe, b:grom_cenarius]
 ---
 
-# Batch C review: Hakkar, Mu'sha and An'she, Grom and Cenarius
+status: approved (2026-11-21)
 
 status: pending
 
@@ -39,3 +39,6 @@ Gates: luatest default and --release 26 specs 0 failures (EXPECTED_LORE = 8); ch
 6. Variants read well alone (Troll, Tauren, Orc, Night Elf, both factions):
 7. Titles, tags, zones, suits:
 8. Optional in-game listen:
+
+## Owner decision (2026-11-21)
+Owner replied "approved" for all three stories, no revisions. Voice, facts, originality, Ashenvale branch fairness, variants, titles/tags/zones/suits all approved as drafted via blanket approval. Dev zip: E:\Egna_appar\lmtyas\dist\lmtyas-44afc95-dirty-dev.zip. No story file changes.
