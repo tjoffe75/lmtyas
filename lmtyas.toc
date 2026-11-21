@@ -18,6 +18,7 @@ Parse.lua
 Voice.lua
 Catalog.lua
 Stories\Starter.lua
+Stories\Stalvan.lua
 Own.lua
 Sender.lua
 Player.lua
