@@ -159,7 +159,7 @@ Plans:
   4. Bundled stories cannot be changed. The teller can duplicate one into their own stories to customize it.
   5. A content review confirms that no bundled story contains verbatim Blizzard or wiki text
 
-**Plans:** 7/9 plans executed
+**Plans:** 8/9 plans executed
 Plans:
 **Wave 1**
 
@@ -182,7 +182,7 @@ Plans:
 
 **Wave 5**
 
-- [ ] 04-08-PLAN.md — Content batch C: Hakkar, Mu'sha & An'she, Grom & Cenarius (branching) + owner approval
+- [x] 04-08-PLAN.md — Content batch C: Hakkar, Mu'sha & An'she, Grom & Cenarius (branching) + owner approval
 
 **Wave 6**
 
@@ -235,6 +235,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
 | 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
-| 4. Bundled Lore Library | 7/9 | In Progress|  |
+| 4. Bundled Lore Library | 8/9 | In Progress|  |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 0/TBD | Not started | - |
