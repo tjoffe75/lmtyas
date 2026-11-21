@@ -1,13 +1,16 @@
 ---
-status: pending
+status: approved
+approved: 2026-11-21
 batch: A
 stories: [b:stalvan, b:hogger]
 ---
 
 # Batch A review: Stalvan and Hogger
 
-Dev zip (built from the 04-06 worktree; lacks 04-05 UI changes until rebuilt after merge):
-E:\Egna_appar\lmtyas\.claude\worktrees\agent-a0091c35667edd72c\dist\lmtyas-7d2df51-dev.zip (rebuild after merge with `tools/build.py --dev`; the main checkout's dist\ folder then holds the final zip)
+status: approved (date 2026-11-21). Owner reply: "approved" for both stories, no revisions requested. No story files need changes.
+
+Dev zip (owner-facing build after merge, includes 04-05 UI):
+E:\Egna_appar\lmtyas\dist\lmtyas-fb508a7-dirty-dev.zip
 
 Drafts: `.planning/phases/04-bundled-lore-library/drafts/b_stalvan.md`, `drafts/b_hogger.md`
 
@@ -25,17 +28,19 @@ Drafts: `.planning/phases/04-bundled-lore-library/drafts/b_stalvan.md`, `drafts/
 - Verbatim check (network, not offline): 0 FAIL, 3 WARN (all "lion's pride inn"), longest shared run 4 words
 - Allowlist entries added: none. Extras: Elwynn Forest, Goldshire pages
 
-## Owner checklist (result cells to fill)
+## Owner checklist results
+
+Note: the step 5/7/8/9 answers were given by blanket approval, not answered individually.
 
 | Step | Check | Result |
 | --- | --- | --- |
-| 2 | Voice: first person wanderer, no "I was there" | |
-| 3 | Facts match sources, rumour framing | |
-| 4 | Originality (human pass) | |
-| 5 | Stalvan framing limit (Pitfall 8) | |
-| 6 | Variant lines read well alone | |
-| 7 | Length rule is per telling (A5) | |
-| 8 | Tone list (A6) | |
-| 9 | Source naming warcraft.wiki.gg vs Wowpedia (A2) | |
-| 10 | Titles, tags, zones, suits | |
-| 11 | Optional in-game listen | |
+| 2 | Voice: first person wanderer, no "I was there" | approved as drafted, no revisions |
+| 3 | Facts match sources, rumour framing | approved as drafted, no revisions |
+| 4 | Originality (human pass) | approved as drafted, no revisions |
+| 5 | Stalvan framing limit (Pitfall 8) | approved as drafted: mystery and grudge, no pupil fixation, killing kept at "a terrible night, and an axe", Tilloa only via the flower. Carry this limit forward to batches B/C. |
+| 6 | Variant lines read well alone | approved as drafted, no revisions |
+| 7 | Length rule is per telling (A5) | accepted as presented: 15-40 lines checked per telling (each path) |
+| 8 | Tone list (A6) | kept unchanged: eerie, tragic, heroic, humorous, mythic |
+| 9 | Source naming (A2) | accepted as presented: cite as warcraft.wiki.gg |
+| 10 | Titles, tags, zones, suits | approved as drafted, no revisions |
+| 11 | Optional in-game listen | not reported |
