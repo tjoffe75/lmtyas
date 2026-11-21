@@ -534,3 +534,89 @@ do
   T.eq(Lib.detailLength:GetText(), "2 lines (~1 min)", "own detail length without author")
   ns.Own.Delete(mine)
 end
+
+-- Duplicate and Background (04-05)
+do
+  local Sheet = ns.Sheet
+  local viewer = _G.LMTYASLibrarySheetFrame
+  T.eq(viewer, nil, "no viewer frame before first use")
+  Lib:Open()
+  Lib.selectedId = nil
+  Lib:Refresh()
+  T.eq(Lib.duplicateButton._enabled, false, "no selection: Duplicate off")
+  T.eq(Lib.backgroundButton._enabled, false, "no selection: Background off")
+  Lib.selectedId = "b:starter"
+  Lib:Refresh()
+  T.eq(Lib.duplicateButton._enabled, true, "bundled: Duplicate on")
+  T.eq(Lib.backgroundButton._enabled, true, "bundled: Background on")
+  local _, own = ns.Own.Save("Dup Own", "m1\nm2")
+  Lib.selectedId = own
+  Lib:Refresh()
+  T.eq(Lib.duplicateButton._enabled, false, "own: Duplicate off")
+  T.eq(Lib.backgroundButton._enabled, true, "own: Background on")
+
+  -- Background while a telling is in progress
+  P:Load("b:starter", { resume = true })
+  local told = st()
+  local sid, pos = told.storyId, told.pos
+  Sheet:Render(sid)
+  local renderedBefore = Sheet.renderedId
+  Lib.selectedId = own
+  Lib:Refresh()
+  WowStub.Click(Lib.backgroundButton)
+  viewer = _G.LMTYASLibrarySheetFrame
+  T.ok(viewer ~= nil and viewer:IsShown(), "Background shows the viewer")
+  T.eq(Sheet.viewerEdit:GetText(), Sheet.EMPTY, "story without background shows EMPTY")
+  T.eq(Sheet.renderedId, renderedBefore, "prompter sheet renderedId untouched")
+  T.eq(st().storyId, sid, "Background keeps the loaded story")
+  T.eq(st().pos, pos, "Background keeps the position")
+  WowStub.Click(Lib.backgroundButton)
+  T.ok(not viewer:IsShown(), "second click hides the viewer")
+  WowStub.Click(Lib.backgroundButton)
+  T.ok(viewer:IsShown(), "third click shows it again")
+  Lib.selectedId = "b:starter"
+  Lib:Refresh()
+  T.ok(viewer:IsShown(), "viewer stays open on selection change")
+  T.eq(Sheet.viewerId, "b:starter", "viewer follows the selection")
+  T.eq(Sheet.viewerEdit:GetText(), Sheet.Format(ns.Library["b:starter"].background), "viewer shows the selected background")
+  T.eq(Sheet.renderedId, renderedBefore, "renderedId still untouched")
+  frame:Hide()
+  T.ok(not viewer:IsShown(), "hiding the Library hides the viewer")
+
+  -- Duplicate
+  Lib:Open()
+  WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Dwarf", "Dwarf", "Alliance"
+  Lib.selectedId = "b:starter"
+  Lib:Refresh()
+  local opened
+  local realOpen = ns.Import.Open
+  ns.Import.Open = function(self, id) opened = id; return realOpen(self, id) end
+  WowStub.Click(Lib.duplicateButton)
+  ns.Import.Open = realOpen
+  local newId = ns.Own.FindByTitle("Embers and Roads (copy)")
+  T.ok(newId ~= nil, "copy exists as own story")
+  T.eq(opened, newId, "Import:Open called with the copy")
+  T.eq(ns.Import.frame:IsShown(), true, "import window shown")
+  T.eq(ns.Import.titleBox:GetText(), "Embers and Roads (copy)", "title box holds the copy title")
+  T.eq(Lib.selectedId, newId, "selection moves to the copy")
+  T.eq(st().storyId, sid, "Duplicate keeps the loaded story")
+  T.eq(st().pos, pos, "Duplicate keeps the position")
+  WowStub.Click(ns.Import.cancelButton)
+
+  -- Failure path
+  local realDup = ns.Own.Duplicate
+  ns.Own.Duplicate = function() return false, { "too many |cffff0000x" } end
+  local printed = {}
+  local realPrint = print
+  rawset(_G, "print", function(...) printed[#printed + 1] = table.concat({ ... }, " ") end)
+  Lib.selectedId = "b:starter"
+  Lib:Refresh()
+  WowStub.Click(Lib.duplicateButton)
+  rawset(_G, "print", realPrint)
+  ns.Own.Duplicate = realDup
+  T.ok(printed[1] ~= nil and printed[1]:find("Could not duplicate", 1, true) ~= nil, "failure message printed")
+  T.ok(printed[1] ~= nil and printed[1]:find("|c", 1, true) == nil, "failure message sanitized")
+  T.eq(ns.Import.frame:IsShown(), false, "import window not opened on failure")
+  ns.Own.Delete(newId)
+  ns.Own.Delete(own)
+end

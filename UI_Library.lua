@@ -51,6 +51,16 @@ L.editButton:SetSize(BUTTON_W, BUTTON_H)
 L.editButton:SetPoint("RIGHT", L.deleteButton, "LEFT", -6, 0)
 L.editButton:SetText("Edit text")
 
+L.duplicateButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.duplicateButton:SetSize(BUTTON_W, BUTTON_H)
+L.duplicateButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
+L.duplicateButton:SetText("Duplicate")
+
+L.backgroundButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.backgroundButton:SetSize(BUTTON_W, BUTTON_H)
+L.backgroundButton:SetPoint("LEFT", L.duplicateButton, "RIGHT", 6, 0)
+L.backgroundButton:SetText("Background")
+
 L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - LIST_TOP)
 L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
@@ -200,6 +210,10 @@ function L:ApplyCopy()
   self.factionDropdown:SetDefaultText(Copy.filterFaction)
   self.groupDropdown:SetDefaultText(Copy.groupByLabel)
   self.tellAsDropdown:SetDefaultText(Copy.tellAsLabel)
+  self.duplicateButton:SetText(Copy.duplicateLabel)
+  self.backgroundButton:SetText(Copy.backgroundLabel)
+  self.duplicateButton:SetText(Copy.duplicateLabel)
+  self.backgroundButton:SetText(Copy.backgroundLabel)
 end
 
 function L:SetTellAs(v)
@@ -400,7 +414,17 @@ function L:UpdateButtons()
   self.tellButton:SetEnabled(registered)
   self.editButton:SetEnabled(own)
   self.deleteButton:SetEnabled(own)
+  local broken = false
+  for _, e in ipairs(self.filteredEntries or {}) do
+    if e.id == id and e.broken then broken = true break end
+  end
+  self.duplicateButton:SetEnabled(registered and not ns.Own.IsOwnId(id) and not broken)
+  self.backgroundButton:SetEnabled(registered and not broken)
   self:UpdateDetail()
+  -- An open background viewer follows the selection (re-render, not toggle).
+  if ns.Sheet.viewerId and ns.Sheet.viewerId ~= id then
+    if registered and not broken then ns.Sheet.ShowFor(id, frame) else ns.Sheet.HideViewer() end
+  end
 end
 
 function L:Refresh()
@@ -487,6 +511,28 @@ function L:Delete(id)
   StaticPopup_Show("LMTYAS_DELETE", ns.Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
 end
 
+-- Copies a bundled story into the teller's own stories (in their voice) and opens it for editing.
+function L:Duplicate(id)
+  if not id or not ns.Library[id] or ns.Own.IsOwnId(id) then return end
+  local ok, res = ns.Own.Duplicate(id, ns.Voice.Context())
+  if not ok then
+    print("lmtyas: " .. ns.Copy.duplicateFailed:format(sanitize(type(res) == "table" and res[1] or "")))
+    return
+  end
+  self.selectedId = res
+  self:Refresh()
+  ns.Import:Open(res)
+end
+
+-- Shows the background sheet beside the Library; never loads the story.
+function L:ShowBackground(id)
+  if not id or not ns.Library[id] then return end
+  ns.Sheet.ShowFor(id, frame)
+end
+
+L.duplicateButton:SetScript("OnClick", function() L:Duplicate(L.selectedId) end)
+L.backgroundButton:SetScript("OnClick", function() L:ShowBackground(L.selectedId) end)
+frame:HookScript("OnHide", function() ns.Sheet.HideViewer() end)
 L.pickButton:SetScript("OnClick", function() L:PickForMe() end)
 L.clearButton:SetScript("OnClick", function() L:ClearFilters() end)
 L.tellButton:SetScript("OnClick", function() L:Tell(L.selectedId) end)
