@@ -547,6 +547,11 @@ end
 
 -- Duplicate and Background (04-05)
 do
+  -- Bottom action row fits at the minimum window width: left and right groups do not overlap (04-09 fix)
+  local PADL, PADR, GAP, MINW = 16, 24, 6, 480
+  local leftEnd = PADL + Lib.duplicateButton:GetWidth() + GAP + Lib.backgroundButton:GetWidth()
+  local rightStart = MINW - PADR - (Lib.tellButton:GetWidth() + GAP + Lib.deleteButton:GetWidth() + GAP + Lib.editButton:GetWidth())
+  T.ok(leftEnd < rightStart, "action buttons do not overlap at min size 480")
   local Sheet = ns.Sheet
   local viewer = _G.LMTYASLibrarySheetFrame
   T.eq(viewer, nil, "no viewer frame before first use")

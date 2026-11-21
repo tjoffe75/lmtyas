@@ -9,6 +9,8 @@ local PAD = 12
 local TOP = -30
 local ROW_H, HEADER_H = 20, 22
 local BUTTON_W, BUTTON_H = 90, 24
+-- Bottom action row: 2 left + 3 right buttons must fit the minimum window width (480) without overlap.
+local ACTION_W = 80
 local BROKEN_RGB = RED_FONT_COLOR
 local ROW2, ROW3, LIST_TOP = 28, 56, 84
 local DETAIL_H = 112
@@ -37,27 +39,27 @@ L.importButton:SetText("Import...")
 L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
 
 L.tellButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-L.tellButton:SetSize(BUTTON_W, BUTTON_H)
+L.tellButton:SetSize(ACTION_W, BUTTON_H)
 L.tellButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD)
 L.tellButton:SetText("Tell")
 
 L.deleteButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-L.deleteButton:SetSize(BUTTON_W, BUTTON_H)
+L.deleteButton:SetSize(ACTION_W, BUTTON_H)
 L.deleteButton:SetPoint("RIGHT", L.tellButton, "LEFT", -6, 0)
 L.deleteButton:SetText("Delete")
 
 L.editButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-L.editButton:SetSize(BUTTON_W, BUTTON_H)
+L.editButton:SetSize(ACTION_W, BUTTON_H)
 L.editButton:SetPoint("RIGHT", L.deleteButton, "LEFT", -6, 0)
 L.editButton:SetText("Edit text")
 
 L.duplicateButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-L.duplicateButton:SetSize(BUTTON_W, BUTTON_H)
+L.duplicateButton:SetSize(ACTION_W, BUTTON_H)
 L.duplicateButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
 L.duplicateButton:SetText("Duplicate")
 
 L.backgroundButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-L.backgroundButton:SetSize(BUTTON_W, BUTTON_H)
+L.backgroundButton:SetSize(ACTION_W, BUTTON_H)
 L.backgroundButton:SetPoint("LEFT", L.duplicateButton, "RIGHT", 6, 0)
 L.backgroundButton:SetText("Background")
 
