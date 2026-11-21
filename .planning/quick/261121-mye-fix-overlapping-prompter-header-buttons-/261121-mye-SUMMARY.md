@@ -11,4 +11,4 @@ commit: 574bb42
 - Checks: luatest 21 specs 0 failures (default and --release), check_static clean, luacheck 0 warnings / 0 errors.
 - Dev zip: E:\Egna_appar\lmtyas\dist\lmtyas-574bb42-dirty-dev.zip
 - Fit at UI.MIN_W = 360: inner 328 px minus counter (~50), Library 64, Background 88 and three 8 px gaps leaves ~100 px for the title, which truncates on long titles. Confirm in-game.
-- Pending: owner confirms in-game that the buttons no longer overlap.
+- Owner confirmed in-game 2026-11-21: buttons no longer overlap.

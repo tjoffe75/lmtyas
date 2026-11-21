@@ -86,7 +86,7 @@ result: pass
 
 total: 12
 passed: 12
-issues: 1  # side gap from test 3 (cosmetic)
+issues: 0  # side gap from test 3 fixed in 574bb42, confirmed in-game
 pending: 0
 skipped: 0
 
@@ -124,7 +124,8 @@ Reynard, the fox who laughed last.
 
 ```yaml
 - truth: "Prompter header buttons (Background, Library) fit side by side without overlapping and the title still reads"
-  status: fixed_pending_confirm
+  status: resolved
+  confirmed: "owner, 2026-11-21: det ser rätt ut"
   fix: "quick 261121-mye, commit 574bb42, dev zip lmtyas-574bb42-dirty-dev.zip"
   reason: "User reported (during test 3): har upptäckt dock att knappen back och libiry överlappar varandra (the Background and Library buttons overlap)"
   severity: cosmetic
