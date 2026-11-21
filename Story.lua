@@ -192,6 +192,107 @@ local function validateLines(lines, errors, warnings, prefix)
   end
 end
 
+Story.TONES = { "eerie", "tragic", "heroic", "humorous", "mythic" }
+Story.TONE_SET = {}
+for _, t in ipairs(Story.TONES) do Story.TONE_SET[t] = true end
+Story.FACTIONS = { "Alliance", "Horde", "Neutral" }
+Story.FACTION_SET = {}
+for _, f in ipairs(Story.FACTIONS) do Story.FACTION_SET[f] = true end
+Story.META_LIMITS = { zones = 4, tags = 8, suits = 6, str = 40, summary = 200, author = 40 }
+
+local function validSuit(k)
+  return type(k) == "string" and ns.Voice ~= nil and ns.Voice.IsSuitsKey(k)
+end
+
+-- Validates a story.meta table (D-10). Unknown keys (starter, own, lang...) are ignored.
+function Story.ValidateMeta(meta, errors)
+  local L = Story.META_LIMITS
+  if type(meta) ~= "table" then
+    errors[#errors + 1] = "meta: must be a table"
+    return
+  end
+  local function e(msg) errors[#errors + 1] = "meta: " .. msg end
+  if meta.tone ~= nil and not (type(meta.tone) == "string" and Story.TONE_SET[meta.tone]) then
+    e("tone must be one of " .. table.concat(Story.TONES, ", "))
+  end
+  if meta.faction ~= nil and not (type(meta.faction) == "string" and Story.FACTION_SET[meta.faction]) then
+    e("faction must be one of " .. table.concat(Story.FACTIONS, ", "))
+  end
+  if meta.author ~= nil and badText(meta.author, L.author) then
+    e("author must be 1-" .. L.author .. " bytes without '|' or control bytes")
+  end
+  if meta.summary ~= nil and badText(meta.summary, L.summary) then
+    e("summary must be 1-" .. L.summary .. " bytes without '|' or control bytes")
+  end
+  if meta.lang ~= nil and type(meta.lang) ~= "string" then e("lang must be a string") end
+  for _, key in ipairs({ "zones", "tags", "suits" }) do
+    local list = meta[key]
+    if list ~= nil then
+      if type(list) ~= "table" then
+        e(key .. " must be a list")
+      else
+        local n = 0
+        for _ in pairs(list) do n = n + 1 end
+        if n > L[key] or #list ~= n then
+          e(key .. " must be a list of at most " .. L[key] .. " entries")
+        else
+          for _, v in ipairs(list) do
+            if badText(v, L.str) then
+              e(key .. " entries must be 1-" .. L.str .. " bytes without '|' or control bytes")
+            elseif key == "suits" and not validSuit(v) then
+              e("unknown suits entry " .. Story.Sanitize(v))
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+local function trimStr(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+
+-- Cleans untrusted metadata (own stories, D-11): drops bad entries, never errors.
+-- Returns { zones, tone, faction, tags, suits } with only the non-empty fields, or nil.
+function Story.CleanMeta(raw)
+  if type(raw) ~= "table" then return nil end
+  local L = Story.META_LIMITS
+  local out, any = {}, false
+  local function strings(list, max, fold, accept)
+    local res, seen = {}, {}
+    if type(list) ~= "table" then return res end
+    for _, v in ipairs(list) do
+      if #res >= max then break end
+      if type(v) == "string" then
+        v = trimStr(v)
+        if fold then v = v:lower() end
+        if not badText(v, L.str) and not seen[v] and (not accept or accept(v)) then
+          seen[v] = true
+          res[#res + 1] = v
+        end
+      end
+    end
+    return res
+  end
+  local zones = strings(raw.zones, L.zones)
+  if #zones > 0 then out.zones = zones; any = true end
+  local tags = strings(raw.tags, L.tags, true)
+  if #tags > 0 then out.tags = tags; any = true end
+  local suits = strings(raw.suits, L.suits, false, validSuit)
+  if #suits > 0 then out.suits = suits; any = true end
+  if type(raw.tone) == "string" then
+    local t = trimStr(raw.tone):lower()
+    if Story.TONE_SET[t] then out.tone = t; any = true end
+  end
+  if type(raw.faction) == "string" then
+    local f = trimStr(raw.faction):lower()
+    for _, canon in ipairs(Story.FACTIONS) do
+      if canon:lower() == f then out.faction = canon; any = true end
+    end
+  end
+  if not any then return nil end
+  return out
+end
+
 local function validateChoice(choice, where, nodes, errors)
   if type(choice) ~= "table" then
     errors[#errors + 1] = where .. "choice must be a table"
@@ -263,6 +364,7 @@ function Story.Validate(story)
   end
 
   if story.background ~= nil then validateBackground(story.background, errors) end
+  if story.meta ~= nil then Story.ValidateMeta(story.meta, errors) end
 
   -- Goto-only cycles (choice loops stay legal).
   local done = {}
@@ -400,6 +502,62 @@ function Story.Stats(story)
     if n.choice then branching = true end
   end
   return { sendable = sendable, nodes = count, branching = branching }
+end
+
+-- Shortest and longest telling in sendable lines, computed over walked paths (D-12).
+-- Choice loops are cut at the repeated node; a state cap falls back to Stats.
+function Story.PathRange(story)
+  local nodes = story.nodes
+  local function sendableIn(node)
+    local n = 0
+    for _, line in ipairs(node.lines or {}) do
+      if Story.IsSendable(line.kind) then n = n + 1 end
+    end
+    return n
+  end
+  local function edgesOf(node)
+    local out = {}
+    if type(node.choice) == "table" and type(node.choice.options) == "table" then
+      for _, opt in ipairs(node.choice.options) do
+        if type(opt) == "table" and type(nodes[opt.target]) == "table" then out[#out + 1] = opt.target end
+      end
+    end
+    if type(node.next) == "string" and type(nodes[node.next]) == "table" then out[#out + 1] = node.next end
+    return out
+  end
+  local cap, visited = 5000, 1
+  local minC, maxC
+  local onStack = { [story.start] = true }
+  local first = nodes[story.start]
+  local stack = { { name = story.start, acc = sendableIn(first), edges = edgesOf(first), ei = 0, followed = false } }
+  while #stack > 0 do
+    local f = stack[#stack]
+    f.ei = f.ei + 1
+    local target = f.edges[f.ei]
+    if target == nil then
+      if not f.followed then
+        if not minC or f.acc < minC then minC = f.acc end
+        if not maxC or f.acc > maxC then maxC = f.acc end
+      end
+      onStack[f.name] = nil
+      stack[#stack] = nil
+    elseif not onStack[target] then
+      f.followed = true
+      visited = visited + 1
+      if visited > cap then
+        local s = Story.Stats(story).sendable
+        return s, s
+      end
+      local node = nodes[target]
+      onStack[target] = true
+      stack[#stack + 1] = { name = target, acc = f.acc + sendableIn(node), edges = edgesOf(node), ei = 0, followed = false }
+    end
+  end
+  if not minC then
+    local s = Story.Stats(story).sendable
+    return s, s
+  end
+  return minC, maxC
 end
 
 function Story.BadgeFor(kind)
