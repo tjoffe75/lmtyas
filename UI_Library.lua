@@ -88,7 +88,7 @@ local function capitalise(s)
 end
 
 L.searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
-L.searchBox:SetSize(150, 20)
+L.searchBox:SetSize(120, 20)
 L.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, TOP - 2)
 L.searchBox:SetAutoFocus(false)
 -- HookScript keeps the template's own clear-button and hint handling.
@@ -98,13 +98,13 @@ L.searchBox:HookScript("OnTextChanged", function(self)
 end)
 
 L.zoneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-setupDropdown(L.zoneDropdown, 100, "Zone")
+setupDropdown(L.zoneDropdown, 90, "Zone")
 L.zoneDropdown:SetPoint("LEFT", L.searchBox, "RIGHT", 6, 0)
 L.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-setupDropdown(L.toneDropdown, 100, "Tone")
+setupDropdown(L.toneDropdown, 90, "Tone")
 L.toneDropdown:SetPoint("LEFT", L.zoneDropdown, "RIGHT", 4, 0)
 L.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-setupDropdown(L.factionDropdown, 100, "Faction")
+setupDropdown(L.factionDropdown, 90, "Faction")
 L.factionDropdown:SetPoint("LEFT", L.toneDropdown, "RIGHT", 4, 0)
 
 L.pickButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
