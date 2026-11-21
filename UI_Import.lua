@@ -29,7 +29,7 @@ ns.Window.Setup(frame, function()
   local ui = ns.DB.ui
   if type(ui.import) ~= "table" then ui.import = {} end
   return ui.import
-end, { defaultW = 760, defaultH = 460, minW = 560, minH = 320 })
+end, { defaultW = 760, defaultH = 540, minW = 560, minH = 400 })
 if frame.TitleText then frame.TitleText:SetText("Import a story") end
 frame:Hide()
 -- Deliberately not in UISpecialFrames: Escape must not discard a pasted draft.
@@ -46,9 +46,57 @@ Import.titleBox:SetMaxBytes(ns.Story.TITLE_MAX + 1)
 Import.titleBox:SetScript("OnTextChanged", function() Import:UpdateSaveState() end)
 Import.titleBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
+-- Metadata rows (D-11, D-13): zone, tone, faction, suits and tags saved with the story.
+local ROW_A, ROW_B = TOP - 28, TOP - 56
+local function metaLabel(text, x, y)
+  local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  fs:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y - 4)
+  fs:SetText(text)
+  return fs
+end
+local function metaBox(x, y, w)
+  local b = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+  b:SetSize(w, 20)
+  b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
+  b:SetAutoFocus(false)
+  b:SetMaxBytes(200)
+  b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  return b
+end
+Import.zoneLabel = metaLabel("Zone", PAD, ROW_A)
+Import.zoneBox = metaBox(PAD + 50, ROW_A, 160)
+Import.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+Import.toneDropdown:SetWidth(110)
+Import.toneDropdown:SetDefaultText("No tone")
+Import.toneDropdown:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 224, ROW_A + 2)
+Import.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+Import.factionDropdown:SetWidth(120)
+Import.factionDropdown:SetDefaultText("Any faction")
+Import.factionDropdown:SetPoint("LEFT", Import.toneDropdown, "RIGHT", 4, 0)
+Import.suitsLabel = metaLabel("Suits", PAD, ROW_B)
+Import.suitsBox = metaBox(PAD + 50, ROW_B, 160)
+Import.tagsLabel = metaLabel("Tags", PAD + 224, ROW_B)
+Import.tagsBox = metaBox(PAD + 270, ROW_B, 180)
+
+Import.meta = { tone = nil, faction = nil }
+
+local function radioMenu(dropdown, field, anyLabelKey, values)
+  dropdown:SetupMenu(function(_, root)
+    local function add(label, value)
+      root:CreateRadio(label, function() return Import.meta[field] == value end, function()
+        Import.meta[field] = value
+      end)
+    end
+    add(copy()[anyLabelKey], nil)
+    for _, v in ipairs(values) do add(v, v) end
+  end)
+end
+radioMenu(Import.toneDropdown, "tone", "noTone", ns.Story.TONES)
+radioMenu(Import.factionDropdown, "faction", "anyFaction", ns.Story.FACTIONS)
+
 -- Paste box (left half) with its scroll bar.
 Import.box = CreateFrame("Frame", nil, frame, "ScrollingEditBoxTemplate")
-Import.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 34)
+Import.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 90)
 Import.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
 local editBox = Import.box:GetEditBox()
 if editBox then editBox:SetMaxBytes(ns.Story.MAX_SOURCE_BYTES + 4096) end
@@ -62,14 +110,14 @@ Import.box:RegisterCallback("OnTextChanged", function() Import:Schedule() end, I
 
 -- Right column: summary on top, preview list below.
 Import.summary = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-Import.summary:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 34)
+Import.summary:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 90)
 Import.summary:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
 Import.summary:SetJustifyH("LEFT")
 Import.summary:SetJustifyV("TOP")
 Import.summary:SetWordWrap(true)
 
 Import.preview = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-Import.preview:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 84)
+Import.preview:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 140)
 Import.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
 Import.previewBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 Import.previewBar:SetPoint("TOPLEFT", Import.preview, "TOPRIGHT", 4, 0)
@@ -312,15 +360,51 @@ local function ensureDialog()
   end
 end
 
+local function splitList(text)
+  local out = {}
+  for word in (text or ""):gmatch("[^,]+") do
+    word = trim(word)
+    if word ~= "" then out[#out + 1] = word end
+  end
+  return out
+end
+
+function Import:CollectMeta()
+  local suits, unknown = ns.Voice.ParseSuits(self.suitsBox:GetText() or "")
+  if #unknown > 0 then
+    local names = {}
+    for _, n in ipairs(unknown) do names[#names + 1] = ns.Story.Sanitize(n) end
+    self.status:SetText(copy().importSuitsUnknown:format(table.concat(names, ", ")))
+  end
+  return {
+    zones = splitList(self.zoneBox:GetText()),
+    tone = self.meta.tone,
+    faction = self.meta.faction,
+    suits = suits,
+    tags = splitList(self.tagsBox:GetText()),
+  }
+end
+
+function Import:FillMeta(meta)
+  meta = type(meta) == "table" and meta or {}
+  self.zoneBox:SetText(table.concat(meta.zones or {}, ", "))
+  self.tagsBox:SetText(table.concat(meta.tags or {}, ", "))
+  self.suitsBox:SetText(ns.Voice.FormatSuits(meta.suits))
+  self.meta.tone = meta.tone
+  self.meta.faction = meta.faction
+  if self.toneDropdown.GenerateMenu then self.toneDropdown:GenerateMenu() end
+  if self.factionDropdown.GenerateMenu then self.factionDropdown:GenerateMenu() end
+end
+
 function Import:Commit(mode, data)
   if type(data) ~= "table" then return end
   local ok, result
   if mode == "replace" then
-    ok, result = ns.Own.Save(data.title, data.source, data.otherId)
+    ok, result = ns.Own.Save(data.title, data.source, data.otherId, data.meta)
   elseif mode == "new" then
-    ok, result = ns.Own.Save(ns.Own.UniqueTitle(data.title), data.source, nil)
+    ok, result = ns.Own.Save(ns.Own.UniqueTitle(data.title), data.source, nil, data.meta)
   else
-    ok, result = ns.Own.Save(data.title, data.source, self.editingId)
+    ok, result = ns.Own.Save(data.title, data.source, self.editingId, data.meta)
   end
   if not ok then
     self.status:SetText(ns.Story.Sanitize(tostring(result[1] or "The story could not be saved.")))
@@ -332,6 +416,7 @@ function Import:Commit(mode, data)
   self.editingId = nil
   self.box:SetText("")
   self.titleBox:SetText("")
+  self:FillMeta(nil)
   print("lmtyas: " .. copy().importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
   if loaded ~= result then
     ns.Player:Load(result, { resume = true })
@@ -345,14 +430,15 @@ function Import:Save()
   local title = trim(self.titleBox:GetText() or "")
   local source = self.box:GetText() or ""
   if not res or #res.errors > 0 or title == "" then return end
+  local meta = self:CollectMeta()
   local other = ns.Own.FindByTitle(title)
   if other and other ~= self.editingId then
     ensureDialog()
     StaticPopup_Show("LMTYAS_TITLE_CLASH", copy().titleClash:format(ns.Story.Sanitize(title)), nil,
-      { otherId = other, title = title, source = source })
+      { otherId = other, title = title, source = source, meta = meta })
     return
   end
-  self:Commit("direct", { title = title, source = source })
+  self:Commit("direct", { title = title, source = source, meta = meta })
 end
 
 -- Opens the window. With an own story id it is pre-filled for editing; otherwise the
@@ -363,8 +449,10 @@ function Import:Open(storyId)
     self.editingId = storyId
     self.titleBox:SetText(record.title)
     self.box:SetText(record.source)
+    self:FillMeta(record.meta)
   else
     self.editingId = nil
+    self:FillMeta(nil)
   end
   frame:Show()
   self:Refresh()

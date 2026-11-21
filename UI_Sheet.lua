@@ -106,3 +106,60 @@ end)
 
 local st = ns.Player and ns.Player:State()
 if st and st.storyId then Sheet:Render(st.storyId) end
+
+-- Library viewer (D-20): a separate read-only frame, docked to the Library window. It has its
+-- own state and never reads or writes the prompter sheet's renderedId, so looking up a story's
+-- background cannot disturb the telling in progress.
+Sheet.viewerId = nil
+local viewer, viewerEdit, viewerText
+
+local function ensureViewer()
+  if viewer then return end
+  viewer = CreateFrame("Frame", "LMTYASLibrarySheetFrame", UIParent, "BasicFrameTemplateWithInset")
+  Sheet.viewer = viewer
+  viewer:SetFrameStrata("DIALOG")
+  viewer:SetWidth(SHEET_W)
+  viewer:Hide()
+  local vscroll = CreateFrame("ScrollFrame", nil, viewer, "UIPanelScrollFrameTemplate")
+  vscroll:SetPoint("TOPLEFT", viewer, "TOPLEFT", PAD / 2, -28)
+  vscroll:SetPoint("BOTTOMRIGHT", viewer, "BOTTOMRIGHT", -28, 8)
+  viewerText = ""
+  viewerEdit = CreateFrame("EditBox", nil, vscroll)
+  Sheet.viewerEdit = viewerEdit
+  viewerEdit:SetMultiLine(true)
+  viewerEdit:SetAutoFocus(false)
+  viewerEdit:SetFontObject("GameFontHighlight")
+  viewerEdit:SetWidth(SHEET_W - 48)
+  vscroll:SetScrollChild(viewerEdit)
+  viewerEdit:SetScript("OnTextChanged", function(self, userInput)
+    if userInput then self:SetText(viewerText) end
+  end)
+  viewerEdit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  viewer:SetScript("OnHide", function() Sheet.viewerId = nil end)
+end
+
+function Sheet.HideViewer()
+  if viewer then viewer:Hide() end
+  Sheet.viewerId = nil
+end
+
+function Sheet.ShowFor(storyId, anchorFrame)
+  ensureViewer()
+  if viewer:IsShown() and Sheet.viewerId == storyId then
+    Sheet.HideViewer()
+    return
+  end
+  local story = storyId and ns.Library[storyId]
+  if not story then
+    Sheet.HideViewer()
+    return
+  end
+  viewerText = Sheet.Format(story.background)
+  viewerEdit:SetText(viewerText)
+  if viewer.TitleText then viewer.TitleText:SetText(ns.Story.Sanitize(tostring(story.title or ""))) end
+  viewer:ClearAllPoints()
+  viewer:SetPoint("TOPLEFT", anchorFrame, "TOPRIGHT", GAP, 0)
+  viewer:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMRIGHT", GAP, 0)
+  viewer:Show()
+  Sheet.viewerId = storyId
+end
