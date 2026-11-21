@@ -14,5 +14,5 @@
 |---|------|----------------|--------|------|
 | 001 | prompter-campfire-dark | Which fill, accent and current-line treatment feels native and readable? | **A: Ember Glow** | prompter, palette, current-line |
 | 002 | readability-opacity-textsize | Does the current line stay readable at every opacity and text size? Which defaults? | **B: presets; default 80 %, Normal 12 px** | readability, settings |
-| 003 | chrome-buttons | Thin chrome from Forever pieces: title bar, close, button style | — | chrome, buttons |
+| 003 | chrome-buttons | Thin chrome from Forever pieces: title bar, close, button style | **B: Forever metal corners** | chrome, buttons |
 | 004 | library-import-coherence | Do Library, sheet viewer and Import read as one family with the prompter? | — | library, import, coherence |

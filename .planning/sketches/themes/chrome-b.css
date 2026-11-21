@@ -1,0 +1,22 @@
+  /* Winner of sketch 003: chrome B "Forever metal corners" (applies with .v-a). */
+  .v-a .lm-win { border: 1px solid #5a4428; box-shadow: 0 0 0 1px #000, 0 0 0 3px #1a120a, 0 0 0 4px #4a3620, 0 8px 24px rgba(0,0,0,0.7); overflow: visible; }
+  .v-a .lm-win::after { content: ""; position: absolute; inset: -4px; pointer-events: none; z-index: 3;
+    --c: #d0a850;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) top left / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) top right / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 2px 14px no-repeat; }
+  .v-a .lm-win > * { position: relative; }
+  .v-a .lm-win > .lm-grip { position: absolute; }
+  .v-a .lm-title { height: 26px; background: linear-gradient(#24190e, #0e0a06); border-bottom: 1px solid #8a6a3a; }
+  .v-a .lm-title-text { padding: 2px 18px; border: 1px solid #6a5030; background: linear-gradient(#3a2814, #1a1008); color: #ffd100; text-shadow: 1px 1px 0 #000; }
+  .v-a .lm-close { width: 20px; height: 20px; top: 3px; right: 4px; border: 1px solid #c8a040; border-radius: 3px; color: #fff; font-size: 14px; line-height: 17px;
+    background: linear-gradient(#b02010, #6a0c06); box-shadow: inset 0 1px 0 rgba(255,200,150,0.4), 0 1px 2px #000; }
+  .v-a .lm-close:hover { filter: brightness(1.25); background: linear-gradient(#c82818, #7a1008); }
+  .v-a .lm-list::-webkit-scrollbar { width: 10px; }
+  .v-a .lm-list::-webkit-scrollbar-track { background: #0a0806; border-left: 1px solid #3a2c1c; }
+  .v-a .lm-list::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #8a6a3a, #c8a050, #8a6a3a); border-radius: 2px; }
+  .v-a .lm-grip { opacity: 1; }
+  .v-a .search { border-color: #8a6a3a; }
+
