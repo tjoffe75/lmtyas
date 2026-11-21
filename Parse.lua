@@ -12,10 +12,15 @@ local function trim(s)
   return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
-local function buildStory(result, id, title, rev)
+local function buildStory(result, id, title, rev, rawMeta)
+  local meta = { own = true }
+  local clean = ns.Story.CleanMeta(rawMeta)
+  if clean then
+    for _, k in ipairs({ "zones", "tone", "faction", "tags", "suits" }) do meta[k] = clean[k] end
+  end
   return {
     id = id, schema = 1, rev = rev, title = title, start = "main",
-    nodes = result.nodes, background = result.background, meta = { own = true },
+    nodes = result.nodes, background = result.background, meta = meta,
   }
 end
 
@@ -342,7 +347,7 @@ function Parse.ToStory(record)
   end
   local result = Parse.Run(record.source)
   if #result.errors > 0 then return nil, Parse.FormatErrors(result) end
-  return buildStory(result, record.id, record.title, record.modified)
+  return buildStory(result, record.id, record.title, record.modified, record.meta)
 end
 
 -- ===== Serializer (D-21..D-23): story graph -> import markup =====

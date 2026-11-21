@@ -163,4 +163,96 @@ do
   T.eq(LMTYAS_DB.storySeq, 0, "negative storySeq reset")
 end
 
+-- ===== Metadata (D-13) and Duplicate (D-21, D-23) =====
+do
+  -- old record without meta
+  LMTYAS_DB.stories = { ["u:1"] = { id = "u:1", title = "Old", source = "Hi", created = 1, modified = 1 } }
+  LMTYAS_DB.storySeq = 1
+  ns.DB:Init()
+  local m = ns.Library["u:1"].meta
+  T.eq(m.own, true, "old record own flag")
+  T.ok(m.zones == nil and m.tone == nil and m.faction == nil and m.tags == nil and m.suits == nil, "old record has no metadata")
+
+  local okm, mid = O.Save("Fox", "Hello", nil, { zones = { "Elwynn Forest" }, tone = "humorous", faction = "Alliance", suits = { "Human" }, tags = { "fox" } })
+  T.eq(okm, true, "save with meta")
+  local rm = LMTYAS_DB.stories[mid].meta
+  T.eq(rm.zones[1], "Elwynn Forest", "record zones")
+  T.eq(rm.tone, "humorous", "record tone")
+  T.eq(rm.faction, "Alliance", "record faction")
+  T.eq(rm.suits[1], "Human", "record suits")
+  T.eq(rm.tags[1], "fox", "record tags")
+  local lm = ns.Library[mid].meta
+  T.ok(lm.own == true and lm.tone == "humorous" and lm.faction == "Alliance" and lm.zones[1] == "Elwynn Forest", "library meta has own plus fields")
+
+  -- replace
+  O.Save("Fox", "Hello 2", mid, { tone = "eerie" })
+  T.eq(LMTYAS_DB.stories[mid].meta.tone, "eerie", "replace sets meta")
+  T.eq(LMTYAS_DB.stories[mid].meta.zones, nil, "replace drops old fields")
+  O.Save("Fox", "Hello 3", mid)
+  T.eq(LMTYAS_DB.stories[mid].meta, nil, "replace without meta clears")
+  T.eq(ns.Library[mid].meta.tone, nil, "library meta cleared")
+
+  -- tampered meta
+  LMTYAS_DB.stories = { ["u:3"] = { id = "u:3", title = "Tamper", source = "Hi", created = 1, modified = 1,
+    meta = { tone = "spooky", zones = 5, tags = { "a|b", "ok" }, faction = {} } } }
+  ns.DB:Init()
+  local tm = ns.Library["u:3"] and ns.Library["u:3"].meta
+  T.ok(tm ~= nil, "tampered record still loads")
+  T.ok(tm and tm.tone == nil and tm.zones == nil and tm.faction == nil, "tampered fields dropped")
+  T.ok(tm and tm.tags and #tm.tags == 1 and tm.tags[1] == "ok", "valid tag kept")
+  LMTYAS_DB.stories = { ["u:4"] = { id = "u:4", title = "T2", source = "Hi", created = 1, modified = 1, meta = 7 } }
+  ns.DB:Init()
+  T.ok(ns.Library["u:4"] ~= nil, "non-table meta loads")
+
+  -- Duplicate
+  LMTYAS_DB.stories = {}
+  LMTYAS_DB.storySeq = 0
+  ns.DB:Init()
+  local origStory, origTitle = ns.Library["b:starter"], ns.Library["b:starter"].title
+  local okd, nid2 = O.Duplicate("b:starter", nil)
+  T.eq(okd, true, "duplicate starter")
+  T.eq(LMTYAS_DB.stories[nid2].title, origTitle .. " (copy)", "copy title")
+  T.eq(ns.Parse.Run(LMTYAS_DB.stories[nid2].source).errors[1], nil, "copy source parses")
+  local a = S.Walk(ns.Library[nid2], {})
+  local b = S.Walk(origStory, {})
+  T.eq(#a, #b, "copy row count equal")
+  local same = true
+  for i = 1, #a do if a[i].kind ~= b[i].kind or a[i].text ~= b[i].text then same = false end end
+  T.ok(same, "copy rows equal")
+  T.eq(LMTYAS_DB.stories[nid2].meta, ns.Parse.MetaFields(origStory.meta), "copy meta matches")
+  local _, nid3 = O.Duplicate("b:starter", nil)
+  T.eq(LMTYAS_DB.stories[nid3].title, origTitle .. " (copy) (2)", "second copy suffix")
+
+  -- fixture with meta and variants
+  S.Register({ id = "t:fx", schema = 1, rev = 1, title = "Fixture", start = "main",
+    meta = { zones = { "Westfall" }, tone = "tragic", faction = "Neutral", suits = { "Dwarf" }, tags = { "mill" } },
+    background = { { heading = "Sources", text = "Original work." } },
+    nodes = { main = { lines = { { kind = "say", text = "base", variants = { Dwarf = "dwarf text" } } } } } })
+  local okf, fid = O.Duplicate("t:fx", { race = "Dwarf", faction = "Alliance" })
+  T.eq(okf, true, "duplicate fixture")
+  T.eq(ns.Library[fid].nodes.main.lines[1].text, "dwarf text", "copied lines carry dwarf text")
+  local fm = LMTYAS_DB.stories[fid].meta
+  T.ok(fm.zones[1] == "Westfall" and fm.tone == "tragic" and fm.faction == "Neutral" and fm.suits[1] == "Dwarf" and fm.tags[1] == "mill", "fixture meta copied")
+  T.ok(LMTYAS_DB.stories[fid].source:find("@background", 1, true) ~= nil, "source has @background")
+  T.ok(LMTYAS_DB.stories[fid].source:find("Original work.", 1, true) ~= nil, "source has Sources text")
+  ns.Library["t:fx"] = nil
+
+  -- rejects
+  local okr, rmsg = O.Duplicate(fid, nil)
+  T.ok(okr == false and type(rmsg[1]) == "string", "own id rejected")
+  okr = O.Duplicate("b:nope", nil)
+  T.eq(okr, false, "unknown id rejected")
+  okr = O.Duplicate(42, nil)
+  T.eq(okr, false, "non-string rejected")
+  T.ok(ns.Library["b:starter"] == origStory and origStory.title == origTitle, "bundled story untouched")
+
+  -- cap
+  for i = 1, O.MAX_STORIES do
+    LMTYAS_DB.stories["u:" .. (500 + i)] = { id = "u:" .. (500 + i), title = "S" .. i, source = "Hi", created = 1, modified = 1 }
+  end
+  local okc, cmsg = O.Duplicate("b:starter", nil)
+  T.eq(okc, false, "duplicate refused at cap")
+  T.ok(cmsg[1]:find("delete one first", 1, true) ~= nil, "cap message")
+end
+
 return T.failures()
