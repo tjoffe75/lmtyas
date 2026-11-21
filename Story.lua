@@ -143,6 +143,10 @@ function Story.SortedNodeNames(story)
   return names
 end
 
+local function badText(s, max)
+  return type(s) ~= "string" or s == "" or #s > max or s:find("[|%z\1-\31\127]") ~= nil
+end
+
 local function validateLines(lines, errors, warnings, prefix)
   for i, line in ipairs(lines) do
     local where = prefix .. "line " .. i .. ": "
@@ -167,11 +171,25 @@ local function validateLines(lines, errors, warnings, prefix)
         warnings[#warnings + 1] = where .. "text is " .. #text .. " bytes (over " .. Story.MAX_BYTES .. ")"
       end
     end
+    if type(line) == "table" and line.variants ~= nil then
+      if line.kind ~= "say" and line.kind ~= "emote" then
+        errors[#errors + 1] = where .. "variants only allowed on say/emote lines"
+      elseif type(line.variants) ~= "table" then
+        errors[#errors + 1] = where .. "variants must be a table"
+      else
+        local verrs = {}
+        for key, v in pairs(line.variants) do
+          if type(key) ~= "string" or not (ns.Voice and ns.Voice.IsVariantKey(key)) then
+            verrs[#verrs + 1] = where .. "unknown variant key " .. Story.Sanitize(tostring(key))
+          elseif badText(v, Story.MAX_BYTES) then
+            verrs[#verrs + 1] = where .. "variant '" .. key .. "' must be 1-" .. Story.MAX_BYTES .. " bytes without '|' or control bytes"
+          end
+        end
+        table.sort(verrs)
+        for _, e in ipairs(verrs) do errors[#errors + 1] = e end
+      end
+    end
   end
-end
-
-local function badText(s, max)
-  return type(s) ~= "string" or s == "" or #s > max or s:find("[|%z\1-\31\127]") ~= nil
 end
 
 local function validateChoice(choice, where, nodes, errors)
@@ -390,7 +408,7 @@ end
 
 -- Flattens one node into playlist rows: over-long say/emote lines become split rows
 -- (one press each, D-21); notes are rows too (never sent). Text is sanitized (T-02-01).
-local function appendLineRows(rows, node, name)
+local function appendLineRows(rows, node, name, ctx)
   for src, line in ipairs(node.lines) do
     if line.kind == "anim" then
       rows[#rows + 1] = { kind = "anim", token = line.token, src = src, part = 1, parts = 1, split = false, bytes = 0, node = name }
@@ -398,7 +416,8 @@ local function appendLineRows(rows, node, name)
       local text = Story.Sanitize(line.text or "")
       rows[#rows + 1] = { kind = "note", text = text, src = src, part = 1, parts = 1, split = false, bytes = #text, node = name }
     else
-      local parts = Story.Split(line.text or "", Story.MAX_BYTES)
+      local resolved = (ns.Voice and ns.Voice.Resolve(line, ctx)) or line.text or ""
+      local parts = Story.Split(resolved, Story.MAX_BYTES)
       for i, text in ipairs(parts) do
         rows[#rows + 1] = {
           kind = line.kind, text = text, src = src, part = i, parts = #parts,
@@ -409,23 +428,23 @@ local function appendLineRows(rows, node, name)
   end
 end
 
-function Story.BuildPlaylist(story)
+function Story.BuildPlaylist(story, ctx)
   local rows = {}
-  appendLineRows(rows, story.nodes[story.start], story.start)
+  appendLineRows(rows, story.nodes[story.start], story.start, ctx)
   return rows
 end
 
 -- Walks the graph from the start node following picks (one per choice, in order).
 -- Returns rows, pendingRow (the unresolved trailing choice row or nil), consumed picks.
 -- Bounded by MAX_WALK_STEPS and MAX_ROWS so a malformed graph cannot loop forever.
-function Story.Walk(story, picks)
+function Story.Walk(story, picks, ctx)
   picks = picks or {}
   local rows, name, steps, pi, consumed = {}, story.start, 0, 1, 0
   while name and steps < Story.MAX_WALK_STEPS and #rows < Story.MAX_ROWS do
     steps = steps + 1
     local node = story.nodes[name]
     if type(node) ~= "table" then break end
-    appendLineRows(rows, node, name)
+    appendLineRows(rows, node, name, ctx)
     local c = node.choice
     if c then
       local labels = {}

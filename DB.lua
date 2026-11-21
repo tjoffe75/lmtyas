@@ -23,6 +23,10 @@ function ns.DB:Init()
   if type(LMTYAS_CharDB.positions) ~= "table" then
     LMTYAS_CharDB.positions = {}
   end
+  -- "Tell as" voice: auto, neutral or a race token (validated by Voice, D-05).
+  if type(LMTYAS_CharDB.tellAs) ~= "string" then
+    LMTYAS_CharDB.tellAs = "auto"
+  end
   self.db = LMTYAS_DB
   -- Per-feature tables: reuse saved ones when they are tables; otherwise create fresh
   -- ones, attached to the saved data only when the schema is not newer than ours.

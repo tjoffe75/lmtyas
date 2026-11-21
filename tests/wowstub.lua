@@ -3,6 +3,7 @@ WowStub = { calls = {}, pendingTimers = {}, timerDelays = {}, timersForbidden = 
 WowStub.state = {
   lockdown = false, inCombat = false, targetExists = false,
   playerName = "Tjoff", secret = false, inInstance = false, inGroup = false, emoteReturn = false, blockSends = false, restricted = false,
+  race = nil, raceName = nil, faction = nil,
 }
 
 local frameMT = {}
@@ -235,6 +236,14 @@ function GameTooltip:Show() self.shown = true end
 function GameTooltip:Hide() self.shown = false end
 
 function UnitName() return WowStub.state.playerName end
+function UnitRace(unit)
+  if unit ~= "player" or WowStub.state.race == nil then return nil end
+  return WowStub.state.raceName or WowStub.state.race, WowStub.state.race, 1
+end
+function UnitFactionGroup(unit)
+  if unit ~= "player" then return nil end
+  return WowStub.state.faction, WowStub.state.faction
+end
 function UnitGUID() return "Player-0000-00000000" end
 function issecretvalue() return WowStub.state.secret == true end
 -- Fires the player's own chat echo (payload order: text, name, ..., guid is the 12th value).
