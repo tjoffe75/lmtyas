@@ -159,7 +159,35 @@ Plans:
   4. Bundled stories cannot be changed. The teller can duplicate one into their own stories to customize it.
   5. A content review confirms that no bundled story contains verbatim Blizzard or wiki text
 
-**Plans**: TBD
+**Plans:** 9 plans
+Plans:
+**Wave 1**
+
+- [ ] 04-01-PLAN.md — Voice engine (race/faction variants, Tell as per character, resume-safe) + metadata model and computed path length
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04-02-PLAN.md — Content review pipeline: bundled_spec rules, draft export, verbatim n-gram check
+- [ ] 04-03-PLAN.md — Catalog + Library: search, Zone/Tone/Faction filters, Group by, For you, Pick for me, Tell as, detail panel
+- [ ] 04-04-PLAN.md — Story-to-markup serializer (round trip), own-story metadata, Own.Duplicate
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04-05-PLAN.md — Duplicate and Background buttons, import window metadata fields
+- [ ] 04-06-PLAN.md — Content batch A: Stalvan, Hogger (both branching) + owner approval
+
+**Wave 4**
+
+- [ ] 04-07-PLAN.md — Content batch B: Defias, Karazhan, Naralex + owner approval
+
+**Wave 5**
+
+- [ ] 04-08-PLAN.md — Content batch C: Hakkar, Mu'sha & An'she, Grom & Cenarius (branching) + owner approval
+
+**Wave 6**
+
+- [ ] 04-09-PLAN.md — Content review record, builds, in-game campfire UAT
+
 **UI hint**: yes
 **Notes**: Lore verification needs its own research. Candidate topics: Stalvan, Stonemasons/Defias, Hogger, Karazhan/Medivh, Hakkar, Mu'sha & An'she, Grom & Cenarius, Naralex. Forever zone IDs need checking in-game.
 
