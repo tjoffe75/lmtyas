@@ -25,6 +25,7 @@ Stories\Karazhan.lua
 Stories\Naralex.lua
 Stories\Hakkar.lua
 Stories\MushaAnshe.lua
+Stories\GromCenarius.lua
 Own.lua
 Sender.lua
 Player.lua

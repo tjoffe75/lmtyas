@@ -19,6 +19,16 @@
     ],
     "b:naralex": [
       "https://warcraft.wiki.gg/wiki/The_Barrens"
+    ],
+    "b:hakkar": [
+      "https://warcraft.wiki.gg/wiki/Gurubashi_Empire",
+      "https://warcraft.wiki.gg/wiki/Jammal'an_the_Prophet"
+    ],
+    "b:musha_anshe": [
+      "https://warcraft.wiki.gg/wiki/Tauren"
+    ],
+    "b:grom_cenarius": [
+      "https://warcraft.wiki.gg/wiki/Thrall"
     ]
   },
   "allow": []
