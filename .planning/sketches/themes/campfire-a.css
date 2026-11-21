@@ -1,0 +1,19 @@
+/* Winner of sketch 001: Variant A "Ember Glow". Applied by adding class "v-a" to a container. */
+.v-a {
+  --fill: 12, 10, 8; --edge: #4a3a28; --edge-hi: #9a7840; --title-fill: linear-gradient(#1d160e, #0c0a08);
+  --ember: 255, 122, 32; --note: #b9ab8c; --sent-alpha: 0.45;
+}
+.v-a .lm-win { border-color: #3a2c1c; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(255, 200, 120, 0.06), 0 8px 24px rgba(0,0,0,0.7); }
+.v-a .lm-title { border-bottom-color: #5a4428; }
+.v-a .lm-row.ph-current {
+  background: radial-gradient(ellipse 90% 140% at 20% 50%, rgba(var(--ember), 0.28), rgba(var(--ember), 0.08) 60%, transparent 85%);
+  box-shadow: 0 0 14px rgba(var(--ember), 0.18);
+}
+.v-a .lm-row.ph-current .lm-text { text-shadow: 0 0 8px rgba(255, 150, 40, 0.35), 1px 1px 0 #000; }
+.v-a .kind-say .lm-badge { color: var(--chat-say); }
+.v-a .kind-emote .lm-badge { color: var(--chat-emote); }
+.v-a .kind-anim .lm-badge { color: #e0b060; }
+.v-a .kind-choice .lm-badge { color: var(--wow-gold); }
+.v-a .lm-btn { background: linear-gradient(#1e1710, #0c0906); border-color: #8a6a3a; border-radius: 2px; }
+.v-a .lm-btn:hover { border-color: #ffd100; box-shadow: 0 0 6px rgba(255, 160, 40, 0.35); }
+.v-a .lm-primary { border-color: #c89440; box-shadow: inset 0 0 8px rgba(255, 122, 32, 0.25); }
