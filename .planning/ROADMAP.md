@@ -159,7 +159,7 @@ Plans:
   4. Bundled stories cannot be changed. The teller can duplicate one into their own stories to customize it.
   5. A content review confirms that no bundled story contains verbatim Blizzard or wiki text
 
-**Plans:** 1/9 plans executed
+**Plans:** 4/9 plans executed
 Plans:
 **Wave 1**
 
@@ -167,9 +167,9 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04-02-PLAN.md — Content review pipeline: bundled_spec rules, draft export, verbatim n-gram check
-- [ ] 04-03-PLAN.md — Catalog + Library: search, Zone/Tone/Faction filters, Group by, For you, Pick for me, Tell as, detail panel
-- [ ] 04-04-PLAN.md — Story-to-markup serializer (round trip), own-story metadata, Own.Duplicate
+- [x] 04-02-PLAN.md — Content review pipeline: bundled_spec rules, draft export, verbatim n-gram check
+- [x] 04-03-PLAN.md — Catalog + Library: search, Zone/Tone/Faction filters, Group by, For you, Pick for me, Tell as, detail panel
+- [x] 04-04-PLAN.md — Story-to-markup serializer (round trip), own-story metadata, Own.Duplicate
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -235,6 +235,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
 | 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
-| 4. Bundled Lore Library | 1/9 | In Progress|  |
+| 4. Bundled Lore Library | 4/9 | In Progress|  |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 0/TBD | Not started | - |
