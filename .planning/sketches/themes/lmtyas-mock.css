@@ -39,7 +39,7 @@
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 .lm-row:hover { background: rgba(255, 255, 255, 0.05); }
-.lm-badge { flex: none; width: 48px; font-size: var(--text-label); color: var(--wow-gold); padding-top: 2px; letter-spacing: 0.3px; }
+.lm-badge { flex: none; width: calc(var(--row-size, 12px) * 4); font-size: calc(var(--row-size, 12px) - 2px); color: var(--wow-gold); padding-top: 2px; letter-spacing: 0.3px; }
 .lm-text { flex: 1; color: var(--text); }
 .lm-row.kind-note .lm-text { color: var(--note); }
 .lm-row.kind-note .lm-badge { color: var(--wow-grey); }
@@ -78,8 +78,8 @@
 .lm-grip { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; pointer-events: none;
   background: linear-gradient(135deg, transparent 50%, var(--edge-hi) 50%, transparent 60%, transparent 70%, var(--edge-hi) 70%, transparent 80%); opacity: 0.7; }
 
-.lm-sheet-body { flex: 1; overflow-y: auto; padding: 12px 14px; font-size: 11px; line-height: 1.45; }
-.lm-sheet-h { color: var(--wow-gold); font-size: 12px; margin: 8px 0 4px; }
+.lm-sheet-body { flex: 1; overflow-y: auto; padding: 12px 14px; font-size: calc(var(--row-size, 12px) - 1px); line-height: 1.45; }
+.lm-sheet-h { color: var(--wow-gold); font-size: var(--row-size, 12px); margin: 8px 0 4px; }
 .lm-sheet-h:first-child { margin-top: 0; }
 .lm-sheet-line { color: var(--text); margin-bottom: 3px; }
 
