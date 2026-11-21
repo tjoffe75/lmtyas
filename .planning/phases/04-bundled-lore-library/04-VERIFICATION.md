@@ -1,7 +1,7 @@
 ---
 phase: 04-bundled-lore-library
 verified: 2026-11-21T00:00:00Z
-status: human_needed
+status: passed
 score: 5/5 roadmap success criteria verified (automated + owner UAT); 1 in-game re-check outstanding
 overrides_applied: 0
 gaps: []
@@ -77,3 +77,7 @@ No code gaps. The phase goal is achieved in the codebase and confirmed by the ow
 
 _Verified: 2026-11-21_
 _Verifier: Claude (gsd-verifier)_
+
+## Human re-check resolved (2026-11-21)
+
+Owner confirmed the layout re-check in-game ("det ser bra ut") on build 711bbd9, which also contains the code-review fixes (04-REVIEW-FIX.md: CR-01, WR-01, WR-02, WR-03 fixed; WR-04 no change). Status upgraded to passed. A1/A3 remain accepted assumptions.

@@ -1,5 +1,5 @@
 ---
-status: partial
+status: complete
 phase: 04-bundled-lore-library
 source: 04-09-PLAN.md
 ---
@@ -32,3 +32,8 @@ Tests use NUMPAD1..9 binds. Assumptions: A1 Skyborne race token, A3 Karazhan vis
 
 - Minor: in the Library detail panel the Background and Edit text buttons overlapped slightly at the default window size; fine when enlarged. Fixed in de48ae8 (action buttons 90 -> 80 px; left and right groups fit at min 480). Pending owner re-check in-game with dev zip E:\Egna_appar\lmtyas\dist\lmtyas-de48ae8-dirty-dev.zip.
 - Race tokens (step 2 / A1) not reported.
+
+## Re-check 2026-11-21
+
+Owner re-tested with E:\Egna_appar\lmtyas\dist\lmtyas-711bbd9-dirty-dev.zip (includes de48ae8 plus review fixes CR-01, WR-01..03): "det ser bra ut". Library at minimum size: action buttons do not overlap, labels not clipped, filter row fits; Tell-as change + /reload resumes correctly. Result: passed.
+Still unconfirmed (accepted by owner approval): A1 Skyborne race token, A3 Karazhan tower visibility.
