@@ -22,4 +22,4 @@
 - **Highlight (001-A + 004-A):** one radial ember glow marks the current line and every selection, in all windows.
 - **Settings (002-B):** background opacity slider (fill only, 5 % steps, default 80 %) and text size presets Small 11 / Normal 12 / Large 14 (default Normal), for the prompter and the Background sheet.
 - **Chrome (003-B):** double edge, gold metal corner caps, framed title plaque, red Blizzard-style close button, gold scrollbar thumb. Buttons are dark with a gold outline.
-- **Open for the UI-SPEC:** map the chrome to Forever atlases (verify in wow-ui-source `forever`), set the opacity slider's minimum, decide whether text size also applies to the Library and Import lists, and confirm presets (B) over a slider (C). The owner answered "Normal" and B was inferred from that.
+- **Open for the UI-SPEC:** map the chrome to Forever atlases (verify in wow-ui-source `forever`), set the opacity slider's minimum, decide whether text size also applies to the Library and Import lists. Presets (B) over the slider were confirmed at wrap-up.

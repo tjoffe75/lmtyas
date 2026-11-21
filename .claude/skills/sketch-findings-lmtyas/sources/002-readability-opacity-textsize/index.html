@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 002 - Readability: opacity and text size</title>
+<link rel="stylesheet" href="../themes/default.css">
+<link rel="stylesheet" href="../themes/lmtyas-mock.css">
+<link rel="stylesheet" href="../themes/campfire-a.css">
+<style>
+  body { margin: 0; padding-top: 48px; background: #000; font-family: system-ui; }
+  #variant-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 9998; height: 48px; box-sizing: border-box;
+    background: #111; border-bottom: 1px solid #333; padding: 8px 16px; display: flex; gap: 8px; align-items: center; }
+  .variant-tab { background: #222; color: #ccc; border: 1px solid #444; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .variant-tab:hover { background: #2c2c2c; color: #fff; }
+  .variant-tab.active { background: #3a2a14; color: #ffd100; border-color: #8a6a3a; }
+  .hint { margin-left: auto; color: #888; font-size: 12px; }
+  .variant { display: none; } .variant.active { display: block; }
+  .vnote { position: absolute; right: 20px; top: 16px; width: 280px; color: #ddd; font-size: 12px; line-height: 1.5;
+    background: rgba(0,0,0,0.7); border: 1px solid #333; padding: 10px 12px; border-radius: 6px; z-index: 5; }
+  .vnote b { color: #ffd100; }
+
+  /* ── A: Matrix ─────────────────────────────── */
+  .matrix-wrap { padding: 16px 20px 80px; }
+  .matrix { display: grid; grid-template-columns: 90px repeat(4, 1fr); gap: 10px; max-width: 1400px; }
+  .mx-h { color: #ccc; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .mx-cell { position: relative; height: 170px; border: 2px solid transparent; border-radius: 4px; overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .mx-cell:hover { border-color: #8a6a3a; }
+  .mx-cell.picked { border-color: #ffd100; box-shadow: 0 0 12px rgba(255, 209, 0, 0.4); }
+  .mx-cell .night-scene { position: absolute; inset: 0; min-height: 0; }
+  .mx-cell .lm-win { position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; width: auto; height: auto; min-width: 0; min-height: 0; resize: none; }
+  .mx-cell .lm-list { padding: 6px 10px; overflow: hidden; }
+  .mx-tag { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #ffd100; background: rgba(0,0,0,0.7); padding: 1px 5px; border-radius: 3px; z-index: 3; display: none; }
+  .mx-cell.picked .mx-tag { display: block; }
+  .scene-toggle { margin: 0 0 12px; color: #ccc; font-size: 13px; display: flex; gap: 16px; }
+
+  /* ── Settings panel mock (native Settings API look) ── */
+  .settings { position: absolute; left: 24px; top: 40px; width: 560px; height: 360px; display: flex; font-family: var(--font-wow);
+    background: rgba(8, 8, 10, 0.96); border: 1px solid #4a4a52; box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0,0,0,0.7); z-index: 4; }
+  .settings .s-title { position: absolute; left: 0; right: 0; top: 0; height: 24px; display: flex; align-items: center; justify-content: center;
+    color: var(--wow-gold); font-size: 12px; background: linear-gradient(#26262a, #141416); border-bottom: 1px solid #3a3a40; }
+  .s-cats { width: 170px; margin-top: 24px; padding: 10px 0; border-right: 1px solid #2a2a30; font-size: 11px; }
+  .s-cat { padding: 4px 14px; color: #c8c8c8; cursor: default; }
+  .s-cat.grp { color: var(--wow-gold); margin-top: 8px; }
+  .s-cat.sel { background: rgba(255, 209, 0, 0.12); color: #fff; }
+  .s-body { flex: 1; margin-top: 24px; padding: 14px 18px; }
+  .s-h { color: var(--wow-gold); font-size: 16px; margin-bottom: 14px; text-shadow: 1px 1px 0 #000; }
+  .s-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px; font-size: 12px; color: #fff; }
+  .s-row:hover { background: rgba(255,255,255,0.04); }
+  .s-ctl { display: flex; align-items: center; gap: 6px; width: 230px; justify-content: flex-end; }
+  .s-step { width: 18px; height: 18px; padding: 0; background: transparent; border: none; color: var(--wow-gold); cursor: pointer; font-size: 14px; }
+  .s-step:hover { color: #fff; }
+  .s-ctl input[type=range] { width: 140px; accent-color: #ffd100; }
+  .s-val { width: 38px; color: #fff; font-size: 11px; text-align: right; }
+  .s-drop { position: relative; width: 150px; }
+  .s-drop-btn { width: 100%; height: 24px; text-align: left; padding: 0 22px 0 10px; font-family: var(--font-wow); font-size: 12px; color: #fff;
+    background: linear-gradient(#2a2a2e, #18181a); border: 1px solid #5a5a62; border-radius: 3px; cursor: pointer; }
+  .s-drop-btn::after { content: "\25BE"; position: absolute; right: 8px; top: 3px; color: var(--wow-gold); }
+  .s-drop-btn:hover { border-color: var(--wow-gold); }
+  .s-menu { position: absolute; top: 26px; left: 0; right: 0; background: #0c0c0e; border: 1px solid #5a5a62; z-index: 9; display: none; }
+  .s-menu.open { display: block; }
+  .s-opt { padding: 4px 10px; font-size: 12px; color: #fff; cursor: pointer; display: flex; gap: 6px; }
+  .s-opt:hover { background: rgba(255, 209, 0, 0.15); }
+  .s-opt::before { content: ""; width: 10px; height: 10px; margin-top: 2px; border-radius: 50%; border: 1px solid #888; }
+  .s-opt.on::before { background: var(--wow-gold); border-color: var(--wow-gold); }
+  .s-help { color: #a8a8b0; font-size: 10px; padding: 0 6px 6px; line-height: 1.4; }
+  .settings-host .lm-dock { left: auto; right: 40px; transform: none; top: 40px; }
+
+  #sketch-tools { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 9999; font-size: 12px; color: #fff;
+    background: rgba(0,0,0,0.75); padding: 8px 12px; border-radius: 8px; opacity: 0.6; transition: opacity 0.2s; display: flex; gap: 12px; align-items: center; }
+  #sketch-tools:hover { opacity: 1; }
+  #sketch-tools label { display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="variant-nav">
+  <button class="variant-tab active" data-v="a">A: Matrix (pick defaults)</button>
+  <button class="variant-tab" data-v="b">B: Settings: text size presets ★ Selected</button>
+  <button class="variant-tab" data-v="c">C: Settings: text size slider</button>
+  <span class="hint">B/C: Space = Send next line · the settings change the prompter live</span>
+</div>
+
+<!-- A: Matrix -->
+<div id="variant-a" class="variant v-a active"><div class="matrix-wrap">
+  <div class="scene-toggle">
+    <label><input type="radio" name="mxs" value="calm" checked> Night scene</label>
+    <label><input type="radio" name="mxs" value="busy"> Bright/busy scene (worst case)</label>
+    <span style="color:#888">Click a cell to choose it as the default opacity and text size.</span>
+  </div>
+  <div class="matrix" id="matrix"></div>
+</div></div>
+
+<!-- B: presets -->
+<div id="variant-b" class="variant v-a"><div class="night-scene settings-host"><div class="trees"></div><div class="lm-chat"></div></div></div>
+<!-- C: slider -->
+<div id="variant-c" class="variant v-a"><div class="night-scene settings-host"><div class="trees"></div><div class="lm-chat"></div></div></div>
+
+<div id="sketch-tools">
+  <label><input id="busy" type="checkbox"> Bright/busy scene (B/C)</label>
+  <span id="picked">Default: opacity 0.88, Normal (12 px)</span>
+</div>
+
+<script src="../themes/lmtyas-mock.js"></script>
+<script>
+  const OPS = [0.45, 0.65, 0.8, 0.92];
+  const SIZES = [{ n: "Small", px: 11 }, { n: "Normal", px: 12 }, { n: "Large", px: 14 }, { n: "Huge", px: 16 }];
+  const def = { op: 0.8, px: 12 };
+
+  /* ── Matrix ── */
+  const ROWS = [
+    { cls: "kind-say ph-sent", b: "SAY", t: "In the southwest of Elwynn Forest there is a hill." },
+    { cls: "kind-note ph-note-run", b: "NOTE", t: "Pause here. Let someone guess." },
+    { cls: "kind-say ph-current", b: "SAY", t: "The marshals of Stormwind lost their patience, and they put a fat bounty on his head." },
+    { cls: "kind-emote ph-upcoming", b: "EMOTE", t: "leans in as if sharing a secret." },
+  ];
+  const mx = document.getElementById("matrix");
+  mx.append(Object.assign(document.createElement("div"), { className: "mx-h", textContent: "size \\ opacity" }));
+  OPS.forEach((o) => mx.append(Object.assign(document.createElement("div"), { className: "mx-h", textContent: "fill " + Math.round(o * 100) + "%" })));
+  SIZES.forEach((s) => {
+    mx.append(Object.assign(document.createElement("div"), { className: "mx-h", innerHTML: s.n + "<br>" + s.px + " px" }));
+    OPS.forEach((o) => {
+      const c = document.createElement("div");
+      c.className = "mx-cell" + (o === def.op && s.px === def.px ? " picked" : "");
+      c.innerHTML = '<div class="night-scene"><div class="trees"></div></div><div class="lm-win" style="--fill-alpha:' + o + ';--row-size:' + s.px + 'px"><div class="lm-list">' +
+        ROWS.map((r) => '<div class="lm-row ' + r.cls + '"><span class="lm-badge">' + r.b + '</span><span class="lm-text">' + r.t + "</span></div>").join("") +
+        '</div></div><span class="mx-tag">★ default</span>';
+      c.onclick = () => { document.querySelectorAll(".mx-cell").forEach((x) => x.classList.remove("picked")); c.classList.add("picked"); setDefault(o, s.px); };
+      mx.append(c);
+    });
+  });
+  document.querySelectorAll('input[name=mxs]').forEach((r) => r.onchange = () =>
+    document.querySelectorAll(".mx-cell .night-scene").forEach((s) => s.classList.toggle("busy", r.value === "busy" && r.checked)));
+
+  function sizeName(px) { const s = SIZES.find((x) => x.px === px); return s ? s.n + " (" + px + " px)" : px + " px"; }
+  function setDefault(o, px) { def.op = o; def.px = px; document.getElementById("picked").textContent = "Default: opacity " + o + ", " + sizeName(px); applyAll(); syncControls(); }
+
+  /* ── Settings variants ── */
+  const apis = {}, live = { b: { ...def }, c: { ...def } };
+  function settingsPanel(v) {
+    const p = document.createElement("div");
+    p.className = "settings";
+    const sizeCtl = v === "b"
+      ? '<div class="s-drop"><button class="s-drop-btn" data-k="size"></button><div class="s-menu">' +
+          SIZES.slice(0, 3).map((s) => '<div class="s-opt" data-px="' + s.px + '">' + s.n + "</div>").join("") + "</div></div>"
+      : '<button class="s-step" data-k="sz-">◀</button><input type="range" min="10" max="18" step="1" data-k="size"><button class="s-step" data-k="sz+">▶</button><span class="s-val" data-k="sizev"></span>';
+    p.innerHTML = '<div class="s-title">Options</div>' +
+      '<div class="s-cats"><div class="s-cat">Game</div><div class="s-cat">Accessibility</div><div class="s-cat grp">AddOns</div><div class="s-cat sel">Let Me Tell You A Story</div></div>' +
+      '<div class="s-body"><div class="s-h">Let Me Tell You A Story</div>' +
+      '<div class="s-row"><span>Background opacity</span><span class="s-ctl"><button class="s-step" data-k="op-">◀</button><input type="range" min="0.3" max="1" step="0.05" data-k="op"><button class="s-step" data-k="op+">▶</button><span class="s-val" data-k="opv"></span></span></div>' +
+      '<div class="s-help">Changes the window background only. Text and buttons stay fully visible.</div>' +
+      '<div class="s-row"><span>Text size</span><span class="s-ctl">' + sizeCtl + "</span></div>" +
+      '<div class="s-help">Size of the story lines in the prompter and the Background sheet.</div>' +
+      '<div class="s-row"><span style="color:#a8a8b0">Defaults</span><span class="s-ctl"><button class="lm-btn lm-btn-small" data-k="reset">Reset to defaults</button></span></div>' +
+      "</div>";
+    const q = (k) => p.querySelector('[data-k="' + k + '"]');
+    q("op").oninput = (e) => { live[v].op = Number(e.target.value); apply(v); };
+    q("op-").onclick = () => { live[v].op = Math.max(0.3, +(live[v].op - 0.05).toFixed(2)); apply(v); };
+    q("op+").onclick = () => { live[v].op = Math.min(1, +(live[v].op + 0.05).toFixed(2)); apply(v); };
+    q("reset").onclick = () => { live[v] = { ...def }; apply(v); };
+    if (v === "b") {
+      const btn = q("size"), menu = p.querySelector(".s-menu");
+      btn.onclick = (e) => { e.stopPropagation(); menu.classList.toggle("open"); };
+      menu.querySelectorAll(".s-opt").forEach((o) => o.onclick = () => { live.b.px = Number(o.dataset.px); menu.classList.remove("open"); apply("b"); });
+      document.addEventListener("click", () => menu.classList.remove("open"));
+    } else {
+      q("size").oninput = (e) => { live.c.px = Number(e.target.value); apply("c"); };
+      q("sz-").onclick = () => { live.c.px = Math.max(10, live.c.px - 1); apply("c"); };
+      q("sz+").onclick = () => { live.c.px = Math.min(18, live.c.px + 1); apply("c"); };
+    }
+    p.sync = () => {
+      q("op").value = live[v].op; q("opv").textContent = Math.round(live[v].op * 100) + "%";
+      if (v === "b") { q("size").textContent = (SIZES.find((s) => s.px === live.b.px) || { n: live.b.px + " px" }).n;
+        p.querySelectorAll(".s-opt").forEach((o) => o.classList.toggle("on", Number(o.dataset.px) === live.b.px)); }
+      else { q("size").value = live.c.px; q("sizev").textContent = live.c.px + " px"; }
+    };
+    return p;
+  }
+  const panels = {};
+  ["b", "c"].forEach((v) => {
+    const scene = document.querySelector("#variant-" + v + " .night-scene");
+    panels[v] = settingsPanel(v);
+    scene.append(panels[v]);
+    apis[v] = LMTYAS_Mock(scene, { chat: scene.querySelector(".lm-chat"), withSheet: true });
+  });
+  function apply(v) {
+    const dock = document.querySelector("#variant-" + v + " .lm-dock");
+    dock.style.setProperty("--fill-alpha", live[v].op);
+    dock.style.setProperty("--row-size", live[v].px + "px");
+    panels[v].sync();
+  }
+  function applyAll() { live.b = { ...def }; if (!SIZES.slice(0, 3).some((s) => s.px === def.px)) live.b.px = 12; live.c = { ...def }; apply("b"); apply("c"); }
+  function syncControls() { panels.b.sync(); panels.c.sync(); }
+  applyAll();
+
+  let active = "a";
+  document.querySelectorAll(".variant-tab").forEach((t) => t.onclick = () => {
+    document.querySelectorAll(".variant").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".variant-tab").forEach((x) => x.classList.remove("active"));
+    document.getElementById("variant-" + t.dataset.v).classList.add("active");
+    t.classList.add("active"); active = t.dataset.v; if (apis[active]) apis[active].render();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!apis[active] || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); apis[active].sendNext(); }
+    if (/^[1-9]$/.test(e.key)) apis[active].pickKey(Number(e.key) - 1);
+  });
+  document.getElementById("busy").onchange = (e) => document.querySelectorAll(".settings-host").forEach((s) => s.classList.toggle("busy", e.target.checked));
+</script>
+</body>
+</html>

@@ -33,4 +33,4 @@ open .planning/sketches/002-readability-opacity-textsize/index.html
 - Text size is a dropdown with three choices: Small 11 px, Normal 12 px, Large 14 px. It applies to the prompter rows and the Background sheet. Badge size and width follow the row size, so the extent calculator must re-measure.
 - Background opacity is a slider with arrow buttons in 5 % steps. It changes only the panel fill. The sketch range is 30-100 %, and the UI-SPEC sets the final minimum.
 - Settings panel: the native Settings category "Let Me Tell You A Story" holds both settings, a help text under each, and Reset to defaults.
-- B was inferred from the owner saying "Normal" (preset wording). The owner did not explicitly choose between B and C.
+- The owner confirmed presets (B) over the slider (C) at wrap-up on 2026-11-21.

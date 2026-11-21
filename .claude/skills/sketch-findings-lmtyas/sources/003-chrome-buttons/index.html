@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 003 - Chrome and buttons</title>
+<link rel="stylesheet" href="../themes/default.css">
+<link rel="stylesheet" href="../themes/lmtyas-mock.css">
+<link rel="stylesheet" href="../themes/campfire-a.css">
+<style>
+  :root { --fill-alpha: 0.8; } /* sketch 002 default */
+  body { margin: 0; background: #000; font-family: system-ui; }
+  .top { position: sticky; top: 0; z-index: 20; background: #111; border-bottom: 1px solid #333; padding: 10px 16px; color: #ccc; font-size: 13px; display: flex; gap: 16px; align-items: center; }
+  .top b { color: #ffd100; }
+  .top label { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  .stage { padding: 20px; min-height: auto; }
+  .cols { display: grid; grid-template-columns: repeat(3, 440px); gap: 24px; justify-content: center; position: relative; z-index: 2; }
+  .col h2 { margin: 0 0 4px; font-size: 15px; color: #ffd100; font-weight: 600; }
+  .col.picked h2::after { content: "  ★ Selected"; }
+  .col p { margin: 0 0 12px; color: #ccc; font-size: 12px; line-height: 1.5; min-height: 54px; }
+  .col .lm-dock { position: relative; left: 0; top: 0; transform: none; }
+  .col .lm-win { width: 420px; height: 340px; }
+  .col .lm-sheet { display: none !important; }
+  .parts { margin-top: 14px; padding: 12px; background: rgba(var(--fill), 0.8); border: 1px solid #2a2016; font-family: var(--font-wow); }
+  .parts h3 { margin: 10px 0 6px; font-size: 10px; color: #b9ab8c; font-weight: normal; letter-spacing: 0.5px; text-transform: uppercase; }
+  .parts h3:first-child { margin-top: 0; }
+  .parts .rowx { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .lm-btn.fake-hover { color: #fff; border-color: #ffd100; box-shadow: 0 0 6px rgba(255, 160, 40, 0.35); }
+  .lm-btn.fake-pressed { transform: translateY(1px); filter: brightness(1.4); }
+  .cap { font-size: 9px; color: #888; font-family: system-ui; margin-right: 6px; }
+  .drop { height: 22px; min-width: 110px; padding: 0 22px 0 8px; position: relative; text-align: left; }
+  .drop::after { content: "\25BE"; position: absolute; right: 7px; top: 3px; color: var(--wow-gold); }
+  .search { height: 20px; width: 130px; background: rgba(0,0,0,0.55); border: 1px solid #5a4428; color: #fff; font: 11px var(--font-wow); padding: 0 6px; }
+  .search::placeholder { color: #8a7a60; }
+  .pick { cursor: pointer; margin-top: 10px; width: 100%; height: 26px; background: #222; color: #ddd; border: 1px solid #444; border-radius: 4px; font-size: 12px; }
+  .pick:hover { border-color: #ffd100; color: #ffd100; }
+
+  /* ── A: Hairline (as sketch 001) ── */
+  .ch-a .lm-list::-webkit-scrollbar { width: 6px; }
+  .ch-a .lm-list::-webkit-scrollbar-thumb { background: #5a4428; border-radius: 3px; }
+
+  /* ── B: Forever metal corners ── */
+  .ch-b .lm-win { border: 1px solid #5a4428; box-shadow: 0 0 0 1px #000, 0 0 0 3px #1a120a, 0 0 0 4px #4a3620, 0 8px 24px rgba(0,0,0,0.7); overflow: visible; }
+  .ch-b .lm-win::after { content: ""; position: absolute; inset: -4px; pointer-events: none; z-index: 3;
+    --c: #d0a850;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) top left / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) top right / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 14px 2px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 2px 14px no-repeat; }
+  .ch-b .lm-win > * { position: relative; }
+  .ch-b .lm-win > .lm-grip { position: absolute; }
+  .ch-b .lm-title { height: 26px; background: linear-gradient(#24190e, #0e0a06); border-bottom: 1px solid #8a6a3a; }
+  .ch-b .lm-title-text { padding: 2px 18px; border: 1px solid #6a5030; background: linear-gradient(#3a2814, #1a1008); color: #ffd100; text-shadow: 1px 1px 0 #000; }
+  .ch-b .lm-close { width: 20px; height: 20px; top: 3px; right: 4px; border: 1px solid #c8a040; border-radius: 3px; color: #fff; font-size: 14px; line-height: 17px;
+    background: linear-gradient(#b02010, #6a0c06); box-shadow: inset 0 1px 0 rgba(255,200,150,0.4), 0 1px 2px #000; }
+  .ch-b .lm-close:hover { filter: brightness(1.25); background: linear-gradient(#c82818, #7a1008); }
+  .ch-b .lm-list::-webkit-scrollbar { width: 10px; }
+  .ch-b .lm-list::-webkit-scrollbar-track { background: #0a0806; border-left: 1px solid #3a2c1c; }
+  .ch-b .lm-list::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #8a6a3a, #c8a050, #8a6a3a); border-radius: 2px; }
+  .ch-b .lm-grip { opacity: 1; }
+  .ch-b .search { border-color: #8a6a3a; }
+
+  /* ── C: Borderless ember ── */
+  .ch-c .lm-win { border-color: rgba(120, 90, 50, 0.35); box-shadow: 0 0 24px rgba(0,0,0,0.85), 0 0 2px rgba(255, 140, 40, 0.25); }
+  .ch-c .lm-title { background: transparent; border-bottom: none; justify-content: flex-start; padding-left: 16px; height: 28px; }
+  .ch-c .lm-title::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 122, 32, 0.8) 25%, rgba(255, 209, 0, 0.6) 50%, rgba(255, 122, 32, 0.8) 75%, transparent); }
+  .ch-c .lm-title-text { font-size: 11px; color: #c8a868; letter-spacing: 1px; text-transform: uppercase; }
+  .ch-c .lm-close { color: #c8a868; top: 5px; }
+  .ch-c .lm-close:hover { color: #ffd100; background: transparent; border-color: transparent; text-shadow: 0 0 6px rgba(255, 140, 40, 0.9); }
+  .ch-c .lm-list::-webkit-scrollbar { width: 4px; }
+  .ch-c .lm-list::-webkit-scrollbar-thumb { background: rgba(255, 122, 32, 0.6); border-radius: 2px; }
+  .ch-c .lm-grip { opacity: 0.35; }
+  .ch-c .search { border-color: transparent; border-bottom-color: rgba(255, 122, 32, 0.6); background: rgba(0,0,0,0.35); }
+</style>
+</head>
+<body>
+<div class="top">
+  <span><b>Sketch 003: Chrome.</b> Ember Glow and its buttons stay fixed (sketch 001). Only the frame, title bar, close button, scrollbar and resize corner change. Fill is at 80 % (sketch 002).</span>
+  <label><input id="busy" type="checkbox"> Bright/busy scene</label>
+</div>
+<div class="night-scene stage"><div class="trees"></div>
+  <div class="cols">
+    <div class="col v-a ch-a" data-v="a">
+      <h2>A: Hairline</h2>
+      <p>As in sketch 001: a 1 px warm edge, a dark gradient title strip and a plain × that turns red on hover. A thin brown scrollbar. Quiet, and close to Forever's slim frames.</p>
+      <div class="host"></div><div class="parts"></div>
+      <button class="pick">Choose A</button>
+    </div>
+    <div class="col v-a ch-b picked" data-v="b">
+      <h2>B: Forever metal corners</h2>
+      <p>A double edge with gold metal corner caps, a framed title plaque, and a red Blizzard-style close button. A gold scrollbar thumb. The most "stock WoW"; in-game this would use Forever frame and close-button atlases (to verify).</p>
+      <div class="host"></div><div class="parts"></div>
+      <button class="pick">Choose B</button>
+    </div>
+    <div class="col v-a ch-c" data-v="c">
+      <h2>C: Borderless ember</h2>
+      <p>Almost no frame: a soft shadow, an ember line under a small left-aligned title, and a gold × that glows. A thin ember scrollbar. The window disappears most into the scene.</p>
+      <div class="host"></div><div class="parts"></div>
+      <button class="pick">Choose C</button>
+    </div>
+  </div>
+</div>
+
+<script src="../themes/lmtyas-mock.js"></script>
+<script>
+  const PARTS = `
+    <h3>Buttons: normal · hover · pressed · disabled</h3>
+    <div class="rowx">
+      <button class="lm-btn lm-primary">Send next line</button>
+      <button class="lm-btn lm-primary fake-hover">Send next line</button>
+      <button class="lm-btn lm-primary fake-pressed">Send next line</button>
+      <button class="lm-btn lm-primary" disabled>Story finished</button>
+    </div>
+    <h3>Secondary · nav · small · inline edit</h3>
+    <div class="rowx">
+      <button class="lm-btn">Restart story</button>
+      <button class="lm-btn lm-nav">&lt;</button><button class="lm-btn lm-nav">&gt;</button>
+      <button class="lm-btn lm-btn-small">Library</button>
+      <button class="lm-btn lm-btn-small">Background</button>
+      <button class="lm-btn lm-edit">Edit</button>
+    </div>
+    <h3>Library controls (MenuUtil dropdown, search box)</h3>
+    <div class="rowx">
+      <input class="search" placeholder="Search">
+      <button class="lm-btn drop">Any zone</button>
+      <button class="lm-btn lm-btn-small">Pick for me</button>
+    </div>`;
+  const apis = [];
+  document.querySelectorAll(".col").forEach((col) => {
+    apis.push(LMTYAS_Mock(col.querySelector(".host"), { chat: null }));
+    col.querySelector(".parts").innerHTML = PARTS;
+    col.querySelector(".pick").onclick = () => {
+      document.querySelectorAll(".col").forEach((c) => c.classList.remove("picked"));
+      col.classList.add("picked");
+    };
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); apis.forEach((a) => a.sendNext()); }
+  });
+  document.getElementById("busy").onchange = (e) => document.querySelector(".night-scene").classList.toggle("busy", e.target.checked);
+</script>
+</body>
+</html>

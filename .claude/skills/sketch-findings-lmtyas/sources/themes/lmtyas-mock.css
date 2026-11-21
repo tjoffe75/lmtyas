@@ -1,0 +1,88 @@
+/* Structural layout of the mocked lmtyas windows (sizes in WoW UI px, from UI.lua).
+   Colour/chrome comes from theme tokens; variants override tokens and a few rules. */
+.lm-dock { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); display: flex; align-items: flex-start; gap: 0; }
+.lm-win {
+  position: relative; display: flex; flex-direction: column;
+  width: 420px; height: 380px; min-width: 360px; min-height: 240px;
+  resize: both; overflow: hidden;
+  background: rgba(var(--fill), var(--fill-alpha));
+  border: 1px solid var(--edge);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.8), 0 6px 18px rgba(0,0,0,0.6);
+  font-family: var(--font-wow); color: var(--text);
+  transition: opacity 0.3s ease;
+}
+.lm-win.closing { opacity: 0.2; }
+.lm-sheet { width: 260px; height: 380px; min-width: 200px; margin-left: 2px; }
+.lm-title {
+  height: 24px; flex: none; display: flex; align-items: center; justify-content: center; position: relative;
+  background: var(--title-fill); border-bottom: 1px solid var(--edge);
+  cursor: move; user-select: none;
+}
+.lm-title-text { color: var(--wow-gold); font-size: 12px; letter-spacing: 0.2px; }
+.lm-close {
+  position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; padding: 0; line-height: 16px;
+  background: transparent; border: 1px solid transparent; color: #d8c8a8; font-size: 15px; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.lm-close:hover { color: #fff; border-color: var(--edge-hi); background: rgba(200, 40, 20, 0.4); }
+
+.lm-header { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 16px 8px; }
+.lm-story { flex: 1; color: var(--wow-gold); font-size: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.lm-counter { color: var(--text); font-size: var(--text-label); min-width: 40px; text-align: right; }
+
+.lm-list { flex: 1; overflow-y: auto; padding: 0 16px 0 16px; margin-right: 4px; scrollbar-width: thin; scrollbar-color: var(--edge-hi) transparent; }
+.lm-row {
+  position: relative; display: flex; gap: 8px; align-items: flex-start;
+  padding: 4px 4px; margin-bottom: 2px; min-height: 20px; cursor: pointer;
+  font-size: var(--row-size, 12px); line-height: 1.45; border-radius: var(--radius-sm);
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.lm-row:hover { background: rgba(255, 255, 255, 0.05); }
+.lm-badge { flex: none; width: calc(var(--row-size, 12px) * 4); font-size: calc(var(--row-size, 12px) - 2px); color: var(--wow-gold); padding-top: 2px; letter-spacing: 0.3px; }
+.lm-text { flex: 1; color: var(--text); }
+.lm-row.kind-note .lm-text { color: var(--note); }
+.lm-row.kind-note .lm-badge { color: var(--wow-grey); }
+.lm-row.kind-anim .lm-text { color: var(--text-muted); letter-spacing: 1px; }
+.lm-row.ph-sent { opacity: var(--sent-alpha); }
+.lm-row.ph-current .lm-text { color: var(--wow-gold); }
+.lm-option { padding-left: 16px; }
+.lm-option .lm-text { color: var(--text); }
+.lm-option:hover .lm-text { color: var(--wow-gold); }
+.lm-flag { position: absolute; right: 4px; bottom: 1px; font-size: 9px; color: var(--text-muted); }
+.lm-count[data-over="1"] { color: var(--wow-red); }
+.lm-edit { flex: none; height: 18px; padding: 0 6px; font-size: 10px; }
+.lm-editbox {
+  flex: 1; min-height: 54px; resize: none; font: inherit; color: var(--wow-white);
+  background: rgba(0,0,0,0.6); border: 1px solid var(--edge-hi); padding: 2px 4px 14px; outline: none;
+}
+
+.lm-buttons { flex: none; display: flex; gap: 4px; padding: 8px 16px 0; align-items: center; }
+.lm-spacer { flex: 1; }
+.lm-btn {
+  height: 28px; padding: 0 12px; font-family: var(--font-wow); font-size: 12px; cursor: pointer;
+  color: var(--wow-gold); background: rgba(0,0,0,0.5); border: 1px solid var(--edge-hi);
+  transition: all 0.15s ease;
+}
+.lm-btn:hover { color: #fff; }
+.lm-btn:disabled { color: var(--wow-disable); cursor: default; filter: grayscale(1); }
+.lm-btn.pressed { transform: translateY(1px); filter: brightness(1.4); }
+.lm-btn.on { color: #fff; }
+.lm-btn-small { height: 18px; padding: 0 8px; font-size: 10px; }
+.lm-nav { width: 32px; padding: 0; }
+.lm-primary { width: 140px; padding: 0; }
+.lm-status { flex: none; height: 14px; padding: 8px 16px 12px; font-size: var(--text-label); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: content-box; }
+.lm-status[data-kind="error"] { color: var(--wow-red); }
+.lm-status[data-kind="warning"] { color: var(--wow-orange); }
+.lm-status[data-kind="finished"] { color: var(--wow-grey); }
+.lm-grip { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; pointer-events: none;
+  background: linear-gradient(135deg, transparent 50%, var(--edge-hi) 50%, transparent 60%, transparent 70%, var(--edge-hi) 70%, transparent 80%); opacity: 0.7; }
+
+.lm-sheet-body { flex: 1; overflow-y: auto; padding: 12px 14px; font-size: calc(var(--row-size, 12px) - 1px); line-height: 1.45; }
+.lm-sheet-h { color: var(--wow-gold); font-size: var(--row-size, 12px); margin: 8px 0 4px; }
+.lm-sheet-h:first-child { margin-top: 0; }
+.lm-sheet-line { color: var(--text); margin-bottom: 3px; }
+
+/* Fake chat frame, bottom-left, for "what the players see". */
+.lm-chat { position: absolute; left: 20px; bottom: 20px; width: 420px; font-family: Arial, sans-serif; font-size: 13px;
+  text-shadow: 1px 1px 1px #000; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }

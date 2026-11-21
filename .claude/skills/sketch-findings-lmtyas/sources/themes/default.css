@@ -1,0 +1,74 @@
+/* lmtyas sketch theme: "Campfire dark" (phase 04.1 D-01).
+   Values approximate WoW: Forever conventions. WoW colour constants noted beside each token
+   so the UI-SPEC can map them back to Lua (0-1 floats). Verify atlases/colours against
+   wow-ui-source branch `forever` before locking. */
+:root {
+  /* WoW font colours (exact client constants) */
+  --wow-gold: #ffd100;          /* NORMAL_FONT_COLOR 1, 0.82, 0 */
+  --wow-white: #ffffff;         /* HIGHLIGHT_FONT_COLOR */
+  --wow-grey: #808080;          /* GRAY_FONT_COLOR 0.5 */
+  --wow-disable: #7f7f7f;       /* DISABLED_FONT_COLOR */
+  --wow-red: #ff2020;           /* RED_FONT_COLOR 1, 0.125, 0.125 */
+  --wow-orange: #ff8040;        /* ORANGE_FONT_COLOR 1, 0.5, 0.25 */
+  --chat-say: #ffffff;          /* ChatTypeInfo SAY */
+  --chat-emote: #ff8040;        /* ChatTypeInfo EMOTE 1, 0.5, 0.25 */
+
+  /* Campfire dark base (overridden per variant in sketches) */
+  --fill: 13, 11, 9;            /* rgb triplet so opacity can vary */
+  --fill-alpha: 0.88;
+  --edge: #4a3a28;
+  --edge-hi: #8a6a3a;
+  --title-fill: rgba(0, 0, 0, 0.45);
+  --ember: 255, 122, 32;        /* glow / highlight rgb */
+  --ember-strong: #ff7a20;
+  --amber: #f0a830;
+  --text: var(--wow-white);
+  --text-muted: #c8bfae;
+  --note: #b9ab8c;
+  --sent-alpha: 0.45;
+
+  /* Typography: Friz Quadrata is the client font; browsers fall back to a serif. */
+  --font-wow: "Friz Quadrata TT", "Friz Quadrata", "Palatino Linotype", Georgia, serif;
+  --text-label: 10px;
+  --text-body: 12px;
+  --text-heading: 16px;
+
+  /* Spacing (WoW UI px, multiples of 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}
+
+/* Shared night scene behind every sketch: something to stay readable against. */
+.night-scene {
+  position: relative;
+  min-height: calc(100vh - 48px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 40% 22% at 50% 92%, rgba(255, 140, 40, 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(180, 70, 20, 0.35), transparent 75%),
+    radial-gradient(circle at 80% 15%, rgba(200, 210, 255, 0.18), transparent 8%),
+    linear-gradient(180deg, #0b1020 0%, #121a2c 45%, #1b1a17 75%, #2a1c10 100%);
+}
+.night-scene.busy {
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
+    radial-gradient(ellipse 30% 20% at 30% 70%, rgba(255, 220, 120, 0.7), transparent 70%),
+    radial-gradient(ellipse 25% 30% at 70% 40%, rgba(120, 200, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 40% 22% at 50% 92%, rgba(255, 140, 40, 0.8), transparent 70%),
+    linear-gradient(180deg, #4a5a3a 0%, #6a6a50 45%, #8a6a40 75%, #c08a40 100%);
+}
+.night-scene .trees {
+  position: absolute; inset: auto 0 0 0; height: 45%;
+  background:
+    radial-gradient(ellipse 6% 40% at 8% 100%, #05070a 60%, transparent 61%),
+    radial-gradient(ellipse 5% 55% at 18% 100%, #06080b 60%, transparent 61%),
+    radial-gradient(ellipse 7% 35% at 88% 100%, #05070a 60%, transparent 61%),
+    radial-gradient(ellipse 5% 50% at 96% 100%, #06080b 60%, transparent 61%);
+  pointer-events: none;
+}

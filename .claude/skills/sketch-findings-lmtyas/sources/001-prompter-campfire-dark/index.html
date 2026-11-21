@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 001 - Prompter, Campfire dark</title>
+<link rel="stylesheet" href="../themes/default.css">
+<link rel="stylesheet" href="../themes/lmtyas-mock.css">
+<style>
+  body { margin: 0; padding-top: 48px; background: #000; font-family: system-ui; }
+  #variant-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 9998; height: 48px; box-sizing: border-box;
+    background: #111; border-bottom: 1px solid #333; padding: 8px 16px; display: flex; gap: 8px; align-items: center; }
+  .variant-tab { background: #222; color: #ccc; border: 1px solid #444; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .variant-tab:hover { background: #2c2c2c; color: #fff; }
+  .variant-tab.active { background: #3a2a14; color: #ffd100; border-color: #8a6a3a; }
+  .hint { margin-left: auto; color: #888; font-size: 12px; }
+  .variant { display: none; }
+  .variant.active { display: block; }
+  .vnote { position: absolute; right: 20px; bottom: 20px; width: 300px; color: #ddd; font-size: 12px; line-height: 1.5;
+    background: rgba(0,0,0,0.65); border: 1px solid #333; padding: 10px 12px; border-radius: 6px; }
+  .vnote b { color: #ffd100; }
+
+  /* ── Variant A: Ember Glow ─────────────────────────────────────── */
+  .v-a {
+    --fill: 12, 10, 8; --edge: #4a3a28; --edge-hi: #9a7840; --title-fill: linear-gradient(#1d160e, #0c0a08);
+    --ember: 255, 122, 32; --note: #b9ab8c; --sent-alpha: 0.45;
+  }
+  .v-a .lm-win { border-color: #3a2c1c; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(255, 200, 120, 0.06), 0 8px 24px rgba(0,0,0,0.7); }
+  .v-a .lm-title { border-bottom-color: #5a4428; }
+  .v-a .lm-row.ph-current {
+    background: radial-gradient(ellipse 90% 140% at 20% 50%, rgba(var(--ember), 0.28), rgba(var(--ember), 0.08) 60%, transparent 85%);
+    box-shadow: 0 0 14px rgba(var(--ember), 0.18);
+  }
+  .v-a .lm-row.ph-current .lm-text { text-shadow: 0 0 8px rgba(255, 150, 40, 0.35), 1px 1px 0 #000; }
+  .v-a .kind-say .lm-badge { color: var(--chat-say); }
+  .v-a .kind-emote .lm-badge { color: var(--chat-emote); }
+  .v-a .kind-anim .lm-badge { color: #e0b060; }
+  .v-a .kind-choice .lm-badge { color: var(--wow-gold); }
+  .v-a .lm-btn { background: linear-gradient(#1e1710, #0c0906); border-color: #8a6a3a; border-radius: 2px; }
+  .v-a .lm-btn:hover { border-color: #ffd100; box-shadow: 0 0 6px rgba(255, 160, 40, 0.35); }
+  .v-a .lm-primary { border-color: #c89440; box-shadow: inset 0 0 8px rgba(255, 122, 32, 0.25); }
+
+  /* ── Variant B: Hearth Brown ───────────────────────────────────── */
+  .v-b {
+    --fill: 30, 20, 12; --edge: #6a4a22; --edge-hi: #b8862e; --title-fill: linear-gradient(#3a2614, #22160c);
+    --ember: 210, 96, 24; --note: #c9b48c; --sent-alpha: 0.5; --text-muted: #d8c8a8;
+  }
+  .v-b .lm-win { border: 2px solid #5a3c1a; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #8a6430, 0 8px 22px rgba(0,0,0,0.7); }
+  .v-b .lm-title-text { font-size: 13px; }
+  .v-b .lm-row.ph-current { background: rgba(var(--ember), 0.34); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 170, 60, 0.35); }
+  .v-b .lm-badge { width: auto; min-width: 40px; text-align: center; font-size: 9px; padding: 2px 4px; margin-top: 1px; border-radius: 2px; color: #000; background: #b89a6a; }
+  .v-b .kind-say .lm-badge { background: #e8e0d0; }
+  .v-b .kind-emote .lm-badge { background: var(--chat-emote); }
+  .v-b .kind-note .lm-badge { background: #6a6050; color: #ddd; }
+  .v-b .kind-anim .lm-badge { background: #8a7040; color: #fff; }
+  .v-b .kind-choice .lm-badge { background: var(--wow-gold); }
+  .v-b .lm-option .lm-badge { background: transparent; color: var(--wow-gold); }
+  /* Blizzard red panel button look (UIPanelButtonTemplate-ish) */
+  .v-b .lm-btn { color: var(--wow-gold); border: 1px solid #c8a040; border-radius: 3px;
+    background: linear-gradient(#a01a10, #6a0c06 55%, #4a0804); box-shadow: inset 0 1px 0 rgba(255,200,150,0.35), 0 1px 2px #000;
+    text-shadow: 1px 1px 0 #000; }
+  .v-b .lm-btn:hover { filter: brightness(1.2); color: #fff; }
+  .v-b .lm-edit, .v-b .lm-btn-small { border-radius: 2px; }
+
+  /* ── Variant C: Forever Slate ──────────────────────────────────── */
+  .v-c {
+    --fill: 18, 18, 20; --edge: #3a3a40; --edge-hi: #6a6a74; --title-fill: linear-gradient(#26262a, #141416);
+    --ember: 255, 110, 30; --note: #a8a8b0; --sent-alpha: 0.4; --text-muted: #b8b8c0;
+  }
+  .v-c .lm-win { border-color: #4a4a52; box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 22px rgba(0,0,0,0.7); }
+  .v-c .lm-title-text { color: #f0f0f0; }
+  .v-c .lm-row.ph-current { background: linear-gradient(90deg, rgba(var(--ember), 0.16), transparent 70%); border-radius: 0; }
+  .v-c .lm-row.ph-current::before { content: ""; position: absolute; left: -6px; top: 2px; bottom: 2px; width: 3px; background: var(--ember-strong);
+    box-shadow: 0 0 6px rgba(var(--ember), 0.8); border-radius: 2px; }
+  .v-c .lm-badge { color: #a8a8b0; }
+  .v-c .ph-current .lm-badge { color: var(--wow-gold); }
+  .v-c .lm-btn { color: #f0f0f0; background: #222226; border: 1px solid #4a4a52; border-radius: 2px; }
+  .v-c .lm-btn:hover { border-color: var(--wow-gold); color: var(--wow-gold); }
+  .v-c .lm-primary { color: var(--wow-gold); border-color: #8a6a3a; background: #2a2016; }
+
+  /* Sketch toolbar */
+  #sketch-tools { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 9999; font-size: 12px; color: #fff;
+    background: rgba(0,0,0,0.75); padding: 8px 12px; border-radius: 8px; opacity: 0.55; transition: opacity 0.2s; display: flex; gap: 12px; align-items: center; }
+  #sketch-tools:hover { opacity: 1; }
+  #sketch-tools label { display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="variant-nav">
+  <button class="variant-tab active" data-v="a">A: Ember Glow ★ Selected</button>
+  <button class="variant-tab" data-v="b">B: Hearth Brown</button>
+  <button class="variant-tab" data-v="c">C: Forever Slate</button>
+  <span class="hint">Space = Send next line · 1-3 = pick option · drag the corner to resize</span>
+</div>
+
+<div id="variant-a" class="variant v-a active"><div class="night-scene"><div class="trees"></div><div class="lm-chat"></div>
+  <div class="vnote"><b>A: Ember Glow.</b> Near-black fill, thin warm-brown edge. The current line glows like firelight behind gold text. Badges use the chat colours (SAY white, EMOTE orange). Buttons are dark with a gold outline.</div></div></div>
+<div id="variant-b" class="variant v-b"><div class="night-scene"><div class="trees"></div><div class="lm-chat"></div>
+  <div class="vnote"><b>B: Hearth Brown.</b> A warmer brown fill with a double gold-brown edge. The current line sits on a solid ember bar. Badges are filled pills. Buttons copy Blizzard's red panel button.</div></div></div>
+<div id="variant-c" class="variant v-c"><div class="night-scene"><div class="trees"></div><div class="lm-chat"></div>
+  <div class="vnote"><b>C: Forever Slate.</b> Neutral slate fill and a grey metal edge, close to the stock client frames. The current line has a thin ember marker on the left and a faint wash. Ember shows only where your eye should go.</div></div></div>
+
+<div id="sketch-tools">
+  <label>Fill opacity <input id="op" type="range" min="0.3" max="1" step="0.05" value="0.88"><span id="opv">0.88</span></label>
+  <label><input id="busy" type="checkbox"> Bright/busy scene</label>
+  <label><input id="sheet" type="checkbox"> Docked sheet</label>
+</div>
+
+<script src="../themes/lmtyas-mock.js"></script>
+<script>
+  const apis = {};
+  ["a", "b", "c"].forEach((v) => {
+    const scene = document.querySelector("#variant-" + v + " .night-scene");
+    apis[v] = LMTYAS_Mock(scene, { chat: scene.querySelector(".lm-chat") });
+  });
+  let active = "a";
+  document.querySelectorAll(".variant-tab").forEach((t) => t.onclick = () => {
+    document.querySelectorAll(".variant").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".variant-tab").forEach((x) => x.classList.remove("active"));
+    document.getElementById("variant-" + t.dataset.v).classList.add("active");
+    t.classList.add("active"); active = t.dataset.v; apis[active].render();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); apis[active].sendNext(); }
+    if (/^[1-9]$/.test(e.key)) apis[active].pickKey(Number(e.key) - 1);
+  });
+  const op = document.getElementById("op");
+  op.oninput = () => { document.documentElement.style.setProperty("--fill-alpha", op.value); document.getElementById("opv").textContent = op.value; };
+  document.getElementById("busy").onchange = (e) => document.querySelectorAll(".night-scene").forEach((s) => s.classList.toggle("busy", e.target.checked));
+  document.getElementById("sheet").onchange = (e) => Object.values(apis).forEach((a) => a.setSheet(e.target.checked));
+</script>
+</body>
+</html>
