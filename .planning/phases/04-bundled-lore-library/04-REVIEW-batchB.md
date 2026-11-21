@@ -8,8 +8,7 @@ stories: [b:defias, b:karazhan, b:naralex]
 
 status: pending (owner review).
 
-Dev zip (includes batch A and batch B): E:\Egna_appar\lmtyas\dist\lmtyas-201d9ef-dirty-dev.zip
-(the dev.zip is built from the working tree after Task 2 commit; if the file name differs, use the newest *-dev.zip in dist)
+Dev zip (includes batch A and batch B): E:\Egna_appar\lmtyas\dist\lmtyas-58b27f4-dirty-dev.zip
 
 Drafts: `.planning/phases/04-bundled-lore-library/drafts/b_defias.md`, `b_karazhan.md`, `b_naralex.md`
 
