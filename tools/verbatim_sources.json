@@ -1,5 +1,14 @@
 {
   "_comment": "extras: story id -> additional warcraft.wiki.gg page URLs to check against, beyond the URLs in the story's Sources section. allow: proper nouns or phrases (names, places, items) whose shared word runs are not counted as copying.",
-  "extras": {},
+  "extras": {
+    "b:stalvan": [
+      "https://warcraft.wiki.gg/wiki/Darkshire",
+      "https://warcraft.wiki.gg/wiki/Duskwood"
+    ],
+    "b:hogger": [
+      "https://warcraft.wiki.gg/wiki/Elwynn_Forest",
+      "https://warcraft.wiki.gg/wiki/Goldshire"
+    ]
+  },
   "allow": []
 }

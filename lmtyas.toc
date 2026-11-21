@@ -19,6 +19,7 @@ Voice.lua
 Catalog.lua
 Stories\Starter.lua
 Stories\Stalvan.lua
+Stories\Hogger.lua
 Own.lua
 Sender.lua
 Player.lua

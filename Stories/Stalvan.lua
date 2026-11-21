@@ -21,7 +21,7 @@ ns.Story.Register({
   background = {
     { heading = "Names", text = "Stalvan Mistmantle, a former tutor, now undead.\nMadame Eva, the fortune-teller of Darkshire.\nAlyssa, her granddaughter.\nMarshal Haggard, who keeps papers at Eastvale Logging Camp.\nTilloa, a girl in the tale, remembered by a single flower." },
     { heading = "Places", text = "Darkshire, the gloomy town of Duskwood.\nManor Mistmantle, north of Darkshire.\nThe Moonbrook schoolhouse in Westfall.\nThe Lion's Pride Inn in Goldshire.\nEastvale Logging Camp in Elwynn Forest." },
-    { heading = "Facts", text = "Stalvan came from Silverpine Forest and later lived in Stormwind.\nHe taught at Moonbrook and tutored a family.\nA killing with an axe ended that life; the lore itself is unclear on the details.\nHe withdrew to the manor, was consumed by grief and anger, and became undead by unknown means.\nMadame Eva sensed her granddaughter was in danger and sent adventurers after him.\nPapers about him were left in Moonbrook, Goldshire, Stormwind and Eastvale.\nIn the quests his ring ends up with Madame Eva." },
+    { heading = "Facts", text = "Stalvan came from Silverpine Forest and later lived in Stormwind.\nHe taught at Moonbrook and tutored a family.\nA killing with an axe ended that life; the lore itself is unclear on the details.\nHe withdrew to the manor, was consumed by grief and anger, and became undead by unknown means.\nMadame Eva read a threat to Alyssa in the cards and sent travellers after him.\nPapers about him were left in Moonbrook, Goldshire, Stormwind and Eastvale.\nIn the quests his ring ends up with Madame Eva." },
     { heading = "If asked...", text = "Is Stalvan real? \"Real enough that Darkshire still locks its doors.\"\nWhat happened that night? \"Nobody agrees. That is why I tell two versions.\"\nWho is Madame Eva? \"A fortune-teller who reads the cards and trusts them.\"\nIs the manor still dark? \"So they say. I never went close.\"" },
     { heading = "Sources", text = "Stalvan Mistmantle - https://warcraft.wiki.gg/wiki/Stalvan_Mistmantle\nMadame Eva - https://warcraft.wiki.gg/wiki/Madame_Eva\nManor Mistmantle - https://warcraft.wiki.gg/wiki/Manor_Mistmantle\nThe Legend of Stalvan - https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan\nRetold in original words for lmtyas by tjoffe75." },
   },
@@ -38,7 +38,7 @@ ns.Story.Register({
         } },
         { kind = "say", text = "In Duskwood, where the trees lean in and the sun gives up early, there is a town called Darkshire." },
         { kind = "say", text = "In Darkshire lives Madame Eva, who reads the cards and has never once been told she was wrong." },
-        { kind = "say", text = "One night the cards showed her something that frightened her. Her granddaughter was in danger." },
+        { kind = "say", text = "One night the cards showed her something that frightened her. Her own granddaughter was at risk." },
         { kind = "anim", token = "POINT" },
         { kind = "say", text = "The danger had a name. Stalvan Mistmantle, who keeps a house on the hill north of the town." },
         { kind = "say", text = "So she sent travellers out to follow his trail, and they came back with scraps of paper and bad dreams.", variants = {
@@ -84,7 +84,7 @@ ns.Story.Register({
       lines = {
         { kind = "say", text = "Whichever telling you keep, they all arrive at the same gate, north of Darkshire." },
         { kind = "say", text = "The garden is rotten, the halls are full of things that used to be men, and the walls are cold." },
-        { kind = "say", text = "Only one thing lives there, a single flower in the garden. They call it the Tear of Tilloa.", variants = {
+        { kind = "say", text = "Only one thing lives there: a lone bloom among the weeds. They call it the Tear of Tilloa.", variants = {
           Human = "A woman in Darkshire told me the flower is still there, and nobody dares to pick it.",
           Alliance = "Stormwind scouts swear one flower still blooms there, and that none of them will pick it.",
         } },
