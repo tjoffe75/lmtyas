@@ -62,6 +62,16 @@ WowStub.Fire("ADDON_LOADED", "lmtyas")
 local Sh = ns.Sheet
 T.ok(Sh ~= nil, "ns.Sheet exists")
 T.eq(Sh.button:GetText(), "Background", "button text")
+-- Header row: title | Background | Library | counter (no two buttons on one anchor)
+do
+  local p, rel, rp, x = Sh.button:GetPoint(1)
+  T.eq(p, "RIGHT", "Background anchors by its RIGHT")
+  T.eq(rel, ns.UI.libraryButton, "Background sits left of Library")
+  T.eq(rp, "LEFT", "Background relPoint LEFT")
+  T.eq(x, -8, "Background gap 8")
+  local _, lrel = ns.UI.libraryButton:GetPoint(1)
+  T.eq(lrel, ns.UI.counterText, "Library sits left of the counter")
+end
 T.eq(Sh.frame:IsShown(), false, "sheet hidden at load")
 T.eq(Sh:IsShown(), false, "IsShown false at load")
 WowStub.Click(Sh.button)
