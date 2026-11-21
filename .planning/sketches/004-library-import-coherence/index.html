@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch 004 - Library, viewer and Import coherence</title>
+<link rel="stylesheet" href="../themes/default.css">
+<link rel="stylesheet" href="../themes/lmtyas-mock.css">
+<link rel="stylesheet" href="../themes/campfire-a.css">
+<link rel="stylesheet" href="../themes/chrome-b.css">
+<style>
+  :root { --fill-alpha: 0.8; }
+  body { margin: 0; padding-top: 48px; background: #000; font-family: system-ui; overflow-x: hidden; }
+  #variant-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 9998; height: 48px; box-sizing: border-box;
+    background: #111; border-bottom: 1px solid #333; padding: 8px 16px; display: flex; gap: 8px; align-items: center; }
+  .variant-tab { background: #222; color: #ccc; border: 1px solid #444; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .variant-tab:hover { background: #2c2c2c; color: #fff; }
+  .variant-tab.active { background: #3a2a14; color: #ffd100; border-color: #8a6a3a; }
+  .screen-tabs { margin-left: auto; display: flex; gap: 6px; }
+  .screen-tabs button { background: #1a1a1a; color: #aaa; border: 1px solid #333; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .screen-tabs button.on { color: #ffd100; border-color: #8a6a3a; }
+  .variant { display: none; } .variant.active { display: block; }
+  .night-scene { min-height: calc(100vh - 48px); }
+  .stage { position: relative; width: 1320px; height: 640px; transform-origin: top left; }
+  .screen { display: none; } .screen.on { display: block; }
+  .vnote { position: absolute; left: 20px; bottom: 16px; width: 520px; color: #ddd; font-size: 12px; line-height: 1.5;
+    background: rgba(0,0,0,0.7); border: 1px solid #333; padding: 8px 12px; border-radius: 6px; z-index: 6; }
+  .vnote b { color: #ffd100; }
+
+  /* Positions in the stage (WoW px) */
+  .pos-lib { position: absolute; left: 24px; top: 24px; }
+  .pos-viewer { position: absolute; left: 590px; top: 24px; }
+  .pos-prompt { position: absolute; left: 880px; top: 80px; }
+  .pos-import { position: absolute; left: 24px; top: 24px; }
+  .stage .lm-dock { position: static; transform: none; }
+  .stage .pos-prompt .lm-win { width: 420px; height: 380px; }
+
+  /* ── Generic window pieces for Library / Import ── */
+  .w-body { flex: 1; display: flex; flex-direction: column; padding: 8px 12px 12px; gap: 6px; min-height: 0; font-family: var(--font-wow); }
+  .bar { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+  .search { height: 20px; width: 120px; background: rgba(0,0,0,0.55); border: 1px solid #8a6a3a; color: #fff; font: 11px var(--font-wow); padding: 0 6px; }
+  .search::placeholder { color: #8a7a60; }
+  .drop { position: relative; height: 22px; padding: 0 20px 0 8px; font-size: 11px; text-align: left; }
+  .drop::after { content: "\25BE"; position: absolute; right: 6px; top: 3px; color: var(--wow-gold); }
+  .menu { position: absolute; z-index: 30; min-width: 140px; background: #0c0a08; border: 1px solid #8a6a3a; box-shadow: 0 4px 12px #000; padding: 3px 0; font: 11px var(--font-wow); }
+  .menu div { padding: 3px 10px; color: #fff; cursor: pointer; }
+  .menu div:hover { background: rgba(255, 209, 0, 0.15); }
+  .menu div.on { color: var(--wow-gold); }
+  .chk { display: flex; gap: 4px; align-items: center; color: #fff; font-size: 11px; }
+  .chk input { accent-color: #ffd100; }
+  .list { flex: 1; overflow-y: auto; min-height: 0; padding-right: 4px; }
+  .list::-webkit-scrollbar { width: 10px; }
+  .list::-webkit-scrollbar-track { background: #0a0806; border-left: 1px solid #3a2c1c; }
+  .list::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #8a6a3a, #c8a050, #8a6a3a); border-radius: 2px; }
+  .grp { height: 22px; display: flex; align-items: flex-end; color: var(--wow-gold); font-size: 12px; padding: 0 6px 2px; }
+  .hint { color: var(--wow-grey); font-size: 11px; padding: 2px 6px; }
+  .srow { position: relative; height: 20px; display: flex; align-items: center; padding: 0 6px; font-size: 12px; color: #fff; cursor: pointer; transition: background 0.15s; white-space: nowrap; overflow: hidden; }
+  .srow:hover { background: rgba(255,255,255,0.05); }
+  .srow .meta { color: var(--text-muted); font-size: 10px; margin-left: 8px; }
+  .srow .prog { color: var(--chat-emote); font-size: 10px; margin-left: 8px; }
+  .detail { height: 112px; flex: none; padding: 8px 10px; border-top: 1px solid #3a2c1c; font-size: 10px; line-height: 14px; color: #fff; }
+  .detail .dt { color: var(--wow-gold); font-size: 12px; margin-bottom: 4px; }
+  .detail .ds { color: var(--text-muted); white-space: normal; }
+  .actions { display: flex; gap: 6px; flex: none; }
+  .actions .lm-btn { height: 24px; width: 80px; padding: 0; font-size: 11px; }
+  .actions .sp { flex: 1; }
+  .lib .lm-btn-small, .imp .lm-btn-small { height: 22px; }
+
+  .imp-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+  .field { display: flex; gap: 6px; align-items: center; color: var(--wow-gold); font-size: 12px; }
+  .field input { height: 20px; background: rgba(0,0,0,0.55); border: 1px solid #8a6a3a; color: #fff; font: 11px var(--font-wow); padding: 0 6px; }
+  .paste { width: 100%; height: 100%; box-sizing: border-box; resize: none; background: rgba(0,0,0,0.55); border: 1px solid #8a6a3a; color: #fff;
+    font: 12px/1.45 var(--font-wow); padding: 6px; outline: none; }
+  .paste:focus { border-color: var(--wow-gold); }
+  .pv { display: flex; flex-direction: column; min-height: 0; }
+  .pv-sum { font-size: 11px; color: #fff; padding: 2px 4px 6px; }
+  .pv-sum.err { color: var(--wow-red); }
+  .prow { position: relative; display: flex; gap: 6px; padding: 3px 4px; font-size: 11px; line-height: 1.4; color: #fff; }
+  .prow .n { width: 22px; color: var(--wow-grey); text-align: right; flex: none; }
+  .prow .b { width: 44px; flex: none; font-size: 9px; padding-top: 2px; color: var(--wow-gold); }
+  .prow.k-say .b { color: var(--chat-say); } .prow.k-emote .b { color: var(--chat-emote); }
+  .prow.k-note .t { color: var(--note); } .prow.k-note .b { color: var(--wow-grey); }
+  .prow.k-head .t { color: var(--wow-gold); }
+  .prow .m { display: block; color: var(--wow-red); font-size: 10px; }
+  .prow.bad { background: rgba(255, 32, 32, 0.08); }
+  .imp-foot { display: flex; gap: 8px; align-items: center; flex: none; }
+  .imp-foot .st { flex: 1; font-size: 10px; color: #fff; }
+  .imp-foot .lm-btn { width: 90px; height: 24px; padding: 0; font-size: 11px; }
+
+  /* Viewer = sheet body reused */
+  .viewer .lm-sheet-body { font-family: var(--font-wow); }
+
+  /* ── Coherence variants ── */
+  /* A: Uniform — ember glow marks the selected row everywhere */
+  .co-a .srow.sel, .co-a .prow.sel { background: radial-gradient(ellipse 90% 160% at 20% 50%, rgba(var(--ember), 0.3), rgba(var(--ember), 0.08) 60%, transparent 85%); color: var(--wow-gold); }
+  /* B: Tiered — ember only for the line you will send; tools use a gold wash + hairline */
+  .co-b .srow.sel, .co-b .prow.sel { background: rgba(255, 209, 0, 0.14); }
+  .co-b .srow.sel::before, .co-b .prow.sel::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 2px; background: var(--wow-gold); }
+  .co-b .grp { border-bottom: 1px solid rgba(208, 168, 80, 0.35); margin-bottom: 2px; }
+  /* C: Plaques — section headings reuse the title plaque from the chrome */
+  .co-c .srow.sel, .co-c .prow.sel { background: rgba(255, 209, 0, 0.14); }
+  .co-c .grp, .co-c .detail .dt, .co-c .pane-h, .co-c .lm-sheet-h {
+    display: inline-flex; align-self: flex-start; height: auto; padding: 1px 10px; margin: 6px 0 3px; font-size: 11px;
+    border: 1px solid #6a5030; background: linear-gradient(#3a2814, #1a1008); color: #ffd100; text-shadow: 1px 1px 0 #000; }
+  .co-c .list { display: flex; flex-direction: column; }
+  .pane-h { color: var(--wow-gold); font-size: 12px; margin-bottom: 4px; }
+  .co-c .detail { border-top: 1px solid #8a6a3a; }
+
+  .toast { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #ffd100; border: 1px solid #8a6a3a;
+    padding: 4px 12px; font: 12px var(--font-wow); opacity: 0; transition: opacity 0.2s; z-index: 50; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="variant-nav">
+  <button class="variant-tab active" data-v="a">A: Uniform (ember everywhere) ★ Selected</button>
+  <button class="variant-tab" data-v="b">B: Tiered (ember = what you send)</button>
+  <button class="variant-tab" data-v="c">C: Plaques (headings as plaques)</button>
+  <div class="screen-tabs">
+    <button class="on" data-s="lib">Library + Background viewer + prompter</button>
+    <button data-s="imp">Import + prompter</button>
+    <label style="color:#aaa;font-size:12px;display:flex;gap:4px;align-items:center"><input id="busy" type="checkbox"> Bright scene</label>
+  </div>
+</div>
+
+<template id="tpl">
+  <div class="night-scene"><div class="trees"></div>
+    <div class="stage">
+      <div class="toast"></div>
+      <!-- Screen: Library -->
+      <div class="screen on" data-s="lib">
+        <div class="pos-lib"><div class="lm-win lib" style="width:560px;height:560px">
+          <div class="lm-title"><span class="lm-title-text">Story Library</span><button class="lm-close">×</button></div>
+          <div class="w-body">
+            <div class="bar">
+              <input class="search" placeholder="Search">
+              <button class="lm-btn drop" data-f="zone">Zone</button>
+              <button class="lm-btn drop" data-f="tone">Tone</button>
+              <button class="lm-btn drop" data-f="faction">Faction</button>
+            </div>
+            <div class="bar">
+              <button class="lm-btn lm-btn-small" data-a="import">Import...</button>
+              <button class="lm-btn drop" data-f="group">Group by: Source</button>
+              <button class="lm-btn lm-btn-small" data-a="pick">Pick for me</button>
+              <button class="lm-btn lm-btn-small" data-a="clear">Clear</button>
+              <button class="lm-btn drop" data-f="tellas">Tell as: Auto (Human)</button>
+            </div>
+            <div class="bar"><label class="chk"><input type="checkbox" data-a="mine"> Only stories for my race/faction</label></div>
+            <div class="list"></div>
+            <div class="detail"></div>
+            <div class="actions">
+              <button class="lm-btn" data-a="dup">Duplicate</button><button class="lm-btn" data-a="bg">Background</button>
+              <span class="sp"></span>
+              <button class="lm-btn" data-a="edit">Edit text</button><button class="lm-btn" data-a="del">Delete</button><button class="lm-btn lm-primary" style="width:80px" data-a="tell">Tell</button>
+            </div>
+          </div>
+        </div></div>
+        <div class="pos-viewer viewer"><div class="lm-win" style="width:270px;height:560px">
+          <div class="lm-title"><span class="lm-title-text">Background</span><button class="lm-close" data-a="bgclose">×</button></div>
+          <div class="lm-sheet-body"></div>
+        </div></div>
+        <div class="pos-prompt"></div>
+      </div>
+      <!-- Screen: Import -->
+      <div class="screen" data-s="imp">
+        <div class="pos-import"><div class="lm-win imp" style="width:760px;height:560px">
+          <div class="lm-title"><span class="lm-title-text">Import a story</span><button class="lm-close">×</button></div>
+          <div class="w-body">
+            <div class="bar"><span class="field">Title <input class="ititle" style="width:300px" value="The Lantern of Ravenhill"></span></div>
+            <div class="bar">
+              <span class="field">Zone <input style="width:130px" value="Duskwood"></span>
+              <button class="lm-btn drop" data-f="tone">No tone</button>
+              <button class="lm-btn drop" data-f="faction">Faction</button>
+              <span class="field">Suits <input style="width:110px" placeholder="Human, Alliance"></span>
+            </div>
+            <div class="imp-grid">
+              <div style="display:flex;flex-direction:column;min-height:0"><div class="pane-h">Your story</div><textarea class="paste"></textarea></div>
+              <div class="pv"><div class="pane-h">Preview</div><div class="pv-sum"></div><div class="list pvlist"></div></div>
+            </div>
+            <div class="imp-foot"><span class="st">Paste your story on the left.</span><button class="lm-btn lm-primary" style="width:90px" data-a="save">Save</button><button class="lm-btn" data-a="cancel">Cancel</button></div>
+          </div>
+        </div></div>
+        <div class="pos-prompt" style="left:880px"></div>
+      </div>
+    </div>
+    <div class="vnote"></div>
+  </div>
+</template>
+
+<div id="variant-a" class="variant v-a co-a active"></div>
+<div id="variant-b" class="variant v-a co-b"></div>
+<div id="variant-c" class="variant v-a co-c"></div>
+
+<script src="../themes/lmtyas-mock.js"></script>
+<script>
+  const NOTES = {
+    a: "<b>A: Uniform.</b> Every window uses the same ember glow for its selection: the Library row, Import preview row and prompter current line all look alike. Simple, but the ember no longer means only \"this is what gets sent\".",
+    b: "<b>B: Tiered.</b> The ember glow belongs only to the prompter's current line. Tool windows mark the selection with a gold wash and a gold hairline, and group headers get a thin gold rule. Same frame, palette and buttons everywhere.",
+    c: "<b>C: Plaques.</b> Like B, plus every section heading (Library groups, detail title, Import panes, Background headings) reuses the framed title plaque from the chrome. Most decorated and most \"Forever\".",
+  };
+  const STORIES = [
+    { id: "o:1", own: true, title: "Embers by the Lake", lines: 18, prog: 6, zone: "Elwynn Forest", tone: "cosy", faction: "Alliance", by: "tjoffe75", suits: "Human", src: 0, sum: "A quiet tale of a fisherman and a lantern that never goes out." },
+    { id: "o:2", own: true, title: "The Lantern of Ravenhill", lines: 22, branch: true, zone: "Duskwood", tone: "eerie", faction: "Neutral", by: "tjoffe75", suits: "anyone", src: 0, sum: "A gravedigger's lantern that shows the dead." },
+    { id: "b:hogger", title: "Hogger of the Riverpaw", lines: 31, branch: true, prog: 4, zone: "Elwynn Forest", tone: "humorous", faction: "Alliance", by: "tjoffe75", suits: "Human, Alliance", src: 5, sum: "A gnoll chieftain, a bounty at Goldshire and three ways a farm lad might face him. A tavern tale with a grin." },
+    { id: "b:defias", title: "The Stonemasons' Unpaid Debt", lines: 34, zone: "Westfall", tone: "tragic", faction: "Alliance", by: "tjoffe75", suits: "Human", src: 6, sum: "Builders of Stormwind, a debt never paid, and the brotherhood born from it." },
+    { id: "b:grom", title: "Blood in Ashenvale", lines: 29, zone: "Ashenvale", tone: "tragic", faction: "Neutral", by: "tjoffe75", suits: "anyone", src: 5, sum: "A demigod of the forest, an orc chieftain, and the price of a broken curse." },
+    { id: "b:hakkar", title: "The Blood God's Bargain", lines: 27, zone: "Stranglethorn Vale", tone: "eerie", faction: "Neutral", by: "tjoffe75", suits: "Troll", src: 4, sum: "The Atal'ai, a soulflayer and a temple sunk beneath the swamp." },
+    { id: "b:kara", title: "The Tower in Deadwind Pass", lines: 33, branch: true, zone: "Deadwind Pass", tone: "tragic", faction: "Neutral", by: "tjoffe75", suits: "anyone", src: 6, sum: "A guardian's son, a tower that remembers, and the shadow in his mind." },
+    { id: "b:musha", title: "The Two Eyes of the Earth Mother", lines: 24, zone: "Mulgore", tone: "mythic", faction: "Horde", by: "tjoffe75", suits: "Tauren", src: 3, sum: "Why the sun and the moon watch over the plains." },
+    { id: "b:naralex", title: "The Dreamer of the Wailing Caverns", lines: 26, zone: "The Barrens", tone: "eerie", faction: "Neutral", by: "tjoffe75", suits: "Night Elf", src: 4, sum: "A druid who dreamt the desert green, and the nightmare that answered." },
+    { id: "b:stalvan", title: "The Ring of Manor Mistmantle", lines: 30, zone: "Duskwood", tone: "eerie", faction: "Alliance", by: "tjoffe75", suits: "Human", src: 5, sum: "A tutor, a ring and a manor in the dark forest." },
+  ];
+  const SHEETS = {
+    "b:hogger": [["Names", "Hogger, the gnoll who led the Riverpaw pack.\nMarshal Dughan, who keeps order at Goldshire."], ["Places", "Hogger Hill, in the southwest of Elwynn Forest.\nGoldshire, the village at the heart of the forest."], ["If asked...", "Is Hogger real? \"As real as the bounty on him.\""], ["Sources", "Hogger - warcraft.wiki.gg/wiki/Hogger\nMarshal Dughan - warcraft.wiki.gg/wiki/Marshal_Dughan"]],
+  };
+  const SAMPLE = "# Speak softly; let the fire do the work.\n/e lifts a cold lantern from the grass.\nThis belonged to the gravedigger of Ravenhill.\nHe said its light showed him who still walked the yard at night.\n/point\n? Do we light it?\n-> Light it @light\n-> Leave it dark @dark\n@light\nThe flame caught, and three shapes stood beside the fire.\n@dark\nSome lanterns are best left cold.\n## Names\nThe gravedigger of Ravenhill, an invented figure.";
+
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const bytes = (s) => new TextEncoder().encode(s).length;
+
+  function parse(text) {
+    const out = []; let errs = 0, warns = 0; const nodes = new Set(["main"]); const targets = [];
+    text.split("\n").forEach((raw, i) => {
+      const l = raw.trim(); const n = i + 1; if (!l) return;
+      let m, k, t, msg;
+      if ((m = l.match(/^##\s*(.*)$/))) { k = "head"; t = "Background: " + m[1]; }
+      else if ((m = l.match(/^#\s*(.*)$/))) { k = "note"; t = m[1]; }
+      else if ((m = l.match(/^@([\w-]+)$/))) { k = "head"; t = "Section " + m[1]; nodes.add(m[1]); }
+      else if ((m = l.match(/^->\s*(.*?)\s*@([\w-]+)$/))) { k = "opt"; t = m[1] + "  @" + m[2]; targets.push([m[2], out.length]); }
+      else if ((m = l.match(/^\?\s*(.*)$/))) { k = "choice"; t = m[1]; }
+      else if ((m = l.match(/^\/(e|me)\s+(.+)$/i))) { k = "emote"; t = m[2]; }
+      else if ((m = l.match(/^\/(\w+)$/))) { k = "anim"; t = m[1].toUpperCase(); }
+      else if ((m = l.match(/^\/(s)\s+(.*)$/i)) || (m = l.match(/^say:\s*(.*)$/i))) { k = "say"; t = m[m.length - 1]; }
+      else { k = "say"; t = l; }
+      if ((k === "say" || k === "emote") && bytes(t) > 255) { msg = "Line is " + bytes(t) + " bytes. It will be split into " + Math.ceil(bytes(t) / 255) + " presses."; warns++; }
+      out.push({ n, k, t, msg });
+    });
+    targets.forEach(([tg, idx]) => { if (!nodes.has(tg)) { out[idx].msg = "No section called @" + tg + "."; out[idx].bad = true; errs++; } });
+    return { out, errs, warns };
+  }
+  const BADGE = { say: "SAY", emote: "EMOTE", note: "NOTE", anim: "ANIM", choice: "CHOICE", opt: "OPTION", head: "" };
+
+  function build(v) {
+    const root = document.getElementById("variant-" + v);
+    root.append(document.getElementById("tpl").content.cloneNode(true));
+    root.querySelector(".vnote").innerHTML = NOTES[v];
+    const st = { sel: "b:hogger", q: "", zone: null, tone: null, faction: null, group: "Source", mine: false, viewer: true };
+    const $ = (s) => root.querySelector(s);
+    const toast = (t) => { const e = $(".toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 1600); };
+
+    const filtered = () => STORIES.filter((s) => (!st.q || s.title.toLowerCase().includes(st.q)) && (!st.zone || s.zone === st.zone) &&
+      (!st.tone || s.tone === st.tone) && (!st.faction || s.faction === st.faction) && (!st.mine || /Human|anyone|Alliance/.test(s.suits)));
+    function renderLib() {
+      const list = $(".lib .list"); list.innerHTML = "";
+      const f = filtered();
+      if (!f.length) list.innerHTML = '<div class="hint">No stories match. Press Clear.</div>';
+      const key = { Source: (s) => (s.own ? "Your stories" : "Bundled"), Zone: (s) => s.zone, Tone: (s) => s.tone[0].toUpperCase() + s.tone.slice(1), Faction: (s) => s.faction }[st.group];
+      const groups = {}; f.forEach((s) => (groups[key(s)] = groups[key(s)] || []).push(s));
+      Object.keys(groups).forEach((g) => {
+        list.insertAdjacentHTML("beforeend", '<div class="grp">' + esc(g) + "</div>");
+        groups[g].forEach((s) => {
+          const r = document.createElement("div");
+          r.className = "srow" + (s.id === st.sel ? " sel" : "");
+          r.innerHTML = esc(s.title) + '<span class="meta">' + s.lines + " lines" + (s.branch ? " · branch" : "") + "</span>" + (s.prog ? '<span class="prog">line ' + s.prog + "</span>" : "");
+          r.onclick = () => { st.sel = s.id; renderLib(); };
+          list.append(r);
+        });
+      });
+      const s = STORIES.find((x) => x.id === st.sel);
+      $(".detail").innerHTML = s ? '<div class="dt">' + esc(s.title) + "</div>" +
+        "<div>" + esc("by " + s.by + " · " + s.zone + " · " + s.tone + " · " + s.faction) + "</div>" +
+        "<div>" + s.lines + " lines (~" + Math.round(s.lines / 4) + " min)</div><div>Suits: " + esc(s.suits) + "</div><div>Sources: " + s.src + "</div>" +
+        '<div class="ds">' + esc(s.sum) + "</div>" : '<div class="dt">Select a story to see its details.</div>';
+      root.querySelectorAll('[data-a="edit"],[data-a="del"]').forEach((b) => (b.disabled = !(s && s.own)));
+      root.querySelector('[data-a="dup"]').disabled = !(s && !s.own);
+      const vb = $(".viewer .lm-sheet-body"); const sh = SHEETS[st.sel] || [["Names", (s ? s.title : "") + ": names go here."], ["Places", s ? s.zone : ""]];
+      vb.innerHTML = sh.map(([h, t]) => '<div class="lm-sheet-h">' + esc(h) + "</div>" + t.split("\n").map((x) => '<div class="lm-sheet-line">' + esc(x) + "</div>").join("")).join("");
+      $(".viewer").style.display = st.viewer ? "" : "none";
+    }
+    const MENUS = {
+      zone: () => ["Any zone", ...new Set(STORIES.map((s) => s.zone))], tone: () => ["Any tone", ...new Set(STORIES.map((s) => s.tone))],
+      faction: () => ["Any faction", "Alliance", "Horde", "Neutral"], group: () => ["Source", "Zone", "Tone", "Faction"],
+      tellas: () => ["Auto (Human)", "Neutral", "Human", "Dwarf", "Gnome", "Night Elf", "Alliance"],
+    };
+    function openMenu(btn) {
+      root.querySelectorAll(".menu").forEach((m) => m.remove());
+      const f = btn.dataset.f; const m = document.createElement("div"); m.className = "menu";
+      const r = btn.getBoundingClientRect(), sr = $(".stage").getBoundingClientRect(), sc = sr.width / 1320;
+      m.style.left = (r.left - sr.left) / sc + "px"; m.style.top = (r.bottom - sr.top) / sc + 2 + "px";
+      MENUS[f]().forEach((o, i) => {
+        const d = document.createElement("div"); d.textContent = o;
+        d.onclick = (e) => {
+          e.stopPropagation(); m.remove();
+          if (btn.closest(".imp")) { btn.textContent = o; return; }
+          if (f === "group") { st.group = o; btn.textContent = "Group by: " + o; }
+          else if (f === "tellas") { btn.textContent = "Tell as: " + o; toast("Tell as is saved. It applies when you start or reload a story."); }
+          else { st[f] = i === 0 ? null : o; btn.textContent = i === 0 ? f[0].toUpperCase() + f.slice(1) : o; }
+          renderLib();
+        };
+        m.append(d);
+      });
+      $(".stage").append(m);
+    }
+    root.querySelectorAll(".drop").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openMenu(b); }));
+    document.addEventListener("click", () => root.querySelectorAll(".menu").forEach((m) => m.remove()));
+    $(".lib .search").oninput = (e) => { st.q = e.target.value.toLowerCase(); renderLib(); };
+    root.querySelector('[data-a="mine"]').onchange = (e) => { st.mine = e.target.checked; renderLib(); };
+    const act = {
+      pick() { const f = filtered(); if (f.length) { st.sel = f[Math.floor(Math.random() * f.length)].id; renderLib(); } },
+      clear() { Object.assign(st, { q: "", zone: null, tone: null, faction: null, mine: false }); $(".lib .search").value = ""; root.querySelector('[data-a="mine"]').checked = false;
+        root.querySelectorAll('.lib .drop[data-f="zone"],.lib .drop[data-f="tone"],.lib .drop[data-f="faction"]').forEach((b) => (b.textContent = b.dataset.f[0].toUpperCase() + b.dataset.f.slice(1))); renderLib(); },
+      bg() { st.viewer = !st.viewer; renderLib(); }, bgclose() { st.viewer = false; renderLib(); },
+      tell() { toast("Telling \"" + STORIES.find((x) => x.id === st.sel).title + "\". The prompter opens."); },
+      dup() { toast("Duplicated into Your stories."); }, edit() { switchScreen("imp"); }, del() { if (confirm("Delete this story? This cannot be undone.")) toast("Deleted."); },
+      import() { switchScreen("imp"); },
+      save() { const p = parse($(".paste").value); if (p.errs) { $(".imp-foot .st").textContent = "Fix the errors to save."; $(".imp-foot .st").style.color = "var(--wow-red)"; return; }
+        $(".imp-foot .st").style.color = ""; $(".imp-foot .st").textContent = "Saved \"" + $(".ititle").value + "\"."; },
+      cancel() { switchScreen("lib"); },
+    };
+    root.querySelectorAll("[data-a]").forEach((b) => { if (act[b.dataset.a]) b.addEventListener("click", (e) => { e.stopPropagation(); act[b.dataset.a](); }); });
+
+    // Import preview
+    const paste = $(".paste"); paste.value = SAMPLE;
+    let pvSel = null;
+    function renderImp() {
+      const p = parse(paste.value); const l = $(".pvlist"); l.innerHTML = "";
+      const sum = $(".pv-sum"); sum.textContent = p.out.length ? p.errs + " error(s), " + p.warns + " warning(s)" : ""; sum.classList.toggle("err", p.errs > 0);
+      if (!p.out.length) $(".imp-foot .st").textContent = "Paste your story on the left.";
+      p.out.forEach((r) => {
+        const d = document.createElement("div");
+        d.className = "prow k-" + r.k + (r.bad ? " bad" : "") + (pvSel === r.n ? " sel" : "");
+        d.innerHTML = '<span class="n">' + r.n + '</span><span class="b">' + BADGE[r.k] + '</span><span class="t">' + esc(r.t) + (r.msg ? '<span class="m">' + esc(r.msg) + "</span>" : "") + "</span>";
+        d.onclick = () => { pvSel = r.n; renderImp(); const lines = paste.value.split("\n"); const start = lines.slice(0, r.n - 1).join("\n").length + (r.n > 1 ? 1 : 0); paste.focus(); paste.setSelectionRange(start, start + lines[r.n - 1].length); };
+        l.append(d);
+      });
+    }
+    paste.oninput = renderImp;
+
+    // Prompters
+    root.querySelectorAll(".pos-prompt").forEach((h) => LMTYAS_Mock(h, { chat: null }));
+
+    function switchScreen(s) {
+      root.querySelectorAll(".screen").forEach((x) => x.classList.toggle("on", x.dataset.s === s));
+      document.querySelectorAll(".screen-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
+    }
+    root.switchScreen = switchScreen;
+    renderLib(); renderImp();
+  }
+  ["a", "b", "c"].forEach(build);
+
+  function fit() { const sc = Math.min(1, (window.innerWidth - 8) / 1320); document.querySelectorAll(".stage").forEach((s) => (s.style.transform = "scale(" + sc + ")")); }
+  window.addEventListener("resize", fit); fit();
+
+  let active = "a", screen = "lib";
+  document.querySelectorAll(".variant-tab").forEach((t) => t.onclick = () => {
+    document.querySelectorAll(".variant").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".variant-tab").forEach((x) => x.classList.remove("active"));
+    active = t.dataset.v; document.getElementById("variant-" + active).classList.add("active"); t.classList.add("active");
+    document.getElementById("variant-" + active).switchScreen(screen);
+  });
+  document.querySelectorAll(".screen-tabs button").forEach((b) => b.onclick = () => { screen = b.dataset.s; document.getElementById("variant-" + active).switchScreen(screen); });
+  document.getElementById("busy").onchange = (e) => document.querySelectorAll(".night-scene").forEach((s) => s.classList.toggle("busy", e.target.checked));
+</script>
+</body>
+</html>

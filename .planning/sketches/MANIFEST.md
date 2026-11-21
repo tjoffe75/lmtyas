@@ -15,4 +15,11 @@
 | 001 | prompter-campfire-dark | Which fill, accent and current-line treatment feels native and readable? | **A: Ember Glow** | prompter, palette, current-line |
 | 002 | readability-opacity-textsize | Does the current line stay readable at every opacity and text size? Which defaults? | **B: presets; default 80 %, Normal 12 px** | readability, settings |
 | 003 | chrome-buttons | Thin chrome from Forever pieces: title bar, close, button style | **B: Forever metal corners** | chrome, buttons |
-| 004 | library-import-coherence | Do Library, sheet viewer and Import read as one family with the prompter? | — | library, import, coherence |
+| 004 | library-import-coherence | Do Library, sheet viewer and Import read as one family with the prompter? | **A: Uniform (ember everywhere)** | library, import, coherence |
+
+## Overall Direction (after 001-004)
+- **Palette (001-A Ember Glow):** fill rgb(12,10,8), warm-brown edges (#3a2c1c, #5a4428, #8a6a3a), ember rgb(255,122,32). Gold current text uses NORMAL_FONT_COLOR. Badge colours follow chat: SAY white, EMOTE (1, 0.5, 0.25), ANIM pale gold, CHOICE gold. Notes are #b9ab8c and sent lines are at alpha 0.45.
+- **Highlight (001-A + 004-A):** one radial ember glow marks the current line and every selection, in all windows.
+- **Settings (002-B):** background opacity slider (fill only, 5 % steps, default 80 %) and text size presets Small 11 / Normal 12 / Large 14 (default Normal), for the prompter and the Background sheet.
+- **Chrome (003-B):** double edge, gold metal corner caps, framed title plaque, red Blizzard-style close button, gold scrollbar thumb. Buttons are dark with a gold outline.
+- **Open for the UI-SPEC:** map the chrome to Forever atlases (verify in wow-ui-source `forever`), set the opacity slider's minimum, decide whether text size also applies to the Library and Import lists, and confirm presets (B) over a slider (C). The owner answered "Normal" and B was inferred from that.
