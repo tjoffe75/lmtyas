@@ -1,12 +1,12 @@
 ---
-status: pending
+status: approved
 batch: B
 stories: [b:defias, b:karazhan, b:naralex]
 ---
 
 # Batch B review: Defias, Karazhan, Naralex
 
-status: pending (owner review).
+status: approved (2026-11-21)
 
 Dev zip (includes batch A and batch B): E:\Egna_appar\lmtyas\dist\lmtyas-58b27f4-dirty-dev.zip
 
@@ -37,3 +37,14 @@ Batch A decisions applied: wanderer voice, hearsay only, violence framed softly,
 6. Variants read well alone:
 7. Titles, tags, zones, suits:
 8. Optional in-game listen:
+
+## Owner answers (2026-11-21)
+Owner replied "approved" for all three stories, no revisions (blanket approval; items were not answered one by one).
+- 2 Voice: approved as drafted.
+- 3 Facts and rumour framing: approved as drafted.
+- 4 Originality: approved as drafted.
+- 5 Karazhan (A3): legend framing approved via the blanket approval. Tower visibility in Deadwind Pass on Forever was NOT confirmed by the owner. DEFERRED to in-game UAT: plan 04-09 must check whether the tower is visible in Deadwind Pass on Forever and adjust the Karazhan framing if not.
+- 6 Variants: approved as drafted.
+- 7 Titles, tags, zones, suits: approved as drafted.
+- 8 In-game listen: not answered.
+No story file changes.
