@@ -143,6 +143,10 @@ function Story.SortedNodeNames(story)
   return names
 end
 
+local function badText(s, max)
+  return type(s) ~= "string" or s == "" or #s > max or s:find("[|%z\1-\31\127]") ~= nil
+end
+
 local function validateLines(lines, errors, warnings, prefix)
   for i, line in ipairs(lines) do
     local where = prefix .. "line " .. i .. ": "
@@ -167,11 +171,126 @@ local function validateLines(lines, errors, warnings, prefix)
         warnings[#warnings + 1] = where .. "text is " .. #text .. " bytes (over " .. Story.MAX_BYTES .. ")"
       end
     end
+    if type(line) == "table" and line.variants ~= nil then
+      if line.kind ~= "say" and line.kind ~= "emote" then
+        errors[#errors + 1] = where .. "variants only allowed on say/emote lines"
+      elseif type(line.variants) ~= "table" then
+        errors[#errors + 1] = where .. "variants must be a table"
+      else
+        local verrs = {}
+        for key, v in pairs(line.variants) do
+          if type(key) ~= "string" or not (ns.Voice and ns.Voice.IsVariantKey(key)) then
+            verrs[#verrs + 1] = where .. "unknown variant key " .. Story.Sanitize(tostring(key))
+          elseif badText(v, Story.MAX_BYTES) then
+            verrs[#verrs + 1] = where .. "variant '" .. key .. "' must be 1-" .. Story.MAX_BYTES .. " bytes without '|' or control bytes"
+          end
+        end
+        table.sort(verrs)
+        for _, e in ipairs(verrs) do errors[#errors + 1] = e end
+      end
+    end
   end
 end
 
-local function badText(s, max)
-  return type(s) ~= "string" or s == "" or #s > max or s:find("[|%z\1-\31\127]") ~= nil
+Story.TONES = { "eerie", "tragic", "heroic", "humorous", "mythic" }
+Story.TONE_SET = {}
+for _, t in ipairs(Story.TONES) do Story.TONE_SET[t] = true end
+Story.FACTIONS = { "Alliance", "Horde", "Neutral" }
+Story.FACTION_SET = {}
+for _, f in ipairs(Story.FACTIONS) do Story.FACTION_SET[f] = true end
+Story.META_LIMITS = { zones = 4, tags = 8, suits = 6, str = 40, summary = 200, author = 40 }
+
+local function validSuit(k)
+  return type(k) == "string" and ns.Voice ~= nil and ns.Voice.IsSuitsKey(k)
+end
+
+-- Validates a story.meta table (D-10). Unknown keys (starter, own, lang...) are ignored.
+function Story.ValidateMeta(meta, errors)
+  local L = Story.META_LIMITS
+  if type(meta) ~= "table" then
+    errors[#errors + 1] = "meta: must be a table"
+    return
+  end
+  local function e(msg) errors[#errors + 1] = "meta: " .. msg end
+  if meta.tone ~= nil and not (type(meta.tone) == "string" and Story.TONE_SET[meta.tone]) then
+    e("tone must be one of " .. table.concat(Story.TONES, ", "))
+  end
+  if meta.faction ~= nil and not (type(meta.faction) == "string" and Story.FACTION_SET[meta.faction]) then
+    e("faction must be one of " .. table.concat(Story.FACTIONS, ", "))
+  end
+  if meta.author ~= nil and badText(meta.author, L.author) then
+    e("author must be 1-" .. L.author .. " bytes without '|' or control bytes")
+  end
+  if meta.summary ~= nil and badText(meta.summary, L.summary) then
+    e("summary must be 1-" .. L.summary .. " bytes without '|' or control bytes")
+  end
+  if meta.lang ~= nil and type(meta.lang) ~= "string" then e("lang must be a string") end
+  for _, key in ipairs({ "zones", "tags", "suits" }) do
+    local list = meta[key]
+    if list ~= nil then
+      if type(list) ~= "table" then
+        e(key .. " must be a list")
+      else
+        local n = 0
+        for _ in pairs(list) do n = n + 1 end
+        if n > L[key] or #list ~= n then
+          e(key .. " must be a list of at most " .. L[key] .. " entries")
+        else
+          for _, v in ipairs(list) do
+            if badText(v, L.str) then
+              e(key .. " entries must be 1-" .. L.str .. " bytes without '|' or control bytes")
+            elseif key == "suits" and not validSuit(v) then
+              e("unknown suits entry " .. Story.Sanitize(v))
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
+local function trimStr(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+
+-- Cleans untrusted metadata (own stories, D-11): drops bad entries, never errors.
+-- Returns { zones, tone, faction, tags, suits } with only the non-empty fields, or nil.
+function Story.CleanMeta(raw)
+  if type(raw) ~= "table" then return nil end
+  local L = Story.META_LIMITS
+  local out, any = {}, false
+  local function strings(list, max, fold, accept)
+    local res, seen = {}, {}
+    if type(list) ~= "table" then return res end
+    for _, v in ipairs(list) do
+      if #res >= max then break end
+      if type(v) == "string" then
+        v = trimStr(v)
+        if fold then v = v:lower() end
+        if not badText(v, L.str) and not seen[v] and (not accept or accept(v)) then
+          seen[v] = true
+          res[#res + 1] = v
+        end
+      end
+    end
+    return res
+  end
+  local zones = strings(raw.zones, L.zones)
+  if #zones > 0 then out.zones = zones; any = true end
+  local tags = strings(raw.tags, L.tags, true)
+  if #tags > 0 then out.tags = tags; any = true end
+  local suits = strings(raw.suits, L.suits, false, validSuit)
+  if #suits > 0 then out.suits = suits; any = true end
+  if type(raw.tone) == "string" then
+    local t = trimStr(raw.tone):lower()
+    if Story.TONE_SET[t] then out.tone = t; any = true end
+  end
+  if type(raw.faction) == "string" then
+    local f = trimStr(raw.faction):lower()
+    for _, canon in ipairs(Story.FACTIONS) do
+      if canon:lower() == f then out.faction = canon; any = true end
+    end
+  end
+  if not any then return nil end
+  return out
 end
 
 local function validateChoice(choice, where, nodes, errors)
@@ -245,6 +364,7 @@ function Story.Validate(story)
   end
 
   if story.background ~= nil then validateBackground(story.background, errors) end
+  if story.meta ~= nil then Story.ValidateMeta(story.meta, errors) end
 
   -- Goto-only cycles (choice loops stay legal).
   local done = {}
@@ -384,13 +504,69 @@ function Story.Stats(story)
   return { sendable = sendable, nodes = count, branching = branching }
 end
 
+-- Shortest and longest telling in sendable lines, computed over walked paths (D-12).
+-- Choice loops are cut at the repeated node; a state cap falls back to Stats.
+function Story.PathRange(story)
+  local nodes = story.nodes
+  local function sendableIn(node)
+    local n = 0
+    for _, line in ipairs(node.lines or {}) do
+      if Story.IsSendable(line.kind) then n = n + 1 end
+    end
+    return n
+  end
+  local function edgesOf(node)
+    local out = {}
+    if type(node.choice) == "table" and type(node.choice.options) == "table" then
+      for _, opt in ipairs(node.choice.options) do
+        if type(opt) == "table" and type(nodes[opt.target]) == "table" then out[#out + 1] = opt.target end
+      end
+    end
+    if type(node.next) == "string" and type(nodes[node.next]) == "table" then out[#out + 1] = node.next end
+    return out
+  end
+  local cap, visited = 5000, 1
+  local minC, maxC
+  local onStack = { [story.start] = true }
+  local first = nodes[story.start]
+  local stack = { { name = story.start, acc = sendableIn(first), edges = edgesOf(first), ei = 0, followed = false } }
+  while #stack > 0 do
+    local f = stack[#stack]
+    f.ei = f.ei + 1
+    local target = f.edges[f.ei]
+    if target == nil then
+      if not f.followed then
+        if not minC or f.acc < minC then minC = f.acc end
+        if not maxC or f.acc > maxC then maxC = f.acc end
+      end
+      onStack[f.name] = nil
+      stack[#stack] = nil
+    elseif not onStack[target] then
+      f.followed = true
+      visited = visited + 1
+      if visited > cap then
+        local s = Story.Stats(story).sendable
+        return s, s
+      end
+      local node = nodes[target]
+      onStack[target] = true
+      stack[#stack + 1] = { name = target, acc = f.acc + sendableIn(node), edges = edgesOf(node), ei = 0, followed = false }
+    end
+  end
+  if not minC then
+    local s = Story.Stats(story).sendable
+    return s, s
+  end
+  return minC, maxC
+end
+
 function Story.BadgeFor(kind)
   return BADGES[kind]
 end
 
 -- Flattens one node into playlist rows: over-long say/emote lines become split rows
 -- (one press each, D-21); notes are rows too (never sent). Text is sanitized (T-02-01).
-local function appendLineRows(rows, node, name)
+local function appendLineRows(rows, node, name, ctx)
   for src, line in ipairs(node.lines) do
     if line.kind == "anim" then
       rows[#rows + 1] = { kind = "anim", token = line.token, src = src, part = 1, parts = 1, split = false, bytes = 0, node = name }
@@ -398,7 +574,8 @@ local function appendLineRows(rows, node, name)
       local text = Story.Sanitize(line.text or "")
       rows[#rows + 1] = { kind = "note", text = text, src = src, part = 1, parts = 1, split = false, bytes = #text, node = name }
     else
-      local parts = Story.Split(line.text or "", Story.MAX_BYTES)
+      local resolved = (ns.Voice and ns.Voice.Resolve(line, ctx)) or line.text or ""
+      local parts = Story.Split(resolved, Story.MAX_BYTES)
       for i, text in ipairs(parts) do
         rows[#rows + 1] = {
           kind = line.kind, text = text, src = src, part = i, parts = #parts,
@@ -409,23 +586,23 @@ local function appendLineRows(rows, node, name)
   end
 end
 
-function Story.BuildPlaylist(story)
+function Story.BuildPlaylist(story, ctx)
   local rows = {}
-  appendLineRows(rows, story.nodes[story.start], story.start)
+  appendLineRows(rows, story.nodes[story.start], story.start, ctx)
   return rows
 end
 
 -- Walks the graph from the start node following picks (one per choice, in order).
 -- Returns rows, pendingRow (the unresolved trailing choice row or nil), consumed picks.
 -- Bounded by MAX_WALK_STEPS and MAX_ROWS so a malformed graph cannot loop forever.
-function Story.Walk(story, picks)
+function Story.Walk(story, picks, ctx)
   picks = picks or {}
   local rows, name, steps, pi, consumed = {}, story.start, 0, 1, 0
   while name and steps < Story.MAX_WALK_STEPS and #rows < Story.MAX_ROWS do
     steps = steps + 1
     local node = story.nodes[name]
     if type(node) ~= "table" then break end
-    appendLineRows(rows, node, name)
+    appendLineRows(rows, node, name, ctx)
     local c = node.choice
     if c then
       local labels = {}

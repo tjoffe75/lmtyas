@@ -163,11 +163,14 @@ function Player.RowStatus(i)
   return rowStatus[i]
 end
 
+local voiceCtx
+
 local function loadStory(s, p)
   story = s
+  voiceCtx = ns.Voice and ns.Voice.Context() or nil
   picks = p or {}
   local consumed
-  rows, _, consumed = ns.Story.Walk(s, picks)
+  rows, _, consumed = ns.Story.Walk(s, picks, voiceCtx)
   storyFp = ns.Story.GraphFingerprint(s)
   overrides = {}
   rowStatus = {}
@@ -372,7 +375,7 @@ end
 function Player.Restart()
   if not story then return end
   picks = {}
-  rows = ns.Story.Walk(story, picks)
+  rows = ns.Story.Walk(story, picks, voiceCtx)
   overrides = {}
   rowStatus = {}
   pending = {}
@@ -424,7 +427,7 @@ local function unpickAt(ci)
     if rows[j].kind == "choice" then k = k + 1 end
   end
   for j = #picks, k, -1 do picks[j] = nil end
-  rows = ns.Story.Walk(story, picks)
+  rows = ns.Story.Walk(story, picks, voiceCtx)
   for key in pairs(overrides) do
     if key > #rows then overrides[key] = nil end
   end
@@ -446,7 +449,7 @@ function Player.Choose(_, n)
   end
   local label = rows[ci].options[n]
   picks[#picks + 1] = n
-  rows = ns.Story.Walk(story, picks)
+  rows = ns.Story.Walk(story, picks, voiceCtx)
   local r = moveTo(Player.NextSendable(ci), "pick")
   r.option = n
   r.label = label

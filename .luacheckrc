@@ -49,7 +49,7 @@ read_globals = {
   "CreateFrame", "UIParent", "GameTooltip",
   "C_ChatInfo", "C_Timer", "C_SocialRestrictions", "C_RestrictedActions",
   "GetTime", "GetBuildInfo", "GetZoneText", "GetSubZoneText",
-  "UnitName", "UnitGUID", "UnitExists", "InCombatLockdown",
+  "UnitName", "UnitGUID", "UnitRace", "UnitFactionGroup", "UnitExists", "InCombatLockdown",
   "IsInInstance", "IsInGroup", "IsIndoors", "IsResting", "issecretvalue",
   "strtrim", "tinsert", "date", "time",
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
