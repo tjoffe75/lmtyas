@@ -6,8 +6,6 @@ stories: [b:hakkar, b:musha_anshe, b:grom_cenarius]
 
 status: approved (2026-11-21)
 
-status: pending
-
 Dev zip (includes batches A, B and C): E:\Egna_appar\lmtyas\dist\lmtyas-44afc95-dirty-dev.zip
 
 Drafts: `.planning/phases/04-bundled-lore-library/drafts/b_hakkar.md`, `b_musha_anshe.md`, `b_grom_cenarius.md`

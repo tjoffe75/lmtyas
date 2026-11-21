@@ -1,5 +1,5 @@
 ---
-status: pending
+status: partial
 phase: 04-bundled-lore-library
 source: 04-09-PLAN.md
 ---
@@ -12,22 +12,23 @@ Tests use NUMPAD1..9 binds. Assumptions: A1 Skyborne race token, A3 Karazhan vis
 
 | # | Step | Proves | Result |
 |---|------|--------|--------|
-| 1 | Delete the `lmtyas` folder in `World of Warcraft\_forever_\Interface\AddOns`, unzip E:\Egna_appar\lmtyas\dist\lmtyas-0b89f13-dirty-dev.zip there, fully restart the client, enable BugSack or `/console scriptErrors 1` | install | pending |
-| 2 | `/dump UnitRace("player")` on each character; record the second value (Skyborne token if any) | A1 | pending |
-| 3 | `/lmtyas library`: search, Zone/Tone/Faction dropdowns, Import..., Pick for me, Group by, Clear, Tell as, "Only stories for my race/faction"; dropdowns are normal menus; selecting a story fills detail panel (zones, faction, tone/tags, line count/time, by, Suits, summary, Sources). Library lists all 8 bundled lore stories + starter (silent-drop check) | LIB-02, layout 04-03 | pending |
-| 4 | "hogg" shows only Hogger; Zone=Duskwood: Stalvan; Tone=mythic: Mu'sha and An'she; Faction=Horde; Tone=humorous + Horde: "No stories match. Press Clear." and Pick disabled; Clear resets | LIB-02 | pending |
-| 5 | Group by Zone, Tone, Faction, Source: each story once; Source shows Your stories / Bundled | LIB-02 | pending |
-| 6 | "For you (<your race>)" group on top, not repeated below; tick "Only stories for my race/faction" | D-14..D-17 | pending |
-| 7 | Pick for me repeatedly: selects and scrolls within filter, never same twice in a row | A7, LIB-03 | pending |
-| 8 | Tell a story with a variant for your race/faction outdoors with NUMPAD binds: one line per press, variant line appears | VOICE-02, T-04-40 | pending |
-| 9 | Tell as: set Tauren mid-library, story reloads; send 3 lines, set Neutral: message says applies next time, line unchanged; /reload resumes same line; Tell as remembered, filters reset. Is Tell as in Library only fine? | D-02..D-05, A8 | pending |
-| 10 | Branching: Hogger or Blood in Ashenvale, pick an option with Choose keys, finish path | CONT-04 | pending |
-| 11 | While telling, select another story, press Background: sheet opens beside Library with Sources (selectable); prompter unchanged; Background again closes | D-20, CONT-02 | pending |
-| 12 | Select Stalvan, Duplicate: import window opens with copy title, text in current voice, metadata filled; edit a line, Save; copy under Your stories and Zone=Duskwood; Edit text and Delete work; bundled original unchanged, no Edit/Delete | D-13, D-21..D-23, LIB-04, layout 04-05 | pending |
-| 13 | Import a story with Zone "Goldshire", Tone humorous, Faction Alliance, Tags "test": shows under those filters; Edit text reopens the fields | LIB-04 | pending |
-| 14 | Karazhan: is the tower visible in Deadwind Pass? Does the legend framing fit? | A3 | pending |
-| 15 | No Lua errors during the session | all | pending |
+| 1 | Delete the `lmtyas` folder in `World of Warcraft\_forever_\Interface\AddOns`, unzip E:\Egna_appar\lmtyas\dist\lmtyas-0b89f13-dirty-dev.zip there, fully restart the client, enable BugSack or `/console scriptErrors 1` | install | passed (owner: "Fungerar") |
+| 2 | `/dump UnitRace("player")` on each character; record the second value (Skyborne token if any) | A1 | not reported (race tokens not provided) |
+| 3 | `/lmtyas library`: search, Zone/Tone/Faction dropdowns, Import..., Pick for me, Group by, Clear, Tell as, "Only stories for my race/faction"; dropdowns are normal menus; selecting a story fills detail panel (zones, faction, tone/tags, line count/time, by, Suits, summary, Sources). Library lists all 8 bundled lore stories + starter (silent-drop check) | LIB-02, layout 04-03 | passed (owner: "Fungerar") |
+| 4 | "hogg" shows only Hogger; Zone=Duskwood: Stalvan; Tone=mythic: Mu'sha and An'she; Faction=Horde; Tone=humorous + Horde: "No stories match. Press Clear." and Pick disabled; Clear resets | LIB-02 | passed (owner: "Fungerar") |
+| 5 | Group by Zone, Tone, Faction, Source: each story once; Source shows Your stories / Bundled | LIB-02 | passed (owner: "Fungerar") |
+| 6 | "For you (<your race>)" group on top, not repeated below; tick "Only stories for my race/faction" | D-14..D-17 | passed (owner: "Fungerar") |
+| 7 | Pick for me repeatedly: selects and scrolls within filter, never same twice in a row | A7, LIB-03 | passed (owner: "Fungerar") |
+| 8 | Tell a story with a variant for your race/faction outdoors with NUMPAD binds: one line per press, variant line appears | VOICE-02, T-04-40 | passed (owner: "Fungerar") |
+| 9 | Tell as: set Tauren mid-library, story reloads; send 3 lines, set Neutral: message says applies next time, line unchanged; /reload resumes same line; Tell as remembered, filters reset. Is Tell as in Library only fine? | D-02..D-05, A8 | passed; A8 accepted (Tell as in Library only) |
+| 10 | Branching: Hogger or Blood in Ashenvale, pick an option with Choose keys, finish path | CONT-04 | passed (owner: "Fungerar") |
+| 11 | While telling, select another story, press Background: sheet opens beside Library with Sources (selectable); prompter unchanged; Background again closes | D-20, CONT-02 | passed (owner: "Fungerar") |
+| 12 | Select Stalvan, Duplicate: import window opens with copy title, text in current voice, metadata filled; edit a line, Save; copy under Your stories and Zone=Duskwood; Edit text and Delete work; bundled original unchanged, no Edit/Delete | D-13, D-21..D-23, LIB-04, layout 04-05 | passed (owner: "Fungerar") |
+| 13 | Import a story with Zone "Goldshire", Tone humorous, Faction Alliance, Tags "test": shows under those filters; Edit text reopens the fields | LIB-04 | passed (owner: "Fungerar") |
+| 14 | Karazhan: is the tower visible in Deadwind Pass? Does the legend framing fit? | A3 | passed (blanket "works"); tower visibility not explicitly confirmed |
+| 15 | No Lua errors during the session | all | passed (owner: "Fungerar") |
 
 ## Gaps
 
-None recorded yet.
+- Minor: in the Library detail panel the Background and Edit text buttons overlapped slightly at the default window size; fine when enlarged. Fixed in de48ae8 (action buttons 90 -> 80 px; left and right groups fit at min 480). Pending owner re-check in-game with dev zip E:\Egna_appar\lmtyas\dist\lmtyas-de48ae8-dirty-dev.zip.
+- Race tokens (step 2 / A1) not reported.
