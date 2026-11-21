@@ -14,18 +14,18 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 
 - [x] The teller's own character tells the story: spoken lines as `/say`, gestures as `/e`, plus built-in emote animations. Validated in Phase 1: probe-first-campfire-line, approved in-game at a campfire.
 - [x] The "Send next" button and keybind send the next line (one hardware event = one chat message). Validated in Phase 1: probe-first-campfire-line, where the send design was proven by the in-game probe.
+- [x] Full teleprompter: whole story visible, channel badges, byte counter, teller-only notes, background sheet — Phase 2
+- [x] Teller can jump to any line, skip, go back, restart, and edit a line before sending — Phase 2
+- [x] Progress is resumed after `/reload`/relog — Phase 2 (per story since Phase 3)
+- [x] Import: paste text and split it into lines with simple markup, live preview, title clash handling — Phase 3
+- [x] Branching stories: choice points; teller picks the branch based on the audience's reaction — Phase 3
 
-**Current state:** Phase 1 is complete. A placeholder story ("Embers and Roads") can be told at a real outdoor campfire, one line per press. Phase 2 (full teleprompter) is next. Deferred follow-ups are in `.planning/todos/pending/`.
+**Current state:** Phases 1-3 are complete. A teller can import their own (branching) stories, browse them in the Library and tell them line by line at a campfire. Phase 4 (bundled lore library, filters, "pick for me") is next. Deferred follow-ups are in `.planning/todos/pending/`.
 
 ### Active
 
 **v1** (full list with IDs in REQUIREMENTS.md)
-- [ ] Full teleprompter: whole story visible, channel badges, byte counter, teller-only notes, background sheet
-- [ ] Teller can jump to any line, skip, go back, restart, and edit a line before sending
-- [ ] Progress is resumed after `/reload`/relog
-- [ ] Import: paste text and split it into lines with simple markup
-- [ ] Branching stories: choice points; teller picks the branch based on the audience's reaction
-- [ ] Library browser with filters and "pick for me"
+- [ ] Library browser with filters and "pick for me" (browser shipped in Phase 3; filters and pick-for-me in Phase 4)
 - [ ] ≥8 bundled original lore retellings in first-person storyteller voice, with sources
 - [ ] English UI; story text in any language
 - [ ] Published on CurseForge for WoW: Forever
@@ -66,7 +66,7 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Teleprompter + "send next" (both modes combined) | Satisfies hardware-event rule and gives the teller control over pacing and improvisation | — Pending |
-| Teller picks branches manually (no voting) | Works even when listeners don't have the addon | — Pending |
+| Teller picks branches manually (no voting) | Works even when listeners don't have the addon | ✓ Good — proven in Phase 3 UAT (picks send nothing, Choose option 1-9 binds) |
 | Publish on CurseForge, English UI | Target the wider Forever RP community | — Pending |
 | Original lore retellings with sources, not copied text | Avoid copyright issues; keep lore authenticity | — Pending |
 | v1 = teleprompter + import + branching + ≥8 lore stories | Sending the next line is not enough on its own; own stories and branching make it useful from day one | — Pending |
@@ -90,4 +90,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-20 after Phase 1*
+*Last updated: 2026-11-21 after Phase 3*

@@ -51,7 +51,7 @@
 ### Import (IMP)
 
 - [x] **IMP-01**: Teller can paste a block of text into an import window and get a story split into lines
-- [ ] **IMP-02**: Import supports simple markup: emote lines (`*...*` or `/e`), say lines (default), notes (`#`), animation lines, and choice markers for branching
+- [x] **IMP-02**: Import supports simple markup: emote lines (`*...*` or `/e`), say lines (default), notes (`#`), animation lines, and choice markers for branching
 - [x] **IMP-03**: Teller sees a preview (lines, kinds, byte warnings) and can set a title before saving
 - [x] **IMP-04**: Imported stories are saved to the teller's own library and persist across sessions
 
@@ -131,7 +131,7 @@
 | LIB-03 | Phase 4 | Pending |
 | LIB-04 | Phase 4 | Pending |
 | IMP-01 | Phase 3 | Complete |
-| IMP-02 | Phase 3 | Pending |
+| IMP-02 | Phase 3 | Complete |
 | IMP-03 | Phase 3 | Complete |
 | IMP-04 | Phase 3 | Complete |
 | CONT-01 | Phase 4 | Pending |

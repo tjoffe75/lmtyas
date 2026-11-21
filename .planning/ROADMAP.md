@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Probe & First Campfire Line** - Addon loads on Forever, the in-game probe settles how sending works, and one placeholder story is sent line by line in character (completed 2026-11-20)
 - [x] **Phase 2: Full Teleprompter** - Scrolling prompter with badges, teller notes, background sheet, navigation, edit-before-send, safe splitting, failure feedback and resume (completed 2026-11-20)
-- [ ] **Phase 3: Own Stories: Import, Library & Branching** - Teller pastes text into a saved story, browses the library, and tells branching stories by picking options live
+- [x] **Phase 3: Own Stories: Import, Library & Branching** - Teller pastes text into a saved story, browses the library, and tells branching stories by picking options live (completed 2026-11-21)
 - [ ] **Phase 4: Bundled Lore Library** - At least 8 original, sourced, in-character lore retellings with metadata, filters, "pick for me" and duplicate-to-customize
 - [ ] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
@@ -120,7 +120,7 @@ Plans:
   3. At a choice point the prompter shows two or more labelled options. The teller picks one and playback continues on that branch.
   4. Going back past a choice returns the teller to the choice point, where they can pick again
 
-**Plans:** 5/6 plans executed
+**Plans:** 6/6 plans complete
 Plans:
 **Wave 1**
 
@@ -141,7 +141,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 03-06-PLAN.md — In-game campfire UAT with dev zip (owner checkpoint)
+- [x] 03-06-PLAN.md — In-game campfire UAT with dev zip (owner checkpoint)
 
 **UI hint**: yes
 
@@ -206,7 +206,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 |-------|----------------|--------|-----------|
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
 | 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
-| 3. Own Stories: Import, Library & Branching | 5/6 | In Progress|  |
+| 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 0/TBD | Not started | - |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 0/TBD | Not started | - |
