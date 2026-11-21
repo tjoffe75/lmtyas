@@ -16,6 +16,7 @@ DB.lua
 Story.lua
 Parse.lua
 Voice.lua
+Catalog.lua
 Stories\Starter.lua
 Own.lua
 Sender.lua
