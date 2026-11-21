@@ -7,7 +7,7 @@ stories: [b:stalvan, b:hogger]
 # Batch A review: Stalvan and Hogger
 
 Dev zip (built from the 04-06 worktree; lacks 04-05 UI changes until rebuilt after merge):
-E:\Egna_appar\lmtyas\.claude\worktrees\agent-a0091c35667edd72c\dist\lmtyas-<describe>-dev.zip (exact name recorded in the checkpoint message; rebuild after merge with `tools/build.py --dev`)
+E:\Egna_appar\lmtyas\.claude\worktrees\agent-a0091c35667edd72c\dist\lmtyas-7d2df51-dev.zip (rebuild after merge with `tools/build.py --dev`; the main checkout's dist\ folder then holds the final zip)
 
 Drafts: `.planning/phases/04-bundled-lore-library/drafts/b_stalvan.md`, `drafts/b_hogger.md`
 
