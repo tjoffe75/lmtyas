@@ -124,7 +124,8 @@ Reynard, the fox who laughed last.
 
 ```yaml
 - truth: "Prompter header buttons (Background, Library) fit side by side without overlapping and the title still reads"
-  status: failed
+  status: fixed_pending_confirm
+  fix: "quick 261121-mye, commit 574bb42, dev zip lmtyas-574bb42-dirty-dev.zip"
   reason: "User reported (during test 3): har upptäckt dock att knappen back och libiry överlappar varandra (the Background and Library buttons overlap)"
   severity: cosmetic
   test: 3

@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-19)
 Phase: 03 (own-stories-import-library-branching) — EXECUTING
 Plan: 6 of 6 next (03-01..03-04 complete)
 Status: Ready to execute
-Last activity: 2026-11-20
+Last activity: 2026-11-21 - Completed quick task 261121-mye: Fix overlapping prompter header buttons; Phase 3 UAT 12/12 passed
 
 Progress: [██████████] 95%
 
@@ -88,6 +88,12 @@ None yet.
 
 - [Phase 1]: Undocumented on Forever: PerformEmote hardware-event status, sends per press, send-failure signal, cold-start SavedVariables. Must be probed in-game outdoors.
 - [Phase 4]: Lore verification and Forever uiMapIDs need research; there must be no verbatim wiki (CC BY-SA) text
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261121-mye | Fix overlapping prompter header buttons (Background vs Library) | 2026-11-21 | 574bb42 | [261121-mye-fix-overlapping-prompter-header-buttons-](./quick/261121-mye-fix-overlapping-prompter-header-buttons-/) |
 
 ## Deferred Items
 
