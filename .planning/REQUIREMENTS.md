@@ -14,7 +14,7 @@
 ### Storytelling in character (VOICE)
 
 - [x] **VOICE-01**: The teller's own character tells the story to the other players: spoken lines go out as the character's `/say`, and the character's gestures/actions go out as `/e` (e.g. "*throws a branch on the fire*")
-- [ ] **VOICE-02**: Bundled stories are written as first-person, in-world speech from a storyteller character addressing listeners around a fire (not a neutral narrator voice)
+- [x] **VOICE-02**: Bundled stories are written as first-person, in-world speech from a storyteller character addressing listeners around a fire (not a neutral narrator voice)
 
 ### Playback (PLAY)
 
@@ -57,10 +57,10 @@
 
 ### Content (CONT)
 
-- [ ] **CONT-01**: Addon ships with at least 8 original lore retellings (15–40 lines each) in the in-character storyteller voice
-- [ ] **CONT-02**: Each bundled story has metadata: title, zones, faction, tone, length, author, source references (Warcraft Wiki / Wowpedia) and a background sheet
-- [ ] **CONT-03**: No bundled story contains verbatim Blizzard or wiki text; stories are credited to a human editor (the project owner)
-- [ ] **CONT-04**: At least one bundled story uses branching
+- [x] **CONT-01**: Addon ships with at least 8 original lore retellings (15–40 lines each) in the in-character storyteller voice
+- [x] **CONT-02**: Each bundled story has metadata: title, zones, faction, tone, length, author, source references (Warcraft Wiki / Wowpedia) and a background sheet
+- [x] **CONT-03**: No bundled story contains verbatim Blizzard or wiki text; stories are credited to a human editor (the project owner)
+- [x] **CONT-04**: At least one bundled story uses branching
 
 ### Release (REL)
 
@@ -109,7 +109,7 @@
 | FND-02 | Phase 1 | Complete |
 | FND-03 | Phase 1 | Complete |
 | VOICE-01 | Phase 1 | Complete |
-| VOICE-02 | Phase 4 | Pending |
+| VOICE-02 | Phase 4 | Complete |
 | PLAY-01 | Phase 1 | Complete |
 | PLAY-02 | Phase 1 | Complete |
 | PLAY-03 | Phase 2 | Complete |
@@ -134,10 +134,10 @@
 | IMP-02 | Phase 3 | Complete |
 | IMP-03 | Phase 3 | Complete |
 | IMP-04 | Phase 3 | Complete |
-| CONT-01 | Phase 4 | Pending |
-| CONT-02 | Phase 4 | Pending |
-| CONT-03 | Phase 4 | Pending |
-| CONT-04 | Phase 4 | Pending |
+| CONT-01 | Phase 4 | Complete |
+| CONT-02 | Phase 4 | Complete |
+| CONT-03 | Phase 4 | Complete |
+| CONT-04 | Phase 4 | Complete |
 | REL-01 | Phase 5 | Pending |
 | REL-02 | Phase 5 | Pending |
 | REL-03 | Phase 5 | Pending |

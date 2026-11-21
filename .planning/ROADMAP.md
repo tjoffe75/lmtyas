@@ -159,7 +159,7 @@ Plans:
   4. Bundled stories cannot be changed. The teller can duplicate one into their own stories to customize it.
   5. A content review confirms that no bundled story contains verbatim Blizzard or wiki text
 
-**Plans:** 5/9 plans executed
+**Plans:** 6/9 plans executed
 Plans:
 **Wave 1**
 
@@ -174,7 +174,7 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 04-05-PLAN.md — Duplicate and Background buttons, import window metadata fields
-- [ ] 04-06-PLAN.md — Content batch A: Stalvan, Hogger (both branching) + owner approval
+- [x] 04-06-PLAN.md — Content batch A: Stalvan, Hogger (both branching) + owner approval
 
 **Wave 4**
 
@@ -235,6 +235,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | 1. Probe & First Campfire Line | 5/5 | Complete   | 2026-11-20 |
 | 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
-| 4. Bundled Lore Library | 5/9 | In Progress|  |
+| 4. Bundled Lore Library | 6/9 | In Progress|  |
 | 4.1 GUI Design (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 0/TBD | Not started | - |

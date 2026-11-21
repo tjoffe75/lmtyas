@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4 context gathered
-last_updated: "2026-11-21T16:34:08.839Z"
-last_activity: 2026-11-21 -- Phase 04 execution started
+last_updated: "2026-11-21T17:00:10.045Z"
+last_activity: 2026-11-21
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 29
-  completed_plans: 20
+  completed_plans: 26
   percent: 50
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 ## Current Position
 
 Phase: 04 (bundled-lore-library) — EXECUTING
-Plan: 1 of 9
-Status: Executing Phase 04
-Last activity: 2026-11-21 -- Phase 04 execution started
+Plan: 2 of 9
+Status: Ready to execute
+Last activity: 2026-11-21
 
-Progress: [█████░░░░░] 50% (3 of 6 phases)
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -79,6 +79,8 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-01: linear stories keep Phase 2 fingerprint; goto-only cycles rejected; picks stored in resume record
 - [Phase 03]: 03-04: PositionOf.pos is lines told (cursor ordinal - 1, total when finished); library popups use text %s with pre-formatted arg; id-less LIBRARY_CHANGED ignored by Player
 - [Phase ?]: 03-05: import debounce only calls Refresh; Save forces an immediate parse; title clash uses 3-button LMTYAS_TITLE_CLASH popup
+- [Phase 04]: [04-06] Stalvan framing limit for batches B/C: mystery and grudge, no pupil fixation, killing kept at 'a terrible night, and an axe', Tilloa only via the flower
+- [Phase 04]: [04-06] Per-telling length 15-40 lines; tones eerie/tragic/heroic/humorous/mythic; sources cited as warcraft.wiki.gg
 
 ### Pending Todos
 
@@ -103,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-21T15:56:22.999Z
+Last session: 2026-11-21T17:00:05.306Z
 Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-bundled-lore-library/04-CONTEXT.md
+Resume file: None
