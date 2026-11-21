@@ -1,0 +1,5 @@
+{
+  "_comment": "extras: story id -> additional warcraft.wiki.gg page URLs to check against, beyond the URLs in the story's Sources section. allow: proper nouns or phrases (names, places, items) whose shared word runs are not counted as copying.",
+  "extras": {},
+  "allow": []
+}
