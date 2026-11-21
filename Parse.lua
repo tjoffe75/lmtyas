@@ -344,3 +344,66 @@ function Parse.ToStory(record)
   if #result.errors > 0 then return nil, Parse.FormatErrors(result) end
   return buildStory(result, record.id, record.title, record.modified)
 end
+
+-- ===== Serializer (D-21..D-23): story graph -> import markup =====
+
+-- Say lines that would be read as something else by Parse.Run get an explicit "say: ".
+local function sayLine(text)
+  if text:find("^[/%*#@%?%-]") or text:find("^[Ss][Aa][Yy]:") then
+    return "say: " .. text
+  end
+  return text
+end
+
+local function serializeNode(out, node, ctx)
+  for _, line in ipairs(node.lines or {}) do
+    if line.kind == "say" then
+      out[#out + 1] = sayLine(ns.Voice.Resolve(line, ctx))
+    elseif line.kind == "emote" then
+      out[#out + 1] = "/e " .. ns.Voice.Resolve(line, ctx)
+    elseif line.kind == "note" then
+      out[#out + 1] = "# " .. line.text
+    elseif line.kind == "anim" then
+      out[#out + 1] = "/" .. tostring(line.token):lower()
+    end
+  end
+  if node.choice then
+    out[#out + 1] = "? " .. node.choice.prompt
+    for _, o in ipairs(node.choice.options) do
+      out[#out + 1] = "-> " .. o.label .. " @" .. o.target
+    end
+  elseif node.next then
+    out[#out + 1] = "-> @" .. node.next
+  end
+end
+
+-- Returns import markup for a story; race/faction variants are frozen to ctx (nil = base text).
+function Parse.Serialize(story, ctx)
+  local out = {}
+  local start = story.start or "main"
+  if story.nodes[start] then serializeNode(out, story.nodes[start], ctx) end
+  for _, name in ipairs(ns.Story.SortedNodeNames(story)) do
+    if name ~= start then
+      out[#out + 1] = ""
+      out[#out + 1] = "@" .. name
+      serializeNode(out, story.nodes[name], ctx)
+    end
+  end
+  if type(story.background) == "table" and #story.background > 0 then
+    out[#out + 1] = ""
+    out[#out + 1] = "@background"
+    for _, sec in ipairs(story.background) do
+      out[#out + 1] = "## " .. tostring(sec.heading)
+      for l in (tostring(sec.text) .. "\n"):gmatch("(.-)\n") do
+        l = trim(l)
+        if l ~= "" then out[#out + 1] = l end
+      end
+    end
+  end
+  return table.concat(out, "\n") .. "\n"
+end
+
+-- The metadata fields of a story (cleaned); used to fill the import fields.
+function Parse.MetaFields(meta)
+  return ns.Story.CleanMeta(meta)
+end
