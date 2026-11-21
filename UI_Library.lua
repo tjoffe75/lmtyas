@@ -10,6 +10,7 @@ local TOP = -30
 local ROW_H, HEADER_H = 20, 22
 local BUTTON_W, BUTTON_H = 90, 24
 local BROKEN_RGB = RED_FONT_COLOR
+local ROW2, ROW3, LIST_TOP = 28, 56, 84
 
 local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent, "BasicFrameTemplateWithInset")
 L.frame = frame
@@ -20,13 +21,17 @@ ns.Window.Setup(frame, function()
   local ui = ns.DB.ui
   if type(ui.library) ~= "table" then ui.library = {} end
   return ui.library
-end, { defaultW = 440, defaultH = 460, minW = 360, minH = 300 })
+end, { defaultW = 560, defaultH = 560, minW = 480, minH = 420 })
 
 L.selectedId = nil
+-- Session-only view state (D-18): never written to SavedVariables.
+L.state = { q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "source" }
+L.lastPickId = nil
+L.filteredIds = {}
 
 L.importButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 L.importButton:SetSize(BUTTON_W, BUTTON_H)
-L.importButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
+L.importButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW2)
 L.importButton:SetText("Import...")
 L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
 
@@ -46,7 +51,7 @@ L.editButton:SetPoint("RIGHT", L.deleteButton, "LEFT", -6, 0)
 L.editButton:SetText("Edit text")
 
 L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - BUTTON_H - 8)
+L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - LIST_TOP)
 L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + 8)
 L.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 4, 0)
@@ -58,41 +63,195 @@ local function sanitize(s)
   return ns.Story.Sanitize(tostring(s or ""))
 end
 
-local function titleKey(e)
-  return (e.title or ""):lower()
+-- Filter bar: search, three filters, Group by, Pick for me, Clear, Tell as (D-14..D-17, D-05).
+local function setupDropdown(d, width, defaultText)
+  d:SetWidth(width)
+  d:SetDefaultText(defaultText)
+  return d
 end
 
--- Header, own stories (newest first), header, bundled stories (by title).
-function L:BuildElements()
-  local Copy = ns.Copy
-  local elements = { { header = Copy.groupOwn } }
-  local ownIds = {}
-  local list = ns.Own.List()
-  for _, e in ipairs(list) do
-    ownIds[e.id] = true
-    local story = ns.Library[e.id]
-    elements[#elements + 1] = {
-      id = e.id, title = e.title, own = true, broken = e.broken,
-      stats = story and ns.Story.Stats(story) or nil,
-      position = story and ns.Player:PositionOf(e.id) or nil,
-    }
+local function capitalise(s)
+  return (s:sub(1, 1):upper() .. s:sub(2))
+end
+
+L.searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
+L.searchBox:SetSize(150, 20)
+L.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, TOP - 2)
+L.searchBox:SetAutoFocus(false)
+-- HookScript keeps the template's own clear-button and hint handling.
+L.searchBox:HookScript("OnTextChanged", function(self)
+  L.state.q = self:GetText() or ""
+  L:Refresh()
+end)
+
+L.zoneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+setupDropdown(L.zoneDropdown, 100, "Zone")
+L.zoneDropdown:SetPoint("LEFT", L.searchBox, "RIGHT", 6, 0)
+L.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+setupDropdown(L.toneDropdown, 100, "Tone")
+L.toneDropdown:SetPoint("LEFT", L.zoneDropdown, "RIGHT", 4, 0)
+L.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+setupDropdown(L.factionDropdown, 100, "Faction")
+L.factionDropdown:SetPoint("LEFT", L.toneDropdown, "RIGHT", 4, 0)
+
+L.pickButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.pickButton:SetSize(BUTTON_W, BUTTON_H)
+L.pickButton:SetPoint("LEFT", L.importButton, "RIGHT", 6, 0)
+
+L.groupDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+setupDropdown(L.groupDropdown, 120, "Group by")
+L.groupDropdown:SetPoint("LEFT", L.pickButton, "RIGHT", 6, 0)
+
+L.clearButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.clearButton:SetSize(60, BUTTON_H)
+L.clearButton:SetPoint("LEFT", L.groupDropdown, "RIGHT", 6, 0)
+
+L.mineCheck = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
+L.mineCheck:SetSize(24, 24)
+L.mineCheck:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW3)
+L.mineLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+L.mineLabel:SetPoint("LEFT", L.mineCheck, "RIGHT", 2, 0)
+
+L.tellAsDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+setupDropdown(L.tellAsDropdown, 150, "Tell as")
+L.tellAsDropdown:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP - ROW3 - 2)
+
+-- One radio group per filter field; zones are read again every time the menu opens.
+local function filterMenu(dropdown, field, anyLabel, valuesFn)
+  dropdown:SetupMenu(function(_, root)
+    local function add(label, value)
+      root:CreateRadio(label, function() return L.state[field] == value end, function()
+        L.state[field] = value
+        L:Refresh()
+      end)
+    end
+    add(ns.Copy[anyLabel], nil)
+    for _, item in ipairs(valuesFn()) do add(item.label, item.value) end
+    add(ns.Copy.unspecified, ns.Catalog.UNSPECIFIED)
+  end)
+end
+
+local function zoneValues()
+  local out = {}
+  for _, z in ipairs(ns.Catalog.Zones(ns.Catalog.Entries(ns.Voice.Context()))) do
+    out[#out + 1] = { label = z, value = z }
   end
-  if #list == 0 then elements[#elements + 1] = { hint = Copy.emptyOwn } end
-  elements[#elements + 1] = { header = Copy.groupBundled }
-  local bundled = {}
-  for id, story in pairs(ns.Library) do
-    if not ownIds[id] and not ns.Own.IsOwnId(id) then
-      bundled[#bundled + 1] = {
-        id = id, title = sanitize(story.title), stats = ns.Story.Stats(story),
-        position = ns.Player:PositionOf(id),
-      }
+  return out
+end
+local function toneValues()
+  local out = {}
+  for _, t in ipairs(ns.Story.TONES) do out[#out + 1] = { label = capitalise(t), value = t } end
+  return out
+end
+local function factionValues()
+  local out = {}
+  for _, f in ipairs(ns.Story.FACTIONS) do out[#out + 1] = { label = f, value = f } end
+  return out
+end
+
+filterMenu(L.zoneDropdown, "zone", "anyZone", zoneValues)
+filterMenu(L.toneDropdown, "tone", "anyTone", toneValues)
+filterMenu(L.factionDropdown, "faction", "anyFaction", factionValues)
+
+L.groupDropdown:SetupMenu(function(_, root)
+  local Copy = ns.Copy
+  for _, g in ipairs({
+    { "source", Copy.groupSource }, { "zone", Copy.groupZone },
+    { "tone", Copy.groupTone }, { "faction", Copy.groupFaction },
+  }) do
+    root:CreateRadio(g[2], function() return L.state.groupBy == g[1] end, function()
+      L.state.groupBy = g[1]
+      L:Refresh()
+    end)
+  end
+end)
+
+L.tellAsDropdown:SetupMenu(function(_, root)
+  local Copy = ns.Copy
+  local ctx = ns.Voice.Context()
+  for _, o in ipairs(ns.Voice.TellAsOptions()) do
+    local label = o.label
+    if o.value == "auto" then label = Copy.tellAsAuto:format(sanitize(ctx.label or "?")) end
+    if o.value == "neutral" then label = Copy.tellAsNeutral end
+    root:CreateRadio(label, function() return ns.Voice.GetTellAs() == o.value end, function()
+      L:SetTellAs(o.value)
+    end)
+  end
+end)
+
+L.mineCheck:SetScript("OnClick", function(self)
+  L.state.mine = self:GetChecked() and true or false
+  L:Refresh()
+end)
+
+local function filterActive()
+  local s = L.state
+  return (s.q or ""):match("%S") ~= nil or s.zone ~= nil or s.tone ~= nil or s.faction ~= nil or s.mine
+end
+
+function L:ApplyCopy()
+  local Copy = ns.Copy
+  self.pickButton:SetText(Copy.pickForMe)
+  self.clearButton:SetText(Copy.clearLabel)
+  self.mineLabel:SetText(Copy.onlyMine)
+  self.zoneDropdown:SetDefaultText(Copy.filterZone)
+  self.toneDropdown:SetDefaultText(Copy.filterTone)
+  self.factionDropdown:SetDefaultText(Copy.filterFaction)
+  self.groupDropdown:SetDefaultText(Copy.groupByLabel)
+  self.tellAsDropdown:SetDefaultText(Copy.tellAsLabel)
+end
+
+function L:SetTellAs(v)
+  local r = ns.Voice.SetTellAs(v)
+  if r == "deferred" then print("lmtyas: " .. ns.Copy.tellAsDeferred) end
+  self:Refresh()
+  return r
+end
+
+function L:ClearFilters()
+  local s = self.state
+  s.q, s.zone, s.tone, s.faction, s.mine, s.groupBy = "", nil, nil, nil, false, "source"
+  self.searchBox:SetText("")
+  self.mineCheck:SetChecked(false)
+  for _, d in ipairs({ self.zoneDropdown, self.toneDropdown, self.factionDropdown, self.groupDropdown }) do
+    d:GenerateMenu()
+  end
+  self:Refresh()
+end
+
+function L:PickForMe()
+  local id = ns.Catalog.Pick(self.filteredEntries or {}, self.lastPickId)
+  if not id then return end
+  self.selectedId = id
+  self.lastPickId = id
+  self:Refresh()
+  for i, e in ipairs(self.elements) do
+    if e.id == id then
+      if self.list.ScrollToElementDataIndex then self.list:ScrollToElementDataIndex(i) end
+      break
     end
   end
-  table.sort(bundled, function(a, b)
-    if titleKey(a) ~= titleKey(b) then return titleKey(a) < titleKey(b) end
-    return a.id < b.id
-  end)
-  for _, e in ipairs(bundled) do elements[#elements + 1] = e end
+end
+
+-- Filtered catalog flattened into header / hint / story elements (D-14, D-15).
+function L:BuildElements()
+  local Copy = ns.Copy
+  local ctx = ns.Voice.Context()
+  local entries = ns.Catalog.Entries(ctx)
+  local filtered = ns.Catalog.Filter(entries, self.state, ctx)
+  self.filteredEntries = filtered
+  self.filteredIds = {}
+  for i, e in ipairs(filtered) do self.filteredIds[i] = e.id end
+  local active = filterActive()
+  if #filtered == 0 and active then return { { hint = Copy.noMatch } } end
+  local elements = {}
+  for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, ctx)) do
+    if #g.items > 0 or (not active and (g.hint or g.key == "bundled")) then
+      elements[#elements + 1] = { header = g.header }
+      if #g.items == 0 and g.hint then elements[#elements + 1] = { hint = g.hint } end
+      for _, e in ipairs(g.items) do elements[#elements + 1] = e end
+    end
+  end
   return elements
 end
 
@@ -156,6 +315,11 @@ function L:UpdateButtons()
   local id = self.selectedId
   local registered = id ~= nil and ns.Library[id] ~= nil
   local own = id ~= nil and ns.Own.IsOwnId(id) and ns.Own.Get(id) ~= nil
+  local canPick = false
+  for _, e in ipairs(self.filteredEntries or {}) do
+    if not e.broken then canPick = true break end
+  end
+  self.pickButton:SetEnabled(canPick)
   self.tellButton:SetEnabled(registered)
   self.editButton:SetEnabled(own)
   self.deleteButton:SetEnabled(own)
@@ -176,6 +340,7 @@ function L:Refresh()
 end
 
 function L:Open()
+  self:ApplyCopy()
   if frame.TitleText then frame.TitleText:SetText(ns.Copy.libraryTitle) end
   frame:Show()
   self:Refresh()
@@ -244,6 +409,8 @@ function L:Delete(id)
   StaticPopup_Show("LMTYAS_DELETE", ns.Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
 end
 
+L.pickButton:SetScript("OnClick", function() L:PickForMe() end)
+L.clearButton:SetScript("OnClick", function() L:ClearFilters() end)
 L.tellButton:SetScript("OnClick", function() L:Tell(L.selectedId) end)
 L.editButton:SetScript("OnClick", function() L:Edit(L.selectedId) end)
 L.deleteButton:SetScript("OnClick", function() L:Delete(L.selectedId) end)

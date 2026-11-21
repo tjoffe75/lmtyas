@@ -162,8 +162,8 @@ els = Lib:BuildElements()
 T.eq(elementIndex(els, function(e) return e.id == fox end), nil, "deleted story gone from the list")
 
 -- Geometry
-T.eq(frame._bounds[1], 360, "min width")
-T.eq(frame._bounds[2], 300, "min height")
+T.eq(frame._bounds[1], 480, "min width")
+T.eq(frame._bounds[2], 420, "min height")
 frame:SetSize(500, 420)
 frame._scripts.OnDragStop(frame)
 local store = ns.DB.ui.library
@@ -175,14 +175,14 @@ T.eq(type(store.x), "number", "saved x")
 T.eq(type(store.y), "number", "saved y")
 LMTYAS_DB = { schema = 1, ui = { library = { point = "NOWHERE", relPoint = "CENTER", x = 0 / 0, y = 1, w = "big", h = 99999 } } }
 ns.DB:Init()
-T.eq(frame:GetWidth(), 440, "garbage w falls back to default")
+T.eq(frame:GetWidth(), 560, "garbage w falls back to default")
 T.eq(frame:GetHeight(), 1080, "huge h clamps to the screen")
 local p, _, _, x = frame:GetPoint(1)
 T.eq(p, "CENTER", "garbage anchor falls back to center")
 T.eq(x, 0, "garbage x falls back")
-LMTYAS_DB = { schema = 1, ui = { library = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 30, y = -40, w = 380, h = 320 } } }
+LMTYAS_DB = { schema = 1, ui = { library = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 30, y = -40, w = 520, h = 480 } } }
 ns.DB:Init()
-T.eq(frame:GetWidth(), 380, "valid w restored")
+T.eq(frame:GetWidth(), 520, "valid w restored")
 p, _, _, x = frame:GetPoint(1)
 T.eq(p, "TOPLEFT", "valid anchor restored")
 T.eq(x, 30, "valid x restored")
@@ -284,4 +284,161 @@ do
   Lib:Delete(odd)
   T.eq(lastPopup().text_arg1, "Delete \"100%s done\"? This cannot be undone.", "title with percent signs is safe")
   T.eq(#WowStub.calls, sendsBefore + 1, "popups and buttons sent no chat")
+end
+
+-- ===== Phase 4: search, filters, grouping, For you, Pick for me, Tell as =====
+do
+  local function storyIds(elements)
+    local out = {}
+    for _, e in ipairs(elements) do
+      if e.id then out[#out + 1] = e.id end
+    end
+    return out
+  end
+  local function has(list, id)
+    for _, v in ipairs(list) do if v == id then return true end end
+    return false
+  end
+
+  Lib:ClearFilters()
+  T.eq(Lib.state.groupBy, "source", "default grouping is Source")
+  els = Lib:BuildElements()
+  T.eq(els[1].header, ns.Copy.groupOwn, "no filters: own header first")
+  T.ok(elementIndex(els, function(e) return e.header == ns.Copy.groupBundled end) ~= nil, "no filters: bundled header")
+
+  -- search
+  Lib.state.q = "embers"
+  Lib:Refresh()
+  local found = storyIds(Lib.elements)
+  T.eq(#found, 1, "search leaves one story")
+  T.eq(found[1], "b:starter", "search finds Embers and Roads")
+  T.ok(Lib.pickButton._enabled, "pick enabled with a match")
+  -- the search box script feeds the same state
+  Lib.searchBox._text = "road"
+  Lib.searchBox._hooks.OnTextChanged[1](Lib.searchBox)
+  T.eq(Lib.state.q, "road", "search box updates the state")
+  T.ok(has(storyIds(Lib.elements), "b:starter"), "search by typed text")
+
+  -- no match
+  Lib:ClearFilters()
+  Lib.state.tone = "eerie"
+  Lib:Refresh()
+  T.eq(#Lib.elements, 1, "no match: single element")
+  T.eq(Lib.elements[1].hint, ns.Copy.noMatch, "no match hint")
+  T.eq(ns.Copy.noMatch, "No stories match. Press Clear.", "no match copy")
+  T.eq(Lib.pickButton._enabled, false, "pick disabled without a match")
+  Lib:PickForMe()
+  T.eq(Lib.lastPickId, nil, "pick with no match does nothing")
+
+  -- clear
+  Lib.state.q, Lib.state.zone, Lib.state.faction, Lib.state.mine, Lib.state.groupBy = "x", "Z", "Horde", true, "zone"
+  Lib.searchBox._text = "x"
+  Lib:ClearFilters()
+  T.eq(Lib.state.q, "", "clear resets q")
+  T.eq(Lib.state.zone, nil, "clear resets zone")
+  T.eq(Lib.state.tone, nil, "clear resets tone")
+  T.eq(Lib.state.faction, nil, "clear resets faction")
+  T.eq(Lib.state.mine, false, "clear resets mine")
+  T.eq(Lib.state.groupBy, "source", "clear resets groupBy")
+  T.eq(Lib.searchBox:GetText(), "", "clear empties the search box")
+  T.ok(#storyIds(Lib.elements) > 1, "clear restores the full list")
+
+  -- tone filter and grouping with real metadata
+  ns.Story.Register({
+    id = "b:t-eerie", schema = 1, rev = 1, title = "Zed Ghost", start = "main",
+    meta = { zones = { "Duskwood" }, tone = "eerie", faction = "Alliance", suits = { "Dwarf" } },
+    nodes = { main = { lines = { { kind = "say", text = "a" }, { kind = "say", text = "b" } } } },
+  })
+  ns.Story.Register({
+    id = "b:t-plain", schema = 1, rev = 1, title = "Able Road", start = "main",
+    meta = { zones = { "Westfall" }, tone = "heroic", faction = "Neutral" },
+    nodes = { main = { lines = { { kind = "say", text = "a" }, { kind = "say", text = "b" } } } },
+  })
+  Lib.state.tone = "eerie"
+  Lib:Refresh()
+  local f2 = storyIds(Lib.elements)
+  T.eq(#f2, 1, "tone filter keeps one story")
+  T.eq(f2[1], "b:t-eerie", "tone filter keeps the eerie story")
+  Lib:ClearFilters()
+  Lib.state.groupBy = "zone"
+  Lib:Refresh()
+  T.ok(elementIndex(Lib.elements, function(e) return e.header == "Duskwood" end) ~= nil, "group by zone header")
+  T.ok(elementIndex(Lib.elements, function(e) return e.header == ns.Copy.unspecified end) ~= nil, "zone group Unspecified")
+  local total = #storyIds(Lib.elements)
+  Lib.state.groupBy = "source"
+  Lib:Refresh()
+  T.eq(#storyIds(Lib.elements), total, "every story appears once in any grouping")
+
+  -- For you
+  WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Dwarf", "Dwarf", "Alliance"
+  Lib:Refresh()
+  T.eq(Lib.elements[1].header, "For you (Dwarf)", "For you group first")
+  T.eq(Lib.elements[2].id, "b:t-eerie", "For you lists the matching story")
+  local repeated = 0
+  for _, e in ipairs(Lib.elements) do
+    if e.id == "b:t-eerie" then repeated = repeated + 1 end
+  end
+  T.eq(repeated, 1, "For you story not repeated below")
+  Lib.state.mine = true
+  Lib:Refresh()
+  T.ok(has(storyIds(Lib.elements), "b:t-eerie"), "mine keeps the matching story")
+  WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Orc", "Orc", "Horde"
+  Lib:Refresh()
+  T.ok(not has(storyIds(Lib.elements), "b:t-eerie"), "mine drops stories for other races")
+  WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = nil, nil, nil
+  Lib:ClearFilters()
+  T.ok(Lib.elements[1].header ~= "For you (Dwarf)", "no For you group without a race")
+
+  -- Pick for me
+  local realRandom = math.random
+  rawset(math, "random", function() return 1 end)
+  Lib:ClearFilters()
+  Lib.lastPickId = nil
+  Lib:PickForMe()
+  local first = Lib.selectedId
+  T.ok(first ~= nil and ns.Library[first] ~= nil, "pick selects a story")
+  T.eq(Lib.lastPickId, first, "pick remembers the last id")
+  T.ok(Lib.elements[Lib.list._scrollTo.index].id == first, "scroll index points at the story, not a header")
+  Lib:PickForMe()
+  T.ok(Lib.selectedId ~= first, "second pick avoids the immediate repeat")
+  Lib.state.tone = "heroic"
+  Lib:Refresh()
+  Lib.lastPickId = nil
+  Lib:PickForMe()
+  T.eq(Lib.selectedId, "b:t-plain", "pick respects the filter")
+  rawset(math, "random", realRandom)
+  Lib:ClearFilters()
+
+  -- session-only state (D-18)
+  Lib.state.q, Lib.state.zone, Lib.state.tone, Lib.state.groupBy = "keep", "Duskwood", "eerie", "tone"
+  local function leaks(t, depth)
+    if type(t) ~= "table" or depth > 4 then return false end
+    for k, v in pairs(t) do
+      if k == "q" or k == "zone" or k == "tone" or k == "groupBy" or k == "mine" then return true end
+      if leaks(v, depth + 1) then return true end
+    end
+    return false
+  end
+  ns.Events:Fire("LIBRARY_CHANGED")
+  Lib:Refresh()
+  T.ok(not leaks(LMTYAS_DB, 0), "filter state is not in LMTYAS_DB")
+  T.ok(not leaks(LMTYAS_CharDB, 0), "filter state is not in LMTYAS_CharDB")
+  Lib:ClearFilters()
+
+  -- Tell as
+  T.eq(Lib:SetTellAs("Orc"), "reloaded", "Tell as Orc applies when idle")
+  T.eq(LMTYAS_CharDB.tellAs, "Orc", "Tell as is stored per character")
+  P:Load("b:starter")
+  P.Next()
+  local printed = #WowStub.printed
+  T.eq(Lib:SetTellAs("Tauren"), "deferred", "mid-story Tell as is deferred")
+  T.eq(LMTYAS_CharDB.tellAs, "Tauren", "deferred value is still saved")
+  T.ok(WowStub.printed[printed + 1]:find(ns.Copy.tellAsDeferred, 1, true) ~= nil, "deferred message shown")
+  T.eq(Lib:SetTellAs("Bogus"), "invalid", "invalid Tell as rejected")
+  T.eq(LMTYAS_CharDB.tellAs, "Tauren", "invalid value not stored")
+  Lib:SetTellAs("auto")
+  T.eq(LMTYAS_CharDB.tellAs, "auto", "Tell as back to auto")
+  T.eq(ns.Copy.tellAsAuto:format("Dwarf"), "Auto (my race: Dwarf)", "auto label copy")
+  T.eq(ns.Copy.pickForMe, "Pick for me", "pick copy")
+  T.eq(ns.Copy.forYouFmt:format("Dwarf"), "For you (Dwarf)", "for you copy")
 end
