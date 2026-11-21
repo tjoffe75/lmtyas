@@ -55,6 +55,7 @@ function Own.RegisterAll()
   for _, id in ipairs(sortedIds()) do
     local r = ns.DB.stories[id]
     if validShape(id, r) then
+      r.meta = S.CleanMeta(r.meta) -- tampered metadata is cleaned in place, never an error
       local story, errs = ns.Parse.ToStory(r)
       local verrs
       if story then
@@ -127,7 +128,8 @@ function Own.UniqueTitle(title)
 end
 
 -- Returns true, id on success; false, { message... } when nothing was stored.
-function Own.Save(title, source, replaceId)
+-- meta nil clears metadata on replace, because the import window always passes its current fields.
+function Own.Save(title, source, replaceId, meta)
   local S = ns.Story
   if type(title) ~= "string" then title = "" end
   title = trim(S.Sanitize(title))
@@ -160,6 +162,7 @@ function Own.Save(title, source, replaceId)
     id = id, title = title, source = source,
     created = old and finite(old.created) and old.created or now,
     modified = math.max(now, (old and finite(old.modified) and old.modified or 0) + 1),
+    meta = S.CleanMeta(meta),
   }
   local story, errs = ns.Parse.ToStory(record)
   if not story then return false, errs end
@@ -168,6 +171,20 @@ function Own.Save(title, source, replaceId)
   Own.broken[id] = nil
   ns.Events:Fire("LIBRARY_CHANGED", id)
   return true, id
+end
+
+Own.COPY_SUFFIX = " (copy)"
+
+-- Copies a bundled story into the teller's own stories as editable markup, frozen to ctx's voice.
+-- Reads the bundled story only; never mutates it.
+function Own.Duplicate(id, ctx)
+  if type(id) ~= "string" or Own.IsOwnId(id) or type(ns.Library[id]) ~= "table" then
+    return false, { "Only bundled stories can be duplicated." }
+  end
+  local story = ns.Library[id]
+  local src = ns.Parse.Serialize(story, ctx)
+  local title = Own.UniqueTitle(story.title .. Own.COPY_SUFFIX)
+  return Own.Save(title, src, nil, ns.Parse.MetaFields(story.meta))
 end
 
 function Own.Delete(id)
