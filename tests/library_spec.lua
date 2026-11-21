@@ -288,6 +288,15 @@ end
 
 -- ===== Phase 4: search, filters, grouping, For you, Pick for me, Tell as =====
 do
+  -- Shipped lore stories (Phase 4 content) would change these counts: set them aside
+  -- for this block and restore them at its end.
+  local hiddenLore = {}
+  for id, story in pairs(ns.Library) do
+    if id:sub(1, 2) == "b:" and id ~= "b:starter" and not (story.meta and story.meta.starter) then
+      hiddenLore[id] = story
+    end
+  end
+  for id in pairs(hiddenLore) do ns.Library[id] = nil end
   local function storyIds(elements)
     local out = {}
     for _, e in ipairs(elements) do
@@ -441,6 +450,7 @@ do
   T.eq(ns.Copy.tellAsAuto:format("Dwarf"), "Auto (my race: Dwarf)", "auto label copy")
   T.eq(ns.Copy.pickForMe, "Pick for me", "pick copy")
   T.eq(ns.Copy.forYouFmt:format("Dwarf"), "For you (Dwarf)", "for you copy")
+  for id, story in pairs(hiddenLore) do ns.Library[id] = story end
 end
 
 -- ===== Phase 4: short rows and the detail panel =====

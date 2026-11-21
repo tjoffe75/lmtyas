@@ -274,7 +274,7 @@ for _, id in ipairs(ids) do
 end
 
 -- Content plans raise this to 2, 5, then 8 as stories land.
-local EXPECTED_LORE = 0
+local EXPECTED_LORE = 2
 T.ok(#ids >= EXPECTED_LORE, "lore story count " .. #ids .. " >= " .. EXPECTED_LORE)
 if EXPECTED_LORE >= 2 then
   local branching = false
