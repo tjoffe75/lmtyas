@@ -27,9 +27,7 @@ local grip = CreateFrame("Button", nil, frame)
 Window.grip = grip
 grip:SetSize(16, 16)
 grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -4, 4)
-grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+ns.Style.Grip(grip)
 
 local function clampSize(v, default, min, max)
   if not finite(v) then return default end
@@ -114,9 +112,7 @@ function Window.Setup(f, getStore, opts)
   f.grip = g
   g:SetSize(16, 16)
   g:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -4, 4)
-  g:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-  g:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-  g:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+  ns.Style.Grip(g)
   g:SetScript("OnMouseDown", function() f:StartSizing("BOTTOMRIGHT") end)
   g:SetScript("OnMouseUp", function()
     f:StopMovingOrSizing()

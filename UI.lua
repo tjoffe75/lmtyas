@@ -26,13 +26,14 @@ UI.EDIT_W = 40
 UI.EDIT_H = 18
 
 local PAD = UI.PAD
-local TOP = -24 - 16 -- below the 24 px title bar plus padding
+local TOP = -28 - 16 -- below the 28 px title bar plus padding
 local HEADER_H = 20
 local BUTTON_Y = PAD + UI.STATUS_H + 8
 local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
 
-local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent, "BasicFrameTemplateWithInset")
+local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
 UI.frame = frame
+ns.Style.Window(frame, "Let Me Tell You A Story")
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
 frame:SetPoint("CENTER", 0, 120)
 frame:SetMovable(true)
@@ -52,7 +53,8 @@ UI.counterText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, TOP)
 UI.counterText:SetJustifyH("RIGHT")
 
 -- Library button lives in the header (the bottom bar is full at MIN_W).
-UI.libraryButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.libraryButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.libraryButton, "normal")
 UI.libraryButton:SetSize(64, 18)
 UI.libraryButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
 UI.libraryButton:SetText("Library")
@@ -73,23 +75,27 @@ UI.statusText:SetJustifyH("LEFT")
 UI.NAV_W = 32
 UI.BUTTON_GAP = 4
 
-UI.prevButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.prevButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.prevButton, "normal")
 UI.prevButton:SetSize(UI.NAV_W, UI.BUTTON_H)
 UI.prevButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
 UI.prevButton:SetText("<")
 
-UI.sendButton = CreateFrame("Button", "LMTYASSendButton", frame, "UIPanelButtonTemplate")
+UI.sendButton = CreateFrame("Button", "LMTYASSendButton", frame)
+ns.Style.Button(UI.sendButton, "primary")
 UI.sendButton:SetSize(140, UI.BUTTON_H)
 UI.sendButton:SetPoint("BOTTOMLEFT", UI.prevButton, "BOTTOMRIGHT", UI.BUTTON_GAP, 0)
 UI.sendButton:SetText("Send next line")
 UI.sendButton:RegisterForClicks("LeftButtonUp")
 
-UI.skipButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.skipButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.skipButton, "normal")
 UI.skipButton:SetSize(UI.NAV_W, UI.BUTTON_H)
 UI.skipButton:SetPoint("BOTTOMLEFT", UI.sendButton, "BOTTOMRIGHT", UI.BUTTON_GAP, 0)
 UI.skipButton:SetText(">")
 
-UI.restartButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+UI.restartButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.restartButton, "normal")
 UI.restartButton:SetSize(104, UI.BUTTON_H)
 UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
 UI.restartButton:SetText("Restart story")
@@ -105,6 +111,7 @@ ScrollUtil.InitScrollBoxListWithScrollBar(UI.list, UI.scrollBar, UI.view)
 
 -- Hidden FontString that measures wrapped row text for the extent calculator.
 UI.measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+UI.measure:SetFontObject(ns.Style.fonts.row)
 UI.measure:SetWordWrap(true)
 UI.measure:Hide()
 
@@ -154,16 +161,16 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
     row.Flag:SetJustifyH("RIGHT")
-    row.EditButton = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    row.EditButton = CreateFrame("Button", nil, row)
+    ns.Style.Button(row.EditButton, "normal")
     row.EditButton:SetSize(UI.EDIT_W, UI.EDIT_H)
     row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -2)
     row.EditButton:SetText(ns.Copy.editLabel)
     row.EditButton:SetScript("OnClick", function()
       if row.dataIndex then UI:BeginEdit(row.dataIndex) end
     end)
-    row.Highlight = row:CreateTexture(nil, "BACKGROUND")
-    row.Highlight:SetAllPoints(row)
-    row.Highlight:SetColorTexture(1, 0.82, 0, 0.12)
+    row.Highlight = ns.Style.Glow(row)
+    ns.Style.HoverWash(row)
     -- Clicking a row only moves the cursor; it never sends (D-03).
     row:RegisterForClicks("LeftButtonUp")
     row:SetScript("OnClick", function(self)
@@ -175,6 +182,10 @@ UI.view:SetElementInitializer("Button", function(row, element)
     end)
   end
 
+  -- Every call: a text-size change reflows reinitialized rows.
+  row.Text:SetFontObject(ns.Style.fonts.row)
+  row.Badge:SetFontObject(ns.Style.fonts.badge)
+  row.Badge:SetWidth(UI.BADGE_W)
   row.dataIndex = element.index
   row.optionIndex = element.option
   if element.option then
@@ -232,8 +243,9 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.Highlight:Show()
   else
     row.Highlight:Hide()
-    if r.kind == "note" or r.kind == "choice" then
-      -- D-07 deviation: grey without italics (no stock italic font, RESEARCH A9); owner sign-off in 02-09 UAT
+    if r.kind == "note" then
+      setColor(row.Text, ns.Style.NOTE_COLOR)
+    elseif r.kind == "choice" then
       setColor(row.Text, GRAY_FONT_COLOR)
     else
       setColor(row.Text, HIGHLIGHT_FONT_COLOR)
@@ -246,7 +258,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
     -- Echo never arrived but the teller moved on: the line's fate is unknown (D-17).
     setColor(row.Text, ORANGE_FONT_COLOR)
   end
-  setColor(row.Badge, (r.kind == "note" or r.kind == "choice") and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
+  setColor(row.Badge, ns.Style.BADGE_COLORS[r.kind] or HIGHLIGHT_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
 
   local level, label = ns.Story.ByteFlag(r, override)
