@@ -207,6 +207,56 @@ C_ChatInfo = {
   InChatMessagingLockdown = function() return WowStub.state.lockdown end,
 }
 
+MinimalSliderWithSteppersMixin = { Label = { Right = "Right" } }
+WowStub.settings = { categories = {}, registered = {}, proxies = {}, addons = {}, sliders = {}, dropdowns = {}, opened = {} }
+Settings = {
+  VarType = { Number = "number", String = "string", Boolean = "boolean" },
+  RegisterVerticalLayoutCategory = function(name)
+    local c = { name = name, GetID = function() return "LMTYAS_CAT" end }
+    table.insert(WowStub.settings.categories, c)
+    return c
+  end,
+  RegisterProxySetting = function(category, variable, varType, name, default, get, set)
+    local s = { category = category, variable = variable, varType = varType, name = name, default = default,
+      getValue = get, setValue = set }
+    s.GetValue = function() return get() end
+    s.SetValue = function(_, v) set(v) end
+    table.insert(WowStub.settings.proxies, s)
+    return s
+  end,
+  RegisterAddOnSetting = function(category, variable, key, tbl, varType, name, default)
+    if tbl[key] == nil then tbl[key] = default end
+    local s = { category = category, variable = variable, key = key, tbl = tbl, varType = varType, name = name,
+      default = default }
+    s.SetValueChangedCallback = function(self, fn) self._cb = fn end
+    s.SetValue = function(self, v)
+      tbl[key] = v
+      if self._cb then self._cb(self, v) end
+    end
+    table.insert(WowStub.settings.addons, s)
+    return s
+  end,
+  CreateSliderOptions = function(min, max, step)
+    return { minValue = min, maxValue = max, steps = step,
+      SetLabelFormatter = function(self, pos, fn) self._fmt = { pos = pos, fn = fn } end }
+  end,
+  CreateSlider = function(category, setting, options, tooltip)
+    table.insert(WowStub.settings.sliders, { setting = setting, options = options, tooltip = tooltip })
+  end,
+  CreateDropdown = function(category, setting, optionsFn, tooltip)
+    table.insert(WowStub.settings.dropdowns, { setting = setting, optionsFn = optionsFn, tooltip = tooltip })
+  end,
+  CreateControlTextContainer = function()
+    return {
+      _list = {},
+      Add = function(self, value, label) table.insert(self._list, { value = value, label = label }) end,
+      GetData = function(self) return self._list end,
+    }
+  end,
+  RegisterAddOnCategory = function(category) table.insert(WowStub.settings.registered, category) end,
+  OpenToCategory = function(id) table.insert(WowStub.settings.opened, id) end,
+}
+
 Enum = {
   AddOnRestrictionType = { Chat = 5 },
   AddOnRestrictionState = { Active = 2 },
