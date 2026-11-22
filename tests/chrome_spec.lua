@@ -65,4 +65,41 @@ S.ScrollThumb(CreateFrame("Frame", nil, UIParent))
 T.eq(ns.UI.scrollBar.lmtyasStyled, true, "prompter bar styled flag")
 T.ok(ns.UI.editBox.lmtyasFill ~= nil, "inline edit fill")
 
+-- Library and Import windows ---------------------------------------------------
+local Lib, Imp = ns.LibraryUI, ns.Import
+for _, f in ipairs({ LMTYASLibraryFrame, LMTYASImportFrame }) do
+  T.eq(f.lmtyasStyled, true, "window styled")
+  T.ok(inFills(f.Bg), "window Bg in fills")
+  T.ok(f.CloseButton ~= nil, "window close button")
+end
+T.eq(LMTYASImportFrame.TitleText:GetText(), "Import a story", "import title")
+T.eq(LMTYASLibraryFrame.TitleText:GetText(), ns.Copy.libraryTitle, "library title")
+
+local kinds = { tellButton = "primary", deleteButton = "normal", editButton = "normal",
+  duplicateButton = "normal", backgroundButton = "normal", importButton = "normal",
+  pickButton = "normal", clearButton = "normal" }
+for name, kind in pairs(kinds) do T.eq(Lib[name].lmtyasKind, kind, name .. " kind") end
+T.eq(Imp.saveButton.lmtyasKind, "primary", "save primary")
+T.eq(Imp.cancelButton.lmtyasKind, "normal", "cancel normal")
+
+T.eq(Lib.zoneDropdown.lmtyasStyled, true, "zone dropdown styled")
+T.ok(Lib.searchBox.lmtyasFill ~= nil, "search fill")
+T.ok(Imp.titleBox.lmtyasFill ~= nil, "import title fill")
+T.ok(Imp.box.lmtyasFill ~= nil, "import paste fill")
+
+local rows = WowStub.InitRows(Lib.list)
+local checked = 0
+for _, r in ipairs(rows) do
+  if r.Highlight then
+    checked = checked + 1
+    T.eq(r.Highlight._gradient and r.Highlight._gradient.orient, "HORIZONTAL", "library glow gradient")
+    T.ok(r.Highlight._tex and r.Highlight._tex.r == 1 and r.Highlight._tex.g == 1, "glow base white")
+  end
+end
+T.ok(checked > 0, "library rows checked")
+
+T.eq(#S.fills, 5, "five windows share fills")
+S.SetOpacity(0.6)
+for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.6, "all fills follow opacity") end
+
 return T.failures()
