@@ -73,5 +73,6 @@ SlashCmdList["LMTYAS"] = function(msg)
     handler(rest)
   else
     print("lmtyas: /lmtyas to open or close the window.")
+    print("lmtyas: /lmtyas settings opens the options.")
   end
 end
