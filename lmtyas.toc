@@ -36,6 +36,7 @@ UI_Sheet.lua
 UI_Window.lua
 UI_Import.lua
 UI_Library.lua
+UI_Settings.lua
 Minimap.lua
 Entry.lua
 
