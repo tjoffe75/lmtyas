@@ -6,7 +6,7 @@ local L = {}
 ns.LibraryUI = L
 
 local PAD = 12
-local TOP = -30
+local TOP = -34
 local ROW_H, HEADER_H = 20, 22
 local BUTTON_W, BUTTON_H = 90, 24
 -- Bottom action row: 2 left + 3 right buttons must fit the minimum window width (480) without overlap.
@@ -15,8 +15,9 @@ local BROKEN_RGB = RED_FONT_COLOR
 local ROW2, ROW3, LIST_TOP = 28, 56, 84
 local DETAIL_H = 112
 
-local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent, "BasicFrameTemplateWithInset")
+local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent)
 L.frame = frame
+ns.Style.Window(frame)
 frame:SetFrameStrata("DIALOG")
 frame:Hide()
 tinsert(UISpecialFrames, "LMTYASLibraryFrame")
@@ -32,33 +33,39 @@ L.state = { q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy
 L.lastPickId = nil
 L.filteredIds = {}
 
-L.importButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.importButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.importButton, "normal")
 L.importButton:SetSize(BUTTON_W, BUTTON_H)
 L.importButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW2)
 L.importButton:SetText("Import...")
 L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
 
-L.tellButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.tellButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.tellButton, "primary")
 L.tellButton:SetSize(ACTION_W, BUTTON_H)
 L.tellButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD)
 L.tellButton:SetText("Tell")
 
-L.deleteButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.deleteButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.deleteButton, "normal")
 L.deleteButton:SetSize(ACTION_W, BUTTON_H)
 L.deleteButton:SetPoint("RIGHT", L.tellButton, "LEFT", -6, 0)
 L.deleteButton:SetText("Delete")
 
-L.editButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.editButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.editButton, "normal")
 L.editButton:SetSize(ACTION_W, BUTTON_H)
 L.editButton:SetPoint("RIGHT", L.deleteButton, "LEFT", -6, 0)
 L.editButton:SetText("Edit text")
 
-L.duplicateButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.duplicateButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.duplicateButton, "normal")
 L.duplicateButton:SetSize(ACTION_W, BUTTON_H)
 L.duplicateButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
 L.duplicateButton:SetText("Duplicate")
 
-L.backgroundButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.backgroundButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.backgroundButton, "normal")
 L.backgroundButton:SetSize(ACTION_W, BUTTON_H)
 L.backgroundButton:SetPoint("LEFT", L.duplicateButton, "RIGHT", 6, 0)
 L.backgroundButton:SetText("Background")
@@ -66,9 +73,7 @@ L.backgroundButton:SetText("Background")
 -- Widen an action button to its text (floor ACTION_W) so longer labels are not clipped (WR-03).
 -- Budget: about 46px spare at the 480 minimum width.
 local function fitToText(btn)
-  local fs = btn.GetFontString and btn:GetFontString()
-  local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 0
-  btn:SetWidth(math.max(ACTION_W, math.ceil(w) + 24))
+  ns.Style.FitButton(btn, ACTION_W)
 end
 fitToText(L.duplicateButton)
 fitToText(L.backgroundButton)
@@ -81,6 +86,7 @@ L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 4, 0)
 L.scrollBar:SetPoint("BOTTOMLEFT", L.list, "BOTTOMRIGHT", 4, 0)
 L.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 2)
 ScrollUtil.InitScrollBoxListWithScrollBar(L.list, L.scrollBar, L.view)
+ns.Style.ScrollThumb(L.scrollBar)
 
 local function sanitize(s)
   return ns.Story.Sanitize(tostring(s or ""))
@@ -90,6 +96,7 @@ end
 local function setupDropdown(d, width, defaultText)
   d:SetWidth(width)
   d:SetDefaultText(defaultText)
+  ns.Style.Dropdown(d)
   return d
 end
 
@@ -101,6 +108,7 @@ L.searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
 L.searchBox:SetSize(120, 20)
 L.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, TOP - 2)
 L.searchBox:SetAutoFocus(false)
+ns.Style.Input(L.searchBox)
 -- HookScript keeps the template's own clear-button and hint handling.
 L.searchBox:HookScript("OnTextChanged", function(self)
   L.state.q = self:GetText() or ""
@@ -117,7 +125,8 @@ L.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1Dropdown
 setupDropdown(L.factionDropdown, 90, "Faction")
 L.factionDropdown:SetPoint("LEFT", L.toneDropdown, "RIGHT", 4, 0)
 
-L.pickButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.pickButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.pickButton, "normal")
 L.pickButton:SetSize(BUTTON_W, BUTTON_H)
 L.pickButton:SetPoint("LEFT", L.importButton, "RIGHT", 6, 0)
 
@@ -125,7 +134,8 @@ L.groupDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTe
 setupDropdown(L.groupDropdown, 120, "Group by")
 L.groupDropdown:SetPoint("LEFT", L.pickButton, "RIGHT", 6, 0)
 
-L.clearButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+L.clearButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.clearButton, "normal")
 L.clearButton:SetSize(60, BUTTON_H)
 L.clearButton:SetPoint("LEFT", L.groupDropdown, "RIGHT", 6, 0)
 
@@ -381,9 +391,8 @@ L.view:SetElementInitializer("Button", function(row, e)
     row.Text:SetPoint("LEFT", row, "LEFT", 6, 0)
     row.Text:SetPoint("RIGHT", row, "RIGHT", -4, 0)
     row.Text:SetJustifyH("LEFT")
-    row.Highlight = row:CreateTexture(nil, "BACKGROUND")
-    row.Highlight:SetAllPoints(row)
-    row.Highlight:SetColorTexture(1, 0.82, 0, 0.18)
+    row.Highlight = ns.Style.Glow(row)
+    ns.Style.HoverWash(row)
     row:RegisterForClicks("LeftButtonUp")
     row:SetScript("OnClick", function(self)
       if self.storyId then

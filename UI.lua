@@ -108,6 +108,7 @@ UI.scrollBar:SetPoint("TOPLEFT", UI.list, "TOPRIGHT", 4, 0)
 UI.scrollBar:SetPoint("BOTTOMLEFT", UI.list, "BOTTOMRIGHT", 4, 0)
 UI.view = CreateScrollBoxListLinearView(0, 0, 0, 0, UI.ROW_GAP)
 ScrollUtil.InitScrollBoxListWithScrollBar(UI.list, UI.scrollBar, UI.view)
+ns.Style.ScrollThumb(UI.scrollBar)
 
 -- Hidden FontString that measures wrapped row text for the extent calculator.
 UI.measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -500,6 +501,7 @@ UI.editBox = CreateFrame("EditBox", nil, UI.list)
 UI.editBox:SetMultiLine(true)
 UI.editBox:SetAutoFocus(false)
 UI.editBox:SetFontObject("GameFontHighlight")
+ns.Style.InputFill(UI.editBox)
 -- The client counts the terminator; the commit-time #text check in Player is authoritative.
 UI.editBox:SetMaxBytes(ns.Story.MAX_BYTES + 1)
 UI.editBox:Hide()

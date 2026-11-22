@@ -7,7 +7,7 @@ local Import = {}
 ns.Import = Import
 
 local PAD = 12
-local TOP = -34
+local TOP = -38
 local BUTTON_W, BUTTON_H = 100, 24
 local LINE_W, BADGE_W = 34, 58
 local ROW_MIN, ROW_VPAD, MSG_H = 18, 6, 13
@@ -22,15 +22,15 @@ end
 
 local function copy() return ns.Copy end
 
-local frame = CreateFrame("Frame", "LMTYASImportFrame", UIParent, "BasicFrameTemplateWithInset")
+local frame = CreateFrame("Frame", "LMTYASImportFrame", UIParent)
 Import.frame = frame
+ns.Style.Window(frame, "Import a story")
 frame:SetFrameStrata("DIALOG")
 ns.Window.Setup(frame, function()
   local ui = ns.DB.ui
   if type(ui.import) ~= "table" then ui.import = {} end
   return ui.import
 end, { defaultW = 760, defaultH = 540, minW = 560, minH = 400 })
-if frame.TitleText then frame.TitleText:SetText("Import a story") end
 frame:Hide()
 -- Deliberately not in UISpecialFrames: Escape must not discard a pasted draft.
 
@@ -42,6 +42,7 @@ Import.titleBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 Import.titleBox:SetSize(300, 20)
 Import.titleBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 50, TOP)
 Import.titleBox:SetAutoFocus(false)
+ns.Style.Input(Import.titleBox)
 Import.titleBox:SetMaxBytes(ns.Story.TITLE_MAX + 1)
 Import.titleBox:SetScript("OnTextChanged", function() Import:UpdateSaveState() end)
 Import.titleBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -59,6 +60,7 @@ local function metaBox(x, y, w)
   b:SetSize(w, 20)
   b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
   b:SetAutoFocus(false)
+  ns.Style.Input(b)
   b:SetMaxBytes(200)
   b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   return b
@@ -67,10 +69,12 @@ Import.zoneLabel = metaLabel("Zone", PAD, ROW_A)
 Import.zoneBox = metaBox(PAD + 50, ROW_A, 160)
 Import.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
 Import.toneDropdown:SetWidth(110)
+ns.Style.Dropdown(Import.toneDropdown)
 Import.toneDropdown:SetDefaultText("No tone")
 Import.toneDropdown:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 224, ROW_A + 2)
 Import.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
 Import.factionDropdown:SetWidth(120)
+ns.Style.Dropdown(Import.factionDropdown)
 Import.factionDropdown:SetDefaultText("Any faction")
 Import.factionDropdown:SetPoint("LEFT", Import.toneDropdown, "RIGHT", 4, 0)
 Import.suitsLabel = metaLabel("Suits", PAD, ROW_B)
@@ -101,6 +105,8 @@ Import.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
 local editBox = Import.box:GetEditBox()
 if editBox then editBox:SetMaxBytes(ns.Story.MAX_SOURCE_BYTES + 4096) end
 Import.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
+ns.Style.InputFill(Import.box)
+ns.Style.ScrollThumb(Import.scrollBar)
 Import.scrollBar:SetPoint("TOPLEFT", Import.box, "TOPRIGHT", 4, 0)
 Import.scrollBar:SetPoint("BOTTOMLEFT", Import.box, "BOTTOMRIGHT", 4, 0)
 if ScrollUtil and ScrollUtil.RegisterScrollBoxWithScrollBar and Import.box:GetScrollBox() then
@@ -124,6 +130,7 @@ Import.previewBar:SetPoint("TOPLEFT", Import.preview, "TOPRIGHT", 4, 0)
 Import.previewBar:SetPoint("BOTTOMLEFT", Import.preview, "BOTTOMRIGHT", 4, 0)
 Import.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 2)
 ScrollUtil.InitScrollBoxListWithScrollBar(Import.preview, Import.previewBar, Import.view)
+ns.Style.ScrollThumb(Import.previewBar)
 
 -- Hidden FontString that measures wrapped row text for the extent calculator.
 local measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -144,13 +151,15 @@ Import.status:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
 Import.status:SetPoint("RIGHT", frame, "RIGHT", -(PAD * 2 + BUTTON_W * 2), 0)
 Import.status:SetJustifyH("LEFT")
 
-Import.cancelButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+Import.cancelButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(Import.cancelButton, "normal")
 Import.cancelButton:SetSize(BUTTON_W, BUTTON_H)
 Import.cancelButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD + 8)
 Import.cancelButton:SetText("Cancel")
 Import.cancelButton:SetScript("OnClick", function() frame:Hide() end)
 
-Import.saveButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+Import.saveButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(Import.saveButton, "primary")
 Import.saveButton:SetSize(BUTTON_W, BUTTON_H)
 Import.saveButton:SetPoint("RIGHT", Import.cancelButton, "LEFT", -8, 0)
 Import.saveButton:SetText("Save")
@@ -249,6 +258,7 @@ Import.view:SetElementInitializer("Button", function(row, el)
     row.Msg:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", LINE_W + BADGE_W + 8, 2)
     row.Msg:SetPoint("RIGHT", row, "RIGHT", -4, 0)
     row.Msg:SetJustifyH("LEFT")
+    ns.Style.HoverWash(row)
   end
   row.Num:SetText(el.line and tostring(el.line) or "")
   setColor(row.Num, GRAY)
@@ -259,11 +269,13 @@ Import.view:SetElementInitializer("Button", function(row, el)
     c = RED
   elseif el.kind == "warning" then
     c = ORANGE
-  elseif el.kind == "note" or el.kind == "section" or el.kind == "choice" then
+  elseif el.kind == "note" then
+    c = ns.Style.NOTE_COLOR
+  elseif el.kind == "section" or el.kind == "choice" then
     c = GRAY
   end
   setColor(row.Text, c)
-  setColor(row.Badge, (el.kind == "error") and RED or NORMAL_FONT_COLOR)
+  setColor(row.Badge, (el.kind == "error") and RED or ns.Style.BADGE_COLORS[el.kind] or NORMAL_FONT_COLOR)
   if el.flag then
     row.Flag:SetText(el.flag)
     setColor(row.Flag, el.flagLevel == "warn" and ORANGE or RED)
