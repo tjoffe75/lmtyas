@@ -248,7 +248,7 @@ function Style.Window(frame, title)
   text:SetShadowColor(0, 0, 0, 1)
   text:SetShadowOffset(1, -1)
   text:SetPoint("TOP", frame, "TOP", 0, -6)
-  text:SetText(title)
+  text:SetText(title or "")
 
   local pb = strip(frame, "ARTWORK", C.plaqueBorder, 1, 0)
   pb:SetPoint("TOPLEFT", text, "TOPLEFT", -18, 3)
@@ -386,4 +386,104 @@ function Style.Grip(btn)
   btn:HookScript("OnLeave", function()
     for _, l in ipairs(lines) do l:SetColorTexture(C.grip[1], C.grip[2], C.grip[3], 1) end
   end)
+end
+
+-- Inputs, dropdowns, scrollbars ---------------------------------------------------
+-- Template children are only used when they really are widgets (nil-guarded, RESEARCH A5).
+local function isObject(x)
+  local t = type(x)
+  return t == "table" or t == "userdata"
+end
+
+-- Four 1 px strips just inside the frame edge; returns them for recolouring.
+local function innerRing(frame, c, layer)
+  local list = {}
+  local function add(p1, p2, horizontal)
+    local t = strip(frame, layer, c, 1, 1)
+    t:SetPoint(p1, frame, p1, 0, 0)
+    t:SetPoint(p2, frame, p2, 0, 0)
+    if horizontal then t:SetHeight(1) else t:SetWidth(1) end
+    list[#list + 1] = t
+  end
+  add("TOPLEFT", "TOPRIGHT", true)
+  add("BOTTOMLEFT", "BOTTOMRIGHT", true)
+  add("TOPLEFT", "BOTTOMLEFT", false)
+  add("TOPRIGHT", "BOTTOMRIGHT", false)
+  return list
+end
+
+local function recolour(list, r, g, b)
+  for _, t in ipairs(list) do t:SetColorTexture(r, g, b, 1) end
+end
+
+function Style.InputFill(frame, outsetLeft)
+  if frame.lmtyasFill then return frame.lmtyasFill end
+  local t = frame:CreateTexture(nil, "BACKGROUND")
+  t:SetColorTexture(0, 0, 0, 0.55)
+  t:SetPoint("TOPLEFT", frame, "TOPLEFT", -(outsetLeft or 0), 0)
+  t:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+  frame.lmtyasFill = t
+  return t
+end
+
+function Style.Input(eb)
+  if eb.lmtyasBorder then return end
+  for _, k in ipairs({ "Left", "Middle", "Right" }) do
+    local region = eb[k]
+    if isObject(region) then region:Hide() end
+  end
+  Style.InputFill(eb, 4)
+  eb.lmtyasBorder = innerRing(eb, C.edgeHi, "BORDER")
+  eb:HookScript("OnEditFocusGained", function()
+    recolour(eb.lmtyasBorder, 1, 0.82, 0)
+  end)
+  eb:HookScript("OnEditFocusLost", function()
+    recolour(eb.lmtyasBorder, C.edgeHi[1], C.edgeHi[2], C.edgeHi[3])
+  end)
+  if GameFontHighlight then eb:SetFontObject(GameFontHighlight) end
+end
+
+-- Only the addon's own closed dropdown button is skinned; Menu popups stay stock (taint).
+function Style.Dropdown(d)
+  if d.lmtyasStyled then return end
+  d.lmtyasStyled = true
+  if isObject(d.Background) then d.Background:SetAlpha(0) end
+  local fill = d:CreateTexture(nil, "BACKGROUND")
+  fill:SetAllPoints(d)
+  vgradient(fill, C.buttonBottom, C.buttonTop)
+  local edges = innerRing(d, C.edgeHi, "BORDER")
+  d:HookScript("OnEnter", function() recolour(edges, 1, 0.82, 0) end)
+  d:HookScript("OnLeave", function() recolour(edges, C.edgeHi[1], C.edgeHi[2], C.edgeHi[3]) end)
+end
+
+function Style.ScrollThumb(bar)
+  if bar.lmtyasStyled then return end
+  bar.lmtyasStyled = true
+  local track = isObject(bar.Track) and bar.Track or nil
+  local thumb = track and isObject(track.Thumb) and track.Thumb or nil
+  if not track or not thumb then return end
+  for _, k in ipairs({ "Begin", "Middle", "End" }) do
+    if isObject(thumb[k]) then thumb[k]:SetAlpha(0) end
+    if isObject(track[k]) then track[k]:SetAlpha(0) end
+  end
+
+  local lo, hi = CreateColor(0.541, 0.416, 0.227, 1), CreateColor(0.784, 0.627, 0.314, 1)
+  local left = thumb:CreateTexture(nil, "ARTWORK")
+  left:SetPoint("TOPLEFT", thumb, "TOPLEFT", 0, 0)
+  left:SetPoint("BOTTOMRIGHT", thumb, "BOTTOM", 0, 0)
+  left:SetColorTexture(1, 1, 1, 1)
+  left:SetGradient("HORIZONTAL", lo, hi)
+  local right = thumb:CreateTexture(nil, "ARTWORK")
+  right:SetPoint("TOPLEFT", thumb, "TOP", 0, 0)
+  right:SetPoint("BOTTOMRIGHT", thumb, "BOTTOMRIGHT", 0, 0)
+  right:SetColorTexture(1, 1, 1, 1)
+  right:SetGradient("HORIZONTAL", hi, lo)
+
+  local back = track:CreateTexture(nil, "BACKGROUND")
+  back:SetAllPoints(track)
+  back:SetColorTexture(0.039, 0.031, 0.024, 1)
+  local line = strip(track, "BACKGROUND", C.edgeSubtle, 1, 1)
+  line:SetPoint("TOPLEFT", track, "TOPLEFT", 0, 0)
+  line:SetPoint("BOTTOMLEFT", track, "BOTTOMLEFT", 0, 0)
+  line:SetWidth(1)
 end

@@ -7,7 +7,7 @@ local Sheet = {}
 ns.Sheet = Sheet
 
 Sheet.SHEET_W = 300
-Sheet.GAP = 2
+Sheet.GAP = 10
 Sheet.BUTTON_W = 88
 Sheet.BUTTON_H = 20
 Sheet.EMPTY = "This story has no background sheet."
@@ -31,16 +31,18 @@ function Sheet.Format(background)
   return table.concat(out, "\n")
 end
 
-local frame = CreateFrame("Frame", "LMTYASSheetFrame", parent, "BasicFrameTemplateWithInset")
+local frame = CreateFrame("Frame", "LMTYASSheetFrame", parent)
 Sheet.frame = frame
 frame:SetWidth(SHEET_W)
+ns.Style.Window(frame, "Background")
 if frame.TitleText then frame.TitleText:SetText("Background") end
 frame:Hide()
 
 local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD / 2, -28)
+scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD / 2, -32)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -28, 8)
 Sheet.scroll = scroll
+ns.Style.InputFill(scroll)
 
 -- Read-only trick (D-15): the full text lives in an upvalue; any user edit is reverted.
 local fullText = ""
@@ -48,7 +50,7 @@ local editBox = CreateFrame("EditBox", nil, scroll)
 Sheet.editBox = editBox
 editBox:SetMultiLine(true)
 editBox:SetAutoFocus(false)
-editBox:SetFontObject("GameFontHighlight")
+ns.Style.BindSheetFont(editBox)
 editBox:SetWidth(SHEET_W - 48)
 scroll:SetScrollChild(editBox)
 editBox:SetScript("OnTextChanged", function(self, userInput)
@@ -90,8 +92,9 @@ end
 
 -- Header button: sits left of the Library button, which sits left of the
 -- "pos / total" counter. Header reads: title | Background | Library | counter.
-local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+local button = CreateFrame("Button", nil, parent)
 Sheet.button = button
+ns.Style.Button(button, "normal")
 button:SetSize(Sheet.BUTTON_W, Sheet.BUTTON_H)
 button:SetPoint("RIGHT", ns.UI.libraryButton, "LEFT", -8, 0)
 button:SetText("Background")
@@ -115,20 +118,22 @@ local viewer, viewerEdit, viewerText
 
 local function ensureViewer()
   if viewer then return end
-  viewer = CreateFrame("Frame", "LMTYASLibrarySheetFrame", UIParent, "BasicFrameTemplateWithInset")
+  viewer = CreateFrame("Frame", "LMTYASLibrarySheetFrame", UIParent)
   Sheet.viewer = viewer
+  ns.Style.Window(viewer, "")
   viewer:SetFrameStrata("DIALOG")
   viewer:SetWidth(SHEET_W)
   viewer:Hide()
   local vscroll = CreateFrame("ScrollFrame", nil, viewer, "UIPanelScrollFrameTemplate")
-  vscroll:SetPoint("TOPLEFT", viewer, "TOPLEFT", PAD / 2, -28)
+  vscroll:SetPoint("TOPLEFT", viewer, "TOPLEFT", PAD / 2, -32)
   vscroll:SetPoint("BOTTOMRIGHT", viewer, "BOTTOMRIGHT", -28, 8)
+  ns.Style.InputFill(vscroll)
   viewerText = ""
   viewerEdit = CreateFrame("EditBox", nil, vscroll)
   Sheet.viewerEdit = viewerEdit
   viewerEdit:SetMultiLine(true)
   viewerEdit:SetAutoFocus(false)
-  viewerEdit:SetFontObject("GameFontHighlight")
+  ns.Style.BindSheetFont(viewerEdit)
   viewerEdit:SetWidth(SHEET_W - 48)
   vscroll:SetScrollChild(viewerEdit)
   viewerEdit:SetScript("OnTextChanged", function(self, userInput)
