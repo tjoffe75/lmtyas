@@ -199,13 +199,13 @@ Plans:
 **Depends on**: Phase 4
 **Requirements**: none new (visual polish of PROMPT-*, LIB-*, IMP-* UI)
 **Approach**: `/gsd-sketch` mockups to compare styles -> `/gsd-ui-phase 04.1` design spec -> plan and build -> in-game check and `/gsd-ui-review`
-**Plans:** 1/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 
 - [x] 04.1-01-PLAN.md — Shared style module UI_Style.lua + prompter restyle (chrome, buttons, ember glow, badges, saved opacity/text size validated and applied)
-- [ ] 04.1-02-PLAN.md — Docked sheet, Library, Library viewer and Import restyled (inputs, dropdowns, scrollbars, Sheet.GAP 10, sheet text follows preset)
-- [ ] 04.1-03-PLAN.md — Native Settings category: opacity slider 40-100 % and text size Small/Normal/Large, /lmtyas settings
+- [x] 04.1-02-PLAN.md — Docked sheet, Library, Library viewer and Import restyled (inputs, dropdowns, scrollbars, Sheet.GAP 10, sheet text follows preset)
+- [x] 04.1-03-PLAN.md — Native Settings category: opacity slider 40-100 % and text size Small/Normal/Large, /lmtyas settings
 - [ ] 04.1-04-PLAN.md — Dev build and in-game owner verification (HUMAN-UAT), then /gsd-ui-review
 
 **UI hint**: yes
@@ -240,5 +240,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | 2. Full Teleprompter | 9/9 | Complete   | 2026-11-20 |
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
-| 4.1 GUI Design (INSERTED) | 1/4 | In Progress|  |
+| 4.1 GUI Design (INSERTED) | 3/4 | In Progress|  |
 | 5. Release | 0/TBD | Not started | - |
