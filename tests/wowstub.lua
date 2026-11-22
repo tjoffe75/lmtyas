@@ -87,6 +87,18 @@ local function newFrame()
 end
 function frameMT.CreateFontString() return newFrame() end
 function frameMT.CreateTexture() return newFrame() end
+function frameMT.CreateLine() return newFrame() end
+function frameMT.SetColorTexture(self, r, g, b, a) self._tex = { r = r, g = g, b = b, a = a } end
+function frameMT.SetGradient(self, orient, minColor, maxColor)
+  self._gradient = { orient = orient, min = minColor, max = maxColor }
+end
+function frameMT.SetFontObject(self, fo) self._fontObject = fo end
+function frameMT.SetFont(self, path, size, flags) self._font = { path, size, flags } end
+function frameMT.GetFont(self)
+  local f = rawget(self, "_font")
+  if not f then return nil end
+  return f[1], f[2], f[3]
+end
 
 function frameMT.SetMaxBytes(self, n) self._maxBytes = n end
 
@@ -275,6 +287,19 @@ HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
 RED_FONT_COLOR = { r = 1, g = 0.1, b = 0.1 }
 GRAY_FONT_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
 ORANGE_FONT_COLOR = { r = 1, g = 0.5, b = 0.25 }
+DISABLED_FONT_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
+function CreateColor(r, g, b, a) return { r = r, g = g, b = b, a = a } end
+function CreateFont(name)
+  local f = newFrame()
+  if name then _G[name] = f end
+  return f
+end
+for fontName, size in pairs({
+  GameFontHighlight = 12, GameFontNormal = 12, GameFontDisable = 12,
+  GameFontNormalLarge = 16, GameFontNormalSmall = 10, GameFontHighlightSmall = 10,
+}) do
+  CreateFont(fontName):SetFont("Fonts\FRIZQT__.TTF", size, "")
+end
 
 T = { _fail = 0 }
 function T.eq(a, b, label)
