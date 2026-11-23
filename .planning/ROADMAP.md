@@ -18,7 +18,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Own Stories: Import, Library & Branching** - Teller pastes text into a saved story, browses the library, and tells branching stories by picking options live (completed 2026-11-21)
 - [x] **Phase 4: Bundled Lore Library** - At least 8 original, sourced, in-character lore retellings with metadata, filters, "pick for me" and duplicate-to-customize
  (completed 2026-11-21)
-- [x] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only (completed 2026-11-23)
+- [x] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
+ (completed 2026-11-23)
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -222,7 +223,21 @@ Plans:
   2. The package contains a code license and a separate story-content license, and the addon complies with Blizzard's UI Add-On Development Policy (free, readable code, no ads or donation prompts in-game)
   3. The release checklist passes on a live Forever client: outdoor send test matrix, non-ASCII 255-byte test, fresh install, and saved data kept after a cold client restart
 
-**Plans**: TBD
+**Plans:** 5 plans
+Plans:
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — Licenses (MIT code, CC BY-NC 4.0 story text), build.py ships Stories/LICENSE, check_package.py parity gate
+- [ ] 05-02-PLAN.md — luacheck clean, lupa pin, ci.yml with check job (all gates + packager dry run + parity) and tag-gated release job
+- [ ] 05-03-PLAN.md — Public README, TOC X-Website/X-License, CurseForge description + shot list, policy review
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 05-04-PLAN.md — History scan, owner CurseForge/secret/public checkpoint, CI green on GitHub, publish v1.0.0-beta1
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 05-05-PLAN.md — Release checklist + non-ASCII test story, owner live UAT on the beta, tag v1.0.0
 
 ## Future Milestones (not in v1)
 
