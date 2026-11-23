@@ -109,6 +109,14 @@ UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 UI.statusText:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
 UI.statusText:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
 UI.statusText:SetJustifyH("LEFT")
+UI.statusText:SetWordWrap(false)
+UI.statusText:SetMaxLines(1)
+-- Hover for the full explanation; motion only, so the window still drags.
+UI.statusHit = CreateFrame("Frame", nil, frame)
+UI.statusHit:SetAllPoints(UI.statusText)
+UI.statusHit:SetMouseClickEnabled(false)
+UI.statusHit:SetMouseMotionEnabled(true)
+ns.Style.Tooltip(UI.statusHit, nil, function() return UI.statusFull end, "ANCHOR_BOTTOM")
 
 UI.NAV_W = 32
 UI.BUTTON_GAP = 4
@@ -411,7 +419,8 @@ local COLORS = {
   finished = GRAY_FONT_COLOR,
 }
 
-function UI:SetStatus(text, colorKey)
+function UI:SetStatus(text, colorKey, full)
+  self.statusFull = full
   local c = COLORS[colorKey] or COLORS.neutral
   self.statusColor = colorKey or "neutral"
   self.statusText:SetTextColor(c.r, c.g, c.b)
@@ -420,9 +429,9 @@ end
 
 -- Status that survives a refresh with no cause (window shown again).
 local lastStatus = { text = "", color = "neutral" }
-local function setBaseStatus(text, colorKey)
-  lastStatus.text, lastStatus.color = text, colorKey
-  UI:SetStatus(text, colorKey)
+local function setBaseStatus(text, colorKey, full)
+  lastStatus.text, lastStatus.color, lastStatus.full = text, colorKey, full
+  UI:SetStatus(text, colorKey, full)
 end
 
 -- Anchors the list so the first row of the lead-note run sits at ANCHOR from the top.
@@ -451,14 +460,16 @@ end
 -- Renders the prompter from Player state. Status copy is set only when cause is given.
 function UI:Refresh(state, result, cause)
   local Copy = ns.Copy
+  -- UI.lua loads before Entry.lua defines ns.Copy; the initial empty refresh has no copy yet.
+  if not Copy then return end
   if not state or not state.storyId then
-    self.titleText:SetText("No story loaded")
+    self.titleText:SetText(Copy.noStoryTitle)
     self.counterText:SetText("")
     self.sendButton:SetEnabled(false)
     self.prevButton:SetEnabled(false)
     self.skipButton:SetEnabled(false)
     self.restartButton:SetEnabled(false)
-    self:SetStatus("lmtyas could not find a story to tell. Type /reload. If this repeats, reinstall the addon.", "error")
+    self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
     return
   end
 
@@ -501,14 +512,14 @@ function UI:Refresh(state, result, cause)
     setBaseStatus(Copy.movedBack:format(state.pos), "neutral")
   elseif cause == "skip" then
     if state.finished then
-      setBaseStatus(Copy.finished, "finished")
+      setBaseStatus(Copy.finished, "finished", Copy.finishedFull)
     else
       setBaseStatus(Copy.skipped:format(state.pos), "neutral")
     end
   elseif cause == "jump" then
     setBaseStatus(Copy.jumped:format(state.pos), "neutral")
   elseif cause == "load" then
-    setBaseStatus(Copy.ready, "neutral")
+    setBaseStatus(Copy.ready, "neutral", Copy.readyFull)
   elseif cause == "resume" then
     local notice = result and result.notice
     if notice == "same" then
@@ -518,18 +529,20 @@ function UI:Refresh(state, result, cause)
     elseif notice == "changed" then
       setBaseStatus(Copy.resumeChanged, "neutral")
     else
-      setBaseStatus(Copy.ready, "neutral")
+      setBaseStatus(Copy.ready, "neutral", Copy.readyFull)
     end
   elseif cause == "restart" then
     setBaseStatus(Copy.restarted, "neutral")
   elseif cause == "sent" then
     if state.finished then
-      setBaseStatus(Copy.finished, "finished")
+      setBaseStatus(Copy.finished, "finished", Copy.finishedFull)
     else
-      setBaseStatus(Copy.sent:format(result.pos, ns.Story.BadgeFor(result.kind)), "neutral")
+      local pos, label = result.pos, ns.Story.BadgeFor(result.kind)
+      setBaseStatus(Copy.sent:format(pos, label), "neutral", Copy.sentFull:format(pos, label))
     end
   elseif cause == "late" then
-    setBaseStatus(Copy.late:format(state.finished and state.pos or state.pos - 1), "neutral")
+    local n = state.finished and state.pos or state.pos - 1
+    setBaseStatus(Copy.late:format(n), "neutral", Copy.lateFull:format(n))
   elseif cause == "pick" and not state.choice then
     -- The event fires before Choose fills result.option, so read the newest picked choice row.
     for i = #state.rows, 1, -1 do
@@ -540,7 +553,7 @@ function UI:Refresh(state, result, cause)
       end
     end
   elseif cause == nil then
-    self:SetStatus(lastStatus.text, lastStatus.color)
+    self:SetStatus(lastStatus.text, lastStatus.color, lastStatus.full)
   end
   -- A waiting choice outranks the per-cause message (D-09).
   if state.choice and cause ~= nil and cause ~= "failed" and cause ~= "unconfirmed" and cause ~= "late"
@@ -552,7 +565,8 @@ function UI:Refresh(state, result, cause)
 end
 
 function UI:ShowNavRefusal(reason)
-  self:SetStatus(ns.Copy.errors[reason] or ns.Copy.errors.error, "error")
+  self:SetStatus(ns.Copy.errors[reason] or ns.Copy.errors.error, "error",
+    ns.Copy.errorsFull[reason] or ns.Copy.errorsFull.error)
 end
 
 ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
@@ -570,16 +584,17 @@ ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
     end
   end
   UI:Refresh(state, result, cause)
-  if discarded and state.storyId then UI:SetStatus(ns.Copy.editDiscarded, "warning") end
+  if discarded and state.storyId then UI:SetStatus(ns.Copy.editDiscarded, "warning", ns.Copy.editDiscardedFull) end
 end)
 
 ns.Events:On("SEND_FAILED", function(state, result)
   UI:Refresh(state, result, "failed")
   local Copy = ns.Copy
   local copy = Copy.errors[result.reason] or Copy.errors.error
-  setBaseStatus(copy, "error")
+  local full = Copy.errorsFull[result.reason] or Copy.errorsFull.error
+  setBaseStatus(copy, "error", full)
   -- An async failure (echo timeout) has no press to report it; tell the teller in chat too.
-  if result.async and not UI:IsShown() then print("lmtyas: " .. copy) end
+  if result.async and not UI:IsShown() then print("lmtyas: " .. full) end
 end)
 
 ns.Events:On("SEND_UNCONFIRMED", function(state, p)
@@ -589,8 +604,9 @@ ns.Events:On("SEND_UNCONFIRMED", function(state, p)
     if ns.Story.IsSendable(state.rows[i].kind) then pos = pos + 1 end
   end
   local copy = ns.Copy.unconfirmed:format(pos)
-  setBaseStatus(copy, "warning")
-  if not UI:IsShown() then print("lmtyas: " .. copy) end
+  local full = ns.Copy.unconfirmedFull:format(pos)
+  setBaseStatus(copy, "warning", full)
+  if not UI:IsShown() then print("lmtyas: " .. full) end
 end)
 
 UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)
@@ -660,7 +676,7 @@ local function commitEdit()
   local ok, reason = ns.Player:SetOverride(i, text)
   if ok then
     UI:EndEdit()
-    setBaseStatus(ns.Copy.editKept, "neutral")
+    setBaseStatus(ns.Copy.editKept, "neutral", ns.Copy.editKeptFull)
   elseif reason == "empty" then
     UI:EndEdit()
   elseif reason == "too_long" then

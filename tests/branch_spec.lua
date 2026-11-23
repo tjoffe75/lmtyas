@@ -185,7 +185,7 @@ T.ok(printedHas("1) Alpha") and printedHas("2) Beta"), "hidden send prints numbe
 WowStub.printed = {}
 calls = #WowStub.calls
 LMTYAS_SendNext()
-T.ok(printedHas(ns.Copy.errors.choice_pending), "hidden send on choice prints the error")
+T.ok(printedHas(ns.Copy.errorsFull.choice_pending), "hidden send on choice prints the error")
 T.ok(printedHas("2) Beta"), "hidden send on choice reprints options")
 T.eq(#WowStub.calls, calls, "refused hidden send sends nothing")
 

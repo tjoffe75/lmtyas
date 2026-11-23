@@ -12,26 +12,33 @@ end
 
 -- Canonical UI copy (UI-SPEC). UI.lua reads this at render time.
 ns.Copy = {
-  ready = "Ready. Press the button or your keybind to send line 1.",
-  sent = "Sent line %d as %s. Press again for the next line.",
-  finished = "That was the last line. Press Restart story to tell it again.",
+  ready = "Ready. Press Send for line 1.",
+  readyFull = "Ready. Press the button or your keybind to send line 1.",
+  sent = "Sent line %d as %s.",
+  sentFull = "Sent line %d as %s. Press again for the next line.",
+  finished = "Last line sent. Restart to tell it again.",
+  finishedFull = "That was the last line. Press Restart story to tell it again.",
   restarted = "Story restarted at line 1.",
   sendLabel = "Send next line",
   finishedLabel = "Story finished",
   hiddenSent = "lmtyas: sent line %d/%d.",
   restartConfirm = "Restart from line 1?",
   movedBack = "Back to line %d.",
-  skipped = "Skipped to line %d. Nothing was sent.",
-  jumped = "Now at line %d. Nothing was sent.",
+  skipped = "Skipped to line %d. Nothing sent.",
+  jumped = "Now at line %d. Nothing sent.",
   tagNotSent = "not sent",
   tagUnconfirmed = "unconfirmed",
   editLabel = "Edit",
   editedTag = "(edited)",
-  editDiscarded = "Unsaved edit discarded. Press Enter to keep an edit before moving on.",
-  editKept = "Edit kept for this telling. Press Send to say it.",
+  editDiscarded = "Edit discarded. Press Enter to keep it.",
+  editDiscardedFull = "Unsaved edit discarded. Press Enter to keep an edit before moving on.",
+  editKept = "Edit kept for this telling. Press Send.",
+  editKeptFull = "Edit kept for this telling. Press Send to say it.",
   editTooLong = "Too long: %d of 255 bytes. Shorten the line.",
-  unconfirmed = "Line %d may not have been sent (no chat echo).",
-  late = "Line %d arrived late. The story moved on again.",
+  unconfirmed = "Line %d unconfirmed: no chat echo.",
+  unconfirmedFull = "Line %d may not have been sent (no chat echo).",
+  late = "Line %d arrived late. The story moved on.",
+  lateFull = "Line %d arrived late. The story moved on again.",
   resumed = "Resumed at line %d.",
   resumeUpdated = "Story was updated \226\128\148 resumed at line %d.",
   resumeChanged = "Story changed \226\128\148 starting from the beginning.",
@@ -129,7 +136,9 @@ ns.Copy = {
   tipCounterChoiceBody = "The number of lines may change with your pick.",
   tipLibraryTitle = "Story Library",
   tipLibraryBody = "Pick, import or edit a story.",
-  errors = {
+  noStoryTitle = "No story loaded",
+  noStoryBody = "lmtyas could not find a story to tell. Type /reload. If this repeats, reinstall the addon.",
+  errorsFull = {
     choice_pending = "Pick an option first (Choose option 1-9, or click it).",
     at_start = "Already at the first line.",
     no_story = "No story is loaded. Type /reload. If this repeats, reinstall the addon.",
@@ -139,6 +148,17 @@ ns.Copy = {
     no_echo = "No chat echo for that line, so it may not have been sent. The story stepped back to it \226\128\148 check chat, then press again only if nobody heard it.",
     blocked = "Not sent: chat is blocked here. The story did not advance \226\128\148 press again to retry.",
     restricted = "Not sent: addon chat is restricted here (instance or encounter). The story did not advance.",
+  },
+  errors = {
+    choice_pending = "Pick an option first (1-9, or click one).",
+    at_start = "Already at the first line.",
+    no_story = "No story loaded. Type /reload.",
+    lockdown = "Not sent: chat restricted here. Press to retry.",
+    error = "Not sent: line refused. Press to retry.",
+    invalid = "Not sent: line refused. Press to retry.",
+    no_echo = "Unconfirmed: no chat echo. Check chat, then retry.",
+    blocked = "Not sent: chat blocked here. Press to retry.",
+    restricted = "Not sent: addon chat restricted here.",
   },
 }
 
@@ -172,18 +192,18 @@ function LMTYAS_SendNext()
     if result.ok then
       print(ns.Copy.hiddenSent:format(result.pos, before.sendableTotal))
       if ns.Player:State().finished then
-        print("lmtyas: " .. ns.Copy.finished)
+        print("lmtyas: " .. ns.Copy.finishedFull)
       end
       printChoice(ns.Player:State())
     elseif result.reason == "finished" then
-      print("lmtyas: " .. ns.Copy.finished)
+      print("lmtyas: " .. ns.Copy.finishedFull)
     elseif result.reason == "no_story" then
-      print("lmtyas: " .. ns.Copy.errors.no_story)
+      print("lmtyas: " .. ns.Copy.errorsFull.no_story)
     elseif result.reason == "choice_pending" then
-      print("lmtyas: " .. ns.Copy.errors.choice_pending)
+      print("lmtyas: " .. ns.Copy.errorsFull.choice_pending)
       printChoice(ns.Player:State())
     else
-      print("lmtyas: " .. (ns.Copy.errors[result.reason] or ns.Copy.errors.error))
+      print("lmtyas: " .. (ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error))
     end
   end
   return result
@@ -199,7 +219,7 @@ local function reportNav(result)
     local s = ns.Player:State()
     print(ns.Copy.hiddenAt:format(s.pos, s.sendableTotal))
   else
-    print("lmtyas: " .. (ns.Copy.errors[result.reason] or ns.Copy.errors.error))
+    print("lmtyas: " .. (ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error))
   end
 end
 

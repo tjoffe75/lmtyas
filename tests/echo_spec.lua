@@ -215,7 +215,7 @@ WowStub.printed = {}
 WowStub.RunTimers()
 local noEchoPrints = 0
 for _, line in ipairs(WowStub.printed) do
-  if line == "lmtyas: " .. Copy.errors.no_echo then noEchoPrints = noEchoPrints + 1 end
+  if line == "lmtyas: " .. Copy.errorsFull.no_echo then noEchoPrints = noEchoPrints + 1 end
 end
 T.eq(noEchoPrints, 1, "hidden: no_echo printed once")
 UI:Show()

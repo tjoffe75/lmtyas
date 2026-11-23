@@ -157,7 +157,7 @@ WowStub.printed = {}
 WowStub.state.blockSends = true
 LMTYAS_SendNext()
 WowStub.state.blockSends = false
-T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errors.blocked, "hidden: blocked printed")
+T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errorsFull.blocked, "hidden: blocked printed")
 T.eq(#WowStub.printed, 1, "hidden: only one line printed")
 
 return T.failures()

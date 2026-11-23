@@ -19,7 +19,7 @@ for i = 1, SN do
 end
 WowStub.printed = {}
 LMTYAS_SendNext()
-T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.finished, "hidden finished print")
+T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.finishedFull, "hidden finished print")
 ns.Player:Restart()
 
 -- Shown window: no print
@@ -35,7 +35,7 @@ WowStub.printed = {}
 WowStub.state.lockdown = true
 LMTYAS_SendNext()
 WowStub.state.lockdown = false
-T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errors.lockdown, "hidden lockdown print")
+T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.errorsFull.lockdown, "hidden lockdown print")
 
 -- Bindings.xml: parsed text checks
 local bf = io.open("Bindings.xml", "rb")
