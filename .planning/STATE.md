@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4.2 UI-SPEC approved
-last_updated: "2026-11-23T16:02:53.184Z"
-last_activity: 2026-11-23 -- Phase 04.2 planning complete
+last_updated: "2026-11-23T16:52:06.347Z"
+last_activity: 2026-11-23
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 44
-  completed_plans: 33
+  completed_plans: 34
   percent: 71
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 4.2 — UX polish (then Phase 5 — release)
+**Current focus:** Phase 04.2 — ux-polish
 
 ## Current Position
 
-Phase: 4.2
-Plan: Not started
+Phase: 04.2 (ux-polish) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-11-23 -- Phase 04.2 planning complete
+Last activity: 2026-11-23
 
-Progress: [█████████░] 88%
+Progress: [████████░░] 77%
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [█████████░] 88%
 | Phase 03 P02 | 40min | 3 tasks | 10 files |
 | Phase 03 P03 | - | 2 tasks | 3 files |
 | Phase 03 P04 | 40min | 3 tasks | 10 files |
+| Phase 04.2 P01 | 35min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,7 @@ Recent decisions affecting current work:
 - [Phase 04]: [04-06] Stalvan framing limit for batches B/C: mystery and grudge, no pupil fixation, killing kept at 'a terrible night, and an axe', Tilloa only via the flower
 - [Phase 04]: [04-06] Per-telling length 15-40 lines; tones eerie/tragic/heroic/humorous/mythic; sources cited as warcraft.wiki.gg
 - [Phase 04]: Karazhan tower visibility in Deadwind Pass on Forever deferred to 04-09 UAT (04-07)
+- [Phase 04.2]: [04.2-01] Key Bindings section stays collapsed; expand hint always prints; Send tooltip shows live key line in every state
 
 ### Pending Todos
 
@@ -110,6 +112,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-23T15:42:12.245Z
+Last session: 2026-11-23T16:52:01.284Z
 Stopped at: Phase 4.2 UI-SPEC approved
-Resume file: .planning/phases/04.2-ux-polish/04.2-UI-SPEC.md
+Resume file: None
