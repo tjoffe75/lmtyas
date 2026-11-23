@@ -244,6 +244,10 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.Text:SetWordWrap(true)
     row.Text:SetJustifyH("LEFT")
     row.Text:SetJustifyV("TOP")
+    row.Tag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    row.Tag:SetWordWrap(false)
+    row.Tag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    row.Tag:SetJustifyH("RIGHT")
     row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
     row.Flag:SetJustifyH("RIGHT")
@@ -289,6 +293,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
     setColor(row.Badge, NORMAL_FONT_COLOR)
     row.Highlight:Show()
     row.Flag:SetText("")
+    row.Tag:SetText("")
     row:SetAlpha(1)
     return
   end
@@ -340,11 +345,25 @@ UI.view:SetElementInitializer("Button", function(row, element)
     end
   end
   -- Player rowStatus "failed" (D-16): a refused line stays current and is shown red.
-  if ns.Player.RowStatus(element.index) == "failed" then
+  local rowStatus = ns.Player.RowStatus(element.index)
+  if rowStatus == "failed" then
     setColor(row.Text, RED_FONT_COLOR)
-  elseif ns.Player.RowStatus(element.index) == "unconfirmed" then
+    setColor(row.Tag, RED_FONT_COLOR)
+    row.Tag:SetText(ns.Copy.tagNotSent)
+  elseif rowStatus == "unconfirmed" then
     -- Echo never arrived but the teller moved on: the line's fate is unknown (D-17).
     setColor(row.Text, ORANGE_FONT_COLOR)
+    setColor(row.Tag, ORANGE_FONT_COLOR)
+    row.Tag:SetText(ns.Copy.tagUnconfirmed)
+  else
+    row.Tag:SetText("")
+  end
+  -- Tag first (rightmost), then the byte flag to its left.
+  row.Flag:ClearAllPoints()
+  if row.Tag:GetText() ~= "" then
+    row.Flag:SetPoint("BOTTOMRIGHT", row.Tag, "BOTTOMLEFT", -4, 0)
+  else
+    row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
   end
   setColor(row.Badge, ns.Style.BADGE_COLORS[r.kind] or HIGHLIGHT_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
@@ -380,7 +399,7 @@ UI.view:SetElementExtentCalculator(function(_, element)
   if override then shown = shown .. " " .. ns.Copy.editedTag end
   UI.measure:SetText(shown)
   local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
-  if ns.Story.ByteFlag(r, override) then h = h + UI.FLAG_H end
+  if ns.Story.ByteFlag(r, override) or ns.Player.RowStatus(element.index) then h = h + UI.FLAG_H end
   if isEditable(element.index, r) then h = math.max(h, UI.EDIT_H + 6) end
   return h
 end)

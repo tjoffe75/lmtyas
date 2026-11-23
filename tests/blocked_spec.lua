@@ -111,12 +111,14 @@ local cr = currentRow()
 T.eq(cr.Text._color.r, RED_FONT_COLOR.r, "UI: failed row red r")
 T.eq(cr.Text._color.g, RED_FONT_COLOR.g, "UI: failed row red g")
 T.eq(ns.UI.statusText:GetText(), ns.Copy.errors.blocked, "UI: status copy blocked")
+T.eq(cr.Tag:GetText(), ns.Copy.tagNotSent, "UI: failed row carries not-sent tag")
 
 -- Retry succeeds and advances, clears the failed mark
 WowStub.state.blockSends = false
 res = LMTYAS_SendNext()
 T.ok(res.ok, "UI: retry ok")
 T.eq(P:State().rowStatus[idx0], nil, "UI: rowStatus cleared on success")
+T.eq(WowStub.InitRows(ns.UI.list)[idx0].Tag:GetText(), "", "UI: tag cleared after retry")
 T.ok(P:State().index > idx0, "UI: advanced after retry")
 
 -- Navigation keeps rowStatus; Restart and Load clear it

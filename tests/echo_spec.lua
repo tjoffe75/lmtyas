@@ -232,6 +232,7 @@ T.eq(status(3), "unconfirmed", "first row unconfirmed")
 T.eq(idx(), 6, "position kept")
 T.eq(UI.statusText:GetText(), Copy.unconfirmed:format(2), "status unconfirmed")
 T.eq(UI.statusColor, "warning", "status colour warning")
+T.eq(WowStub.InitRows(UI.list)[3].Tag:GetText(), Copy.tagUnconfirmed, "unconfirmed row tag")
 
 -- Foreign GUID and secret values confirm nothing and raise no error
 e2eStart(3)
