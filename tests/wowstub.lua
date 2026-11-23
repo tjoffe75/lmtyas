@@ -70,6 +70,7 @@ function frameMT.Disable(self) self._enabled = false end
 function frameMT.SetDataProvider(self, dp) self._dp = dp end
 function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
 function frameMT.GetStringHeight() return 14 end
+function frameMT.GetStringWidth(self) return #tostring(rawget(self, "_text") or "") * 8 end
 function frameMT.GetWidth(self) return rawget(self, "_w") or 400 end
 function frameMT.GetHeight(self) return rawget(self, "_h") or 300 end
 function frameMT.SetSize(self, w, h) self._w, self._h = w, h end

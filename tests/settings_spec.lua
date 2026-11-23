@@ -70,6 +70,22 @@ T.eq(#W.opened, 1, "opened once")
 T.eq(W.opened[1], "LMTYAS_CAT", "opened id")
 T.eq(#WowStub.calls, callsBefore, "no chat calls")
 
+-- In combat the panel is not opened and the slash handler does not raise (WR-03).
+WowStub.printed = {}
+WowStub.state.inCombat = true
+SlashCmdList["LMTYAS"]("settings")
+T.eq(#W.opened, 1, "not opened in combat")
+T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "combat fallback message")
+WowStub.state.inCombat = false
+
+-- A failing OpenToCategory is caught and falls back to the message.
+local realOpen = Settings.OpenToCategory
+Settings.OpenToCategory = function() error("boom") end
+WowStub.printed = {}
+SlashCmdList["LMTYAS"]("settings")
+T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "error fallback message")
+Settings.OpenToCategory = realOpen
+
 WowStub.printed = {}
 SlashCmdList["LMTYAS"]("bogus")
 T.eq(WowStub.printed[1], "lmtyas: /lmtyas to open or close the window.", "help 1")

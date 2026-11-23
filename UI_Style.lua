@@ -206,6 +206,20 @@ local function closeFallback(frame)
   return b
 end
 
+-- Centered title width budget: per side, 18 px plaque padding plus the 20 px close button at 4 px
+-- and a 4 px gap, so the plaque stays inside the frame and clear of the close button.
+Style.TITLE_SIDE = 46
+
+-- Long titles (story titles run up to Story.TITLE_MAX bytes) truncate with an ellipsis.
+function Style.FitTitle(frame)
+  local text = frame.TitleText
+  if not text then return end
+  text:SetWidth(0)
+  local max = (frame:GetWidth() or 0) - 2 * Style.TITLE_SIDE
+  local w = text:GetStringWidth() or 0
+  if max > 0 and w > max then text:SetWidth(max) end
+end
+
 function Style.Window(frame, title)
   if frame.lmtyasStyled then return end
 
@@ -248,6 +262,14 @@ function Style.Window(frame, title)
   text:SetShadowColor(0, 0, 0, 1)
   text:SetShadowOffset(1, -1)
   text:SetPoint("TOP", frame, "TOP", 0, -6)
+  text:SetWordWrap(false)
+  -- Callers set the title later through TitleText:SetText, so refit on every set and on resize.
+  local setText = text.SetText
+  text.SetText = function(self, s)
+    setText(self, s)
+    Style.FitTitle(frame)
+  end
+  frame:HookScript("OnSizeChanged", function() Style.FitTitle(frame) end)
   text:SetText(title or "")
 
   local pb = strip(frame, "ARTWORK", C.plaqueBorder, 1, 0)
@@ -458,10 +480,10 @@ end
 
 function Style.ScrollThumb(bar)
   if bar.lmtyasStyled then return end
-  bar.lmtyasStyled = true
   local track = isObject(bar.Track) and bar.Track or nil
   local thumb = track and isObject(track.Thumb) and track.Thumb or nil
   if not track or not thumb then return end
+  bar.lmtyasStyled = true
   for _, k in ipairs({ "Begin", "Middle", "End" }) do
     if isObject(thumb[k]) then thumb[k]:SetAlpha(0) end
     if isObject(track[k]) then track[k]:SetAlpha(0) end

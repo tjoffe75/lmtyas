@@ -43,9 +43,9 @@ end
 ns.Events:On("DB_READY", register)
 
 ns.SlashHandlers.settings = function()
-  if S.category then
-    Settings.OpenToCategory(S.category:GetID())
-  else
-    print("lmtyas: options are not available yet.")
+  if S.category and not InCombatLockdown() then
+    local ok = pcall(function() Settings.OpenToCategory(S.category:GetID()) end)
+    if ok then return end
   end
+  print("lmtyas: options are not available yet.")
 end

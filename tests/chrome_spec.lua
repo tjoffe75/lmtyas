@@ -61,8 +61,27 @@ S.ScrollThumb(bar)
 for _, k in ipairs({ "Begin", "Middle", "End" }) do
   T.eq(bar.Track.Thumb[k]._alpha, 0, "thumb " .. k .. " hidden")
 end
-S.ScrollThumb(CreateFrame("Frame", nil, UIParent))
-T.eq(ns.UI.scrollBar.lmtyasStyled, true, "prompter bar styled flag")
+T.eq(bar.lmtyasStyled, true, "bar with track and thumb is flagged styled")
+-- Without template children the bar stays stock and unflagged, so a later call can still skin it (WR-02).
+local bare = CreateFrame("Frame", nil, UIParent)
+S.ScrollThumb(bare)
+T.eq(bare.lmtyasStyled, nil, "bare bar not flagged")
+bare.Track = CreateFrame("Frame", nil, bare)
+bare.Track.Thumb = CreateFrame("Frame", nil, bare.Track)
+S.ScrollThumb(bare)
+T.eq(bare.lmtyasStyled, true, "bare bar skinned on retry")
+
+-- Window title bound (WR-01) ------------------------------------------------------
+local win = CreateFrame("Frame", nil, UIParent)
+win:SetSize(300, 200)
+S.Window(win, "Short")
+T.eq(win.TitleText:GetWidth(), 0, "short title keeps natural width")
+win.TitleText:SetText(string.rep("x", 60))
+T.eq(win.TitleText:GetWidth(), 300 - 2 * S.TITLE_SIDE, "long title clamped inside frame")
+win.TitleText:SetText("Short again")
+T.eq(win.TitleText:GetWidth(), 0, "clamp released for short title")
+-- Keep the shared fill list to the five real windows checked below.
+for i = #S.fills, 1, -1 do if S.fills[i] == win.Bg then table.remove(S.fills, i) end end
 T.ok(ns.UI.editBox.lmtyasFill ~= nil, "inline edit fill")
 
 -- Library and Import windows ---------------------------------------------------
