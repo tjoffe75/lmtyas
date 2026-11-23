@@ -21,8 +21,9 @@ At the campfire, the storyteller can deliver a story smoothly, line by line, in 
 - [x] Branching stories: choice points; teller picks the branch based on the audience's reaction — Phase 3
 - [x] Library browser with search, zone/tone/faction filters, grouping and "pick for me"; bundled stories read-only with Duplicate — Validated in Phase 4: bundled-lore-library
 - [x] 8 bundled original lore retellings in first-person storyteller voice, with race/faction variants, background sheets and warcraft.wiki.gg sources; owner-approved, verbatim check clean — Validated in Phase 4: bundled-lore-library
+- [x] One shared "Campfire dark" look across the prompter, Background sheet, Library, Library viewer and Import (UI_Style.lua), plus native Settings for background opacity (40-100 %) and text size (Small/Normal/Large) — Validated in Phase 4.1: gui-design, owner-approved in-game
 
-**Current state:** Phases 1-4 are complete. A new teller finds 8 bundled lore tales in a searchable, filterable Library, tells them in their own race/faction voice (or a chosen "Tell as"), and can duplicate any tale into their own stories. Phase 4.1 (GUI design) is next. Open from Phase 4: in-game re-check of the Library button row at 480 px and code-review findings CR-01/WR-01..03 (see 04-REVIEW.md). Deferred follow-ups are in `.planning/todos/pending/`.
+**Current state:** Phases 1-4.1 are complete. Every lmtyas window shares the owner-chosen Campfire dark look, and tellers can set background opacity and text size in Options or with `/lmtyas settings`. Phase 5 (Release) is next. Open from 4.1: four info-level review items and missing luacheck `read_globals` for the new UI APIs (see 04.1-REVIEW-FIX.md). Deferred follow-ups are in `.planning/todos/pending/`.
 
 ### Active
 
@@ -90,4 +91,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-21 after Phase 4*
+*Last updated: 2026-11-23 after Phase 4.1*
