@@ -85,7 +85,10 @@ Import.tagsBox = metaBox(PAD + 270, ROW_B, 180)
 Import.meta = { tone = nil, faction = nil }
 
 local function radioMenu(dropdown, field, anyLabelKey, values)
+  -- SetupMenu generates at once when the dropdown is shown, but ns.Copy (Entry.lua) loads
+  -- after this file. Skip that load-time pass; OnShow and opening the menu regenerate it.
   dropdown:SetupMenu(function(_, root)
+    if not copy() then return end
     local function add(label, value)
       root:CreateRadio(label, function() return Import.meta[field] == value end, function()
         Import.meta[field] = value
