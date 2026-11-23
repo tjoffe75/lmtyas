@@ -348,7 +348,8 @@ do
   T.eq(Lib.state.tone, nil, "clear resets tone")
   T.eq(Lib.state.faction, nil, "clear resets faction")
   T.eq(Lib.state.mine, false, "clear resets mine")
-  T.eq(Lib.state.groupBy, "source", "clear resets groupBy")
+  T.eq(Lib.state.groupBy, "zone", "clear keeps groupBy")
+  Lib.state.groupBy = "source"
   T.eq(Lib.searchBox:GetText(), "", "clear empties the search box")
   T.ok(#storyIds(Lib.elements) > 1, "clear restores the full list")
 
@@ -492,7 +493,9 @@ do
   local rt = detRow.Text:GetText()
   T.ok(rt:find("Detail Tale", 1, true) ~= nil, "row has the title")
   T.ok(rt:find("6 lines", 1, true) ~= nil, "row has the line count")
-  T.ok(rt:find("Duskwood", 1, true) ~= nil, "row has the first zone")
+  T.ok(rt:find("Duskwood", 1, true) == nil, "zone moved off line 1")
+  T.ok(detRow.Line2:GetText():find("Duskwood", 1, true) ~= nil, "line 2 has the first zone")
+  T.eq(detRow.Line2:GetText(), "Duskwood \194\183 Eerie \194\183 Alliance", "line 2 zone, tone, faction")
   T.ok(rt:find("Westfall", 1, true) == nil, "row shows only the first zone")
   T.ok(rt:find("branch", 1, true) ~= nil, "row has the branch tag")
   local starterRow
@@ -543,6 +546,115 @@ do
   T.eq(Lib.detailInfo:GetText(), ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified, "own story without metadata is Unspecified")
   T.eq(Lib.detailLength:GetText(), "2 lines (~1 min)", "own detail length without author")
   ns.Own.Delete(mine)
+end
+
+-- Phase 04.2 plan 05: filter toggle, Telling as, two-line rows, double-click, tooltips
+do
+  local C = ns.Copy
+  T.eq(Lib.tellAsDropdown, nil, "no Tell as dropdown in the Library")
+  Lib:Open()
+  Lib:ClearFilters()
+  T.eq(Lib.filterArea:IsShown(), false, "filters start closed")
+  T.eq(Lib.list:GetPoint(1), "TOPLEFT", "list anchored")
+  local _, rel = Lib.list:GetPoint(1)
+  T.eq(rel, Lib.filterButton, "closed list sits under row 2")
+  WowStub.Click(Lib.filterButton)
+  T.eq(Lib.filterArea:IsShown(), true, "toggle opens")
+  T.eq(ns.DB.ui.libraryFiltersOpen, true, "open state persisted")
+  _, rel = Lib.list:GetPoint(1)
+  T.eq(rel, Lib.filterArea, "open list sits under the area")
+  T.eq(#Lib.list._points, 2, "list has two points after re-anchor")
+  Lib.state.zone, Lib.state.mine = "Duskwood", true
+  Lib:UpdateFilterLabel()
+  T.eq(Lib.filterButton:GetText(), C.filterCountFmt:format(2), "count label")
+  Lib.state.zone, Lib.state.mine, Lib.state.q = nil, false, "road"
+  Lib:UpdateFilterLabel()
+  T.eq(Lib.filterButton:GetText(), C.filterLabel, "search does not count")
+  Lib.state.groupBy = "tone"
+  Lib:ClearFilters()
+  T.eq(Lib.state.groupBy, "tone", "clear keeps group by")
+  T.eq(Lib.filterArea:IsShown(), true, "clear keeps open state")
+  Lib.state.groupBy = "source"
+  WowStub.Click(Lib.filterButton)
+  T.eq(ns.DB.ui.libraryFiltersOpen, false, "closing persists false")
+  Lib:SetTellAs("neutral")
+  T.eq(Lib.tellingAsText:GetText(), C.tellingAsFmt:format(C.tellAsNeutral), "telling as neutral")
+  Lib:SetTellAs("auto")
+  T.ok(Lib.tellingAsText:GetText():find(C.tellingAsAuto, 1, true) ~= nil, "telling as auto marker")
+
+  -- rows
+  Lib.selectedId = nil
+  Lib:Refresh()
+  local spyCalls = 0
+  local realSet = Lib.list.SetDataProvider
+  Lib.list.SetDataProvider = function(...) spyCalls = spyCalls + 1 return realSet(...) end
+  local rs = WowStub.InitRows(Lib.list)
+  for i, row in ipairs(rs) do
+    local e = Lib.elements[i]
+    if e.header then
+      T.eq(WowStub.Extent(Lib.list, i), 22, "header extent")
+      T.eq(row.Line2:GetText(), "", "header has no line 2")
+      WowStub.Click(row)
+    elseif e.hint then
+      T.eq(WowStub.Extent(Lib.list, i), 20, "hint extent")
+    else
+      T.eq(WowStub.Extent(Lib.list, i), 36, "story extent")
+    end
+  end
+  local reinitBefore = Lib.list._reinit or 0
+  for _, row in ipairs(rs) do
+    if row.storyId == "b:starter" then
+      WowStub.Click(row)
+      T.eq(Lib.selectedId, "b:starter", "click selects")
+      T.eq(spyCalls, 0, "click does not re-provide data")
+      local dbl = row:GetScript("OnDoubleClick")
+      local n = #WowStub.popups
+      P:Load("b:det")
+      dbl(row)
+      T.eq(st().storyId, "b:starter", "double-click tells when idle")
+      T.eq(#WowStub.popups, n, "no popup when idle")
+    end
+  end
+  T.ok((Lib.list._reinit or 0) > reinitBefore, "click reinitialises rows")
+  Lib.list.SetDataProvider = realSet
+  P:Load("b:starter")
+  P.Next()
+  for _, row in ipairs(rs) do
+    if row.storyId == "b:det" then
+      local n = #WowStub.popups
+      row:GetScript("OnDoubleClick")(row)
+      T.eq(WowStub.popupArgs[#WowStub.popupArgs].name, "LMTYAS_SWITCH", "mid-story double-click asks")
+      T.eq(WowStub.popupArgs[#WowStub.popupArgs].data.id, "b:det", "switch popup data")
+      T.eq(#WowStub.popups, n + 1, "one popup")
+    end
+  end
+  local hdrRow = rs[1]
+  hdrRow.isHeaderOrHint = true
+  local n = #WowStub.popups
+  hdrRow:GetScript("OnDoubleClick")(hdrRow)
+  T.eq(#WowStub.popups, n, "header double-click does nothing")
+
+  -- tooltips
+  local function tipBody(btn)
+    GameTooltip:SetOwner(UIParent)
+    WowStub.Enter(btn)
+    return GameTooltip.lines[#GameTooltip.lines]
+  end
+  Lib.selectedId = "b:starter"
+  Lib:UpdateButtons()
+  T.eq(tipBody(Lib.editButton), C.tipEditBundled, "edit bundled reason")
+  T.eq(tipBody(Lib.deleteButton), C.tipDeleteBundled, "delete bundled reason")
+  Lib.selectedId = nil
+  Lib:UpdateButtons()
+  T.eq(tipBody(Lib.editButton), C.tipSelectOwn, "edit none reason")
+  T.eq(tipBody(Lib.tellButton), C.tipTellNone, "tell none reason")
+  T.eq(tipBody(Lib.duplicateButton), C.tipSelectAny, "duplicate none reason")
+  local _, ownId = ns.Own.Save("Tip Own", "m1\nm2")
+  Lib.selectedId = ownId
+  Lib:UpdateButtons()
+  T.eq(tipBody(Lib.duplicateButton), C.tipDuplicateOwn, "duplicate own reason")
+  ns.Own.Delete(ownId)
+  Lib.selectedId = nil
 end
 
 -- Duplicate and Background (04-05)

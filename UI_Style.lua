@@ -63,6 +63,10 @@ function Style.ValidateTextSize(v)
   return Style.DEFAULT_TEXT_SIZE
 end
 
+function Style.ValidateFlag(v)
+  return v == true
+end
+
 -- Fonts ------------------------------------------------------------------------
 local FALLBACK_FONT = "Fonts\\FRIZQT__.TTF"
 local rowPath = GameFontHighlight and GameFontHighlight:GetFont() or FALLBACK_FONT
@@ -143,6 +147,7 @@ ns.Events:On("DB_READY", function()
   if type(ui) ~= "table" then return end
   Style.SetOpacity(ui.opacity)
   Style.SetTextSize(ui.textSize)
+  ui.libraryFiltersOpen = Style.ValidateFlag(ui.libraryFiltersOpen)
 end)
 
 -- Builders ---------------------------------------------------------------------

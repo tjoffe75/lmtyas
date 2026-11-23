@@ -7,12 +7,13 @@ ns.LibraryUI = L
 
 local PAD = 12
 local TOP = -34
-local ROW_H, HEADER_H = 20, 22
+local ROW_H, HEADER_H, STORY_H = 20, 22, 36
 local BUTTON_W, BUTTON_H = 90, 24
 -- Bottom action row: 2 left + 3 right buttons must fit the minimum window width (480) without overlap.
 local ACTION_W = 80
 local BROKEN_RGB = RED_FONT_COLOR
-local ROW2, ROW3, LIST_TOP = 28, 56, 84
+local ROW2, ROW3 = 28, 56
+local FILTER_H = 52
 local DETAIL_H = 112
 
 local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent)
@@ -36,7 +37,7 @@ L.filteredIds = {}
 L.importButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.importButton, "normal")
 L.importButton:SetSize(BUTTON_W, BUTTON_H)
-L.importButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW2)
+L.importButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP)
 L.importButton:SetText("Import...")
 L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
 
@@ -79,7 +80,7 @@ fitToText(L.duplicateButton)
 fitToText(L.backgroundButton)
 
 L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - LIST_TOP)
+L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW3)
 L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
 L.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 4, 0)
@@ -105,8 +106,9 @@ local function capitalise(s)
 end
 
 L.searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
-L.searchBox:SetSize(120, 20)
+L.searchBox:SetHeight(20)
 L.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, TOP - 2)
+L.searchBox:SetPoint("TOPRIGHT", L.importButton, "TOPLEFT", -6, -2)
 L.searchBox:SetAutoFocus(false)
 ns.Style.Input(L.searchBox)
 -- HookScript keeps the template's own clear-button and hint handling.
@@ -115,39 +117,60 @@ L.searchBox:HookScript("OnTextChanged", function(self)
   L:Refresh()
 end)
 
-L.zoneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+-- Row 2 (always visible): Filter toggle, Pick for me, Clear, Telling as (D-10, D-12).
+L.filterButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(L.filterButton, "secondary")
+L.filterButton:SetSize(64, 20)
+L.filterButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW2 - 2)
+L.filterButton:SetScript("OnClick", function() L:SetFiltersOpen(not L.filterArea:IsShown()) end)
+
+-- Collapsible area below row 2: Zone, Tone, Faction, Group by, Only mine.
+L.filterArea = CreateFrame("Frame", nil, frame)
+L.filterArea:SetPoint("TOPLEFT", L.filterButton, "BOTTOMLEFT", 0, -4)
+L.filterArea:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP - ROW3)
+L.filterArea:SetHeight(FILTER_H)
+L.filterArea:Hide()
+
+L.zoneDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
 setupDropdown(L.zoneDropdown, 90, "Zone")
-L.zoneDropdown:SetPoint("LEFT", L.searchBox, "RIGHT", 6, 0)
-L.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+L.zoneDropdown:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, 0)
+L.toneDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
 setupDropdown(L.toneDropdown, 90, "Tone")
 L.toneDropdown:SetPoint("LEFT", L.zoneDropdown, "RIGHT", 4, 0)
-L.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+L.factionDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
 setupDropdown(L.factionDropdown, 90, "Faction")
 L.factionDropdown:SetPoint("LEFT", L.toneDropdown, "RIGHT", 4, 0)
 
 L.pickButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.pickButton, "normal")
 L.pickButton:SetSize(BUTTON_W, BUTTON_H)
-L.pickButton:SetPoint("LEFT", L.importButton, "RIGHT", 6, 0)
+L.pickButton:SetPoint("LEFT", L.filterButton, "RIGHT", 6, 0)
 
-L.groupDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+L.groupDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
 setupDropdown(L.groupDropdown, 120, "Group by")
-L.groupDropdown:SetPoint("LEFT", L.pickButton, "RIGHT", 6, 0)
+L.groupDropdown:SetPoint("LEFT", L.factionDropdown, "RIGHT", 4, 0)
 
 L.clearButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.clearButton, "normal")
 L.clearButton:SetSize(60, BUTTON_H)
-L.clearButton:SetPoint("LEFT", L.groupDropdown, "RIGHT", 6, 0)
+L.clearButton:SetPoint("LEFT", L.pickButton, "RIGHT", 6, 0)
 
-L.mineCheck = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
+L.mineCheck = CreateFrame("CheckButton", nil, L.filterArea, "UICheckButtonTemplate")
 L.mineCheck:SetSize(24, 24)
-L.mineCheck:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW3)
-L.mineLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+L.mineCheck:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, -28)
+L.mineLabel = L.filterArea:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 L.mineLabel:SetPoint("LEFT", L.mineCheck, "RIGHT", 2, 0)
 
-L.tellAsDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-setupDropdown(L.tellAsDropdown, 150, "Tell as")
-L.tellAsDropdown:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP - ROW3 - 2)
+-- Read-only voice line; the setting lives in Settings (D-12).
+L.tellingAsHit = CreateFrame("Frame", nil, frame)
+L.tellingAsHit:SetPoint("LEFT", L.clearButton, "RIGHT", 8, 0)
+L.tellingAsHit:SetPoint("RIGHT", frame, "RIGHT", -(PAD + 20), 0)
+L.tellingAsHit:SetHeight(20)
+L.tellingAsText = L.tellingAsHit:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+L.tellingAsText:SetAllPoints(L.tellingAsHit)
+L.tellingAsText:SetJustifyH("LEFT")
+L.tellingAsText:SetWordWrap(false)
+L.tellingAsText:SetTextColor(0.784, 0.749, 0.682)
 
 -- Blizzard's SetupMenu generates at once when the dropdown is shown, but ns.Copy (Entry.lua)
 -- loads after this file. Skip that load-time pass; OnShow and opening the menu regenerate it.
@@ -208,19 +231,6 @@ setupMenu(L.groupDropdown, function(_, root)
   end
 end)
 
-setupMenu(L.tellAsDropdown, function(_, root)
-  local Copy = ns.Copy
-  local ctx = ns.Voice.Context()
-  for _, o in ipairs(ns.Voice.TellAsOptions()) do
-    local label = o.label
-    if o.value == "auto" then label = Copy.tellAsAuto:format(sanitize(ctx.label or "?")) end
-    if o.value == "neutral" then label = Copy.tellAsNeutral end
-    root:CreateRadio(label, function() return ns.Voice.GetTellAs() == o.value end, function()
-      L:SetTellAs(o.value)
-    end)
-  end
-end)
-
 L.mineCheck:SetScript("OnClick", function(self)
   L.state.mine = self:GetChecked() and true or false
   L:Refresh()
@@ -240,11 +250,58 @@ function L:ApplyCopy()
   self.toneDropdown:SetDefaultText(Copy.filterTone)
   self.factionDropdown:SetDefaultText(Copy.filterFaction)
   self.groupDropdown:SetDefaultText(Copy.groupByLabel)
-  self.tellAsDropdown:SetDefaultText(Copy.tellAsLabel)
   self.duplicateButton:SetText(Copy.duplicateLabel)
   self.backgroundButton:SetText(Copy.backgroundLabel)
-  self.duplicateButton:SetText(Copy.duplicateLabel)
-  self.backgroundButton:SetText(Copy.backgroundLabel)
+  self:UpdateFilterLabel()
+end
+
+local function filterCount()
+  local s = L.state
+  local n = 0
+  if s.zone ~= nil then n = n + 1 end
+  if s.tone ~= nil then n = n + 1 end
+  if s.faction ~= nil then n = n + 1 end
+  if s.mine then n = n + 1 end
+  return n
+end
+
+function L:UpdateFilterLabel()
+  local Copy = ns.Copy
+  if not Copy then return end
+  local n = filterCount()
+  self.filterButton:SetText(n > 0 and Copy.filterCountFmt:format(n) or Copy.filterLabel)
+  ns.Style.FitButton(self.filterButton, 64)
+end
+
+-- Shows or hides the filter area and re-anchors the list below the visible controls (D-10).
+function L:SetFiltersOpen(open, noSave)
+  open = open == true
+  if open then self.filterArea:Show() else self.filterArea:Hide() end
+  if not noSave and ns.DB and type(ns.DB.ui) == "table" then ns.DB.ui.libraryFiltersOpen = open end
+  self.list:ClearAllPoints()
+  if open then
+    self.list:SetPoint("TOPLEFT", self.filterArea, "BOTTOMLEFT", 0, -8)
+  else
+    self.list:SetPoint("TOPLEFT", self.filterButton, "BOTTOMLEFT", 0, -4)
+  end
+  self.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
+  if self.list.FullUpdate then self.list:FullUpdate() end
+  self:UpdateFilterLabel()
+end
+
+function L:UpdateTellingAs()
+  local Copy = ns.Copy
+  if not Copy then return end
+  local ctx = ns.Voice.Context()
+  local who
+  if ctx.mode == "neutral" then
+    who = Copy.tellAsNeutral
+  elseif ctx.mode == "auto" then
+    who = sanitize(ctx.label or ctx.faction or "?") .. " " .. Copy.tellingAsAuto
+  else
+    who = sanitize(ctx.label or "?")
+  end
+  self.tellingAsText:SetText(Copy.tellingAsFmt:format(who))
 end
 
 function L:SetTellAs(v)
@@ -256,7 +313,7 @@ end
 
 function L:ClearFilters()
   local s = self.state
-  s.q, s.zone, s.tone, s.faction, s.mine, s.groupBy = "", nil, nil, nil, false, "source"
+  s.q, s.zone, s.tone, s.faction, s.mine = "", nil, nil, nil, false
   self.searchBox:SetText("")
   self.mineCheck:SetChecked(false)
   for _, d in ipairs({ self.zoneDropdown, self.toneDropdown, self.factionDropdown, self.groupDropdown }) do
@@ -301,20 +358,32 @@ function L:BuildElements()
   return elements
 end
 
-local function rowText(e)
-  local Copy = ns.Copy
+local function titleOf(e)
   local text = sanitize(e.title)
-  if e.broken then
-    return text .. "  " .. Copy.brokenTag .. ": " .. sanitize(e.broken)
-  end
-  -- Short rows (D-19): title, length, first zone, branch and progress tags.
+  if e.broken then text = text .. "  " .. ns.Copy.brokenTag .. ": " .. sanitize(e.broken) end
+  return text
+end
+
+-- Length, branch and progress tags after the title; zone moved to the tag line (D-14).
+local function metaOf(e)
+  local Copy = ns.Copy
+  local text = ""
+  if e.broken then return text end
   if e.stats then text = text .. "  " .. Copy.linesFmt:format(e.stats.sendable) end
-  if e.zone1 and e.zone1 ~= "" then text = text .. "  " .. sanitize(e.zone1) end
   if e.stats and e.stats.branching then text = text .. "  " .. Copy.branchTag end
   if e.position and e.position.pos > 0 then
     text = text .. "  " .. Copy.progressFmt:format(e.position.pos)
   end
   return text
+end
+
+local function tagsOf(e)
+  if e.broken then return "" end
+  local parts = {}
+  if e.zone1 and e.zone1 ~= "" then parts[#parts + 1] = sanitize(e.zone1) end
+  if e.tone and e.tone ~= "" then parts[#parts + 1] = capitalise(sanitize(e.tone)) end
+  if e.faction and e.faction ~= "" then parts[#parts + 1] = sanitize(e.faction) end
+  return table.concat(parts, " \194\183 ")
 end
 
 -- Detail panel (D-12, D-19, D-21): metadata of the selected story above the action buttons.
@@ -397,20 +466,33 @@ L.view:SetElementInitializer("Button", function(row, e)
   if not row.lmtyasInit then
     row.lmtyasInit = true
     row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.Text:SetPoint("LEFT", row, "LEFT", 6, 0)
+    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", 6, -4)
     row.Text:SetPoint("RIGHT", row, "RIGHT", -4, 0)
     row.Text:SetJustifyH("LEFT")
+    row.Text:SetWordWrap(false)
+    row.Line2 = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    row.Line2:SetPoint("TOPLEFT", row.Text, "BOTTOMLEFT", 0, -2)
+    row.Line2:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+    row.Line2:SetJustifyH("LEFT")
+    row.Line2:SetWordWrap(false)
+    row.Line2:SetTextColor(0.784, 0.749, 0.682)
     row.Highlight = ns.Style.Glow(row)
     ns.Style.HoverWash(row)
     row:RegisterForClicks("LeftButtonUp")
     row:SetScript("OnClick", function(self)
       if self.storyId then
         L.selectedId = self.storyId
-        L:Refresh()
+        L.list:ReinitializeFrames()
+        L:UpdateButtons()
       end
+    end)
+    row:SetScript("OnDoubleClick", function(self)
+      if self.storyId and not self.isHeaderOrHint then L:Tell(self.storyId) end
     end)
   end
   row.storyId = e.id
+  row.isHeaderOrHint = (e.header or e.hint) and true or false
+  row.Line2:SetText("")
   if e.header then
     row.Text:SetText(e.header)
     row.Text:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
@@ -420,7 +502,8 @@ L.view:SetElementInitializer("Button", function(row, e)
     row.Text:SetTextColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
     row.Highlight:Hide()
   else
-    row.Text:SetText(rowText(e))
+    row.Text:SetText(titleOf(e) .. metaOf(e))
+    row.Line2:SetText(tagsOf(e))
     local c = e.broken and BROKEN_RGB or HIGHLIGHT_FONT_COLOR
     row.Text:SetTextColor(c.r, c.g, c.b)
     if e.id == L.selectedId then row.Highlight:Show() else row.Highlight:Hide() end
@@ -429,7 +512,8 @@ end)
 
 L.view:SetElementExtentCalculator(function(_, e)
   if e.header then return HEADER_H end
-  return ROW_H
+  if e.hint then return ROW_H end
+  return STORY_H
 end)
 
 function L:UpdateButtons()
@@ -468,6 +552,8 @@ function L:Refresh()
   end
   self.elements = elements
   self.list:SetDataProvider(CreateDataProvider(elements))
+  self:UpdateFilterLabel()
+  self:UpdateTellingAs()
   self:UpdateButtons()
 end
 
@@ -475,6 +561,7 @@ function L:Open()
   self:ApplyCopy()
   if frame.TitleText then frame.TitleText:SetText(ns.Copy.libraryTitle) end
   frame:Show()
+  self:SetFiltersOpen(ns.DB and ns.DB.ui and ns.DB.ui.libraryFiltersOpen, true)
   self:Refresh()
 end
 
@@ -574,6 +661,63 @@ L.clearButton:SetScript("OnClick", function() L:ClearFilters() end)
 L.tellButton:SetScript("OnClick", function() L:Tell(L.selectedId) end)
 L.editButton:SetScript("OnClick", function() L:Edit(L.selectedId) end)
 L.deleteButton:SetScript("OnClick", function() L:Delete(L.selectedId) end)
+
+-- Tooltips: disabled actions say why and what to do (D-16). Reasons are read at hover time.
+local function selectionInfo()
+  local id = L.selectedId
+  local registered = id ~= nil and ns.Library[id] ~= nil
+  local own = id ~= nil and ns.Own.IsOwnId(id) and ns.Own.Get(id) ~= nil
+  local broken = false
+  for _, e in ipairs(L.filteredEntries or {}) do
+    if e.id == id and e.broken then broken = true break end
+  end
+  return id, registered, own, broken, registered and not ns.Own.IsOwnId(id)
+end
+
+local function tip(button, titleKey, bodyFn)
+  ns.Style.Tooltip(button, function() return ns.Copy[titleKey] end, bodyFn)
+end
+
+tip(L.filterButton, "tipFilterTitle", function() return ns.Copy.tipFilterBody end)
+tip(L.pickButton, "tipPickTitle", function()
+  if L.pickButton:IsEnabled() then return ns.Copy.tipPickBody end
+  return ns.Copy.tipPickNone
+end)
+tip(L.clearButton, "tipClearTitle", function() return ns.Copy.tipClearBody end)
+tip(L.importButton, "tipImportTitle", function() return ns.Copy.tipImportBody end)
+ns.Style.Tooltip(L.tellingAsHit, function() return ns.Copy.tipTellingAsTitle end,
+  function() return ns.Copy.tipTellingAsBody end)
+tip(L.tellButton, "tipTellTitle", function()
+  local _, registered, _, broken = selectionInfo()
+  if not registered then return ns.Copy.tipTellNone end
+  if broken then return ns.Copy.tipTellBroken end
+  return ns.Copy.tipTellBody
+end)
+tip(L.editButton, "tipEditLibTitle", function()
+  local id, _, own, _, bundled = selectionInfo()
+  if own then return ns.Copy.tipEditTextBody end
+  if id and bundled then return ns.Copy.tipEditBundled end
+  return ns.Copy.tipSelectOwn
+end)
+tip(L.deleteButton, "tipDeleteTitle", function()
+  local id, _, own, _, bundled = selectionInfo()
+  if own then return ns.Copy.tipDeleteBody end
+  if id and bundled then return ns.Copy.tipDeleteBundled end
+  return ns.Copy.tipSelectOwn
+end)
+tip(L.duplicateButton, "tipDuplicateTitle", function()
+  local _, registered, own, broken = selectionInfo()
+  if not registered then return ns.Copy.tipSelectAny end
+  if own then return ns.Copy.tipDuplicateOwn end
+  if broken then return ns.Copy.tipDuplicateBroken end
+  return ns.Copy.tipDuplicateBody
+end)
+tip(L.backgroundButton, "tipBackgroundTitle", function()
+  local _, registered, _, broken = selectionInfo()
+  if not registered then return ns.Copy.tipSelectAny end
+  if broken then return ns.Copy.tipBackgroundBroken end
+  return ns.Copy.tipBackgroundBody
+end)
 
 local function onChanged()
   if frame:IsShown() then L:Refresh() end

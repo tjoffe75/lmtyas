@@ -31,11 +31,18 @@ T.eq(S.ValidateTextSize(5), "normal", "size number")
 T.eq(S.ValidateTextSize("huge"), "normal", "size huge")
 T.eq(S.ValidateTextSize("LARGE"), "normal", "size LARGE")
 
+T.eq(S.ValidateFlag(true), true, "flag true")
+for _, v in ipairs({ false, "yes", 1 }) do T.eq(S.ValidateFlag(v), false, "flag " .. tostring(v)) end
+T.eq(S.ValidateFlag(nil), false, "flag nil")
+
 -- DB_READY validation
 reload({ schema = 1, ui = { opacity = "x", textSize = 5 } })
 T.eq(LMTYAS_DB.ui.opacity, 0.8, "garbage opacity written back")
 T.eq(LMTYAS_DB.ui.textSize, "normal", "garbage size written back")
 T.eq(S.opacity, 0.8, "style opacity")
+
+reload({ schema = 1, ui = { libraryFiltersOpen = "x" } })
+T.eq(LMTYAS_DB.ui.libraryFiltersOpen, false, "garbage filter flag written back")
 
 reload({ schema = 1, ui = { opacity = 0.55, textSize = "large" } })
 T.eq(ns.UI.BADGE_W, 56, "large badge width")
