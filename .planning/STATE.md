@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 4.2 UI-SPEC approved
-last_updated: "2026-11-23T16:52:06.347Z"
+last_updated: "2026-11-23T16:56:38.624Z"
 last_activity: 2026-11-23
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 44
-  completed_plans: 34
+  completed_plans: 35
   percent: 71
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 ## Current Position
 
 Phase: 04.2 (ux-polish) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 Status: Ready to execute
 Last activity: 2026-11-23
 
-Progress: [████████░░] 77%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
@@ -62,6 +62,7 @@ Progress: [████████░░] 77%
 | Phase 03 P03 | - | 2 tasks | 3 files |
 | Phase 03 P04 | 40min | 3 tasks | 10 files |
 | Phase 04.2 P01 | 35min | 2 tasks | 8 files |
+| Phase 04.2 P02 | 25m | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,7 @@ Recent decisions affecting current work:
 - [Phase 04]: [04-06] Per-telling length 15-40 lines; tones eerie/tragic/heroic/humorous/mythic; sources cited as warcraft.wiki.gg
 - [Phase 04]: Karazhan tower visibility in Deadwind Pass on Forever deferred to 04-09 UAT (04-07)
 - [Phase 04.2]: [04.2-01] Key Bindings section stays collapsed; expand hint always prints; Send tooltip shows live key line in every state
+- [Phase 04.2]: 04.2-02: hidden-window chat prints use full status text; tagged rows add FLAG_H
 
 ### Pending Todos
 
@@ -112,6 +114,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-23T16:52:01.284Z
+Last session: 2026-11-23T16:56:33.540Z
 Stopped at: Phase 4.2 UI-SPEC approved
 Resume file: None
