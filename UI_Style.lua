@@ -72,11 +72,15 @@ Style.fonts = {
   row = CreateFont("LMTYASRowFont"),
   badge = CreateFont("LMTYASBadgeFont"),
   sheet = CreateFont("LMTYASSheetFont"),
+  secondary = _G.CreateFont("LMTYASSecondaryFont"),
 }
 for _, fo in pairs(Style.fonts) do
   fo:SetShadowColor(0, 0, 0, 1)
   fo:SetShadowOffset(1, -1)
 end
+-- Muted label for the quieter "secondary" button kind (#c8bfae).
+if _G.GameFontNormal then Style.fonts.secondary:CopyFontObject(_G.GameFontNormal) end
+Style.fonts.secondary:SetTextColor(0.784, 0.749, 0.682)
 
 local function applyFonts(size)
   Style.fonts.row:SetFont(rowPath, size, "")
@@ -298,7 +302,8 @@ function Style.Button(btn, kind)
   btn.lmtyasStyled = true
   btn.lmtyasKind = kind
 
-  btn:SetNormalFontObject(GameFontNormal)
+  local secondary = kind == "secondary"
+  btn:SetNormalFontObject(secondary and Style.fonts.secondary or GameFontNormal)
   btn:SetHighlightFontObject(GameFontHighlight)
   btn:SetDisabledFontObject(GameFontDisable)
   if not btn:GetFontString() then
@@ -308,11 +313,16 @@ function Style.Button(btn, kind)
   end
   btn:SetPushedTextOffset(0, -1)
 
+  local gradBottom, gradTop = C.buttonBottom, C.buttonTop
+  if secondary then
+    gradBottom, gradTop = brighten(C.buttonBottom, 0.7), brighten(C.buttonTop, 0.7)
+  end
   local fill = btn:CreateTexture(nil, "BACKGROUND")
   fill:SetAllPoints(btn)
-  vgradient(fill, C.buttonBottom, C.buttonTop)
+  vgradient(fill, gradBottom, gradTop)
 
-  local edgeColour = kind == "primary" and C.primaryBorder or C.edgeHi
+  local edgeColour = kind == "primary" and C.primaryBorder or (secondary and C.edgeInner or C.edgeHi)
+  local hoverEdge = secondary and C.edgeHi or { 1, 0.82, 0 }
   local edges = {}
   local function edge(p1, p2, horizontal)
     local t = btn:CreateTexture(nil, "BORDER")
@@ -356,7 +366,7 @@ function Style.Button(btn, kind)
   btn:HookScript("OnEnter", function()
     if disabled() then return end
     hover:Show()
-    setEdges(1, 0.82, 0)
+    setEdges(hoverEdge[1], hoverEdge[2], hoverEdge[3])
   end)
   btn:HookScript("OnLeave", function()
     hover:Hide()
@@ -369,7 +379,7 @@ function Style.Button(btn, kind)
       CreateColor(down[1], down[2], down[3], 1), CreateColor(up[1], up[2], up[3], 1))
   end)
   btn:HookScript("OnMouseUp", function()
-    vgradient(fill, C.buttonBottom, C.buttonTop)
+    vgradient(fill, gradBottom, gradTop)
   end)
   local function applyDisabled()
     setEdges(0.35, 0.33, 0.30)
@@ -384,6 +394,27 @@ function Style.Button(btn, kind)
     fill:SetAlpha(1)
   end)
   if disabled() then applyDisabled() end
+end
+
+-- Tooltip on hover. titleFn/bodyFn are strings or functions evaluated at hover time (nil allowed).
+-- Works while the frame is disabled; registers once per frame.
+function Style.Tooltip(frame, titleFn, bodyFn, anchor)
+  if frame.lmtyasTip then return end
+  frame.lmtyasTip = true
+  if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
+  local function eval(v)
+    if type(v) == "function" then return v() end
+    return v
+  end
+  frame:HookScript("OnEnter", function(self)
+    local title, body = eval(titleFn), eval(bodyFn)
+    if not title and not body then return end
+    GameTooltip:SetOwner(self, anchor or "ANCHOR_TOP")
+    if title then GameTooltip:AddLine(title, 1, 0.82, 0) end
+    if body then GameTooltip:AddLine(body, 1, 1, 1, true) end
+    GameTooltip:Show()
+  end)
+  frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
 function Style.FitButton(btn, minW)

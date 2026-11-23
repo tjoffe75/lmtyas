@@ -1,0 +1,60 @@
+local _, ns = ...
+
+LMTYAS_DB = nil
+WowStub.Fire("ADDON_LOADED", "lmtyas")
+
+local UI, Copy, S = ns.UI, ns.Copy, ns.Style
+
+local function hover(f)
+  WowStub.Enter(f)
+  local lines = {}
+  for i, l in ipairs(GameTooltip.lines) do lines[i] = l end
+  WowStub.Leave(f)
+  return lines
+end
+local function has(lines, text)
+  for _, l in ipairs(lines) do
+    if tostring(l):find(text, 1, true) then return true end
+  end
+  return false
+end
+
+-- Style.Tooltip evaluates at hover time and registers once.
+do
+  local f = CreateFrame("Button")
+  local v = "one"
+  S.Tooltip(f, "T", function() return v end)
+  S.Tooltip(f, "T2", "other")
+  T.eq(#f._hooks.OnEnter, 1, "tooltip registered once")
+  T.ok(has(hover(f), "one"), "first body")
+  v = "two"
+  T.ok(has(hover(f), "two"), "body re-evaluated on hover")
+  local g = CreateFrame("Button")
+  GameTooltip:SetOwner(UIParent)
+  S.Tooltip(g, nil, nil)
+  WowStub.Enter(g)
+  T.eq(#GameTooltip.lines, 0, "nothing to show")
+  local h = CreateFrame("Button")
+  S.Tooltip(h, nil, "body only")
+  T.ok(has(hover(h), "body only"), "nil title allowed")
+end
+
+-- Nav buttons keep glyphs and say nothing is sent.
+T.eq(UI.prevButton:GetText(), "<", "prev glyph")
+T.eq(UI.skipButton:GetText(), ">", "skip glyph")
+local prev = hover(UI.prevButton)
+T.ok(has(prev, Copy.tipPrevTitle), "prev title")
+T.ok(has(hover(UI.skipButton), Copy.tipSkipTitle), "skip title")
+T.ok(has(hover(UI.skipButton), "Nothing is sent."), "skip body")
+T.ok(has(hover(UI.restartButton), Copy.tipRestartBody), "restart body with story")
+T.eq(UI.restartButton.lmtyasKind, "secondary", "restart secondary")
+
+-- No story: Restart explains why.
+do
+  local real = ns.Player.State
+  ns.Player.State = function() return { storyId = nil } end
+  T.ok(has(hover(UI.restartButton), Copy.tipRestartNoStory), "restart no story")
+  ns.Player.State = real
+end
+
+return T.failures()

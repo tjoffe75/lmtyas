@@ -59,6 +59,8 @@ UI.libraryButton:SetSize(64, 18)
 UI.libraryButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
 UI.libraryButton:SetText("Library")
 UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
+ns.Style.Tooltip(UI.libraryButton, function() return ns.Copy.tipLibraryTitle end,
+  function() return ns.Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
 
 UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
@@ -95,10 +97,31 @@ UI.skipButton:SetPoint("BOTTOMLEFT", UI.sendButton, "BOTTOMRIGHT", UI.BUTTON_GAP
 UI.skipButton:SetText(">")
 
 UI.restartButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.restartButton, "normal")
+ns.Style.Button(UI.restartButton, "secondary")
 UI.restartButton:SetSize(104, UI.BUTTON_H)
 UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
 UI.restartButton:SetText("Restart story")
+
+-- Tooltips on the bottom row. Bodies read Player state at hover time and explain disabled buttons.
+do
+  local function noStory(state) return not state or not state.storyId end
+  ns.Style.Tooltip(UI.prevButton, function() return ns.Copy.tipPrevTitle end, function()
+    local state = ns.Player:State()
+    if noStory(state) then return ns.Copy.tipRestartNoStory end
+    if ns.Player.PrevSendable(state.index) == nil then return ns.Copy.tipPrevAtStart end
+    return ns.Copy.tipPrevBody
+  end)
+  ns.Style.Tooltip(UI.skipButton, function() return ns.Copy.tipSkipTitle end, function()
+    local state = ns.Player:State()
+    if noStory(state) then return ns.Copy.tipRestartNoStory end
+    if state.finished then return ns.Copy.tipSkipFinished end
+    return ns.Copy.tipSkipBody
+  end)
+  ns.Style.Tooltip(UI.restartButton, function() return ns.Copy.tipRestartTitle end, function()
+    if noStory(ns.Player:State()) then return ns.Copy.tipRestartNoStory end
+    return ns.Copy.tipRestartBody
+  end)
+end
 
 UI.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - HEADER_H - 8)
@@ -170,6 +193,8 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.EditButton:SetScript("OnClick", function()
       if row.dataIndex then UI:BeginEdit(row.dataIndex) end
     end)
+    ns.Style.Tooltip(row.EditButton, function() return ns.Copy.tipEditTitle end,
+      function() return ns.Copy.tipEditBody end)
     row.Highlight = ns.Style.Glow(row)
     ns.Style.HoverWash(row)
     -- Clicking a row only moves the cursor; it never sends (D-03).

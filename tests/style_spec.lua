@@ -94,6 +94,6 @@ if emote then
   T.ok(c and c.r == e.r and c.g == e.g and c.b == e.b, "emote badge colour")
 end
 T.eq(ns.UI.sendButton.lmtyasKind, "primary", "send primary")
-T.eq(ns.UI.restartButton.lmtyasKind, "normal", "restart normal")
+T.eq(ns.UI.restartButton.lmtyasKind, "secondary", "restart secondary")
 
 return T.failures()

@@ -26,6 +26,8 @@ local function runScript(self, name)
   if fn then fn(self) end
   for _, h in ipairs(self._hooks[name] or {}) do h(self) end
 end
+function WowStub.Enter(f) runScript(f, "OnEnter") end
+function WowStub.Leave(f) runScript(f, "OnLeave") end
 function frameMT.Show(self)
   local was = self._shown
   self._shown = true
