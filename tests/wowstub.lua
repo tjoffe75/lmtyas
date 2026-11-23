@@ -211,18 +211,25 @@ C_ChatInfo = {
 }
 
 MinimalSliderWithSteppersMixin = { Label = { Right = "Right" } }
-WowStub.settings = { categories = {}, registered = {}, proxies = {}, addons = {}, sliders = {}, dropdowns = {}, opened = {} }
+WowStub.reloads = 0
+function ReloadUI() WowStub.reloads = WowStub.reloads + 1 end
+function CreateSettingsButtonInitializer(name, text, click, tooltip, tags)
+  return { name = name, text = text, click = click, tooltip = tooltip, tags = tags }
+end
+WowStub.settings = { initializers = {}, checkboxes = {}, categories = {}, registered = {}, proxies = {}, addons = {}, sliders = {}, dropdowns = {}, opened = {} }
 Settings = {
   VarType = { Number = "number", String = "string", Boolean = "boolean" },
   RegisterVerticalLayoutCategory = function(name)
     local c = { name = name, GetID = function() return "LMTYAS_CAT" end }
+    local layout = { AddInitializer = function(_, i) table.insert(WowStub.settings.initializers, i) end }
     table.insert(WowStub.settings.categories, c)
-    return c
+    return c, layout
   end,
   RegisterProxySetting = function(category, variable, varType, name, default, get, set)
     local s = { category = category, variable = variable, varType = varType, name = name, default = default,
       getValue = get, setValue = set }
     s.GetValue = function() return get() end
+    s.NotifyUpdate = function(self) self.notified = (self.notified or 0) + 1 end
     s.SetValue = function(_, v) set(v) end
     table.insert(WowStub.settings.proxies, s)
     return s
@@ -245,6 +252,9 @@ Settings = {
   end,
   CreateSlider = function(category, setting, options, tooltip)
     table.insert(WowStub.settings.sliders, { setting = setting, options = options, tooltip = tooltip })
+  end,
+  CreateCheckbox = function(category, setting, tooltip)
+    table.insert(WowStub.settings.checkboxes, { setting = setting, tooltip = tooltip })
   end,
   CreateDropdown = function(category, setting, optionsFn, tooltip)
     table.insert(WowStub.settings.dropdowns, { setting = setting, optionsFn = optionsFn, tooltip = tooltip })

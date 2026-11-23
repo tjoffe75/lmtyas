@@ -11,7 +11,7 @@ local function register()
   if S.category then return end
   if type(Settings) ~= "table" or not Settings.RegisterVerticalLayoutCategory then return end
 
-  S.category = Settings.RegisterVerticalLayoutCategory(CATEGORY_NAME)
+  S.category, S.layout = Settings.RegisterVerticalLayoutCategory(CATEGORY_NAME)
 
   -- Opacity: integer percent proxy (40..100 step 5); stored as 0.40..1.00.
   local opacity = Settings.RegisterProxySetting(S.category, "LMTYAS_OPACITY", Settings.VarType.Number,
@@ -25,7 +25,8 @@ local function register()
   Settings.CreateSlider(S.category, opacity, sliderOptions,
     "Changes the window background only. Text and buttons stay fully visible.")
 
-  -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets both settings.
+  -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets opacity and text size only;
+  -- Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
   local textSize = Settings.RegisterAddOnSetting(S.category, "LMTYAS_TEXTSIZE", "textSize", ns.DB.ui,
     Settings.VarType.String, "Text size", "normal")
   textSize:SetValueChangedCallback(function(_, value) ns.Style.SetTextSize(value) end)
@@ -36,6 +37,40 @@ local function register()
     container:Add("large", "Large")
     return container:GetData()
   end, "Size of the story lines in the prompter and the Background sheet.")
+
+  -- Tell as: per character (LMTYAS_CharDB.tellAs) through the Library's deferred-apply path.
+  local Copy = ns.Copy
+  local tellAs = Settings.RegisterProxySetting(S.category, "LMTYAS_TELLAS", Settings.VarType.String,
+    Copy.tellAsLabel, Settings.CannotDefault,
+    function() return ns.Voice.GetTellAs() end,
+    function(v) ns.LibraryUI:SetTellAs(v) end)
+  Settings.CreateDropdown(S.category, tellAs, function()
+    local container = Settings.CreateControlTextContainer()
+    local ctx = ns.Voice.Context()
+    for _, o in ipairs(ns.Voice.TellAsOptions()) do
+      local label = o.label
+      if o.value == "auto" then label = Copy.tellAsAuto:format(ns.Story.Sanitize(tostring(ctx.label or "?"))) end
+      if o.value == "neutral" then label = Copy.tellAsNeutral end
+      container:Add(o.value, label)
+    end
+    return container:GetData()
+  end, Copy.tellAsHelp)
+
+  -- Minimap button: same hide flag and SetHidden path as /lmtyas minimap.
+  S.minimap = Settings.RegisterProxySetting(S.category, "LMTYAS_MINIMAP", Settings.VarType.Boolean,
+    Copy.minimapLabel, Settings.CannotDefault,
+    function() return ns.DB.minimap.hide ~= true end,
+    function(shown)
+      ns.DB.minimap.hide = not shown
+      if ns.MinimapButton and ns.MinimapButton.SetHidden then ns.MinimapButton:SetHidden(not shown) end
+    end)
+  Settings.CreateCheckbox(S.category, S.minimap, Copy.minimapHelp)
+
+  -- Reset all data: the stock button row; always goes through the confirmation popup.
+  if S.layout and CreateSettingsButtonInitializer then
+    S.layout:AddInitializer(CreateSettingsButtonInitializer(Copy.resetLabel, Copy.resetLabel,
+      function() ns.ResetAll() end, Copy.resetHelp, false))
+  end
 
   Settings.RegisterAddOnCategory(S.category)
 end

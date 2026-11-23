@@ -56,7 +56,7 @@ slash("toggle")
 T.eq(ns.UI:IsShown(), false, "toggle hides")
 WowStub.printed = {}
 slash("nonsense")
-T.eq(WowStub.printed[1], "lmtyas: /lmtyas to open or close the window.", "help text")
+T.eq(WowStub.printed[1], ns.Copy.unknownCommand, "unknown text")
 
 -- WR-05: subcommand is case-insensitive, arguments keep their case
 local got

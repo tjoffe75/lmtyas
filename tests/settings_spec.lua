@@ -88,7 +88,27 @@ Settings.OpenToCategory = realOpen
 
 WowStub.printed = {}
 SlashCmdList["LMTYAS"]("bogus")
-T.eq(WowStub.printed[1], "lmtyas: /lmtyas to open or close the window.", "help 1")
-T.eq(WowStub.printed[2], "lmtyas: /lmtyas settings opens the options.", "help 2")
+T.eq(#WowStub.printed, 1, "unknown prints one line")
+T.eq(WowStub.printed[1], ns.Copy.unknownCommand, "unknown command line")
+
+-- Tell as and minimap controls
+local tp, mp = W.proxies[2], W.proxies[3]
+T.ok(tp ~= nil and mp ~= nil, "tell as and minimap proxies")
+if not (tp and mp) then return T.failures() end
+T.eq(tp.variable, "LMTYAS_TELLAS", "tellas variable")
+T.eq(tp.default, nil, "tellas cannot default")
+T.eq(mp.variable, "LMTYAS_MINIMAP", "minimap variable")
+T.eq(mp.default, nil, "minimap cannot default")
+T.eq(tp.getValue(), "auto", "tellas getter")
+tp.setValue("neutral")
+T.eq(LMTYAS_CharDB.tellAs, "neutral", "tellas setter")
+T.eq(W.dropdowns[2].tooltip, ns.Copy.tellAsHelp, "tellas tooltip")
+T.eq(W.checkboxes[1].tooltip, ns.Copy.minimapHelp, "minimap tooltip")
+T.eq(mp.getValue(), true, "minimap shown")
+mp.setValue(false)
+T.eq(ns.DB.minimap.hide, true, "minimap hidden via setting")
+SlashCmdList["LMTYAS"]("minimap")
+T.eq(mp.notified, 1, "slash notifies setting")
+T.eq(mp.getValue(), true, "slash shown again")
 
 return T.failures()

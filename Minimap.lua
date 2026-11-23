@@ -93,5 +93,6 @@ ns.SlashHandlers.minimap = function()
   if ns.DB.minimap.hide == true then hide = false end
   ns.DB.minimap.hide = hide
   MB:SetHidden(hide)
+  if ns.SettingsUI and ns.SettingsUI.minimap then ns.SettingsUI.minimap:NotifyUpdate() end
   print(hide and HIDDEN_MSG or SHOWN_MSG)
 end

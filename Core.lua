@@ -84,6 +84,28 @@ end
 
 ns.SlashHandlers.keys = function() ns.OpenKeybindings() end
 
+-- The only path that deletes data: always confirmed by LMTYAS_RESET, refused in combat.
+function ns.ResetAll()
+  if InCombatLockdown() then
+    print("lmtyas: " .. ns.Copy.resetCombat)
+    return
+  end
+  StaticPopup_Show("LMTYAS_RESET")
+end
+
+ns.SlashHandlers.reset = function() ns.ResetAll() end
+
+ns.SlashHandlers.help = function()
+  for _, line in ipairs(ns.Copy.help) do print("lmtyas: " .. line) end
+end
+
+-- One welcome line per account (SavedVariables flag; not written for newer-schema data).
+ns.RegisterEvent("PLAYER_LOGIN", function()
+  if type(LMTYAS_DB) ~= "table" or LMTYAS_DB.seenWelcome == true then return end
+  print(ns.Copy.welcome)
+  if LMTYAS_DB.schema <= 1 then LMTYAS_DB.seenWelcome = true end
+end)
+
 SLASH_LMTYAS1 = "/lmtyas"
 SlashCmdList["LMTYAS"] = function(msg)
   -- Only the subcommand is case-insensitive; arguments (story ids, import data) keep their case.
@@ -97,8 +119,6 @@ SlashCmdList["LMTYAS"] = function(msg)
   if handler then
     handler(rest)
   else
-    print("lmtyas: /lmtyas to open or close the window.")
-    print("lmtyas: /lmtyas settings opens the options.")
-    print("lmtyas: /lmtyas keys opens the key bindings.")
+    print(ns.Copy.unknownCommand)
   end
 end

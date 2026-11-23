@@ -57,6 +57,7 @@ read_globals = {
   "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
   "Minimap", "GetCursorPosition", "geterrorhandler", "Enum",
   "GetBindingKey", "GetBindingText", "SettingsPanel", "Settings",
+  "ReloadUI", "CreateSettingsButtonInitializer",
 }
 
 files["tests/**"] = {

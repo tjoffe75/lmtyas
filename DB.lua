@@ -31,6 +31,7 @@ function ns.DB:Init()
   -- Per-feature tables: reuse saved ones when they are tables; otherwise create fresh
   -- ones, attached to the saved data only when the schema is not newer than ours.
   local attach = LMTYAS_DB.schema <= SCHEMA
+  if attach and LMTYAS_DB.seenWelcome ~= true then LMTYAS_DB.seenWelcome = false end
   for _, key in ipairs({ "ui", "minimap", "stories" }) do
     local t = LMTYAS_DB[key]
     if type(t) ~= "table" then

@@ -129,6 +129,25 @@ ns.Copy = {
   tellAsLabel = "Tell as",
   tellAsAuto = "Auto (my race: %s)",
   tellAsNeutral = "Neutral",
+  tellAsHelp = "Which race or faction your stories are told as. Auto uses your character. Applies when you start or reload a story.",
+  minimapLabel = "Show minimap button",
+  minimapHelp = "Shows or hides the minimap button. /lmtyas minimap does the same.",
+  resetLabel = "Reset all lmtyas data...",
+  resetHelp = "Deletes your settings, progress, own and imported stories for this account.",
+  resetAccept = "Delete everything",
+  resetCombat = "can't reset in combat.",
+  resetDialog = "|cffff1919Reset all lmtyas data?|r\n\nThis deletes your own and imported stories, your story progress and all lmtyas settings. It cannot be restored. Bundled stories are not affected.\n\nStory progress is cleared for this character only. The window reloads.",
+  help = {
+    "/lmtyas opens or closes the prompter.",
+    "/lmtyas library opens the story library.",
+    "/lmtyas import opens the import window.",
+    "/lmtyas settings opens the options.",
+    "/lmtyas minimap shows or hides the minimap button.",
+    "/lmtyas keys opens the key bindings.",
+    "/lmtyas reset deletes all lmtyas data (asks first).",
+  },
+  unknownCommand = "lmtyas: unknown command. Type /lmtyas help.",
+  welcome = "lmtyas: type /lmtyas (or use the minimap button) to open your story prompter. /lmtyas help lists all commands.",
   byFmt = "by %s",
   suitsFmt = "Suits: %s",
   suitsAny = "Suits: anyone",
@@ -287,6 +306,25 @@ StaticPopupDialogs["LMTYAS_RESTART"] = {
   timeout = 0,
   whileDead = true,
   hideOnEscape = true,
+}
+
+StaticPopupDialogs["LMTYAS_RESET"] = {
+  text = ns.Copy.resetDialog,
+  button1 = ns.Copy.resetAccept,
+  button2 = ns.Copy.cancelLabel,
+  OnAccept = function()
+    if InCombatLockdown() then
+      print("lmtyas: " .. ns.Copy.resetCombat)
+      return
+    end
+    LMTYAS_DB = nil
+    LMTYAS_CharDB = nil
+    ReloadUI()
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+  exclusive = true,
 }
 
 -- Mid-story restart asks first; shown even with the window hidden.
