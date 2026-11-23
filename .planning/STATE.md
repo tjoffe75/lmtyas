@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 5 context gathered
-last_updated: "2026-11-23T15:01:10.385Z"
-last_activity: 2026-11-23 -- Phase 5 planning complete
+status: Ready to discuss
+stopped_at: Phase 4.2 context gathered
+last_updated: "2026-11-23T15:35:38.608Z"
+last_activity: 2026-11-23 -- Phase 4.2 UX Polish inserted before release (14 UI review findings)
 progress:
-  total_phases: 6
+  total_phases: 7
   completed_phases: 5
   total_plans: 38
   completed_plans: 33
-  percent: 83
+  percent: 71
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 5 — release
+**Current focus:** Phase 4.2 — UX polish (then Phase 5 — release)
 
 ## Current Position
 
-Phase: 5
+Phase: 4.2
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-11-23 -- Phase 5 planning complete
+Status: Ready to discuss
+Last activity: 2026-11-23 -- Phase 4.2 UX Polish inserted before release (14 UI review findings)
 
 Progress: [█████████░] 88%
 
@@ -67,6 +67,7 @@ Progress: [█████████░] 88%
 ### Roadmap Evolution
 
 - Phase 4.1 inserted after Phase 4: GUI design pass after features work (sketch -> UI-SPEC -> restyle UI only)
+- Phase 4.2 inserted after Phase 4.1: UX Polish: fix all 14 usability findings from the pre-release UI review before release (owner decision 2026-11-23) (URGENT)
 
 ### Decisions
 
@@ -109,6 +110,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-23T14:44:05.690Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-release/05-CONTEXT.md
+Last session: 2026-11-23T15:35:38.595Z
+Stopped at: Phase 4.2 context gathered
+Resume file: .planning/phases/04.2-ux-polish/04.2-CONTEXT.md
