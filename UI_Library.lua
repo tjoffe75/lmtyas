@@ -149,9 +149,18 @@ L.tellAsDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownT
 setupDropdown(L.tellAsDropdown, 150, "Tell as")
 L.tellAsDropdown:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP - ROW3 - 2)
 
+-- Blizzard's SetupMenu generates at once when the dropdown is shown, but ns.Copy (Entry.lua)
+-- loads after this file. Skip that load-time pass; OnShow and opening the menu regenerate it.
+local function setupMenu(dropdown, generator)
+  dropdown:SetupMenu(function(owner, root)
+    if not ns.Copy then return end
+    generator(owner, root)
+  end)
+end
+
 -- One radio group per filter field; zones are read again every time the menu opens.
 local function filterMenu(dropdown, field, anyLabel, valuesFn)
-  dropdown:SetupMenu(function(_, root)
+  setupMenu(dropdown, function(_, root)
     local function add(label, value)
       root:CreateRadio(label, function() return L.state[field] == value end, function()
         L.state[field] = value
@@ -186,7 +195,7 @@ filterMenu(L.zoneDropdown, "zone", "anyZone", zoneValues)
 filterMenu(L.toneDropdown, "tone", "anyTone", toneValues)
 filterMenu(L.factionDropdown, "faction", "anyFaction", factionValues)
 
-L.groupDropdown:SetupMenu(function(_, root)
+setupMenu(L.groupDropdown, function(_, root)
   local Copy = ns.Copy
   for _, g in ipairs({
     { "source", Copy.groupSource }, { "zone", Copy.groupZone },
@@ -199,7 +208,7 @@ L.groupDropdown:SetupMenu(function(_, root)
   end
 end)
 
-L.tellAsDropdown:SetupMenu(function(_, root)
+setupMenu(L.tellAsDropdown, function(_, root)
   local Copy = ns.Copy
   local ctx = ns.Voice.Context()
   for _, o in ipairs(ns.Voice.TellAsOptions()) do
