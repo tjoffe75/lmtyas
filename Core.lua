@@ -59,6 +59,31 @@ ns.RegisterEvent("ADDON_LOADED", function(_, loaded)
   frame:UnregisterEvent("ADDON_LOADED")
 end)
 
+-- Opens Key Bindings at our header. The section stays collapsed (expanding it would touch
+-- Blizzard internals), so the expand hint always prints. Never opens in combat.
+function ns.OpenKeybindings()
+  local Copy = ns.Copy
+  if InCombatLockdown() then
+    print("lmtyas: " .. Copy.keysCombat)
+    return false
+  end
+  local opened = false
+  if Settings and Settings.OpenToCategory and Settings.KEYBINDINGS_CATEGORY_ID then
+    opened = pcall(Settings.OpenToCategory, Settings.KEYBINDINGS_CATEGORY_ID, BINDING_HEADER_LMTYAS)
+  end
+  if not opened and SettingsPanel and SettingsPanel.Open then
+    opened = pcall(SettingsPanel.Open, SettingsPanel)
+  end
+  if opened then
+    print(Copy.keysExpandFmt:format(BINDING_HEADER_LMTYAS))
+  else
+    print(Copy.keysFallbackFmt:format(BINDING_HEADER_LMTYAS))
+  end
+  return opened
+end
+
+ns.SlashHandlers.keys = function() ns.OpenKeybindings() end
+
 SLASH_LMTYAS1 = "/lmtyas"
 SlashCmdList["LMTYAS"] = function(msg)
   -- Only the subcommand is case-insensitive; arguments (story ids, import data) keep their case.
@@ -74,5 +99,6 @@ SlashCmdList["LMTYAS"] = function(msg)
   else
     print("lmtyas: /lmtyas to open or close the window.")
     print("lmtyas: /lmtyas settings opens the options.")
+    print("lmtyas: /lmtyas keys opens the key bindings.")
   end
 end

@@ -257,8 +257,18 @@ Settings = {
     }
   end,
   RegisterAddOnCategory = function(category) table.insert(WowStub.settings.registered, category) end,
-  OpenToCategory = function(id) table.insert(WowStub.settings.opened, id) end,
+  KEYBINDINGS_CATEGORY_ID = 99,
+  OpenToCategory = function(id, name)
+    if WowStub.settings.openError then error("OpenToCategory failed") end
+    table.insert(WowStub.settings.opened, id)
+    table.insert(WowStub.settings.openedNames, name)
+  end,
 }
+WowStub.settings.openedNames = {}
+SettingsPanel = { Open = function() if WowStub.settings.panelError then error("Open failed") end end }
+WowStub.bindings = {}
+function GetBindingKey(action) return WowStub.bindings[action] end
+function GetBindingText(key) return key end
 
 Enum = {
   AddOnRestrictionType = { Chat = 5 },

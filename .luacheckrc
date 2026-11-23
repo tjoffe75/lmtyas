@@ -56,6 +56,7 @@ read_globals = {
   "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
   "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
   "Minimap", "GetCursorPosition", "geterrorhandler", "Enum",
+  "GetBindingKey", "GetBindingText", "SettingsPanel", "Settings",
 }
 
 files["tests/**"] = {

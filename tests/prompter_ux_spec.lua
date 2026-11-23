@@ -57,4 +57,60 @@ do
   ns.Player.State = real
 end
 
+-- Send tooltip reads the live binding on every hover.
+T.ok(has(hover(UI.sendButton), Copy.tipSendTitle), "send title")
+T.ok(has(hover(UI.sendButton), Copy.noKey), "send noKey")
+WowStub.bindings["LMTYAS_SEND_NEXT"] = "NUMPAD1"
+T.ok(has(hover(UI.sendButton), Copy.keyFmt:format("NUMPAD1")), "send keyFmt after binding")
+T.ok(not has(hover(UI.sendButton), Copy.noKey), "no noKey once bound")
+WowStub.bindings["LMTYAS_SEND_NEXT"] = nil
+do
+  local real = ns.Player.State
+  ns.Player.State = function() return { storyId = nil } end
+  local l = hover(UI.sendButton)
+  T.ok(has(l, Copy.tipSendNoStoryTitle) and has(l, Copy.noKey), "send no story shows key line")
+  ns.Player.State = function() return { storyId = "x", finished = true, pos = 1, sendableTotal = 1, rows = {}, index = 1 } end
+  l = hover(UI.sendButton)
+  T.ok(has(l, Copy.tipSendFinishedTitle) and has(l, Copy.noKey), "send finished shows key line")
+  ns.Player.State = function() return { storyId = "x", choice = { options = {} }, pos = 1, sendableTotal = 1, rows = {}, index = 1 } end
+  l = hover(UI.sendButton)
+  T.ok(has(l, Copy.tipSendChoiceTitle) and has(l, Copy.noKey), "send choice shows key line")
+  T.ok(has(hover(UI.counterHit), Copy.tipCounterChoiceTitle), "counter choice tooltip")
+  ns.Player.State = real
+end
+T.ok(has(hover(UI.counterHit), "Line "), "counter tooltip")
+
+-- Keys button and /lmtyas keys.
+local W = WowStub.settings
+local function reset()
+  W.opened, W.openedNames, WowStub.printed = {}, {}, {}
+end
+local function printedHas(text)
+  for _, l in ipairs(WowStub.printed) do
+    if l:find(text, 1, true) then return true end
+  end
+  return false
+end
+reset()
+SlashCmdList["LMTYAS"]("keys")
+T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "slash keys opens keybindings")
+T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "slash keys header")
+T.ok(printedHas(Copy.keysExpandFmt:format(BINDING_HEADER_LMTYAS)), "expand hint")
+reset()
+WowStub.Click(UI.keysButton)
+T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "button opens keybindings")
+T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "button header")
+reset()
+WowStub.state.inCombat = true
+SlashCmdList["LMTYAS"]("keys")
+WowStub.state.inCombat = false
+T.eq(#W.opened, 0, "combat opens nothing")
+T.ok(printedHas("lmtyas: " .. Copy.keysCombat), "combat refusal")
+reset()
+W.openError, W.panelError = true, true
+SlashCmdList["LMTYAS"]("keys")
+W.openError, W.panelError = nil, nil
+T.ok(printedHas(Copy.keysFallbackFmt:format(BINDING_HEADER_LMTYAS)), "fallback line")
+T.ok(UI.keysButton ~= nil and UI.titleText ~= nil, "header widgets exist")
+
 return T.failures()

@@ -62,11 +62,47 @@ UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
 ns.Style.Tooltip(UI.libraryButton, function() return ns.Copy.tipLibraryTitle end,
   function() return ns.Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
 
+UI.keysButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.keysButton, "secondary")
+UI.keysButton:SetSize(44, 18)
+UI.keysButton:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
+UI.keysButton:SetText("Keys")
+ns.Style.FitButton(UI.keysButton, 44)
+UI.keysButton:SetScript("OnClick", function() ns.OpenKeybindings() end)
+ns.Style.Tooltip(UI.keysButton, function() return ns.Copy.tipKeysTitle end,
+  function() return ns.Copy.tipKeysBody end, "ANCHOR_BOTTOM")
+
 UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
-UI.titleText:SetPoint("RIGHT", UI.libraryButton, "LEFT", -8, 0)
+UI.titleText:SetPoint("RIGHT", UI.keysButton, "LEFT", -8, 0)
 UI.titleText:SetHeight(HEADER_H)
 UI.titleText:SetJustifyH("LEFT")
+UI.titleText:SetWordWrap(false)
+UI.titleText:SetMaxLines(1)
+
+-- Hover-only hit frames: full title when truncated, and what the counter's "+" means.
+local function hitFrame(fs)
+  local hit = CreateFrame("Frame", nil, frame)
+  hit:SetAllPoints(fs)
+  hit:SetMouseClickEnabled(false)
+  hit:SetMouseMotionEnabled(true)
+  return hit
+end
+UI.titleHit = hitFrame(UI.titleText)
+ns.Style.Tooltip(UI.titleHit, function()
+  if UI.titleText:IsTruncated() then return UI.titleText:GetText() end
+end, nil, "ANCHOR_BOTTOM")
+UI.counterHit = hitFrame(UI.counterText)
+ns.Style.Tooltip(UI.counterHit, function()
+  local state = ns.Player:State()
+  if not state or not state.storyId then return nil end
+  if state.choice then return ns.Copy.tipCounterChoiceTitle end
+  return ns.Copy.tipCounterTitle:format(state.pos, state.sendableTotal)
+end, function()
+  local state = ns.Player:State()
+  if not state or not state.storyId then return nil end
+  return state.choice and ns.Copy.tipCounterChoiceBody or ns.Copy.tipCounterBody
+end, "ANCHOR_BOTTOM")
 
 -- Status line at the bottom, button bar above it, list in between.
 UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -116,6 +152,32 @@ do
     if noStory(state) then return ns.Copy.tipRestartNoStory end
     if state.finished then return ns.Copy.tipSkipFinished end
     return ns.Copy.tipSkipBody
+  end)
+  -- Send: state-specific text, plus the live bound key (never cached) in every state.
+  local function keyLine()
+    local k1 = GetBindingKey("LMTYAS_SEND_NEXT")
+    if k1 then return ns.Copy.keyFmt:format(GetBindingText(k1)) end
+    return ns.Copy.noKey
+  end
+  ns.Style.Tooltip(UI.sendButton, function()
+    local state = ns.Player:State()
+    if noStory(state) then return ns.Copy.tipSendNoStoryTitle end
+    if state.choice then return ns.Copy.tipSendChoiceTitle end
+    if state.finished then return ns.Copy.tipSendFinishedTitle end
+    return ns.Copy.tipSendTitle
+  end, function()
+    local state = ns.Player:State()
+    local body
+    if noStory(state) then
+      body = ns.Copy.tipSendNoStoryBody
+    elseif state.choice then
+      body = ns.Copy.tipSendChoiceBody
+    elseif state.finished then
+      body = ns.Copy.tipSendFinishedBody
+    else
+      body = ns.Copy.tipSendBody
+    end
+    return body .. "\n" .. keyLine()
   end)
   ns.Style.Tooltip(UI.restartButton, function() return ns.Copy.tipRestartTitle end, function()
     if noStory(ns.Player:State()) then return ns.Copy.tipRestartNoStory end
