@@ -240,12 +240,12 @@ Plans:
   - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
 
 **Approach**: `/gsd-discuss-phase 4.2` → `/gsd-ui-phase 4.2` (update the design contract) → plan → execute → in-game owner UAT
-**Plans:** 2/6 plans executed
+**Plans:** 3/6 plans executed
 
 Plans:
 - [x] 04.2-01-PLAN.md — Prompter keys and controls: secondary button kind, Style.Tooltip, Keys button + /lmtyas keys, Send key tooltip, nav/Restart tooltips, header fit at 360 px (SC-1, SC-2, SC-11, SC-13)
 - [x] 04.2-02-PLAN.md — Prompter status in text: "not sent"/"unconfirmed" row tags, short status copy with full hover tooltip (SC-9, SC-12)
-- [ ] 04.2-03-PLAN.md — Import: Insert example (verified template + parse spec), Save/Insert tooltips, Switch dialog on save mid-story (SC-3, SC-4)
+- [x] 04.2-03-PLAN.md — Import: Insert example (verified template + parse spec), Save/Insert tooltips, Switch dialog on save mid-story (SC-3, SC-4)
 - [ ] 04.2-04-PLAN.md — Settings, slash and first run: Tell as + minimap in Settings, Reset all data, /lmtyas help, unknown fallback, first-run line (SC-6, SC-10, SC-14, D-21..D-24)
 - [ ] 04.2-05-PLAN.md — Library: Filter toggle with count and persisted state, Telling-as line, two-line rows, double-click, disabled-action reasons (SC-5..SC-8)
 - [ ] 04.2-06-PLAN.md — Gates, dev zip, Phase 5 plan amendments, owner in-game UAT (all SC)
@@ -297,5 +297,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
-| 4.2 UX Polish (INSERTED) | 2/6 | In Progress|  |
+| 4.2 UX Polish (INSERTED) | 3/6 | In Progress|  |
 | 5. Release | 0/TBD | Not started | - |
