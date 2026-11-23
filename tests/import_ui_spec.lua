@@ -319,4 +319,84 @@ do
   T.eq(I.zoneBox:GetText(), "", "fields cleared after save")
 end
 
+-- Insert example (D-06..D-08) and Save reasons (D-16)
+do
+  local function tip(btn)
+    WowStub.Enter(btn)
+    return GameTooltip.lines
+  end
+  I:Open()
+  I.box:SetText("")
+  I:UpdateInsertState()
+  T.eq(I.insertButton:IsEnabled(), true, "Insert enabled on empty box")
+  T.eq(tip(I.saveButton)[2], ns.Copy.importEmpty, "Save tooltip: empty box")
+  T.eq(tip(I.insertButton)[2], ns.Copy.tipInsertBody, "Insert tooltip when enabled")
+  local titleBefore = I.titleBox:GetText()
+  WowStub.Click(I.insertButton)
+  T.eq(I.box:GetText(), ns.Copy.importExample, "example inserted")
+  T.eq(I.titleBox:GetText(), titleBefore, "title untouched")
+  T.eq(I.insertButton:IsEnabled(), false, "Insert disabled once the box has text")
+  T.eq(tip(I.insertButton)[2], ns.Copy.tipInsertDisabled, "disabled Insert says to clear first")
+  T.ok(summary():find("0 errors, 0 warnings", 1, true) ~= nil, "example summary refreshed without timers")
+  T.eq(tip(I.saveButton)[2], ns.Copy.importNeedTitle, "Save tooltip: needs a title")
+  -- user text is never overwritten
+  rawType("My own text\n/bow")
+  T.eq(I.insertButton:IsEnabled(), false, "disabled immediately on typing")
+  I.insertButton._scripts.OnClick(I.insertButton)
+  T.eq(I.box:GetText(), "My own text\n/bow", "click on non-empty box changes nothing")
+  typeSource("Hi\n/dance")
+  T.eq(tip(I.saveButton)[2], ns.Copy.importFixErrors, "Save tooltip: errors")
+  rawType("")
+  T.eq(I.insertButton:IsEnabled(), true, "Insert enabled again after clearing")
+  WowStub.Click(I.cancelButton)
+end
+
+-- Saving while mid-story asks before switching (D-09)
+do
+  local function lastPopup() return WowStub.popupArgs[#WowStub.popupArgs] end
+  local _, a = ns.Own.Save("Telling A", "a1\na2\na3\na4")
+  I:Open()
+  typeSource("b1\nb2\n/bow")
+  typeTitle("Telling B")
+  ns.Player:Load(a)
+  ns.Player.Next()
+  T.eq(ns.Player:IsMidStory(), true, "A is mid-story")
+  local pos = ns.Player:State().pos
+  local popups = #WowStub.popupArgs
+  WowStub.Click(I.saveButton)
+  local b = ns.Own.FindByTitle("Telling B")
+  T.ok(b ~= nil, "B saved to the Library")
+  T.eq(#WowStub.popupArgs, popups + 1, "switch popup shown")
+  T.eq(lastPopup().name, "LMTYAS_SWITCH", "switch popup name")
+  T.eq(lastPopup().data.id, b, "popup carries B")
+  T.eq(lastPopup().text_arg1, ns.Copy.switchConfirm:format(pos, "Telling A"), "popup names current story")
+  T.eq(ns.Player:State().storyId, a, "A still loaded before accept")
+  T.eq(ns.Player:State().pos, pos, "A position unchanged")
+  StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, lastPopup().data)
+  T.eq(ns.Player:State().storyId, b, "accepting loads B")
+  T.eq(ns.UI:IsShown(), true, "prompter shown")
+
+  -- idle: loads at once
+  ns.Player:Load(b)
+  T.eq(ns.Player:IsMidStory(), false, "idle at line 1")
+  I:Open()
+  typeSource("c1\n/bow")
+  typeTitle("Telling C")
+  popups = #WowStub.popupArgs
+  WowStub.Click(I.saveButton)
+  T.eq(#WowStub.popupArgs, popups, "no popup when idle")
+  T.eq(ns.Player:State().storyId, ns.Own.FindByTitle("Telling C"), "idle save loads the new story")
+
+  -- replacing the loaded story: no popup
+  local cid = ns.Own.FindByTitle("Telling C")
+  ns.Player:Load(cid)
+  ns.Player.Next()
+  I:Open(cid)
+  rawType("c1\nc2\nc3\n/bow")
+  popups = #WowStub.popupArgs
+  WowStub.Click(I.saveButton)
+  T.eq(#WowStub.popupArgs, popups, "no popup when replacing the loaded story")
+  T.eq(ns.Player:State().storyId, cid, "replaced story stays loaded")
+end
+
 return T.failures()

@@ -115,7 +115,10 @@ Import.scrollBar:SetPoint("BOTTOMLEFT", Import.box, "BOTTOMRIGHT", 4, 0)
 if ScrollUtil and ScrollUtil.RegisterScrollBoxWithScrollBar and Import.box:GetScrollBox() then
   ScrollUtil.RegisterScrollBoxWithScrollBar(Import.box:GetScrollBox(), Import.scrollBar)
 end
-Import.box:RegisterCallback("OnTextChanged", function() Import:Schedule() end, Import)
+Import.box:RegisterCallback("OnTextChanged", function()
+  Import:UpdateInsertState()
+  Import:Schedule()
+end, Import)
 
 -- Right column: summary on top, preview list below.
 Import.summary = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -168,6 +171,24 @@ Import.saveButton:SetPoint("RIGHT", Import.cancelButton, "LEFT", -8, 0)
 Import.saveButton:SetText("Save")
 Import.saveButton:SetEnabled(false)
 Import.saveButton:SetScript("OnClick", function() Import:Save() end)
+
+-- Insert example sits left of Save; the status line stops before it.
+Import.insertButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(Import.insertButton, "secondary")
+Import.insertButton:SetHeight(BUTTON_H)
+Import.insertButton:SetWidth(BUTTON_W)
+Import.insertButton:SetPoint("RIGHT", Import.saveButton, "LEFT", -8, 0)
+Import.status:ClearAllPoints()
+Import.status:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
+Import.status:SetPoint("RIGHT", Import.insertButton, "LEFT", -8, 0)
+Import.insertButton:SetScript("OnClick", function()
+  if trim(Import.box:GetText() or "") ~= "" then return end
+  Import.box:SetText(copy().importExample)
+  local eb = Import.box:GetEditBox()
+  if eb and eb.SetCursorPosition then eb:SetCursorPosition(0) end
+  Import:Refresh()
+  Import:UpdateInsertState()
+end)
 
 Import.editingId = nil
 Import.last = nil
@@ -303,26 +324,45 @@ Import.view:SetElementExtentCalculator(function(_, el)
   return h
 end)
 
+-- Why Save is disabled right now (nil when it can run). Shared by the summary and the tooltip.
+local function saveReason()
+  local Copy = copy()
+  local res = Import.last
+  if not res or trim(Import.box:GetText() or "") == "" then return Copy.importEmpty end
+  local title = trim(Import.titleBox:GetText() or "")
+  if #res.errors > 0 then
+    return Copy.importFixErrors
+  elseif title == "" then
+    return Copy.importNeedTitle
+  elseif #title > ns.Story.TITLE_MAX then
+    return Copy.importTitleTooLongFmt:format(ns.Story.TITLE_MAX)
+  end
+  return nil
+end
+
+function Import:UpdateInsertState()
+  self.insertButton:SetEnabled(trim(self.box:GetText() or "") == "")
+end
+
 function Import:UpdateSaveState()
-  local S, Copy = ns.Story, copy()
   local res = self.last
-  local source = self.box:GetText() or ""
-  local title = trim(self.titleBox:GetText() or "")
-  if not res or trim(source) == "" then
+  if not res or trim(self.box:GetText() or "") == "" then
     self.saveButton:SetEnabled(false)
     return
   end
-  local reason
-  if #res.errors > 0 then
-    reason = Copy.importFixErrors
-  elseif title == "" then
-    reason = Copy.importNeedTitle
-  elseif #title > S.TITLE_MAX then
-    reason = "The title is too long (" .. S.TITLE_MAX .. " bytes max)."
-  end
+  local reason = saveReason()
   self.summary:SetText(self.summaryBase .. (reason and ("\n" .. reason) or ""))
   self.saveButton:SetEnabled(reason == nil)
 end
+
+ns.Style.Tooltip(Import.insertButton, function() return copy().tipInsertTitle end, function()
+  return Import.insertButton:IsEnabled() and copy().tipInsertBody or copy().tipInsertDisabled
+end)
+ns.Style.Tooltip(Import.saveButton, function() return copy().tipSaveTitle end, function()
+  return saveReason() or copy().tipSaveBody
+end)
+ns.Style.Tooltip(Import.cancelButton, function() return copy().tipCancelTitle end,
+  function() return copy().tipCancelBody end)
 
 function Import:Refresh()
   local Copy = copy()
@@ -433,9 +473,14 @@ function Import:Commit(mode, data)
   self.titleBox:SetText("")
   self:FillMeta(nil)
   print("lmtyas: " .. copy().importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
+  self:UpdateInsertState()
   if loaded ~= result then
-    ns.Player:Load(result, { resume = true })
-    ns.UI:Show()
+    if ns.Player:IsMidStory() then
+      ns.LibraryUI:OfferSwitch(result)
+    else
+      ns.Player:Load(result, { resume = true })
+      ns.UI:Show()
+    end
   end
 end
 
@@ -470,7 +515,10 @@ function Import:Open(storyId)
     self:FillMeta(nil)
   end
   frame:Show()
+  self.insertButton:SetText(copy().insertExampleLabel)
+  ns.Style.FitButton(self.insertButton, BUTTON_W)
   self:Refresh()
+  self:UpdateInsertState()
   self.box:SetFocus()
 end
 

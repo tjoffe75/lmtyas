@@ -523,11 +523,17 @@ function L:Tell(id)
   if id == state.storyId then
     ns.UI:Show()
   elseif ns.Player:IsMidStory() then
-    ensureDialogs()
-    StaticPopup_Show("LMTYAS_SWITCH", ns.Copy.switchConfirm:format(state.pos, sanitize(state.title)), nil, { id = id })
+    self:OfferSwitch(id)
   else
     self:DoTell(id)
   end
+end
+
+-- Asks before leaving the story in progress for story `id` (shared with Import save).
+function L:OfferSwitch(id)
+  ensureDialogs()
+  local state = ns.Player:State()
+  StaticPopup_Show("LMTYAS_SWITCH", ns.Copy.switchConfirm:format(state.pos, sanitize(state.title)), nil, { id = id })
 end
 
 function L:Edit(id)
