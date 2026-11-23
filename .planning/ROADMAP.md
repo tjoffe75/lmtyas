@@ -20,6 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
  (completed 2026-11-21)
 - [x] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
  (completed 2026-11-23)
+- [ ] **Phase 4.2: UX Polish** (INSERTED) - Fixes all 14 usability findings from the pre-release UI review (keybind discoverability, tooltips, import help, consistent switching, a calmer Library, text cues next to colors)
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -211,11 +212,51 @@ Plans:
 
 **UI hint**: yes
 
+### Phase 4.2: UX Polish (INSERTED)
+
+**Goal**: A roleplayer who has never seen lmtyas can find the keybinds, understand every button, write their own story and tell it without help, and the addon never switches story or hides a send problem behind color alone. UI layer and copy only; the send path (Sender, Player send rules, one message per hardware event) is untouched.
+**Mode:** mvp
+**Depends on**: Phase 4.1
+**Requirements**: none new (usability polish of PROMPT-*, LIB-*, IMP-*, PLAY-* UI). Source: pre-release UI review, 2026-11-23 (owner decision: fix all 14 findings before release)
+**Success Criteria** (what must be TRUE):
+
+  1. **Keybinds are discoverable (high):** the Send button tooltip shows the bound key, or says no key is set and how to set one. A "Keys..." button or `/lmtyas keys` opens Key Bindings at the lmtyas header.
+  2. **The navigation buttons are clear (high):** `<` and `>` have tooltips that state "nothing is sent", and Skip can no longer be mistaken for "next line".
+  3. **Import has format help (high):** the Import window has a "Format help" or "Insert example" action that explains or inserts a commented template covering say, emote, anim, note, sections, options and goto.
+  4. **Saving an import never switches story silently (high):** if another story is in progress, the teller is asked first (the same Switch dialog as the Library), or the story is not loaded.
+  5. **The Library is calmer (medium):** the Zone, Tone and Faction filters and Group by sit behind a "Filter" toggle. Search, Import and Pick for me stay visible.
+  6. **Tell as and the minimap toggle are in Settings (medium):** Tell as is in Settings (or its effect is shown in the window, not only in chat), and the minimap button can be shown or hidden there.
+  7. **Disabled buttons explain themselves (medium):** every disabled action has a tooltip saying why (e.g. "Bundled stories can't be edited – use Duplicate").
+  8. **Library rows are easy to scan (medium):** the title stands apart from dimmer tags, and a double-click tells the story (with the Switch confirmation when a story is in progress).
+  9. **Status is shown in text as well as color (medium):** failed and unconfirmed rows carry a short text tag next to their color.
+  10. **`/lmtyas help` lists every command (medium):** it lists toggle, library, import, settings, minimap and keys, and an unknown command points to it.
+  11. **The header fits at minimum width (low):** at 360 px wide the title stays readable, and the "+" in the counter is explained by a tooltip.
+  12. **Long status messages fit (low):** they are shortened to fit one line, and the full explanation is in a tooltip.
+  13. **Restart is visually de-emphasized (low):** Restart story is less prominent than the navigation buttons, and its confirmation is kept.
+  14. **First-run hint (low):** on the first login after install, one chat line says how to open lmtyas. This reverses Phase 5 D-18 for a single line; there is still no tutorial.
+
+  The work must also hold to these rules. They are rules, not review findings:
+  - No change sends chat outside a hardware event. All existing specs and luacheck stay green.
+  - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
+
+**Approach**: `/gsd-discuss-phase 4.2` → `/gsd-ui-phase 4.2` (update the design contract) → plan → execute → in-game owner UAT
+**Plans:** 6 plans
+
+Plans:
+- [ ] 04.2-01-PLAN.md — Prompter keys and controls: secondary button kind, Style.Tooltip, Keys button + /lmtyas keys, Send key tooltip, nav/Restart tooltips, header fit at 360 px (SC-1, SC-2, SC-11, SC-13)
+- [ ] 04.2-02-PLAN.md — Prompter status in text: "not sent"/"unconfirmed" row tags, short status copy with full hover tooltip (SC-9, SC-12)
+- [ ] 04.2-03-PLAN.md — Import: Insert example (verified template + parse spec), Save/Insert tooltips, Switch dialog on save mid-story (SC-3, SC-4)
+- [ ] 04.2-04-PLAN.md — Settings, slash and first run: Tell as + minimap in Settings, Reset all data, /lmtyas help, unknown fallback, first-run line (SC-6, SC-10, SC-14, D-21..D-24)
+- [ ] 04.2-05-PLAN.md — Library: Filter toggle with count and persisted state, Telling-as line, two-line rows, double-click, disabled-action reasons (SC-5..SC-8)
+- [ ] 04.2-06-PLAN.md — Gates, dev zip, Phase 5 plan amendments, owner in-game UAT (all SC)
+
+**UI hint**: yes
+
 ### Phase 5: Release
 
 **Goal**: Forever roleplayers can install lmtyas from CurseForge, and it works the first time
 **Mode:** mvp
-**Depends on**: Phase 4
+**Depends on**: Phase 4.2 (UX polish must land before release; 05-03 README/CF description and the 05-05 checklist must reflect it)
 **Requirements**: REL-01, REL-02, REL-03
 **Success Criteria** (what must be TRUE):
 
@@ -247,7 +288,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 content writing may run alongside Phases 2–3)
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phase 4 content writing may run alongside Phases 2–3)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -256,4 +297,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 5 (Phase 4 cont
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
+| 4.2 UX Polish (INSERTED) | 0/6 | Planned | - |
 | 5. Release | 0/TBD | Not started | - |
