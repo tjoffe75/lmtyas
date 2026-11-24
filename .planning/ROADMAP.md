@@ -248,7 +248,7 @@ Plans:
 - [x] 04.2-03-PLAN.md — Import: Insert example (verified template + parse spec), Save/Insert tooltips, Switch dialog on save mid-story (SC-3, SC-4)
 - [x] 04.2-04-PLAN.md — Settings, slash and first run: Tell as + minimap in Settings, Reset all data, /lmtyas help, unknown fallback, first-run line (SC-6, SC-10, SC-14, D-21..D-24)
 - [x] 04.2-05-PLAN.md — Library: Filter toggle with count and persisted state, Telling-as line, two-line rows, double-click, disabled-action reasons (SC-5..SC-8)
-- [ ] 04.2-06-PLAN.md — Gates, dev zip, Phase 5 plan amendments, owner in-game UAT (all SC)
+- [x] 04.2-06-PLAN.md — Gates, dev zip, Phase 5 plan amendments, owner in-game UAT (all SC)
 - [x] 04.2-07-PLAN.md — Gap closure: first-run welcome on first PLAYER_ENTERING_WORLD (UAT 2), opacity default 95 % / min 70 % with migration
 - [x] 04.2-08-PLAN.md — Gap closure: header chain title | Background | Keys | Library | counter (UAT 5), prompter HIGH strata + toplevel
 - [x] 04.2-09-PLAN.md — Gap closure: gates, dev zip, UAT re-test entries, opacity doc fixes, owner re-test
