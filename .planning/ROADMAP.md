@@ -267,13 +267,13 @@ Plans:
   2. The package contains a code license and a separate story-content license, and the addon complies with Blizzard's UI Add-On Development Policy (free, readable code, no ads or donation prompts in-game)
   3. The release checklist passes on a live Forever client: outdoor send test matrix, non-ASCII 255-byte test, fresh install, and saved data kept after a cold client restart
 
-**Plans:** 5 plans
+**Plans:** 3/5 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 05-01-PLAN.md — Licenses (MIT code, CC BY-NC 4.0 story text), build.py ships Stories/LICENSE, check_package.py parity gate
-- [ ] 05-02-PLAN.md — luacheck clean, lupa pin, ci.yml with check job (all gates + packager dry run + parity) and tag-gated release job
-- [ ] 05-03-PLAN.md — Public README, TOC X-Website/X-License, CurseForge description + shot list, policy review
+- [x] 05-01-PLAN.md — Licenses (MIT code, CC BY-NC 4.0 story text), build.py ships Stories/LICENSE, check_package.py parity gate
+- [x] 05-02-PLAN.md — luacheck clean, lupa pin, ci.yml with check job (all gates + packager dry run + parity) and tag-gated release job
+- [x] 05-03-PLAN.md — Public README, TOC X-Website/X-License, CurseForge description + shot list, policy review
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -301,4 +301,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
-| 5. Release | 0/TBD | Not started | - |
+| 5. Release | 3/5 | In Progress|  |
