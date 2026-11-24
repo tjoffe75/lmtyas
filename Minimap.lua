@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Native minimap button (no LibDBIcon/LibDataBroker). It only opens and closes the
--- prompter and never sends anything.
+-- prompter, opens the options on right-click, and never sends anything.
 ns.MinimapButton = { DEFAULT_ANGLE = 225 }
 local MB = ns.MinimapButton
 
@@ -16,7 +16,7 @@ MB.button = button
 button:SetSize(31, 31)
 button:SetFrameStrata("MEDIUM")
 button:SetFrameLevel(8)
-button:RegisterForClicks("LeftButtonUp")
+button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 button:RegisterForDrag("LeftButton")
 
 local background = button:CreateTexture(nil, "BACKGROUND")
@@ -74,11 +74,18 @@ button:SetScript("OnDragStop", function()
   place(angle)
   if ns.DB and ns.DB.minimap then ns.DB.minimap.angle = angle end
 end)
-button:SetScript("OnClick", function() ns.UI:Toggle() end)
+button:SetScript("OnClick", function(_, mouseButton)
+  if mouseButton == "RightButton" then
+    if ns.SettingsUI and ns.SettingsUI.Open then ns.SettingsUI:Open() end
+  else
+    ns.UI:Toggle()
+  end
+end)
 button:SetScript("OnEnter", function()
   GameTooltip:SetOwner(button, "ANCHOR_LEFT")
   GameTooltip:SetText("Let Me Tell You A Story")
-  GameTooltip:AddLine("Click to open or close the teleprompter. Drag to move.")
+  GameTooltip:AddLine("Left-click to open or close the teleprompter.")
+  GameTooltip:AddLine("Right-click to open the options. Drag to move.")
   GameTooltip:Show()
 end)
 button:SetScript("OnLeave", function() GameTooltip:Hide() end)

@@ -78,6 +78,31 @@ T.eq(#W.opened, 1, "not opened in combat")
 T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "combat fallback message")
 WowStub.state.inCombat = false
 
+-- Minimap right-click opens the options; left-click still toggles the prompter.
+local mbtn = ns.MinimapButton.button
+ns.UI:Hide()
+local openedBefore, callsBefore2 = #W.opened, #WowStub.calls
+WowStub.Click(mbtn, "RightButton")
+T.eq(#W.opened, openedBefore + 1, "right-click opens settings")
+T.eq(W.opened[#W.opened], "LMTYAS_CAT", "right-click category id")
+T.ok(not ns.UI:IsShown(), "right-click does not toggle prompter")
+WowStub.Click(mbtn)
+T.ok(ns.UI:IsShown(), "left-click opens prompter")
+WowStub.Click(mbtn)
+T.ok(not ns.UI:IsShown(), "left-click closes prompter")
+T.eq(#W.opened, openedBefore + 1, "left-click does not open settings")
+WowStub.printed = {}
+WowStub.state.inCombat = true
+WowStub.Click(mbtn, "RightButton")
+T.eq(#W.opened, openedBefore + 1, "right-click in combat refused")
+T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "right-click combat message")
+T.eq(ns.SettingsUI:Open(), false, "Open false in combat")
+WowStub.state.inCombat = false
+T.eq(ns.SettingsUI:Open(), true, "Open true out of combat")
+T.eq(#WowStub.calls, callsBefore2, "minimap sends no chat")
+W.opened[#W.opened] = nil
+W.opened[#W.opened] = nil
+
 -- A failing OpenToCategory is caught and falls back to the message.
 local realOpen = Settings.OpenToCategory
 Settings.OpenToCategory = function() error("boom") end

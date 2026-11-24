@@ -197,10 +197,12 @@ function WowStub.Fire(event, ...)
   end
 end
 
-function WowStub.Click(f)
+function frameMT.RegisterForClicks(self, ...) self._clicks = { ... } end
+
+function WowStub.Click(f, mouseButton)
   if type(f) == "string" then f = _G[f] end
   local h = f._scripts.OnClick
-  if h then h(f, "LeftButton", false) end
+  if h then h(f, mouseButton or "LeftButton", false) end
 end
 
 C_ChatInfo = {

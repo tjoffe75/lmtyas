@@ -147,7 +147,11 @@ WowStub.Click(mb.button)
 T.ok(not ns.UI:IsShown(), "click closes")
 mb.button._scripts.OnEnter(mb.button)
 T.eq(GameTooltip.lines[1], "Let Me Tell You A Story", "tooltip title")
-T.eq(GameTooltip.lines[2], "Click to open or close the teleprompter. Drag to move.", "tooltip hint")
+T.eq(GameTooltip.lines[2], "Left-click to open or close the teleprompter.", "tooltip left hint")
+T.eq(GameTooltip.lines[3], "Right-click to open the options. Drag to move.", "tooltip right hint")
+local clicks = table.concat(mb.button._clicks or {}, ",")
+T.ok(clicks:find("LeftButtonUp", 1, true) ~= nil, "registers left click")
+T.ok(clicks:find("RightButtonUp", 1, true) ~= nil, "registers right click")
 
 -- Slash
 WowStub.printed = {}

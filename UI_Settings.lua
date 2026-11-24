@@ -77,10 +77,14 @@ end
 
 ns.Events:On("DB_READY", register)
 
-ns.SlashHandlers.settings = function()
+-- Single settings opener, used by the slash command and the minimap right-click.
+function S:Open()
   if S.category and not InCombatLockdown() then
     local ok = pcall(function() Settings.OpenToCategory(S.category:GetID()) end)
-    if ok then return end
+    if ok then return true end
   end
   print("lmtyas: options are not available yet.")
+  return false
 end
+
+ns.SlashHandlers.settings = function() S:Open() end
