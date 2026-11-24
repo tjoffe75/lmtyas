@@ -16,13 +16,13 @@ Sketch sessions wrapped: 2026-11-21
 <design_direction>
 ## Overall Direction
 
-- **Palette (Ember Glow):** near-black fill rgb(12,10,8) with an adjustable opacity (default 80 %). Warm-brown edges (#3a2c1c / #5a4428 / #8a6a3a). Ember accent rgb(255,122,32). Gold (`NORMAL_FONT_COLOR`) for the current line, titles and headings. White body text. Notes in #b9ab8c. Sent rows at alpha 0.45.
+- **Palette (Ember Glow):** near-black fill rgb(12,10,8) with an adjustable opacity (default 95 %). Warm-brown edges (#3a2c1c / #5a4428 / #8a6a3a). Ember accent rgb(255,122,32). Gold (`NORMAL_FONT_COLOR`) for the current line, titles and headings. White body text. Notes in #b9ab8c. Sent rows at alpha 0.45.
 - **One highlight primitive:** a soft ember glow behind the row marks the prompter's current line and every selection (Library story, Import preview row). Headings are plain gold text.
 - **Badges in chat colours:** SAY white, EMOTE orange (1, 0.5, 0.25), ANIM pale gold, CHOICE gold, NOTE grey.
 - **Chrome (Forever metal corners):** double edge, gold L-shaped corner caps, a 26 px title bar with a framed title plaque, a red Blizzard-style close button and a gold scrollbar thumb. It replaces `BasicFrameTemplateWithInset` on all five windows.
 - **Buttons:** dark gradient, 1 px gold-brown outline, gold text. On hover, a gold border and a soft glow. Primary buttons get a faint inner ember glow.
 - **Typography:** Friz Quadrata via Blizzard FontObjects. Rows are 12 px at Normal, labels 10 px, titles 16 px. No italics. Emphasis comes from colour and size.
-- **Settings:** a native category "Let Me Tell You A Story" with background opacity (fill only, 5 % steps, default 80 %) and text size presets Small 11 / Normal 12 / Large 14 (default Normal) for the prompter and the Background sheet.
+- **Settings:** a native category "Let Me Tell You A Story" with background opacity (fill only, 5 % steps, default 95 %, minimum 70 %) and text size presets Small 11 / Normal 12 / Large 14 (default Normal) for the prompter and the Background sheet.
 - **Unchanged behaviour:** the engine, the current-line and dimming meaning, the undimmed note run, the docked sheet, resizable windows with saved geometry, MenuUtil, ScrollBox, and the confirm, keybind and button flows. The WR-02/WR-03 Library fixes still apply.
 </design_direction>
 
@@ -33,7 +33,7 @@ Sketch sessions wrapped: 2026-11-21
 |------|-----------|--------------|
 | Palette & highlight | references/palette-and-highlight.md | Ember Glow palette. One ember glow for the current line and all selections. Chat-coloured badges. |
 | Window chrome & controls | references/window-chrome-and-controls.md | Forever metal corners chrome. Dark, gold-outlined buttons with their states. |
-| Settings & readability | references/settings-and-readability.md | Opacity changes the fill only (default 80 %). Text size presets, default Normal 12 px. |
+| Settings & readability | references/settings-and-readability.md | Opacity changes the fill only (default 95 %). Text size presets, default Normal 12 px. |
 
 ## Theme
 
@@ -46,7 +46,7 @@ The original sketch HTML (all variants, winner marked ★) is preserved in `sour
 ## Still open (decide in the UI-SPEC)
 
 - Map the corners, title plaque and close button to Forever atlases or templates, and verify each one exists in wow-ui-source `forever`.
-- The final minimum of the opacity slider (the sketches used 30 %).
+- Opacity minimum: decided 70 % (04.2 gap closure, owner UAT: 80% too see-through).
 - Whether text size also applies to the Library and Import lists.
 </findings_index>
 
