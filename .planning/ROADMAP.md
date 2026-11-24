@@ -240,7 +240,7 @@ Plans:
   - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
 
 **Approach**: `/gsd-discuss-phase 4.2` → `/gsd-ui-phase 4.2` (update the design contract) → plan → execute → in-game owner UAT
-**Plans:** 5/9 plans executed
+**Plans:** 7/9 plans executed
 
 Plans:
 - [x] 04.2-01-PLAN.md — Prompter keys and controls: secondary button kind, Style.Tooltip, Keys button + /lmtyas keys, Send key tooltip, nav/Restart tooltips, header fit at 360 px (SC-1, SC-2, SC-11, SC-13)
@@ -249,8 +249,8 @@ Plans:
 - [x] 04.2-04-PLAN.md — Settings, slash and first run: Tell as + minimap in Settings, Reset all data, /lmtyas help, unknown fallback, first-run line (SC-6, SC-10, SC-14, D-21..D-24)
 - [x] 04.2-05-PLAN.md — Library: Filter toggle with count and persisted state, Telling-as line, two-line rows, double-click, disabled-action reasons (SC-5..SC-8)
 - [ ] 04.2-06-PLAN.md — Gates, dev zip, Phase 5 plan amendments, owner in-game UAT (all SC)
-- [ ] 04.2-07-PLAN.md — Gap closure: first-run welcome on first PLAYER_ENTERING_WORLD (UAT 2), opacity default 95 % / min 70 % with migration
-- [ ] 04.2-08-PLAN.md — Gap closure: header chain title | Background | Keys | Library | counter (UAT 5), prompter HIGH strata + toplevel
+- [x] 04.2-07-PLAN.md — Gap closure: first-run welcome on first PLAYER_ENTERING_WORLD (UAT 2), opacity default 95 % / min 70 % with migration
+- [x] 04.2-08-PLAN.md — Gap closure: header chain title | Background | Keys | Library | counter (UAT 5), prompter HIGH strata + toplevel
 - [ ] 04.2-09-PLAN.md — Gap closure: gates, dev zip, UAT re-test entries, opacity doc fixes, owner re-test
 
 **UI hint**: yes
@@ -300,5 +300,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
-| 4.2 UX Polish (INSERTED) | 5/6 | In Progress|  |
+| 4.2 UX Polish (INSERTED) | 7/9 | In Progress|  |
 | 5. Release | 0/TBD | Not started | - |
