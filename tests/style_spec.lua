@@ -14,17 +14,18 @@ local function reload(db)
 end
 
 -- Validators
-T.eq(S.ValidateOpacity(nil), 0.8, "opacity nil")
-T.eq(S.ValidateOpacity("x"), 0.8, "opacity string")
-T.eq(S.ValidateOpacity(0 / 0), 0.8, "opacity nan")
-T.eq(S.ValidateOpacity(math.huge), 0.8, "opacity inf")
-T.eq(S.ValidateOpacity(-math.huge), 0.8, "opacity -inf")
-T.eq(S.ValidateOpacity(0.1), 0.4, "opacity low clamp")
+T.eq(S.ValidateOpacity(nil), 0.95, "opacity nil")
+T.eq(S.ValidateOpacity("x"), 0.95, "opacity string")
+T.eq(S.ValidateOpacity(0 / 0), 0.95, "opacity nan")
+T.eq(S.ValidateOpacity(math.huge), 0.95, "opacity inf")
+T.eq(S.ValidateOpacity(-math.huge), 0.95, "opacity -inf")
+T.eq(S.ValidateOpacity(0.1), 0.7, "opacity low clamp")
+T.eq(S.ValidateOpacity(0.5), 0.7, "opacity low clamp 0.5")
 T.eq(S.ValidateOpacity(2), 1, "opacity high clamp")
 T.eq(S.ValidateOpacity(0.83), 0.85, "opacity rounds")
-T.eq(S.ValidateOpacity(0.4), 0.4, "opacity min")
+T.eq(S.ValidateOpacity(0.7), 0.7, "opacity min")
 T.eq(S.ValidateOpacity(1), 1, "opacity max")
-T.eq(S.ValidateOpacity(0.55), 0.55, "opacity 0.55")
+T.eq(S.ValidateOpacity(0.75), 0.75, "opacity 0.75")
 for _, k in ipairs({ "small", "normal", "large" }) do T.eq(S.ValidateTextSize(k), k, "size " .. k) end
 T.eq(S.ValidateTextSize(nil), "normal", "size nil")
 T.eq(S.ValidateTextSize(5), "normal", "size number")
@@ -36,25 +37,35 @@ for _, v in ipairs({ false, "yes", 1 }) do T.eq(S.ValidateFlag(v), false, "flag 
 T.eq(S.ValidateFlag(nil), false, "flag nil")
 
 -- DB_READY validation
-reload({ schema = 1, ui = { opacity = "x", textSize = 5 } })
-T.eq(LMTYAS_DB.ui.opacity, 0.8, "garbage opacity written back")
+reload({ schema = 1, ui = { opacity = "x", opacityRev = 2, textSize = 5 } })
+T.eq(LMTYAS_DB.ui.opacity, 0.95, "garbage opacity written back")
 T.eq(LMTYAS_DB.ui.textSize, "normal", "garbage size written back")
-T.eq(S.opacity, 0.8, "style opacity")
+T.eq(S.opacity, 0.95, "style opacity")
+
+-- one-time migration of pre-opacityRev data (the owner's auto-written 0.8)
+reload({ schema = 1, ui = { opacity = 0.8 } })
+T.eq(LMTYAS_DB.ui.opacity, 0.95, "old opacity moved to new default")
+T.eq(LMTYAS_DB.ui.opacityRev, 2, "opacityRev written")
+for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.95, "fill alpha after migration") end
+reload({ schema = 1, ui = { opacity = 0.75, opacityRev = 2 } })
+T.eq(LMTYAS_DB.ui.opacity, 0.75, "migrated data keeps choice")
+reload({ schema = 1, ui = { opacity = 0.5, opacityRev = 2 } })
+T.eq(LMTYAS_DB.ui.opacity, 0.7, "saved below minimum clamps and is written back")
 
 reload({ schema = 1, ui = { libraryFiltersOpen = "x" } })
 T.eq(LMTYAS_DB.ui.libraryFiltersOpen, false, "garbage filter flag written back")
 
-reload({ schema = 1, ui = { opacity = 0.55, textSize = "large" } })
+reload({ schema = 1, ui = { opacity = 0.75, opacityRev = 2, textSize = "large" } })
 T.eq(ns.UI.BADGE_W, 56, "large badge width")
 T.eq(select(2, S.fonts.row:GetFont()), 14, "large row font")
 T.eq(select(2, S.fonts.badge:GetFont()), 12, "large badge font")
 T.eq(select(2, S.fonts.sheet:GetFont()), 13, "large sheet font")
 
 -- SetOpacity
-S.SetOpacity(0.5)
+S.SetOpacity(0.75)
 T.ok(#S.fills > 0, "fills registered")
-for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.5, "fill alpha") end
-T.eq(ns.DB.ui.opacity, 0.5, "opacity persisted")
+for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.75, "fill alpha") end
+T.eq(ns.DB.ui.opacity, 0.75, "opacity persisted")
 T.eq(LMTYASMainFrame._alpha, nil, "frame alpha untouched")
 
 -- SetTextSize

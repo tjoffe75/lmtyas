@@ -99,11 +99,14 @@ ns.SlashHandlers.help = function()
   for _, line in ipairs(ns.Copy.help) do print("lmtyas: " .. line) end
 end
 
--- One welcome line per account (SavedVariables flag; not written for newer-schema data).
-ns.RegisterEvent("PLAYER_LOGIN", function()
-  if type(LMTYAS_DB) ~= "table" or LMTYAS_DB.seenWelcome == true then return end
+-- One welcome line per account, printed on the first world entry (chat frames are live after the
+-- loading screen; research A6). The flag is set only in the call that printed, and never for newer-schema data.
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
+  if type(LMTYAS_DB) ~= "table" then return end
+  if type(LMTYAS_DB.schema) ~= "number" or LMTYAS_DB.schema > 1 then return end
+  if LMTYAS_DB.seenWelcome == true then return end
   print(ns.Copy.welcome)
-  if LMTYAS_DB.schema <= 1 then LMTYAS_DB.seenWelcome = true end
+  LMTYAS_DB.seenWelcome = true
 end)
 
 SLASH_LMTYAS1 = "/lmtyas"

@@ -118,7 +118,7 @@ end
 T.ok(checked > 0, "library rows checked")
 
 T.eq(#S.fills, 5, "five windows share fills")
-S.SetOpacity(0.6)
-for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.6, "all fills follow opacity") end
+S.SetOpacity(0.75)
+for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.75, "all fills follow opacity") end
 
 return T.failures()
