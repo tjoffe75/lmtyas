@@ -1,0 +1,18 @@
+Bundled story text in this folder
+
+Scope: the starter story and the 8 lore retellings (Starter.lua, Stalvan.lua,
+Hogger.lua, Defias.lua, Karazhan.lua, Naralex.lua, Hakkar.lua, MushaAnshe.lua,
+GromCenarius.lua).
+
+The story text in these files is licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International license (CC BY-NC 4.0).
+
+Copyright (c) 2026 tjoffe75
+
+Official legal code: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by-nc/4.0/
+
+The Lua code structure in these files (tables, keys, syntax) is covered by the
+MIT license in the root LICENSE file.
+
+Warcraft and its lore are trademarks of Blizzard Entertainment; these are original fan retellings, sources cited in each story's background sheet.

@@ -43,6 +43,11 @@ def make_fixture(root, with_dev=True, toc=TOC):
     for d in ("tests", "tools", ".planning", ".venv", ".github"):
         (root / d).mkdir()
         (root / d / "x.txt").write_text("x", encoding="utf-8")
+    (root / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+    (root / "Stories").mkdir()
+    (root / "Stories" / "LICENSE").write_text("CC BY-NC 4.0\n", encoding="utf-8")
+    (root / ".venv" / "LICENSE").write_text("decoy", encoding="utf-8")
+    (root / "tests" / "LICENSE").write_text("decoy", encoding="utf-8")
     if with_dev:
         (root / "Dev").mkdir()
         (root / "Dev" / "Probe.lua").write_text("-- probe\n", encoding="utf-8")
@@ -87,6 +92,10 @@ class BuildTests(unittest.TestCase):
                 self.assertIn(n, names)
             for bad in ("/Dev/", "/tests/", "/tools/", ".planning", ".venv", ".github"):
                 self.assertFalse(any(bad in n for n in names), bad)
+            self.assertIn("lmtyas/LICENSE", names)
+            self.assertIn("lmtyas/Stories/LICENSE", names)
+            self.assertNotIn("lmtyas/.venv/LICENSE", names)
+            self.assertNotIn("lmtyas/tests/LICENSE", names)
             mds = [n for n in names if n.endswith(".md")]
             self.assertEqual(mds, ["lmtyas/README.md"])
             toc = z.read("lmtyas/lmtyas.toc").decode()
@@ -108,6 +117,7 @@ class BuildTests(unittest.TestCase):
             names = z.namelist()
             self.assertIn("lmtyas/Dev/Probe.lua", names)
             self.assertIn("lmtyas/Dev/TestStories.lua", names)
+            self.assertIn("lmtyas/Stories/LICENSE", names)
             self.assertIn("-dev.zip", r.stdout)
             self.assertIn("Dev\\Probe.lua", z.read("lmtyas/lmtyas.toc").decode())
             b = z.read("lmtyas/Bindings.xml").decode()
