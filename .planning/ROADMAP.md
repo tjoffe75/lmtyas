@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
  (completed 2026-11-21)
 - [x] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
  (completed 2026-11-23)
-- [ ] **Phase 4.2: UX Polish** (INSERTED) - Fixes all 14 usability findings from the pre-release UI review (keybind discoverability, tooltips, import help, consistent switching, a calmer Library, text cues next to colors)
+- [x] **Phase 4.2: UX Polish** (INSERTED) - Fixes all 14 usability findings from the pre-release UI review (keybind discoverability, tooltips, import help, consistent switching, a calmer Library, text cues next to colors) (completed 2026-11-24)
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -240,7 +240,7 @@ Plans:
   - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
 
 **Approach**: `/gsd-discuss-phase 4.2` → `/gsd-ui-phase 4.2` (update the design contract) → plan → execute → in-game owner UAT
-**Plans:** 8/9 plans executed
+**Plans:** 9/9 plans complete
 
 Plans:
 - [x] 04.2-01-PLAN.md — Prompter keys and controls: secondary button kind, Style.Tooltip, Keys button + /lmtyas keys, Send key tooltip, nav/Restart tooltips, header fit at 360 px (SC-1, SC-2, SC-11, SC-13)
@@ -300,5 +300,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
-| 4.2 UX Polish (INSERTED) | 8/9 | In Progress|  |
+| 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 5. Release | 0/TBD | Not started | - |
