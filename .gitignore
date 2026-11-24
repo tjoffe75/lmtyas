@@ -4,3 +4,5 @@ tools/.cache/
 dist/
 __pycache__/
 *.zip
+.release/
+*.whl

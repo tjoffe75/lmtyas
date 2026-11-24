@@ -66,6 +66,9 @@ def build(root, dev):
     if (root / "README.md").is_file():
         extras.append(root / "README.md")
     extras += [p for p in root.glob("LICENSE*") if p.is_file()]
+    stories = root / "Stories"
+    if stories.is_dir():
+        extras += [p for p in stories.glob("LICENSE*") if p.is_file()]
     media = root / "Media"
     if media.is_dir():
         extras += [p for p in media.rglob("*") if p.is_file()]
