@@ -14,27 +14,27 @@ if not p then return T.failures() end
 T.eq(p.variable, "LMTYAS_OPACITY", "proxy variable")
 T.eq(p.name, "Background opacity", "proxy name")
 T.eq(p.varType, Settings.VarType.Number, "proxy type")
-T.eq(p.default, 80, "proxy default")
+T.eq(p.default, 95, "proxy default")
 local sl = W.sliders[1]
-T.eq(sl.options.minValue, 40, "slider min")
+T.eq(sl.options.minValue, 70, "slider min")
 T.eq(sl.options.maxValue, 100, "slider max")
 T.eq(sl.options.steps, 5, "slider step")
 T.eq(sl.options._fmt.fn(80), "80%", "label formatter")
 T.eq(sl.tooltip, "Changes the window background only. Text and buttons stay fully visible.", "slider tooltip")
 
-T.eq(p.getValue(), 80, "getter default")
+T.eq(p.getValue(), 95, "getter default")
 p.setValue(40)
-T.eq(ns.DB.ui.opacity, 0.4, "setter 40")
+T.eq(ns.DB.ui.opacity, 0.7, "setter 40 clamps")
 T.ok(#ns.Style.fills > 0, "fills exist")
-for _, bg in ipairs(ns.Style.fills) do T.eq(bg._tex.a, 0.4, "fill live") end
+for _, bg in ipairs(ns.Style.fills) do T.eq(bg._tex.a, 0.7, "fill live") end
 p.setValue(7)
-T.eq(ns.DB.ui.opacity, 0.4, "setter 7 clamps")
+T.eq(ns.DB.ui.opacity, 0.7, "setter 7 clamps")
 p.setValue(100)
 T.eq(ns.DB.ui.opacity, 1, "setter 100")
 p.setValue(0 / 0)
-T.eq(ns.DB.ui.opacity, 0.8, "setter nan")
-p.setValue(55)
-T.eq(p.getValue(), 55, "getter after 55")
+T.eq(ns.DB.ui.opacity, 0.95, "setter nan")
+p.setValue(75)
+T.eq(p.getValue(), 75, "getter after 75")
 
 local a = W.addons[1]
 T.ok(a ~= nil, "addon setting exists")

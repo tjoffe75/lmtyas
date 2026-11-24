@@ -13,12 +13,12 @@ local function register()
 
   S.category, S.layout = Settings.RegisterVerticalLayoutCategory(CATEGORY_NAME)
 
-  -- Opacity: integer percent proxy (40..100 step 5); stored as 0.40..1.00.
+  -- Opacity: integer percent proxy (70..100 step 5); stored as 0.70..1.00.
   local opacity = Settings.RegisterProxySetting(S.category, "LMTYAS_OPACITY", Settings.VarType.Number,
-    "Background opacity", 80,
+    "Background opacity", math.floor(ns.Style.DEFAULT_OPACITY * 100 + 0.5),
     function() return math.floor(ns.Style.opacity * 100 + 0.5) end,
     function(pct) ns.Style.SetOpacity(type(pct) == "number" and pct / 100 or nil) end)
-  local sliderOptions = Settings.CreateSliderOptions(40, 100, 5)
+  local sliderOptions = Settings.CreateSliderOptions(math.floor(ns.Style.MIN_OPACITY * 100 + 0.5), math.floor(ns.Style.MAX_OPACITY * 100 + 0.5), 5)
   if MinimalSliderWithSteppersMixin then
     sliderOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v) return v .. "%" end)
   end

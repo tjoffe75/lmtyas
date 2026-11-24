@@ -45,9 +45,11 @@ local function finite(v)
   return type(v) == "number" and v == v and math.abs(v) < math.huge
 end
 
-Style.DEFAULT_OPACITY = 0.8
-Style.MIN_OPACITY = 0.4
+Style.DEFAULT_OPACITY = 0.95
+Style.MIN_OPACITY = 0.7
 Style.MAX_OPACITY = 1
+-- 04.2 gap closure raised the default, so older saved opacity is replaced once.
+Style.OPACITY_REV = 2
 Style.PRESETS = { small = 11, normal = 12, large = 14 }
 Style.DEFAULT_TEXT_SIZE = "normal"
 
@@ -145,6 +147,7 @@ end
 ns.Events:On("DB_READY", function()
   local ui = ns.DB and ns.DB.ui
   if type(ui) ~= "table" then return end
+  if ui.opacityRev ~= Style.OPACITY_REV then ui.opacity = nil; ui.opacityRev = Style.OPACITY_REV end
   Style.SetOpacity(ui.opacity)
   Style.SetTextSize(ui.textSize)
   ui.libraryFiltersOpen = Style.ValidateFlag(ui.libraryFiltersOpen)
