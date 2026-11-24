@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: lunarmodules/luacheck@v1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install tool dependencies
+        run: pip install -r tools/requirements.txt
+      - name: Python tool tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Lua specs
+        run: python tools/luatest.py
+      - name: Lua specs (release mode)
+        run: python tools/luatest.py --release
+      - name: Static checks
+        run: python tools/check_static.py
+      - uses: actions/cache@v4
+        with:
+          path: tools/.cache
+          key: verbatim-${{ hashFiles('tools/verbatim_sources.json', 'Stories/*.lua') }}
+          restore-keys: verbatim-
+      # Pitfall 6 fallback: if runner access to warcraft.wiki.gg proves blocked or
+      # flaky (exit 2 SETUP), push/PR runs switch to `--self-test` and the online
+      # run gates only the tag path. Decided after the first CI run in plan 05-04.
+      - name: Verbatim lore check
+        run: python tools/check_verbatim.py
+      - name: Packager dry run
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+      - name: Build dev zip
+        run: python tools/build.py
+      - name: Package parity check
+        run: python tools/check_package.py
+
+  release:
+    needs: check
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: BigWigsMods/packager@v2
