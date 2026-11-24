@@ -24,6 +24,12 @@ UI.PASSED_ALPHA = 0.45
 UI.EDIT_EXTENT = 96
 UI.EDIT_W = 40
 UI.EDIT_H = 18
+-- Header budget at MIN_W: title | Background | Keys | Library | counter. Title keeps >= TITLE_MIN_W.
+UI.TITLE_MIN_W = 80
+UI.COUNTER_MAX_W = 56 -- estimate for "99 / 99+"
+UI.HEADER_LIBRARY_W = 52
+UI.HEADER_KEYS_W = 40
+UI.HEADER_BUTTON_H = 18
 
 local PAD = UI.PAD
 local TOP = -28 - 16 -- below the 28 px title bar plus padding
@@ -33,6 +39,13 @@ local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
 
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
 UI.frame = frame
+-- Action bars and most HUD frames are MEDIUM; HIGH keeps the teleprompter above them. Library,
+-- Import and the library sheet viewer stay DIALOG so windows opened from here appear above it;
+-- StaticPopups, menus and tooltips stay above too. HIGH + toplevel matches the Blizzard
+-- SettingsPanel, so clicking either window brings it to the front. The docked Background sheet is
+-- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
+frame:SetFrameStrata("HIGH")
+frame:SetToplevel(true)
 ns.Style.Window(frame, "Let Me Tell You A Story")
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
 frame:SetPoint("CENTER", 0, 120)
@@ -47,6 +60,26 @@ if frame.TitleText then
 end
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
+-- Header reads: title | Background | Keys | Library | counter. UI_Sheet adds the Background button
+-- and re-anchors the title to it. Budget at MIN_W 360: title keeps >= TITLE_MIN_W (80 px).
+-- Header buttons use fixed widths and 10 px labels instead of widening the window.
+local headerSecondaryFont
+function UI.CompactHeaderButton(btn)
+  if btn.lmtyasKind == "secondary" then
+    if not headerSecondaryFont then
+      headerSecondaryFont = CreateFont("LMTYASHeaderSecondaryFont")
+      if _G.GameFontNormalSmall then headerSecondaryFont:CopyFontObject(_G.GameFontNormalSmall) end
+      -- Same muted label colour as Style.fonts.secondary (UI_Style.lua).
+      headerSecondaryFont:SetTextColor(0.784, 0.749, 0.682)
+    end
+    btn:SetNormalFontObject(headerSecondaryFont)
+  elseif _G.GameFontNormalSmall then
+    btn:SetNormalFontObject(_G.GameFontNormalSmall)
+  end
+  if _G.GameFontHighlightSmall then btn:SetHighlightFontObject(_G.GameFontHighlightSmall) end
+  if _G.GameFontDisableSmall then btn:SetDisabledFontObject(_G.GameFontDisableSmall) end
+end
+
 -- Header: story title on the left, "pos / total" counter on the right.
 UI.counterText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 UI.counterText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, TOP)
@@ -55,7 +88,8 @@ UI.counterText:SetJustifyH("RIGHT")
 -- Library button lives in the header (the bottom bar is full at MIN_W).
 UI.libraryButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.libraryButton, "normal")
-UI.libraryButton:SetSize(64, 18)
+UI.libraryButton:SetSize(UI.HEADER_LIBRARY_W, UI.HEADER_BUTTON_H)
+UI.CompactHeaderButton(UI.libraryButton)
 UI.libraryButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
 UI.libraryButton:SetText("Library")
 UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
@@ -64,10 +98,10 @@ ns.Style.Tooltip(UI.libraryButton, function() return ns.Copy.tipLibraryTitle end
 
 UI.keysButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.keysButton, "secondary")
-UI.keysButton:SetSize(44, 18)
+UI.keysButton:SetSize(UI.HEADER_KEYS_W, UI.HEADER_BUTTON_H)
+UI.CompactHeaderButton(UI.keysButton)
 UI.keysButton:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
 UI.keysButton:SetText("Keys")
-ns.Style.FitButton(UI.keysButton, 44)
 UI.keysButton:SetScript("OnClick", function() ns.OpenKeybindings() end)
 ns.Style.Tooltip(UI.keysButton, function() return ns.Copy.tipKeysTitle end,
   function() return ns.Copy.tipKeysBody end, "ANCHOR_BOTTOM")

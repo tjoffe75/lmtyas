@@ -8,8 +8,8 @@ ns.Sheet = Sheet
 
 Sheet.SHEET_W = 300
 Sheet.GAP = 10
-Sheet.BUTTON_W = 88
-Sheet.BUTTON_H = 20
+Sheet.BUTTON_W = 72
+Sheet.BUTTON_H = 18
 Sheet.EMPTY = "This story has no background sheet."
 Sheet.renderedId = nil
 
@@ -90,13 +90,13 @@ function Sheet.Toggle()
   end
 end
 
--- Header button: sits left of the Library button, which sits left of the
--- "pos / total" counter. Header reads: title | Background | Library | counter.
+-- Header button: sits left of the Keys button. Header reads: title | Background | Keys | Library | counter.
 local button = CreateFrame("Button", nil, parent)
 Sheet.button = button
 ns.Style.Button(button, "normal")
 button:SetSize(Sheet.BUTTON_W, Sheet.BUTTON_H)
-button:SetPoint("RIGHT", ns.UI.libraryButton, "LEFT", -8, 0)
+ns.UI.CompactHeaderButton(button)
+button:SetPoint("RIGHT", ns.UI.keysButton, "LEFT", -4, 0)
 button:SetText("Background")
 button:SetScript("OnClick", function() Sheet:Toggle() end)
 ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -8, 0)
