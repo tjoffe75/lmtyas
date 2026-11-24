@@ -10,6 +10,8 @@
 ## AddonCompartmentFuncOnLeave: LMTYAS_OnAddonCompartmentLeave
 ## SavedVariables: LMTYAS_DB
 ## SavedVariablesPerCharacter: LMTYAS_CharDB
+## X-Website: https://github.com/tjoffe75/lmtyas
+## X-License: MIT (code), CC BY-NC 4.0 (story text)
 
 Core.lua
 DB.lua

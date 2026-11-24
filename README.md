@@ -1,2 +1,114 @@
-# lmtyas
+# Let Me Tell You A Story (lmtyas)
 
+A teleprompter for campfire storytellers on WoW: Forever. Open a story, press one button or key, and the next line is sent in character as `/say`, an `/e` emote or an animation, at your own pace.
+
+The addon ships with original, lore-grounded stories and lets you write, import and share your own.
+
+## Install
+
+- **CurseForge:** install "Let Me Tell You A Story" with the CurseForge app, or download the zip from the project page.
+- **Manual:** unzip so that the folder is `World of Warcraft\_forever_\Interface\AddOns\lmtyas`.
+- Fully restart the game client after the first install (a `/reload` is not enough for new files).
+
+## Quick start
+
+1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
+2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The Keys button in the window, or `/lmtyas keys`, opens Key Bindings for you.
+3. Pick a story from the Library (`/lmtyas library`).
+4. Press the Send next line button or your keybind. One press sends one line.
+
+You can hide the window and keep telling the story with your keybinds.
+
+The addon prints one welcome line in chat the first time it loads. There is no in-game tutorial; this README is the guide.
+
+## Telling a story
+
+- A line is sent as `/say`, as an emote (`/e`), or as an animation such as `/bow`. Teller notes are for your eyes only and are never sent.
+- Previous line, Skip line and Restart story are buttons and key bindings.
+- You can edit a line before sending it, or improvise.
+- Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
+- Your place in a story is remembered, so you can resume later.
+
+## Bundled stories
+
+- A short starter story plus 8 original retellings of Azeroth lore.
+- The Library has filters, a "pick for me" button and "duplicate to customize" to copy a story into your own.
+- Each story has a background sheet that cites its sources.
+
+## Write your own story
+
+Open Import with `/lmtyas import`, paste your text and press Save. The Insert example button fills the box with a short story that explains every feature in `#` notes.
+
+One text line is one story line. This short story shows the basics:
+
+```
+say: Come close, friends.
+*pokes the fire*
+# Teller note: pause here for effect.
+? Which tale do they want?
+-> The drowned bell @bell
+-> The red fox @fox
+
+@bell
+They say a bell still rings under the lake...
+-> @ending
+
+@fox
+A fox once outwitted a whole village...
+-> @ending
+
+@ending
+/bow
+
+@background
+## Sources
+Original work.
+```
+
+- Plain text is said. Use `say:` to say a line that starts with a special character.
+- `*text*`, `/e` and `/me` send emotes.
+- A line with a single animation command such as `/bow`, `/talk` or `/kneel` plays that animation.
+- `#` starts a teller note.
+- `@name` starts a section; `->` lines offer choices.
+- `@background` with `##` headings adds a background sheet.
+- Errors block Save and warnings do not. A title is required. Lines over 255 bytes are split automatically.
+
+## Settings
+
+Open them with `/lmtyas settings`.
+
+- **Background opacity:** 70 to 100 percent.
+- **Text size.**
+- **Tell as:** which race or faction the stories are told as. Auto uses your character.
+- **Minimap button:** show or hide it.
+- **Reset all lmtyas data:** deletes everything after asking you first.
+
+## Commands and key bindings
+
+| Command | What it does |
+|---------|--------------|
+| `/lmtyas` | Open or close the prompter |
+| `/lmtyas library` | Open the story library |
+| `/lmtyas import` | Open the import window |
+| `/lmtyas settings` | Open the options |
+| `/lmtyas minimap` | Show or hide the minimap button |
+| `/lmtyas keys` | Open Key Bindings |
+| `/lmtyas reset` | Delete all lmtyas data (asks first) |
+| `/lmtyas help` | List the commands |
+
+Key bindings: Show / hide window, Send next line, Previous line, Skip line, Restart story, Choose option 1 to Choose option 9.
+
+## Fair play
+
+Nothing is sent without a press. There are no timers and no automation. One press sends at most one chat message, as Blizzard's hardware-event rule requires.
+
+## License
+
+- Code: MIT, see [`LICENSE`](LICENSE).
+- Story text: CC BY-NC 4.0, see [`Stories/LICENSE`](Stories/LICENSE).
+
+Warcraft and its lore are trademarks of Blizzard Entertainment; these are original fan retellings, sources cited in each story's background sheet.
+
+## Source and issues
+
+https://github.com/tjoffe75/lmtyas
