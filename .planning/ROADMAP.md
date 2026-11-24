@@ -240,7 +240,7 @@ Plans:
   - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
 
 **Approach**: `/gsd-discuss-phase 4.2` → `/gsd-ui-phase 4.2` (update the design contract) → plan → execute → in-game owner UAT
-**Plans:** 7/9 plans executed
+**Plans:** 8/9 plans executed
 
 Plans:
 - [x] 04.2-01-PLAN.md — Prompter keys and controls: secondary button kind, Style.Tooltip, Keys button + /lmtyas keys, Send key tooltip, nav/Restart tooltips, header fit at 360 px (SC-1, SC-2, SC-11, SC-13)
@@ -251,7 +251,7 @@ Plans:
 - [ ] 04.2-06-PLAN.md — Gates, dev zip, Phase 5 plan amendments, owner in-game UAT (all SC)
 - [x] 04.2-07-PLAN.md — Gap closure: first-run welcome on first PLAYER_ENTERING_WORLD (UAT 2), opacity default 95 % / min 70 % with migration
 - [x] 04.2-08-PLAN.md — Gap closure: header chain title | Background | Keys | Library | counter (UAT 5), prompter HIGH strata + toplevel
-- [ ] 04.2-09-PLAN.md — Gap closure: gates, dev zip, UAT re-test entries, opacity doc fixes, owner re-test
+- [x] 04.2-09-PLAN.md — Gap closure: gates, dev zip, UAT re-test entries, opacity doc fixes, owner re-test
 
 **UI hint**: yes
 
@@ -300,5 +300,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 3. Own Stories: Import, Library & Branching | 6/6 | Complete    | 2026-11-21 |
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
-| 4.2 UX Polish (INSERTED) | 7/9 | In Progress|  |
+| 4.2 UX Polish (INSERTED) | 8/9 | In Progress|  |
 | 5. Release | 0/TBD | Not started | - |
