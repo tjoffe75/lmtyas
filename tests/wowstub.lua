@@ -103,6 +103,14 @@ function frameMT.GetFont(self)
   return f[1], f[2], f[3]
 end
 
+function frameMT.SetFrameStrata(self, s) self._strata = s end
+function frameMT.GetFrameStrata(self) return rawget(self, "_strata") or "MEDIUM" end
+function frameMT.SetToplevel(self, v) self._toplevel = v and true or false end
+function frameMT.IsToplevel(self) return rawget(self, "_toplevel") == true end
+function frameMT.SetNormalFontObject(self, fo) self._normalFont = fo end
+function frameMT.SetHighlightFontObject(self, fo) self._highlightFont = fo end
+function frameMT.SetDisabledFontObject(self, fo) self._disabledFont = fo end
+
 function frameMT.SetMaxBytes(self, n) self._maxBytes = n end
 
 function CreateFrame(_, name, _, template)
@@ -369,7 +377,7 @@ function CreateFont(name)
 end
 for fontName, size in pairs({
   GameFontHighlight = 12, GameFontNormal = 12, GameFontDisable = 12,
-  GameFontNormalLarge = 16, GameFontNormalSmall = 10, GameFontHighlightSmall = 10,
+  GameFontNormalLarge = 16, GameFontNormalSmall = 10, GameFontHighlightSmall = 10, GameFontDisableSmall = 10,
 }) do
   CreateFont(fontName):SetFont("Fonts\FRIZQT__.TTF", size, "")
 end

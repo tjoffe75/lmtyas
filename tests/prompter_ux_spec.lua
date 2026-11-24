@@ -113,6 +113,50 @@ W.openError, W.panelError = nil, nil
 T.ok(printedHas(Copy.keysFallbackFmt:format(BINDING_HEADER_LMTYAS)), "fallback line")
 T.ok(UI.keysButton ~= nil and UI.titleText ~= nil, "header widgets exist")
 
+-- Header layout (UAT 5): every button hangs off its own neighbour, title keeps >= 80 px at 360.
+do
+  local bg = ns.Sheet.button
+  local _, r1 = bg:GetPoint(1)
+  local _, r2 = UI.keysButton:GetPoint(1)
+  local _, r3 = UI.libraryButton:GetPoint(1)
+  T.ok(r1 ~= r2 and r2 ~= r3 and r1 ~= r3, "header buttons use distinct anchors")
+  T.eq(r2, UI.libraryButton, "Keys anchors to Library")
+  T.eq(UI.libraryButton:GetWidth(), UI.HEADER_LIBRARY_W, "Library header width")
+  T.eq(UI.keysButton:GetWidth(), UI.HEADER_KEYS_W, "Keys header width")
+  T.eq(UI.libraryButton:GetHeight(), 18, "Library height")
+  T.eq(UI.keysButton:GetHeight(), 18, "Keys height")
+  T.eq(bg:GetHeight(), 18, "Background height")
+  T.eq(UI.TITLE_MIN_W, 80, "TITLE_MIN_W")
+  T.eq(UI.MIN_W, 360, "MIN_W unchanged")
+  local used = UI.COUNTER_MAX_W + 8 + UI.libraryButton:GetWidth() + 4 + UI.keysButton:GetWidth()
+    + 4 + bg:GetWidth() + 8
+  T.ok(UI.MIN_W - 2 * UI.PAD - used >= UI.TITLE_MIN_W, "title keeps TITLE_MIN_W at MIN_W")
+  local titleRight
+  for i = 1, 8 do
+    local pt, rel, rp, x = UI.titleText:GetPoint(i)
+    if not pt then break end
+    if pt == "RIGHT" then titleRight = { rel, rp, x } end
+  end
+  T.ok(titleRight ~= nil and titleRight[1] == bg and titleRight[2] == "LEFT" and titleRight[3] == -8,
+    "title RIGHT anchors to Background LEFT -8")
+  T.eq(UI.keysButton._normalFont, _G.LMTYASHeaderSecondaryFont, "Keys uses muted small font")
+  T.eq(UI.libraryButton._normalFont, _G.GameFontNormalSmall, "Library uses small font")
+  T.eq(bg._normalFont, _G.GameFontNormalSmall, "Background uses small font")
+  T.eq(bg._highlightFont, _G.GameFontHighlightSmall, "small hover font")
+  T.eq(bg._disabledFont, _G.GameFontDisableSmall, "small disabled font")
+end
+
+-- Strata: prompter above action bars; dialogs opened from it stay above it.
+do
+  local order = { MEDIUM = 3, HIGH = 4, DIALOG = 5 }
+  T.eq(UI.frame:GetFrameStrata(), "HIGH", "prompter strata HIGH")
+  T.ok(UI.frame:IsToplevel(), "prompter toplevel")
+  T.eq(ns.LibraryUI.frame:GetFrameStrata(), "DIALOG", "Library stays DIALOG")
+  T.eq(ns.Import.frame:GetFrameStrata(), "DIALOG", "Import stays DIALOG")
+  T.ok(order[ns.LibraryUI.frame:GetFrameStrata()] > order[UI.frame:GetFrameStrata()], "Library above prompter")
+  T.ok(rawget(ns.Sheet.frame, "_strata") == nil, "docked sheet sets no strata of its own")
+end
+
 -- Status copy: every short message fits one line (D-18).
 do
   local shorts = { Copy.ready, Copy.sent, Copy.finished, Copy.restarted, Copy.skipped, Copy.jumped,
