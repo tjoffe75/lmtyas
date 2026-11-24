@@ -179,9 +179,9 @@ state.race, state.raceName, state.faction = nil, nil, nil
 
 -- ===== Validate: variant row count must match base (CR-01) =====
 do
-  local function mk(text, variants)
+  local function mk(body, variants)
     return { id = "b:rowcount", schema = 1, rev = 1, title = "Row count", start = "main", nodes = { main = {
-      lines = { { kind = "say", text = text, variants = variants } } } } }
+      lines = { { kind = "say", text = body, variants = variants } } } } }
   end
   T.ok(S.Validate(mk("Short.", { Dwarf = "Also short." })), "same row count accepted")
   local ok, errs = S.Validate(mk(("word "):rep(70), { Dwarf = "Short variant." }))

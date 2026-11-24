@@ -1,7 +1,7 @@
 std = "lua51"
 self = false
 max_line_length = false
-exclude_files = {".venv/**", "tools/**", "dist/**", "tests/wowstub.lua"}
+exclude_files = {".venv/**", "tools/**", "dist/**", "tests/wowstub.lua", ".release/**"}
 
 globals = {
   "LMTYAS_DB",
@@ -58,9 +58,10 @@ read_globals = {
   "Minimap", "GetCursorPosition", "geterrorhandler", "Enum",
   "GetBindingKey", "GetBindingText", "SettingsPanel", "Settings",
   "ReloadUI", "CreateSettingsButtonInitializer",
+  "Settings", "CreateColor", "CreateFont", "GameFontNormal", "GameFontNormalSmall", "GameFontHighlight", "GameFontDisable", "MinimalSliderWithSteppersMixin",
 }
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame" },
 }
