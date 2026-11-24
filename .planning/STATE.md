@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 Phase: 04.2 (ux-polish) — EXECUTING
 Plan: 2 of 9
 Status: Ready to execute
-Last activity: 2026-11-24
+Last activity: 2026-11-24 - Completed quick task 261124-f6a: Minimap right-click opens settings
 
 Progress: [█████████░] 87%
 
@@ -108,6 +108,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261121-mye | Fix overlapping prompter header buttons (Background vs Library) | 2026-11-21 | 574bb42 | [261121-mye-fix-overlapping-prompter-header-buttons-](./quick/261121-mye-fix-overlapping-prompter-header-buttons-/) |
+| 261124-f6a | Minimap right-click opens settings | 2026-11-24 | 8c18a81 | [261124-f6a-minimap-right-click-opens-settings](./quick/261124-f6a-minimap-right-click-opens-settings/) |
 
 ## Deferred Items
 
