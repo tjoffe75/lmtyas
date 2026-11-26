@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-11-26T23:53:32.936Z",
+  "phase": "05",
+  "phase_name": "release",
+  "phase_dir": ".planning/phases/05-release",
+  "plan": 4,
+  "task": 2,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": "05-01", "name": "Licenses + check_package.py parity gate", "status": "done", "commit": "a851147"},
+    {"id": "05-02", "name": "luacheck clean + ci.yml check/release jobs", "status": "done", "commit": "3a9cb6b"},
+    {"id": "05-03", "name": "README, CF description, policy review, TOC X-fields", "status": "done", "commit": "0a43570"},
+    {"id": "05-04 Task 1", "name": "Scan git history for secrets (verdict CLEAN)", "status": "done", "commit": "d1163d1"},
+    {"id": "05-04 Task 2", "name": "Owner: CurseForge project, CF_API_TOKEN secret, repo public", "status": "in_progress", "progress": "Instructions handed to owner; awaiting reply"}
+  ],
+  "remaining_tasks": [
+    {"id": "05-04 Task 3", "name": "Add X-Curse-Project-ID to lmtyas.toc, push main, prove CI green, tag+push v1.0.0-beta1, verify release, write 05-04-SUMMARY.md", "status": "not_started"},
+    {"id": "05-05", "name": "Live-client checklist + non-ASCII test story, owner test on Forever, tag v1.0.0", "status": "not_started"},
+    {"id": "phase-close", "name": "code review gate, regression gate, verifier, phase completion", "status": "not_started"}
+  ],
+  "blockers": [
+    {"description": "05-04 Task 2 is a blocking human-action checkpoint", "type": "human_action", "workaround": "none"}
+  ],
+  "human_actions_pending": [
+    {"action": "Create CurseForge project (WoW: Forever, Roleplay, MIT, description from 05-CF-DESCRIPTION.md) and note numeric Project ID", "context": "needed for X-Curse-Project-ID and packager upload", "blocking": true},
+    {"action": "Create CF API token and run: gh secret set CF_API_TOKEN --repo tjoffe75/lmtyas (paste yourself; never give to Claude); confirm with gh secret list", "context": "release job uploads to CurseForge", "blocking": true},
+    {"action": "Make repo public: gh repo edit tjoffe75/lmtyas --visibility public --accept-visibility-change-consequences", "context": "history scan is CLEAN (05-HISTORY-SCAN.md)", "blocking": true},
+    {"action": "Optional before v1.0.0: skim 9 stories for ESRB-T, re-read Blizzard policy, tick 2 boxes in 05-POLICY-REVIEW.md", "context": "policy review ends 'Compliant, pending the two owner checkboxes'", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "05-04 runs on main working tree (no worktree) because Task 3 pushes main and tags", "rationale": "push/tag must happen from primary checkout", "phase": "05"},
+    {"decision": "Nothing pushed or tagged until owner replies 'project id NNNNNN, secret set, repo public, push approved'", "rationale": "outward-facing, irreversible actions need explicit approval", "phase": "05"}
+  ],
+  "uncommitted_files": [".planning/config.json (pre-existing _auto_chain_active flag, leave alone)", ".planning/phases/04.1-gui-design/.gitkeep", ".planning/phases/04.2-ux-polish/.gitkeep"],
+  "next_action": "Ask owner whether Task 2 steps are done and get the Project ID + push approval; then spawn a continuation gsd-executor (sequential, main tree, model sonnet) for 05-04 Task 3.",
+  "context_notes": "Wave 1 merged and post-merge gate green: luacheck 0/0 (62 files), luatest 32/32 normal and --release, unittest 16 OK, check_static OK, build.py OK. main is ~292 commits ahead of origin. Local gate commands: tools/bin/luacheck.exe . ; .venv/Scripts/python tools/luatest.py [--release] ; .venv/Scripts/python -m unittest discover -s tests -p 'test_*.py' ; .venv/Scripts/python tools/check_static.py"
+}
