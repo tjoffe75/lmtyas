@@ -62,11 +62,11 @@ WowStub.Fire("ADDON_LOADED", "lmtyas")
 local Sh = ns.Sheet
 T.ok(Sh ~= nil, "ns.Sheet exists")
 T.eq(Sh.button:GetText(), "Background", "button text")
--- Header row: title | Background | Keys | Library | counter (no two buttons on one anchor)
+-- Header row: title | Background | gear | Library | counter (no two buttons on one anchor)
 do
   local p, rel, rp, x = Sh.button:GetPoint(1)
   T.eq(p, "RIGHT", "Background anchors by its RIGHT")
-  T.eq(rel, ns.UI.keysButton, "Background sits left of Keys")
+  T.eq(rel, ns.UI.gearButton, "Background sits left of the gear")
   T.eq(rp, "LEFT", "Background relPoint LEFT")
   T.eq(x, -4, "Background gap 4")
   local _, lrel, _, lx = ns.UI.libraryButton:GetPoint(1)

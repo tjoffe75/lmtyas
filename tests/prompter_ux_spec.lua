@@ -192,7 +192,7 @@ do
   UI:Hide()
 end
 
--- Keys button and /lmtyas keys.
+-- Gear menu and /lmtyas keys.
 local W = WowStub.settings
 local function reset()
   W.opened, W.openedNames, WowStub.printed = {}, {}, {}
@@ -209,9 +209,53 @@ T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "slash keys opens keybinding
 T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "slash keys header")
 T.ok(printedHas(Copy.keysExpandFmt:format(BINDING_HEADER_LMTYAS)), "expand hint")
 reset()
-WowStub.Click(UI.keysButton)
-T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "button opens keybindings")
-T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "button header")
+do
+  local function texts(items)
+    local out = {}
+    for i, item in ipairs(items) do out[i] = item.text .. (item.enabled and "" or " (off)") end
+    return table.concat(out, ", ")
+  end
+  local gear = UI.gearButton
+  WowStub.Enter(gear)
+  T.ok(GameTooltip.shown and has(GameTooltip.lines, "Settings and keys"), "gear tooltip")
+  local items = WowStub.OpenMenu(gear)
+  T.eq(GameTooltip.shown, false, "the tooltip makes way for the menu")
+  WowStub.Leave(gear)
+  T.eq(texts(items), "Settings, Key bindings", "gear menu")
+  local a = gear._menuAnchor
+  T.ok(a[1] == "TOPLEFT" and a[2] == gear and a[3] == "BOTTOMLEFT", "menu opens below the gear")
+  items[2].pick()
+  T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "menu opens keybindings")
+  T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "keybindings header")
+  reset()
+  items[1].pick()
+  T.eq(W.opened[1], "LMTYAS_CAT", "menu opens the lmtyas settings")
+  -- in combat both say why
+  reset()
+  WowStub.state.inCombat = true
+  items[1].pick()
+  items[2].pick()
+  WowStub.state.inCombat = false
+  T.eq(#W.opened, 0, "combat opens neither")
+  T.ok(printedHas("lmtyas: " .. Copy.settingsCombat) and printedHas("lmtyas: " .. Copy.keysCombat), "both refusals")
+  -- without a story
+  UI:Refresh(nil)
+  T.eq(texts(WowStub.OpenMenu(gear)), "Settings, Key bindings", "gear works with no story")
+  UI:Refresh(ns.Player:State())
+  -- icon and fallback
+  T.eq(UI.gearIcon._atlas, "questlog-icon-setting", "gear atlas")
+  local tex = gear:CreateTexture()
+  WowStub.state.noAtlas = true
+  S.SetIcon(tex, "gone", "Interface\\Buttons\\UI-OptionsButton")
+  WowStub.state.noAtlas = nil
+  T.eq(tex._atlas, nil, "missing atlas is not used")
+  T.eq(tex._texture, "Interface\\Buttons\\UI-OptionsButton", "fallback texture")
+  for k, v in pairs(Copy) do
+    if type(v) == "string" then
+      T.ok(not v:find("Click Keys", 1, true) and not v:find("Keys button", 1, true), k .. " names no Keys button")
+    end
+  end
+end
 reset()
 WowStub.state.inCombat = true
 SlashCmdList["LMTYAS"]("keys")
@@ -223,26 +267,26 @@ W.openError, W.panelError = true, true
 SlashCmdList["LMTYAS"]("keys")
 W.openError, W.panelError = nil, nil
 T.ok(printedHas(Copy.keysFallbackFmt:format(BINDING_HEADER_LMTYAS)), "fallback line")
-T.ok(UI.keysButton ~= nil and UI.titleText ~= nil, "header widgets exist")
+T.ok(UI.gearButton ~= nil and UI.titleText ~= nil, "header widgets exist")
 
 -- Header layout (UAT 5): every button hangs off its own neighbour, title keeps >= 80 px at 360.
 do
   local bg = ns.Sheet.button
   local _, r1 = bg:GetPoint(1)
-  local _, r2 = UI.keysButton:GetPoint(1)
+  local _, r2 = UI.gearButton:GetPoint(1)
   local _, r3 = UI.libraryButton:GetPoint(1)
   T.ok(r1 ~= r2 and r2 ~= r3 and r1 ~= r3, "header buttons use distinct anchors")
-  T.eq(r2, UI.libraryButton, "Keys anchors to Library")
+  T.eq(r2, UI.libraryButton, "gear anchors to Library")
   T.eq(UI.libraryButton:GetWidth(), UI.HEADER_LIBRARY_W, "Library header width")
-  T.eq(UI.keysButton:GetWidth(), UI.HEADER_KEYS_W, "Keys header width")
+  T.eq(UI.gearButton:GetWidth(), 18, "gear width")
   T.eq(UI.libraryButton:GetHeight(), 18, "Library height")
-  T.eq(UI.keysButton:GetHeight(), 18, "Keys height")
+  T.eq(UI.gearButton:GetHeight(), 18, "gear height")
   T.eq(bg:GetHeight(), 18, "Background height")
   T.eq(UI.TITLE_MIN_W, 80, "TITLE_MIN_W")
   T.eq(UI.MIN_W, 360, "MIN_W unchanged")
-  local used = UI.COUNTER_MAX_W + 8 + UI.libraryButton:GetWidth() + 4 + UI.keysButton:GetWidth()
+  local used = UI.COUNTER_MAX_W + 8 + UI.libraryButton:GetWidth() + 4 + UI.gearButton:GetWidth()
     + 4 + bg:GetWidth() + 8
-  T.ok(UI.MIN_W - 2 * UI.PAD - used >= UI.TITLE_MIN_W, "title keeps TITLE_MIN_W at MIN_W")
+  T.eq(UI.MIN_W - 2 * UI.PAD - used, 106, "title width at MIN_W")
   local titleRight
   for i = 1, 8 do
     local pt, rel, rp, x = UI.titleText:GetPoint(i)
@@ -251,7 +295,7 @@ do
   end
   T.ok(titleRight ~= nil and titleRight[1] == bg and titleRight[2] == "LEFT" and titleRight[3] == -8,
     "title RIGHT anchors to Background LEFT -8")
-  T.eq(UI.keysButton._normalFont, _G.LMTYASHeaderSecondaryFont, "Keys uses muted small font")
+  T.eq(UI.gearButton.lmtyasKind, "secondary", "gear is secondary")
   T.eq(UI.libraryButton._normalFont, _G.GameFontNormalSmall, "Library uses small font")
   T.eq(bg._normalFont, _G.GameFontNormalSmall, "Background uses small font")
   T.eq(bg._highlightFont, _G.GameFontHighlightSmall, "small hover font")

@@ -122,8 +122,43 @@ function frameMT.SetDisabledFontObject(self, fo) self._disabledFont = fo end
 
 function frameMT.SetMaxBytes(self, n) self._maxBytes = n end
 
-function CreateFrame(_, name, _, template)
+-- Menu root: records the elements a generator adds. pick() does what a click on the item would do.
+local function menuRoot(items)
+  local function add(_, text, a, b)
+    local item = { text = text, enabled = true, fn = b or a }
+    function item.SetEnabled(self, v) self.enabled = v and true or false end
+    function item.SetTooltip(self, fn) self.tooltip = fn end
+    function item.pick() if item.enabled and item.fn then item.fn() end end
+    function item.tip()
+      GameTooltip:SetOwner(item)
+      if item.tooltip then item.tooltip(GameTooltip, item) end
+      return GameTooltip.lines
+    end
+    table.insert(items, item)
+    return item
+  end
+  return { CreateButton = add, CreateRadio = add }
+end
+-- Presses a DropdownButton and returns its menu items.
+function WowStub.OpenMenu(button)
+  if not button:IsEnabled() then return {} end
+  runScript(button, "OnMouseDown")
+  local items = {}
+  button._menu(button, menuRoot(items))
+  return items
+end
+AnchorUtil = { CreateAnchor = function(...) return { ... } end }
+C_Texture = { GetAtlasInfo = function(name) return not WowStub.state.noAtlas and { name = name } or nil end }
+function frameMT.SetAtlas(self, a) self._atlas = a end
+function frameMT.SetTexture(self, t) self._texture = t end
+
+function CreateFrame(kind, name, _, template)
   local f = newFrame()
+  if kind == "DropdownButton" then
+    -- The client generates at once when the button is shown, also at load time.
+    f.SetupMenu = function(self, fn) self._menu = fn; fn(self, menuRoot({})) end
+    f.SetMenuAnchor = function(self, anchor) self._menuAnchor = anchor end
+  end
   if template == "ScrollingEditBoxTemplate" then
     -- Mixin surface of Blizzard's ScrollingEditBoxTemplate that the addon touches.
     f._editBox = newFrame()

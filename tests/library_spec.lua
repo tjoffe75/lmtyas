@@ -23,6 +23,13 @@ local function elementIndex(elements, pred)
   return nil
 end
 
+-- An item of the More menu, opened fresh.
+local function act(text)
+  for _, item in ipairs(WowStub.OpenMenu(Lib.moreButton)) do
+    if item.text == text then return item end
+  end
+end
+
 -- Window basics
 T.ok(frame ~= nil and Lib.frame == frame, "library frame exists")
 T.ok(inList("LMTYASLibraryFrame"), "library frame closes with Escape")
@@ -102,8 +109,8 @@ T.eq(brokenRow.Text._color.r, RED_FONT_COLOR.r, "broken row is red")
 WowStub.Click(brokenRow)
 T.eq(Lib.selectedId, "u:50", "broken story can be selected")
 T.eq(Lib.tellButton._enabled, false, "broken story cannot be told")
-T.eq(Lib.editButton._enabled, true, "broken story can be edited")
-T.eq(Lib.deleteButton._enabled, true, "broken story can be deleted")
+T.eq(act("Edit text").enabled, true, "broken story can be edited")
+T.eq(act("Delete").enabled, true, "broken story can be deleted")
 local before = st().storyId
 frame:Show()
 Lib:Tell("u:50")
@@ -117,8 +124,8 @@ Lib:Refresh()
 Lib.selectedId = nil
 Lib:UpdateButtons()
 T.eq(Lib.tellButton._enabled, false, "nothing selected: Tell off")
-T.eq(Lib.editButton._enabled, false, "nothing selected: Edit off")
-T.eq(Lib.deleteButton._enabled, false, "nothing selected: Delete off")
+T.eq(act("Edit text").enabled, false, "nothing selected: Edit off")
+T.eq(act("Delete").enabled, false, "nothing selected: Delete off")
 rows = WowStub.InitRows(Lib.list)
 local function rowFor(id)
   for _, row in ipairs(rows) do if row.storyId == id then return row end end
@@ -129,14 +136,14 @@ T.eq(Lib.selectedId, nil, "headers are not selectable")
 WowStub.Click(rowFor("b:starter"))
 T.eq(Lib.selectedId, "b:starter", "click selects a bundled story")
 T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
-T.eq(Lib.editButton._enabled, false, "bundled: Edit off")
-T.eq(Lib.deleteButton._enabled, false, "bundled: Delete off")
+T.eq(act("Edit text").enabled, false, "bundled: Edit off")
+T.eq(act("Delete").enabled, false, "bundled: Delete off")
 rows = WowStub.InitRows(Lib.list)
 WowStub.Click(rowFor(bell))
 T.eq(Lib.selectedId, bell, "click selects an own story")
 T.eq(Lib.tellButton._enabled, true, "own: Tell on")
-T.eq(Lib.editButton._enabled, true, "own: Edit on")
-T.eq(Lib.deleteButton._enabled, true, "own: Delete on")
+T.eq(act("Edit text").enabled, true, "own: Edit on")
+T.eq(act("Delete").enabled, true, "own: Delete on")
 
 -- Tell
 local calls = #WowStub.calls
@@ -256,7 +263,7 @@ do
 
   -- Edit text
   pickRow(tale)
-  WowStub.Click(Lib.editButton)
+  act("Edit text").pick()
   T.ok(ns.Import.frame:IsShown(), "import window opened")
   T.eq(ns.Import.editingId, tale, "import edits the selected story")
   T.eq(ns.Import.titleBox:GetText(), "Tale", "import shows the title")
@@ -265,8 +272,8 @@ do
 
   -- Bundled: handlers do nothing
   pickRow("b:starter")
-  T.eq(Lib.editButton._enabled, false, "bundled Edit disabled")
-  T.eq(Lib.deleteButton._enabled, false, "bundled Delete disabled")
+  T.eq(act("Edit text").enabled, false, "bundled Edit disabled")
+  T.eq(act("Delete").enabled, false, "bundled Delete disabled")
   ns.Import.frame:Hide()
   popups = #WowStub.popupArgs
   Lib:Edit("b:starter")
@@ -278,7 +285,7 @@ do
 
   -- Delete with confirm
   pickRow(other)
-  WowStub.Click(Lib.deleteButton)
+  act("Delete").pick()
   T.eq(lastPopup().name, "LMTYAS_DELETE", "delete popup shown")
   T.eq(lastPopup().text_arg1, "Delete \"Other\"? This cannot be undone.", "delete popup text")
   T.ok(ns.Own.Get(other) ~= nil, "nothing deleted before accepting")
@@ -495,8 +502,8 @@ do
   Lib:Refresh()
   T.eq(Lib.detailTitle:GetText(), ns.Copy.detailEmpty, "empty selection shows the empty text")
   T.eq(Lib.tellButton._enabled, false, "no selection: Tell off")
-  T.eq(Lib.editButton._enabled, false, "no selection: Edit text off")
-  T.eq(Lib.deleteButton._enabled, false, "no selection: Delete off")
+  T.eq(act("Edit text").enabled, false, "no selection: Edit text off")
+  T.eq(act("Delete").enabled, false, "no selection: Delete off")
 
   -- row text
   P:Load("b:starter")
@@ -528,14 +535,14 @@ do
   T.eq(Lib.detailSources:GetText(), "Sources: 3", "detail sources count")
   T.eq(Lib.detailSummary:GetText(), "A lantern in the dark.", "detail summary")
   T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
-  T.eq(Lib.editButton._enabled, false, "bundled story: Edit text off")
-  T.eq(Lib.deleteButton._enabled, false, "bundled story: Delete off")
+  T.eq(act("Edit text").enabled, false, "bundled story: Edit text off")
+  T.eq(act("Delete").enabled, false, "bundled story: Delete off")
   Lib.selectedId = "b:starter"
   Lib:UpdateButtons()
   T.eq(Lib.detailSuits:GetText(), ns.Copy.suitsAny, "no explicit suits reads anyone")
   T.eq(Lib.detailSources:GetText() ~= "Sources: 3", true, "sources line follows the selection")
-  T.eq(Lib.editButton._enabled, false, "b:starter Edit text off")
-  T.eq(Lib.deleteButton._enabled, false, "b:starter Delete off")
+  T.eq(act("Edit text").enabled, false, "b:starter Edit text off")
+  T.eq(act("Delete").enabled, false, "b:starter Delete off")
 
   -- no raw pipes from story data
   Lib.selectedId = "b:pipe"
@@ -553,8 +560,8 @@ do
   Lib.selectedId = mine
   Lib:Refresh()
   T.eq(Lib.tellButton._enabled, true, "own: Tell on")
-  T.eq(Lib.editButton._enabled, true, "own: Edit text on")
-  T.eq(Lib.deleteButton._enabled, true, "own: Delete on")
+  T.eq(act("Edit text").enabled, true, "own: Edit text on")
+  T.eq(act("Delete").enabled, true, "own: Delete on")
   T.eq(Lib.detailTitle:GetText(), "Mine Tale", "own detail title")
   T.eq(Lib.detailInfo:GetText(), ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified, "own story without metadata is Unspecified")
   T.eq(Lib.detailLength:GetText(), "2 lines (~1 min)", "own detail length without author")
@@ -658,27 +665,93 @@ do
   end
   Lib.selectedId = "b:starter"
   Lib:UpdateButtons()
-  T.eq(tipBody(Lib.editButton), C.tipEditBundled, "edit bundled reason")
-  T.eq(tipBody(Lib.deleteButton), C.tipDeleteBundled, "delete bundled reason")
+  T.eq(act("Edit text").tip()[2], C.tipEditBundled, "edit bundled reason")
+  T.eq(act("Delete").tip()[2], C.tipDeleteBundled, "delete bundled reason")
   Lib.selectedId = nil
   Lib:UpdateButtons()
-  T.eq(tipBody(Lib.editButton), C.tipSelectOwn, "edit none reason")
+  T.eq(act("Edit text").tip()[2], C.tipSelectAny, "edit none reason")
   T.eq(tipBody(Lib.tellButton), C.tipTellNone, "tell none reason")
-  T.eq(tipBody(Lib.duplicateButton), C.tipSelectAny, "duplicate none reason")
+  T.eq(act("Duplicate").tip()[2], C.tipSelectAny, "duplicate none reason")
   local _, ownId = ns.Own.Save("Tip Own", "m1\nm2")
   Lib.selectedId = ownId
   Lib:UpdateButtons()
-  T.eq(tipBody(Lib.duplicateButton), C.tipDuplicateOwn, "duplicate own reason")
+  T.eq(act("Duplicate").tip()[2], C.tipDuplicateOwn, "duplicate own reason")
   ns.Own.Delete(ownId)
   Lib.selectedId = nil
+end
+
+-- The More menu as a whole (04.4)
+do
+  local C = ns.Copy
+  local function menu()
+    local out = {}
+    for i, item in ipairs(WowStub.OpenMenu(Lib.moreButton)) do
+      out[i] = item.text .. (item.enabled and "+" or "-") .. " " .. item.tip()[2]
+    end
+    return table.concat(out, "\n")
+  end
+  local function expect(label, ...) T.eq(menu(), table.concat({ ... }, "\n"), label) end
+  for _, k in ipairs({ "editButton", "duplicateButton", "deleteButton" }) do T.eq(rawget(Lib, k), nil, k .. " is gone") end
+  T.eq(Lib.moreButton:GetText(), "More...", "More label")
+  local a = Lib.moreButton._menuAnchor
+  T.ok(a[1] == "BOTTOMLEFT" and a[2] == Lib.moreButton and a[3] == "TOPLEFT", "the menu opens above the button")
+
+  Lib:Open()
+  Lib.selectedId = nil
+  Lib:Refresh()
+  T.eq(Lib.moreButton:IsEnabled(), true, "More is always enabled")
+  expect("nothing selected", "Edit text- " .. C.tipSelectAny, "Duplicate- " .. C.tipSelectAny, "Delete- " .. C.tipSelectAny)
+  Lib.selectedId = "b:starter"
+  Lib:Refresh()
+  expect("bundled", "Edit text- " .. C.tipEditBundled, "Duplicate+ " .. C.tipDuplicateBody, "Delete- " .. C.tipDeleteBundled)
+  local real = Lib.filteredEntries
+  Lib.filteredEntries = { { id = "b:starter", broken = "x" } }
+  expect("broken bundled", "Edit text- " .. C.tipEditBundled, "Duplicate- " .. C.tipDuplicateBroken, "Delete- " .. C.tipDeleteBundled)
+  Lib.filteredEntries = real
+  local _, one = ns.Own.Save("More One", "a")
+  local _, two = ns.Own.Save("More Two", "b")
+  Lib.selectedId = one
+  Lib:Refresh()
+  local ownMenu = { "Edit text+ " .. C.tipEditTextBody, "Duplicate- " .. C.tipDuplicateOwn, "Delete+ " .. C.tipDeleteBody }
+  expect("own", unpack(ownMenu))
+
+  -- a grey item does nothing; the menu keeps the story it was opened for; Delete asks first
+  local asked = #WowStub.popupArgs
+  act("Duplicate").pick()
+  T.eq(ns.Own.FindByTitle("More One (copy)"), nil, "grey Duplicate does nothing")
+  local del = act("Delete")
+  Lib.selectedId = two
+  del.pick()
+  T.eq(#WowStub.popupArgs, asked + 1, "Delete asks")
+  T.eq(WowStub.popupArgs[#WowStub.popupArgs].data.id, one, "about the story the menu was opened for")
+  T.ok(ns.Own.Get(one) ~= nil, "nothing deleted yet")
+
+  -- a broken own story is selected, so no reason may say that nothing is
+  LMTYAS_DB.stories["u:51"] = { id = "u:51", title = "Cracked", source = "Hi\n-> @nowhere", created = 1, modified = 1 }
+  ns.DB:Init()
+  Lib.selectedId = "u:51"
+  Lib:Refresh()
+  expect("broken own", unpack(ownMenu))
+  WowStub.Enter(Lib.tellButton)
+  T.eq(GameTooltip.lines[2], C.tipTellBroken, "Tell says what is wrong")
+  WowStub.Enter(Lib.backgroundButton)
+  T.eq(GameTooltip.lines[2], C.tipBackgroundBroken, "Background says what is wrong")
+  LMTYAS_DB.stories["u:51"] = nil
+  ns.DB:Init()
+  ns.Own.Delete(one)
+  ns.Own.Delete(two)
+  Lib.selectedId = nil
+  frame:Hide()
 end
 
 -- Duplicate and Background (04-05)
 do
   -- Bottom action row fits at the minimum window width: left and right groups do not overlap (04-09 fix)
   local PADL, PADR, GAP, MINW = 16, 24, 6, 480
-  local leftEnd = PADL + Lib.duplicateButton:GetWidth() + GAP + Lib.backgroundButton:GetWidth()
-  local rightStart = MINW - PADR - (Lib.tellButton:GetWidth() + GAP + Lib.deleteButton:GetWidth() + GAP + Lib.editButton:GetWidth())
+  local leftEnd = PADL + Lib.moreButton:GetWidth()
+  local rightStart = MINW - PADR - (Lib.tellButton:GetWidth() + GAP + Lib.backgroundButton:GetWidth())
+  local _, bgRel, bgPoint = Lib.backgroundButton:GetPoint(1)
+  T.ok(bgRel == Lib.tellButton and bgPoint == "LEFT", "Background sits beside Tell")
   T.ok(leftEnd < rightStart, "action buttons do not overlap at min size 480")
   local Sheet = ns.Sheet
   local viewer = _G.LMTYASLibrarySheetFrame
@@ -686,16 +759,16 @@ do
   Lib:Open()
   Lib.selectedId = nil
   Lib:Refresh()
-  T.eq(Lib.duplicateButton._enabled, false, "no selection: Duplicate off")
+  T.eq(act("Duplicate").enabled, false, "no selection: Duplicate off")
   T.eq(Lib.backgroundButton._enabled, false, "no selection: Background off")
   Lib.selectedId = "b:starter"
   Lib:Refresh()
-  T.eq(Lib.duplicateButton._enabled, true, "bundled: Duplicate on")
+  T.eq(act("Duplicate").enabled, true, "bundled: Duplicate on")
   T.eq(Lib.backgroundButton._enabled, true, "bundled: Background on")
   local _, own = ns.Own.Save("Dup Own", "m1\nm2")
   Lib.selectedId = own
   Lib:Refresh()
-  T.eq(Lib.duplicateButton._enabled, false, "own: Duplicate off")
+  T.eq(act("Duplicate").enabled, false, "own: Duplicate off")
   T.eq(Lib.backgroundButton._enabled, true, "own: Background on")
 
   -- Background while a telling is in progress
@@ -734,7 +807,7 @@ do
   local opened
   local realOpen = ns.Import.Open
   ns.Import.Open = function(self, id) opened = id; return realOpen(self, id) end
-  WowStub.Click(Lib.duplicateButton)
+  act("Duplicate").pick()
   ns.Import.Open = realOpen
   local newId = ns.Own.FindByTitle("Embers and Roads (copy)")
   T.ok(newId ~= nil, "copy exists as own story")
@@ -754,7 +827,7 @@ do
   rawset(_G, "print", function(...) printed[#printed + 1] = table.concat({ ... }, " ") end)
   Lib.selectedId = "b:starter"
   Lib:Refresh()
-  WowStub.Click(Lib.duplicateButton)
+  act("Duplicate").pick()
   rawset(_G, "print", realPrint)
   ns.Own.Duplicate = realDup
   T.ok(printed[1] ~= nil and printed[1]:find("Could not duplicate", 1, true) ~= nil, "failure message printed")

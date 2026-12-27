@@ -90,13 +90,13 @@ function Sheet.Toggle()
   end
 end
 
--- Header button: sits left of the Keys button. Header reads: title | Background | Keys | Library | counter.
+-- Header button: sits left of the gear. Header reads: title | Background | gear | Library | counter.
 local button = CreateFrame("Button", nil, parent)
 Sheet.button = button
 ns.Style.Button(button, "normal")
 button:SetSize(Sheet.BUTTON_W, Sheet.BUTTON_H)
 ns.UI.CompactHeaderButton(button)
-button:SetPoint("RIGHT", ns.UI.keysButton, "LEFT", -4, 0)
+button:SetPoint("RIGHT", ns.UI.gearButton, "LEFT", -4, 0)
 button:SetText("Background")
 button:SetScript("OnClick", function() Sheet:Toggle() end)
 ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -8, 0)

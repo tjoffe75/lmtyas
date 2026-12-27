@@ -518,6 +518,37 @@ function Style.Input(eb)
   if GameFontHighlight then eb:SetFontObject(GameFontHighlight) end
 end
 
+-- A button that opens a menu beside itself: above it when `up`, else below. The menu closes on a
+-- choice, Escape, a click elsewhere or a second click. generator(owner, root) runs at every opening.
+function Style.MenuButton(parent, kind, up, generator)
+  local btn = CreateFrame("DropdownButton", nil, parent)
+  Style.Button(btn, kind)
+  if up then
+    btn:SetMenuAnchor(AnchorUtil.CreateAnchor("BOTTOMLEFT", btn, "TOPLEFT", 0, 2))
+  else
+    btn:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", btn, "BOTTOMLEFT", 0, -2))
+  end
+  -- The first pass can come at load time, before Entry.lua has defined ns.Copy.
+  btn:SetupMenu(function(owner, root)
+    if ns.Copy then generator(owner, root) end
+  end)
+  -- The button's own tooltip would cover the menu.
+  btn:HookScript("OnMouseDown", function() GameTooltip:Hide() end)
+  return btn
+end
+
+-- Shows a Blizzard atlas in the muted label colour, or a plain texture when the client lacks it.
+function Style.SetIcon(texture, atlas, fallback)
+  if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
+    texture:SetAtlas(atlas)
+  else
+    texture:SetTexture(fallback)
+  end
+  texture:SetDesaturated(true)
+  local c = Style.MUTED_COLOR
+  texture:SetVertexColor(c.r, c.g, c.b)
+end
+
 -- Only the addon's own closed dropdown button is skinned; Menu popups stay stock (taint).
 function Style.Dropdown(d)
   if d.lmtyasStyled then return end

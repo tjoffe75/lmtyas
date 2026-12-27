@@ -75,7 +75,7 @@ WowStub.printed = {}
 WowStub.state.inCombat = true
 SlashCmdList["LMTYAS"]("settings")
 T.eq(#W.opened, 1, "not opened in combat")
-T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "combat fallback message")
+T.eq(WowStub.printed[1], "lmtyas: options can't be opened in combat.", "combat fallback message")
 WowStub.state.inCombat = false
 
 -- Minimap right-click opens the options; left-click still toggles the prompter.
@@ -95,7 +95,7 @@ WowStub.printed = {}
 WowStub.state.inCombat = true
 WowStub.Click(mbtn, "RightButton")
 T.eq(#W.opened, openedBefore + 1, "right-click in combat refused")
-T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "right-click combat message")
+T.eq(WowStub.printed[1], "lmtyas: options can't be opened in combat.", "right-click combat message")
 T.eq(ns.SettingsUI:Open(), false, "Open false in combat")
 WowStub.state.inCombat = false
 T.eq(ns.SettingsUI:Open(), true, "Open true out of combat")

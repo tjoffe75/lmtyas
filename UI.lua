@@ -26,11 +26,11 @@ UI.PASSED_ALPHA = 0.45
 UI.EDIT_EXTENT = 96
 UI.EDIT_W = 40
 UI.EDIT_H = 18
--- Header budget at MIN_W: title | Background | Keys | Library | counter. Title keeps >= TITLE_MIN_W.
+-- Header budget at MIN_W: title | Background | gear | Library | counter. Title keeps >= TITLE_MIN_W.
 UI.TITLE_MIN_W = 80
 UI.COUNTER_MAX_W = 56 -- estimate for "99 / 99+"
 UI.HEADER_LIBRARY_W = 52
-UI.HEADER_KEYS_W = 40
+UI.HEADER_GEAR_W = 18
 UI.HEADER_BUTTON_H = 18
 
 local PAD = UI.PAD
@@ -63,7 +63,7 @@ if frame.TitleText then
 end
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
--- Header reads: title | Background | Keys | Library | counter. UI_Sheet adds the Background button
+-- Header reads: title | Background | gear | Library | counter. UI_Sheet adds the Background button
 -- and re-anchors the title to it. Budget at MIN_W 360: title keeps >= TITLE_MIN_W (80 px).
 -- Header buttons use fixed widths and 10 px labels instead of widening the window.
 local headerSecondaryFont
@@ -99,19 +99,23 @@ UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
 ns.Style.Tooltip(UI.libraryButton, function() return ns.Copy.tipLibraryTitle end,
   function() return ns.Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
 
-UI.keysButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.keysButton, "secondary")
-UI.keysButton:SetSize(UI.HEADER_KEYS_W, UI.HEADER_BUTTON_H)
-UI.CompactHeaderButton(UI.keysButton)
-UI.keysButton:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
-UI.keysButton:SetText("Keys")
-UI.keysButton:SetScript("OnClick", function() ns.OpenKeybindings() end)
-ns.Style.Tooltip(UI.keysButton, function() return ns.Copy.tipKeysTitle end,
-  function() return ns.Copy.tipKeysBody end, "ANCHOR_BOTTOM")
+-- Gear: settings and key bindings, through the same openers as the slash commands (04.4 D-15).
+UI.gearButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
+  root:CreateButton(ns.Copy.menuSettings, function() ns.SlashHandlers.settings() end)
+  root:CreateButton(ns.Copy.menuKeys, function() ns.OpenKeybindings() end)
+end)
+UI.gearButton:SetSize(UI.HEADER_GEAR_W, UI.HEADER_BUTTON_H)
+UI.gearButton:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
+UI.gearIcon = UI.gearButton:CreateTexture(nil, "ARTWORK")
+UI.gearIcon:SetSize(12, 12)
+UI.gearIcon:SetPoint("CENTER")
+ns.Style.SetIcon(UI.gearIcon, "questlog-icon-setting", "Interface\\Buttons\\UI-OptionsButton")
+ns.Style.Tooltip(UI.gearButton, function() return ns.Copy.tipGearTitle end,
+  function() return ns.Copy.tipGearBody end)
 
 UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
-UI.titleText:SetPoint("RIGHT", UI.keysButton, "LEFT", -8, 0)
+UI.titleText:SetPoint("RIGHT", UI.gearButton, "LEFT", -8, 0)
 UI.titleText:SetHeight(HEADER_H)
 UI.titleText:SetJustifyH("LEFT")
 UI.titleText:SetWordWrap(false)

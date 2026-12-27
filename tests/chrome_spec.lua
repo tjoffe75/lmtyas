@@ -94,8 +94,8 @@ end
 T.eq(LMTYASImportFrame.TitleText:GetText(), "Import a story", "import title")
 T.eq(LMTYASLibraryFrame.TitleText:GetText(), ns.Copy.libraryTitle, "library title")
 
-local kinds = { tellButton = "primary", deleteButton = "normal", editButton = "normal",
-  duplicateButton = "normal", backgroundButton = "normal", importButton = "normal",
+local kinds = { tellButton = "primary", moreButton = "normal",
+  backgroundButton = "normal", importButton = "normal",
   pickButton = "normal", clearButton = "normal" }
 for name, kind in pairs(kinds) do T.eq(Lib[name].lmtyasKind, kind, name .. " kind") end
 T.eq(Imp.saveButton.lmtyasKind, "primary", "save primary")

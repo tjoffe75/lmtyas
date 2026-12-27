@@ -9,7 +9,7 @@ local PAD = 12
 local TOP = -34
 local ROW_H, HEADER_H, STORY_H = 20, 22, 36
 local BUTTON_W, BUTTON_H = 90, 24
--- Bottom action row: 2 left + 3 right buttons must fit the minimum window width (480) without overlap.
+-- Bottom action row: More on the left, Background and Tell on the right.
 local ACTION_W = 80
 local BROKEN_RGB = RED_FONT_COLOR
 local ROW2, ROW3 = 28, 56
@@ -47,36 +47,22 @@ L.tellButton:SetSize(ACTION_W, BUTTON_H)
 L.tellButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD)
 L.tellButton:SetText("Tell")
 
-L.deleteButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.deleteButton, "normal")
-L.deleteButton:SetSize(ACTION_W, BUTTON_H)
-L.deleteButton:SetPoint("RIGHT", L.tellButton, "LEFT", -6, 0)
-L.deleteButton:SetText("Delete")
-
-L.editButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.editButton, "normal")
-L.editButton:SetSize(ACTION_W, BUTTON_H)
-L.editButton:SetPoint("RIGHT", L.deleteButton, "LEFT", -6, 0)
-L.editButton:SetText("Edit text")
-
-L.duplicateButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.duplicateButton, "normal")
-L.duplicateButton:SetSize(ACTION_W, BUTTON_H)
-L.duplicateButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
-L.duplicateButton:SetText("Duplicate")
+-- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
+L.moreButton = ns.Style.MenuButton(frame, "normal", true, function(_, root) L:FillMore(root) end)
+L.moreButton:SetSize(ACTION_W, BUTTON_H)
+L.moreButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
+L.moreButton:SetText("More...")
 
 L.backgroundButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.backgroundButton, "normal")
 L.backgroundButton:SetSize(ACTION_W, BUTTON_H)
-L.backgroundButton:SetPoint("LEFT", L.duplicateButton, "RIGHT", 6, 0)
+L.backgroundButton:SetPoint("RIGHT", L.tellButton, "LEFT", -6, 0)
 L.backgroundButton:SetText("Background")
 
 -- Widen an action button to its text (floor ACTION_W) so longer labels are not clipped (WR-03).
--- Budget: about 46px spare at the 480 minimum width.
 local function fitToText(btn)
   ns.Style.FitButton(btn, ACTION_W)
 end
-fitToText(L.duplicateButton)
 fitToText(L.backgroundButton)
 
 L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
@@ -250,7 +236,7 @@ function L:ApplyCopy()
   self.toneDropdown:SetDefaultText(Copy.filterTone)
   self.factionDropdown:SetDefaultText(Copy.filterFaction)
   self.groupDropdown:SetDefaultText(Copy.groupByLabel)
-  self.duplicateButton:SetText(Copy.duplicateLabel)
+  self.moreButton:SetText(Copy.moreLabel)
   self.backgroundButton:SetText(Copy.backgroundLabel)
   self:UpdateFilterLabel()
 end
@@ -519,20 +505,16 @@ end)
 function L:UpdateButtons()
   local id = self.selectedId
   local registered = id ~= nil and ns.Library[id] ~= nil
-  local own = id ~= nil and ns.Own.IsOwnId(id) and ns.Own.Get(id) ~= nil
   local canPick = false
   for _, e in ipairs(self.filteredEntries or {}) do
     if not e.broken then canPick = true break end
   end
   self.pickButton:SetEnabled(canPick)
   self.tellButton:SetEnabled(registered)
-  self.editButton:SetEnabled(own)
-  self.deleteButton:SetEnabled(own)
   local broken = false
   for _, e in ipairs(self.filteredEntries or {}) do
     if e.id == id and e.broken then broken = true break end
   end
-  self.duplicateButton:SetEnabled(registered and not ns.Own.IsOwnId(id) and not broken)
   self.backgroundButton:SetEnabled(registered and not broken)
   self:UpdateDetail()
   -- An open background viewer follows the selection (re-render, not toggle).
@@ -662,14 +644,11 @@ function L:ShowBackground(id)
   ns.Sheet.ShowFor(id, frame)
 end
 
-L.duplicateButton:SetScript("OnClick", function() L:Duplicate(L.selectedId) end)
 L.backgroundButton:SetScript("OnClick", function() L:ShowBackground(L.selectedId) end)
 frame:HookScript("OnHide", function() ns.Sheet.HideViewer() end)
 L.pickButton:SetScript("OnClick", function() L:PickForMe() end)
 L.clearButton:SetScript("OnClick", function() L:ClearFilters() end)
 L.tellButton:SetScript("OnClick", function() L:Tell(L.selectedId) end)
-L.editButton:SetScript("OnClick", function() L:Edit(L.selectedId) end)
-L.deleteButton:SetScript("OnClick", function() L:Delete(L.selectedId) end)
 
 -- Tooltips: disabled actions say why and what to do (D-16). Reasons are read at hover time.
 local function selectionInfo()
@@ -680,7 +659,32 @@ local function selectionInfo()
   for _, e in ipairs(L.filteredEntries or {}) do
     if e.id == id and e.broken then broken = true break end
   end
-  return id, registered, own, broken, registered and not ns.Own.IsOwnId(id)
+  return id, registered, own, broken
+end
+
+-- The More menu: each item says why when it is grey. It acts on the story it was opened for.
+function L:FillMore(root)
+  local Copy = ns.Copy
+  local id, registered, own, broken = selectionInfo()
+  local bundled = registered and not own
+  local ownReason = not id and Copy.tipSelectAny or nil
+  local function add(label, enabled, body, run)
+    local item = root:CreateButton(label, function() run(L, id) end)
+    item:SetEnabled(enabled)
+    item:SetTooltip(function(tooltip)
+      tooltip:AddLine(label, 1, 0.82, 0)
+      tooltip:AddLine(body, 1, 1, 1, true)
+    end)
+  end
+  local duplicateBody = Copy.tipDuplicateBody
+  if own then
+    duplicateBody = Copy.tipDuplicateOwn
+  elseif broken then
+    duplicateBody = Copy.tipDuplicateBroken
+  end
+  add(Copy.tipEditLibTitle, own, ownReason or (own and Copy.tipEditTextBody or Copy.tipEditBundled), L.Edit)
+  add(Copy.tipDuplicateTitle, bundled and not broken, ownReason or duplicateBody, L.Duplicate)
+  add(Copy.tipDeleteTitle, own, ownReason or (own and Copy.tipDeleteBody or Copy.tipDeleteBundled), L.Delete)
 end
 
 local function tip(button, titleKey, bodyFn)
@@ -698,33 +702,15 @@ ns.Style.Tooltip(L.tellingAsHit, function() return ns.Copy.tipTellingAsTitle end
   function() return ns.Copy.tipTellingAsBody end)
 tip(L.tellButton, "tipTellTitle", function()
   local _, registered, _, broken = selectionInfo()
-  if not registered then return ns.Copy.tipTellNone end
   if broken then return ns.Copy.tipTellBroken end
+  if not registered then return ns.Copy.tipTellNone end
   return ns.Copy.tipTellBody
 end)
-tip(L.editButton, "tipEditLibTitle", function()
-  local id, _, own, _, bundled = selectionInfo()
-  if own then return ns.Copy.tipEditTextBody end
-  if id and bundled then return ns.Copy.tipEditBundled end
-  return ns.Copy.tipSelectOwn
-end)
-tip(L.deleteButton, "tipDeleteTitle", function()
-  local id, _, own, _, bundled = selectionInfo()
-  if own then return ns.Copy.tipDeleteBody end
-  if id and bundled then return ns.Copy.tipDeleteBundled end
-  return ns.Copy.tipSelectOwn
-end)
-tip(L.duplicateButton, "tipDuplicateTitle", function()
-  local _, registered, own, broken = selectionInfo()
-  if not registered then return ns.Copy.tipSelectAny end
-  if own then return ns.Copy.tipDuplicateOwn end
-  if broken then return ns.Copy.tipDuplicateBroken end
-  return ns.Copy.tipDuplicateBody
-end)
+tip(L.moreButton, "tipMoreTitle", function() return ns.Copy.tipMoreBody end)
 tip(L.backgroundButton, "tipBackgroundTitle", function()
   local _, registered, _, broken = selectionInfo()
-  if not registered then return ns.Copy.tipSelectAny end
   if broken then return ns.Copy.tipBackgroundBroken end
+  if not registered then return ns.Copy.tipSelectAny end
   return ns.Copy.tipBackgroundBody
 end)
 

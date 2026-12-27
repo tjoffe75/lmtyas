@@ -79,7 +79,11 @@ ns.Events:On("DB_READY", register)
 
 -- Single settings opener, used by the slash command and the minimap right-click.
 function S:Open()
-  if S.category and not InCombatLockdown() then
+  if InCombatLockdown() then
+    print("lmtyas: " .. ns.Copy.settingsCombat)
+    return false
+  end
+  if S.category then
     local ok = pcall(function() Settings.OpenToCategory(S.category:GetID()) end)
     if ok then return true end
   end

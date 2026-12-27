@@ -56,6 +56,7 @@ read_globals = {
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
   "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
   "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
+  "AnchorUtil", "C_Texture",
   "Minimap", "GetCursorPosition", "geterrorhandler", "Enum",
   "GetBindingKey", "GetBindingText", "SettingsPanel", "Settings",
   "ReloadUI", "CreateSettingsButtonInitializer",
