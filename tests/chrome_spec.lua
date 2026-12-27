@@ -91,7 +91,7 @@ for _, f in ipairs({ LMTYASLibraryFrame, LMTYASImportFrame }) do
   T.ok(inFills(f.Bg), "window Bg in fills")
   T.ok(f.CloseButton ~= nil, "window close button")
 end
-T.eq(LMTYASImportFrame.TitleText:GetText(), "Import a story", "import title")
+T.eq(LMTYASImportFrame.TitleText:GetText(), "New story", "import title")
 T.eq(LMTYASLibraryFrame.TitleText:GetText(), ns.Copy.libraryTitle, "library title")
 
 local kinds = { tellButton = "primary", moreButton = "normal",

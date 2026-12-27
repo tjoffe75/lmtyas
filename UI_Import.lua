@@ -24,7 +24,7 @@ local function copy() return ns.Copy end
 
 local frame = CreateFrame("Frame", "LMTYASImportFrame", UIParent)
 Import.frame = frame
-ns.Style.Window(frame, "Import a story")
+ns.Style.Window(frame, "New story")
 frame:SetFrameStrata("DIALOG")
 ns.Window.Setup(frame, function()
   local ui = ns.DB.ui
@@ -62,6 +62,7 @@ local function metaBox(x, y, w)
   b:SetAutoFocus(false)
   ns.Style.Input(b)
   b:SetMaxBytes(200)
+  b:SetScript("OnTextChanged", function() Import:UpdateDetails() end)
   b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   return b
 end
@@ -84,6 +85,18 @@ Import.tagsBox = metaBox(PAD + 270, ROW_B, 180)
 
 Import.meta = { tone = nil, faction = nil }
 
+-- Folds the two rows above, so that title and text come first (04.4 D-11).
+local DETAILS_H = 56
+local detailWidgets = {
+  Import.zoneLabel, Import.zoneBox, Import.toneDropdown, Import.factionDropdown,
+  Import.suitsLabel, Import.suitsBox, Import.tagsLabel, Import.tagsBox,
+}
+Import.detailsButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(Import.detailsButton, "secondary")
+Import.detailsButton:SetSize(80, 20)
+Import.detailsButton:SetPoint("LEFT", Import.titleBox, "RIGHT", 8, 0)
+Import.detailsButton:SetScript("OnClick", function() Import:SetDetailsOpen(not Import.detailsOpen) end)
+
 local function radioMenu(dropdown, field, anyLabelKey, values)
   -- SetupMenu generates at once when the dropdown is shown, but ns.Copy (Entry.lua) loads
   -- after this file. Skip that load-time pass; OnShow and opening the menu regenerate it.
@@ -92,6 +105,7 @@ local function radioMenu(dropdown, field, anyLabelKey, values)
     local function add(label, value)
       root:CreateRadio(label, function() return Import.meta[field] == value end, function()
         Import.meta[field] = value
+        Import:UpdateDetails()
       end)
     end
     add(copy()[anyLabelKey], nil)
@@ -103,8 +117,6 @@ radioMenu(Import.factionDropdown, "faction", "anyFaction", ns.Story.FACTIONS)
 
 -- Paste box (left half) with its scroll bar.
 Import.box = CreateFrame("Frame", nil, frame, "ScrollingEditBoxTemplate")
-Import.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 90)
-Import.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
 local editBox = Import.box:GetEditBox()
 if editBox then editBox:SetMaxBytes(ns.Story.MAX_SOURCE_BYTES + 4096) end
 Import.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
@@ -122,21 +134,34 @@ end, Import)
 
 -- Right column: summary on top, preview list below.
 Import.summary = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-Import.summary:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 90)
-Import.summary:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
 Import.summary:SetJustifyH("LEFT")
 Import.summary:SetJustifyV("TOP")
 Import.summary:SetWordWrap(true)
 
 Import.preview = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-Import.preview:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 140)
-Import.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
 Import.previewBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 Import.previewBar:SetPoint("TOPLEFT", Import.preview, "TOPRIGHT", 4, 0)
 Import.previewBar:SetPoint("BOTTOMLEFT", Import.preview, "BOTTOMRIGHT", 4, 0)
 Import.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 2)
 ScrollUtil.InitScrollBoxListWithScrollBar(Import.preview, Import.previewBar, Import.view)
 ns.Style.ScrollThumb(Import.previewBar)
+
+-- Only shows, hides and moves: the fields keep their values and are saved either way (D-13).
+function Import:SetDetailsOpen(open)
+  self.detailsOpen = open
+  for _, w in ipairs(detailWidgets) do w:SetShown(open) end
+  local top = TOP - 34 - (open and DETAILS_H or 0)
+  self.box:ClearAllPoints()
+  self.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
+  self.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
+  self.summary:ClearAllPoints()
+  self.summary:SetPoint("TOPLEFT", frame, "TOP", 8, top)
+  self.summary:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
+  self.preview:ClearAllPoints()
+  self.preview:SetPoint("TOPLEFT", frame, "TOP", 8, top - 50)
+  self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
+end
+Import:SetDetailsOpen(false)
 
 -- Hidden FontString that measures wrapped row text for the extent calculator.
 local measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -364,6 +389,34 @@ end)
 ns.Style.Tooltip(Import.cancelButton, function() return copy().tipCancelTitle end,
   function() return copy().tipCancelBody end)
 
+-- One "Zone: Westfall" line for each filled field.
+local function filledDetails()
+  local Copy, out = copy(), {}
+  local function add(label, value)
+    value = trim(value or "")
+    if value:find("[^%s,]") then out[#out + 1] = label .. ": " .. ns.Story.Sanitize(value) end
+  end
+  add(Copy.filterZone, Import.zoneBox:GetText())
+  add(Copy.filterTone, Import.meta.tone)
+  add(Copy.filterFaction, Import.meta.faction)
+  add(Copy.detailSuits, Import.suitsBox:GetText())
+  add(Copy.detailTags, Import.tagsBox:GetText())
+  return out
+end
+
+function Import:UpdateDetails()
+  local Copy = copy()
+  if not Copy then return end
+  local n = #filledDetails()
+  self.detailsButton:SetText(n > 0 and Copy.detailsCountFmt:format(n) or Copy.detailsLabel)
+  ns.Style.FitButton(self.detailsButton, 80)
+end
+
+ns.Style.Tooltip(Import.detailsButton, function() return copy().detailsLabel end, function()
+  local lines = filledDetails()
+  return #lines > 0 and table.concat(lines, "\n") or copy().tipDetailsEmpty
+end)
+
 function Import:Refresh()
   local Copy = copy()
   local source = self.box:GetText() or ""
@@ -424,20 +477,16 @@ local function splitList(text)
   return out
 end
 
+-- Also returns the suits that are no race or faction, or nil when all are known.
 function Import:CollectMeta()
   local suits, unknown = ns.Voice.ParseSuits(self.suitsBox:GetText() or "")
-  if #unknown > 0 then
-    local names = {}
-    for _, n in ipairs(unknown) do names[#names + 1] = ns.Story.Sanitize(n) end
-    self.status:SetText(copy().importSuitsUnknown:format(table.concat(names, ", ")))
-  end
   return {
     zones = splitList(self.zoneBox:GetText()),
     tone = self.meta.tone,
     faction = self.meta.faction,
     suits = suits,
     tags = splitList(self.tagsBox:GetText()),
-  }
+  }, #unknown > 0 and ns.Story.Sanitize(table.concat(unknown, ", ")) or nil
 end
 
 -- Drafts (04.3 D-03, D-04), kept for the session only. The window has one set of fields, so the
@@ -492,6 +541,7 @@ local function applyFields(f)
   Import.meta.faction = f.faction
   if Import.toneDropdown.GenerateMenu then Import.toneDropdown:GenerateMenu() end
   if Import.factionDropdown.GenerateMenu then Import.factionDropdown:GenerateMenu() end
+  Import:UpdateDetails()
 end
 
 -- Sets aside what the window holds before another story takes its place. A hidden window holds
@@ -542,6 +592,8 @@ function Import:Commit(mode, data)
     applyFields(data.editingId ~= nil and self.newDraft or nil)
   end
   print("lmtyas: " .. copy().importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
+  -- In chat, because the window has just closed (04.4 D-14).
+  if data.unknownSuits then print("lmtyas: " .. copy().importSuitsUnknown:format(data.unknownSuits)) end
   self:UpdateInsertState()
   if loaded ~= result then
     if ns.Player:IsMidStory() then
@@ -559,8 +611,9 @@ function Import:Save()
   local title = trim(self.titleBox:GetText() or "")
   local source = self.box:GetText() or ""
   if not res or #res.errors > 0 or title == "" then return end
-  local meta = self:CollectMeta()
-  local data = { title = title, source = source, meta = meta, editingId = self.editingId, fields = captureFields() }
+  local meta, unknownSuits = self:CollectMeta()
+  local data = { title = title, source = source, meta = meta, unknownSuits = unknownSuits,
+    editingId = self.editingId, fields = captureFields() }
   local other = ns.Own.FindByTitle(title)
   if other and other ~= self.editingId then
     ensureDialog()
@@ -572,9 +625,10 @@ function Import:Save()
 end
 
 -- Opens the window. With an own story id it is pre-filled for editing; otherwise it shows the
--- unsaved new story, with all its details.
-function Import:Open(storyId)
+-- unsaved new story, with all its details. opts.copy: the story was just duplicated.
+function Import:Open(storyId, opts)
   local record = ns.Own.Get(storyId)
+  local fold = not frame:IsShown() or self.editingId ~= (record and storyId or nil)
   if record then
     -- Already open for this story: keep what is typed.
     if not (self.editingId == storyId and frame:IsShown()) then
@@ -587,6 +641,11 @@ function Import:Open(storyId)
     self.editingId = nil
     applyFields(self.newDraft)
   end
+  local title = copy().importNew
+  if record then title = opts and opts.copy and copy().importCopy or copy().importEdit end
+  frame.TitleText:SetText(title)
+  if fold then self:SetDetailsOpen(false) end
+  self:UpdateDetails()
   frame:Show()
   self.insertButton:SetText(copy().insertExampleLabel)
   ns.Style.FitButton(self.insertButton, BUTTON_W)

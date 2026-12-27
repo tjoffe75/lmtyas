@@ -264,10 +264,10 @@ do
   I.meta.faction = "Alliance"
   I.suitsBox:SetText("human, Night Elf, Murloc")
   I.tagsBox:SetText("Ghost, love")
-  local cm = I:CollectMeta()
+  local cm, unknown = I:CollectMeta()
   T.eq(#cm.zones, 2, "CollectMeta zones")
   T.eq(cm.suits[2], "NightElf", "CollectMeta suits canonical")
-  T.ok(status():find("Murloc", 1, true) ~= nil, "unknown suit named in status")
+  T.eq(unknown, "Murloc", "CollectMeta names the unknown suit")
   WowStub.Click(I.saveButton)
   local mid = ns.Own.FindByTitle("Meta Tale")
   local rec = ns.Own.Get(mid)
@@ -533,6 +533,151 @@ do
   T.eq(I.frame:IsShown(), false, "saved and closed")
   I:Open()
   check(EMPTY, "empty after saving the draft")
+  WowStub.Click(I.cancelButton)
+end
+
+-- Foldable details (04.4 D-11 to D-13)
+do
+  local C = ns.Copy
+  local btn = I.detailsButton
+  local widgets = { "zoneLabel", "zoneBox", "toneDropdown", "factionDropdown", "suitsLabel", "suitsBox", "tagsLabel", "tagsBox" }
+  local function layout(open, label)
+    for _, k in ipairs(widgets) do T.eq(I[k]:IsShown(), open, label .. ": " .. k) end
+    local top = open and -128 or -72
+    for k, y in pairs({ box = top, summary = top, preview = top - 50 }) do
+      T.eq(select(5, I[k]:GetPoint(1)), y, label .. ": " .. k .. " top")
+      T.eq(#I[k]._points, 2, label .. ": " .. k .. " anchors")
+    end
+  end
+  local function type(box, text)
+    box:SetText(text)
+    box._scripts.OnTextChanged(box, true)
+  end
+  local function pick(dropdown, text)
+    for _, item in ipairs(WowStub.OpenMenu(dropdown)) do if item.text == text then item.pick() end end
+  end
+  local function tip()
+    WowStub.Enter(btn)
+    return GameTooltip.lines[2]
+  end
+
+  I:Open()
+  layout(false, "opened")
+  T.eq(btn:GetText(), "Details", "no values")
+  T.eq(btn:GetWidth() >= 80, true, "button width")
+  T.eq(tip(), C.tipDetailsEmpty, "tooltip without values")
+  WowStub.Click(btn)
+  layout(true, "unfolded")
+
+  -- the count follows typing and both menus
+  type(I.zoneBox, "Westfall")
+  T.eq(btn:GetText(), "Details (1)", "zone counts")
+  type(I.tagsBox, "ghost, love, |cffff0000war")
+  T.eq(btn:GetText(), "Details (2)", "tags count as one")
+  type(I.suitsBox, " , ")
+  T.eq(btn:GetText(), "Details (2)", "blanks do not count")
+  pick(I.toneDropdown, "eerie")
+  T.eq(btn:GetText(), "Details (3)", "tone counts")
+  pick(I.factionDropdown, "Alliance")
+  T.eq(btn:GetText(), "Details (4)", "faction counts")
+  T.eq(tip(), "Zone: Westfall\nTone: eerie\nFaction: Alliance\nTags: " .. ns.Story.Sanitize("ghost, love, |cffff0000war"), "tooltip lists filled fields")
+  T.ok(not tip():find("|c", 1, true), "tooltip has no colour codes")
+  pick(I.factionDropdown, C.anyFaction)
+  T.eq(btn:GetText(), "Details (3)", "cleared faction no longer counts")
+  pick(I.factionDropdown, "Alliance")
+  type(I.tagsBox, "ghost, love")
+  type(I.suitsBox, "Human")
+
+  -- opening what is already shown keeps the state and the text
+  I:Open()
+  layout(true, "opened again")
+  T.eq(I.zoneBox:GetText(), "Westfall", "typed zone kept")
+
+  -- folded values are saved
+  WowStub.Click(btn)
+  layout(false, "folded")
+  T.eq(btn:GetText(), "Details (5)", "folded values are announced")
+  typeSource("f1\n/bow")
+  typeTitle("Folded Tale")
+  WowStub.Click(I.saveButton)
+  local id = ns.Own.FindByTitle("Folded Tale")
+  local m = ns.Own.Get(id).meta
+  T.eq(table.concat({ m.zones[1], m.tone, m.faction, m.suits[1], m.tags[1], m.tags[2] }, " "),
+    "Westfall eerie Alliance Human ghost love", "all five saved while folded")
+
+  -- another story folds and counts its own fields
+  I:Open()
+  T.eq(btn:GetText(), "Details", "nothing left after saving")
+  WowStub.Click(btn)
+  I:Open(id)
+  layout(false, "another story")
+  T.eq(btn:GetText(), "Details (5)", "the story's fields are counted")
+  WowStub.Click(btn)
+  I:Open(id)
+  layout(true, "same story again")
+  I:Open()
+  layout(false, "back to the new story")
+  WowStub.Click(btn)
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  layout(false, "opened after Cancel")
+  WowStub.Click(I.cancelButton)
+end
+
+-- Window titles and unknown suits (04.4 D-10, D-14)
+do
+  local function title() return I.frame.TitleText:GetText() end
+  local function saveNew(name, suits)
+    I:Open()
+    typeSource("s1\n/bow")
+    typeTitle(name)
+    I.suitsBox:SetText(suits)
+    WowStub.printed = {}
+    WowStub.Click(I.saveButton)
+  end
+  local function said() return table.concat(WowStub.printed, "\n") end
+  local function lastData() return WowStub.popupArgs[#WowStub.popupArgs].data end
+  local saved, ignored = "lmtyas: Saved \"%s\".", "\nlmtyas: Suits: not a race or faction, ignored: "
+  ns.Player:Load("b:starter")
+
+  I:Open()
+  T.eq(title(), "New story", "title: new")
+  typeTitle("Kept draft")
+  ns.LibraryUI:Duplicate("b:starter")
+  local id = I.editingId
+  T.eq(title(), "Edit your copy", "title: copy")
+  I:Open()
+  T.eq(title(), "New story", "title: new again")
+  T.eq(I.titleBox:GetText(), "Kept draft", "with the new-story draft")
+  I:Open(id)
+  T.eq(title(), "Edit story", "title: a copy opened later")
+  WowStub.Click(I.cancelButton)
+
+  saveNew("Suits A", "human, Murloc, |cffff0000Gnoll")
+  T.eq(said(), saved:format("Suits A") .. ignored .. ns.Story.Sanitize("Murloc, |cffff0000Gnoll"), "unknown suits named after Saved")
+  T.ok(not said():find("|c", 1, true), "no colour codes in chat")
+  local suitsId = ns.Own.FindByTitle("Suits A")
+  T.eq(table.concat(ns.Own.Get(suitsId).meta.suits, ","), "Human", "known suit kept")
+  saveNew("Suits B", "human")
+  T.eq(said(), saved:format("Suits B"), "nothing to report for known suits")
+
+  -- the title question
+  saveNew("Suits B", "Murloc")
+  T.eq(said(), "", "nothing is said while the question waits, or after Cancel")
+  StaticPopupDialogs["LMTYAS_TITLE_CLASH"].OnAccept(nil, lastData())
+  T.eq(said(), saved:format("Suits B") .. ignored .. "Murloc", "Replace reports it")
+  saveNew("Suits B", "Gnoll")
+  StaticPopupDialogs["LMTYAS_TITLE_CLASH"].OnAlt(nil, lastData())
+  T.eq(said(), saved:format("Suits B (2)") .. ignored .. "Gnoll", "Save as new reports it")
+
+  -- a failed save
+  local realSave = ns.Own.Save
+  ns.Own.Save = function() return false, { "no room" } end
+  saveNew("Suits C", "Murloc")
+  ns.Own.Save = realSave
+  T.eq(said(), "", "a failed save reports no suits")
+  T.eq(status(), "no room", "the failure stays in the window")
+  T.eq(I.frame:IsShown(), true, "window stays open")
   WowStub.Click(I.cancelButton)
 end
 

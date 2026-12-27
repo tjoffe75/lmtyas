@@ -635,7 +635,7 @@ function L:Duplicate(id)
   end
   self.selectedId = res
   self:Refresh()
-  ns.Import:Open(res)
+  ns.Import:Open(res, { copy = true })
 end
 
 -- Shows the background sheet beside the Library; never loads the story.

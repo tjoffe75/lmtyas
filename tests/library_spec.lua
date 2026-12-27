@@ -806,13 +806,14 @@ do
   Lib:Refresh()
   local opened
   local realOpen = ns.Import.Open
-  ns.Import.Open = function(self, id) opened = id; return realOpen(self, id) end
+  ns.Import.Open = function(self, id, opts) opened = id; return realOpen(self, id, opts) end
   act("Duplicate").pick()
   ns.Import.Open = realOpen
   local newId = ns.Own.FindByTitle("Embers and Roads (copy)")
   T.ok(newId ~= nil, "copy exists as own story")
   T.eq(opened, newId, "Import:Open called with the copy")
   T.eq(ns.Import.frame:IsShown(), true, "import window shown")
+  T.eq(ns.Import.frame.TitleText:GetText(), "Edit your copy", "the window says it is a copy")
   T.eq(ns.Import.titleBox:GetText(), "Embers and Roads (copy)", "title box holds the copy title")
   T.eq(Lib.selectedId, newId, "selection moves to the copy")
   T.eq(st().storyId, sid, "Duplicate keeps the loaded story")
