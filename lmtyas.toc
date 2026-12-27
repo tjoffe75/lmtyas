@@ -12,6 +12,7 @@
 ## SavedVariablesPerCharacter: LMTYAS_CharDB
 ## X-Website: https://github.com/tjoffe75/lmtyas
 ## X-License: MIT (code), CC BY-NC 4.0 (story text)
+## X-Curse-Project-ID: 1910488
 
 Core.lua
 DB.lua
