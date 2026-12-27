@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 006 - Everyday clarity</title>
+<style>
+/* Self-contained: tokens copied from sketch 005 (Ember Glow + Forever metal corners). Sizes are WoW UI px. */
+:root {
+  --gold:#ffd100; --muted:#c8bfae; --note:#b9ab8c; --edge:#5a4428; --edge-hi:#8a6a3a; --ember:255,122,32;
+  --wow:"Friz Quadrata TT","Friz Quadrata","Palatino Linotype",Georgia,serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:#0b1020; color:#ddd; font:13px system-ui,sans-serif; }
+.bar { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:10px 16px; background:#111; border-bottom:1px solid #333; }
+.bar b { color:var(--gold); }
+.bar label { display:flex; gap:6px; align-items:center; }
+.bar select,.bar button { background:#222; color:#eee; border:1px solid #555; border-radius:4px; padding:4px 8px; font:inherit; cursor:pointer; }
+.bar button[aria-pressed=true] { border-color:var(--gold); color:var(--gold); }
+.scene { min-height:calc(100vh - 50px); padding:24px 16px; display:flex; flex-wrap:wrap; gap:28px; justify-content:center; align-items:flex-start;
+  background:radial-gradient(ellipse 45% 25% at 50% 96%,rgba(255,140,40,.45),transparent 70%),linear-gradient(#0b1020,#121a2c 50%,#2a1c10); }
+.game { zoom:var(--z,1.3); position:relative; }
+.win { position:relative; background:rgba(12,10,8,.95); border:1px solid var(--edge); color:#fff; font-family:var(--wow); font-size:12px;
+  box-shadow:0 0 0 1px #000,0 0 0 3px #1a120a,0 0 0 4px #4a3620,0 8px 24px rgba(0,0,0,.7); }
+.win::after { content:""; position:absolute; inset:-4px; pointer-events:none; --c:#d0a850;
+  background:linear-gradient(var(--c),var(--c)) top left/14px 2px,linear-gradient(var(--c),var(--c)) top left/2px 14px,
+  linear-gradient(var(--c),var(--c)) top right/14px 2px,linear-gradient(var(--c),var(--c)) top right/2px 14px,
+  linear-gradient(var(--c),var(--c)) bottom left/14px 2px,linear-gradient(var(--c),var(--c)) bottom left/2px 14px,
+  linear-gradient(var(--c),var(--c)) bottom right/14px 2px,linear-gradient(var(--c),var(--c)) bottom right/2px 14px; background-repeat:no-repeat; }
+.title { height:28px; display:flex; align-items:center; justify-content:center; background:linear-gradient(#24190e,#0e0a06); border-bottom:1px solid var(--edge-hi); position:relative; }
+.title span { color:var(--gold); font-size:16px; line-height:18px; padding:1px 18px; border:1px solid #6a5030; background:linear-gradient(#3a2814,#1a1008); text-shadow:1px 1px 0 #000; white-space:nowrap; }
+.x { position:absolute; right:4px; top:4px; width:20px; height:20px; padding:0; border:1px solid #c8a040; border-radius:3px; color:#fff; background:linear-gradient(#b02010,#6a0c06); cursor:pointer; z-index:1; }
+.btn { height:28px; padding:0; font:12px var(--wow); color:var(--gold); background:linear-gradient(#1e1710,#0c0906); border:1px solid var(--edge-hi); cursor:pointer; white-space:nowrap; flex:none; }
+.btn:hover:not(:disabled):not([aria-disabled=true]) { color:#fff; border-color:var(--gold); }
+.btn:focus-visible,.x:focus-visible,.menu button:focus-visible { outline:2px solid #fff; outline-offset:1px; }
+.btn:disabled,.btn[aria-disabled=true] { color:#7f7f7f; border-color:#59544d; cursor:default; box-shadow:none; }
+.btn.sec { color:var(--muted); border-color:var(--edge); background:linear-gradient(#15100b,#080604); }
+.btn.pri { border-color:#c89440; box-shadow:inset 0 -8px 12px rgba(var(--ember),.22); }
+.btn.sm { height:18px; font-size:10px; }
+.btn.mid { height:24px; }
+
+.prompter { width:var(--w,420px); height:380px; display:flex; flex-direction:column; }
+.head { display:flex; gap:4px; align-items:center; padding:16px 16px 0; height:36px; }
+.story { flex:1; min-width:0; color:var(--gold); font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:4px; }
+.count { font-size:10px; margin-left:4px; }
+.gear { width:18px; display:grid; place-items:center; } .gear svg { width:12px; height:12px; fill:currentColor; display:block; }
+.list { flex:1; min-height:0; overflow:auto; margin:8px 16px 0; scrollbar-width:thin; scrollbar-color:#8a6a3a #0a0806; }
+.row { display:flex; gap:8px; padding:4px 4px 4px 0; line-height:1.45; cursor:pointer; }
+.row:hover { background-color:rgba(255,255,255,.06); }
+.row .b { width:48px; flex:none; font-size:10px; padding-top:2px; }
+.row.emote .b { color:#ff8040; } .row.anim .b { color:#e0b060; } .row.note .b { color:#808080; } .row.note { color:var(--note); }
+.row.choice { color:#808080; } .row.choice .b,.row.opt .b { color:var(--gold); }
+.row.sent { opacity:.45; }
+.row.cur { color:var(--gold); cursor:default; } .row.cur,.row.opt { background-image:linear-gradient(90deg,rgba(var(--ember),.28),transparent); }
+.acts { display:flex; gap:4px; padding:8px 16px 0; }
+.nav { width:48px; } .re { width:64px; }
+.send { flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; }
+.key { font-size:10px; color:var(--muted); }
+.foot { display:flex; gap:8px; align-items:center; padding:8px 16px 12px; height:38px; }
+.status { flex:1; min-width:0; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.status.hint { color:var(--muted); }
+.foot .btn { width:80px; }
+
+.library { width:480px; height:420px; display:flex; flex-direction:column; padding:0 0 12px; }
+.lrow { display:flex; gap:6px; align-items:center; padding:6px 12px 0; }
+.inp { height:20px; background:#050403; border:1px solid var(--edge); color:#fff; font:12px var(--wow); padding:0 6px; min-width:0; }
+.lib { flex:1; min-height:0; overflow:auto; margin:8px 12px 0; }
+.lib h3 { margin:4px 6px; font:12px var(--wow); color:var(--gold); }
+.s { display:block; width:100%; height:36px; padding:4px 6px; text-align:left; font:12px var(--wow); color:#fff; background:none; border:0; cursor:pointer; }
+.s:hover { background-color:rgba(255,255,255,.06); } .s small { color:var(--muted); font-size:10px; }
+.s.on { background-image:linear-gradient(90deg,rgba(var(--ember),.28),transparent); }
+.detail { padding:6px 16px 0; height:58px; font-size:10px; line-height:1.4; } .detail b { display:block; font-weight:normal; font-size:12px; color:var(--gold); }
+.lacts { display:flex; gap:6px; padding:6px 12px 0; } .lacts .sp { flex:1; } .lacts .btn { width:80px; }
+
+.import { width:var(--iw,640px); height:420px; display:flex; flex-direction:column; padding-bottom:12px; }
+.irow { display:flex; gap:8px; align-items:center; padding:8px 12px 0; height:28px; }
+.irow > span { color:var(--gold); width:42px; flex:none; } .irow .inp { width:160px; }
+.irow .dd { width:112px; height:20px; font:12px var(--wow); background:#0c0906; color:var(--gold); border:1px solid var(--edge-hi); }
+.cols { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:10px 12px 0; }
+.cols textarea { resize:none; background:#050403; border:1px solid var(--edge); color:#fff; font:12px/1.45 var(--wow); padding:6px; }
+.pv { overflow:auto; } .pv p { margin:0 0 6px; } .pv .row { cursor:default; } .pv .b { width:44px; }
+.ifoot { display:flex; gap:8px; justify-content:flex-end; align-items:center; padding:12px 12px 0; } .ifoot .btn { width:100px; } .ifoot .status { flex:1; }
+
+.menu { position:absolute; z-index:5; min-width:124px; padding:6px 0; background:#0c0a08; border:1px solid var(--edge-hi); box-shadow:0 4px 12px #000; font-family:var(--wow); }
+.menu button { display:block; width:100%; padding:4px 14px; text-align:left; font:12px var(--wow); color:#fff; background:none; border:0; cursor:pointer; }
+.menu button:hover:not([aria-disabled=true]) { background:rgba(var(--ember),.22); } .menu button[aria-disabled=true] { color:#7f7f7f; cursor:default; }
+#tip { position:fixed; z-index:10; max-width:260px; padding:8px 10px; background:#0a0a14; border:1px solid #888; border-radius:3px; font:12px/1.4 var(--wow); color:#fff; pointer-events:none; white-space:pre-line; }
+#tip b { display:block; color:var(--gold); font-weight:normal; }
+.side { width:300px; background:rgba(0,0,0,.55); padding:12px; line-height:1.5; }
+.side h2 { margin:0 0 6px; font-size:13px; color:#fff; } .side ul { margin:0 0 12px; padding-left:18px; }
+.side #chat { font-family:Arial,sans-serif; } .side .em { color:#ff8040; } .side .own { color:var(--note); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Sketch 006: Everyday clarity</b>
+  <button data-win="prompter">Prompter</button><button data-win="library">Library</button><button data-win="import">Import</button>
+  <label>Prompter width <select id="w"><option value="360">360 (minimum)</option><option value="420" selected>420 (default)</option></select></label>
+  <label>Import width <select id="iw"><option value="560">560 (minimum)</option><option value="640" selected>640</option><option value="760">760 (default)</option></select></label>
+  <button id="toend">Jump to the last line</button><button id="press">Press the Send key</button><button id="fail">Show a failed send</button>
+</div>
+<div class="scene">
+  <div class="game" id="game">
+    <div class="win prompter" id="prompter">
+      <div class="title"><span>Let Me Tell You A Story</span><button class="x" data-close aria-label="Close">x</button></div>
+      <div class="head"><div class="story" id="ptitle"></div>
+        <button class="btn sm" style="width:72px">Background</button>
+        <button class="btn sm sec gear" id="gear" aria-label="Settings and keys" data-tip="Settings and keys|Opens a menu with the lmtyas settings and your key bindings."><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6.8 0h2.4l.4 2.1 1.5.6L12.900 1.500l1.700 1.700-1.200 1.800.6 1.500 2 .3v2.400l-2 .4-.6 1.500 1.200 1.800-1.700 1.700-1.800-1.200-1.500.6-.4 2H6.800l-.4-2-1.500-.6-1.800 1.200-1.700-1.700 1.200-1.800-.6-1.500L0 9.200V6.800l2-.3.6-1.500-1.200-1.800 1.700-1.700 1.800 1.200 1.500-.6zM8 5.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600z"/></svg></button>
+        <button class="btn sm" style="width:52px" id="lib">Library</button><span class="count" id="count"></span></div>
+      <div class="list" id="list"></div>
+      <div class="acts"><button class="btn nav" id="back">Back</button><button class="btn send" id="send"></button>
+        <button class="btn nav" id="skip">Skip</button><button class="btn sec re" id="restart">Restart</button></div>
+      <div class="foot"><div class="status" id="status"></div><button class="btn sm sec">Rehearse</button></div>
+    </div>
+
+    <div class="win library" id="library" hidden>
+      <div class="title"><span>Story Library</span><button class="x" data-close aria-label="Close">x</button></div>
+      <div class="lrow"><input class="inp" style="flex:1" placeholder="Search" aria-label="Search"><button class="btn mid" style="width:90px" id="limport">Import...</button></div>
+      <div class="lrow"><button class="btn sec" style="width:64px;height:20px">Filter</button><button class="btn mid" style="width:90px">Pick for me</button><button class="btn mid" style="width:60px">Clear</button><small style="color:var(--muted);font-size:10px">Telling as: Human (auto)</small></div>
+      <div class="lib" id="stories"></div>
+      <div class="detail" id="detail"></div>
+      <div class="lacts"><button class="btn mid" id="more" data-tip="More|Edit, duplicate or delete the selected story.">More...</button><span class="sp"></span>
+        <button class="btn mid" id="lbg">Background</button><button class="btn mid pri" id="tell">Tell</button></div>
+    </div>
+
+    <div class="win import" id="import" hidden>
+      <div class="title"><span id="ititle"></span><button class="x" data-close aria-label="Close">x</button></div>
+      <div class="irow"><span>Title</span><input class="inp" id="t" style="width:auto;flex:0 1 300px" aria-label="Title"><button class="btn sec" id="det" style="height:20px;min-width:80px;padding:0 10px"></button></div>
+      <div id="details" hidden>
+        <div class="irow"><span>Zone</span><input class="inp" id="zone" aria-label="Zone"><select class="dd" id="tone" aria-label="Tone"><option value="">No tone</option><option>dark</option><option>merry</option></select><select class="dd" id="faction" aria-label="Faction"><option value="">Any faction</option><option>Alliance</option><option>Horde</option></select></div>
+        <div class="irow"><span>Suits</span><input class="inp" id="suits" aria-label="Suits"><span>Tags</span><input class="inp" id="tags" aria-label="Tags"></div>
+      </div>
+      <div class="cols"><textarea id="src" aria-label="Story text" spellcheck="false"></textarea><div class="pv" id="pv"></div></div>
+      <div class="ifoot"><div class="status"></div><button class="btn mid sec" id="insert">Insert example</button><button class="btn mid pri" id="save">Save</button><button class="btn mid" data-close>Cancel</button></div>
+    </div>
+    <div class="menu" id="menu" role="menu" hidden></div>
+  </div>
+  <div class="side"><h2 id="shead"></h2><ul id="try"></ul><h2>Chat frame</h2><div id="chat" aria-live="polite"></div></div>
+</div>
+<div id="tip" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+/* ---------- prompter ---------- */
+const BASE = [["note","Wait until the listeners have settled."],["say","Come in close, friends. The night is long and the fire is kind."],
+["emote","warms both hands over the flames."],["say","Two roads left the old mill that winter, and I walked only one."],
+["choice","Which road do they want to hear about?",["The road through the marsh","The road over the hill"]]];
+const PATHS = [[["say","The marsh road kept its own lanterns, and none of them were lit by men."],["emote","lowers their voice."],["say","I followed the last one home."]],
+[["say","From the hill you could see every hearth in the valley, and one that should not have been there."],["emote","points into the dark."],["say","I have never gone back to count them."]]];
+let story = "The Two Roads of Winter", pick = null, idx = 1, msg = "Ready. Press Send for line 1.", doneAt = 0;
+const rows = () => pick === null ? BASE : BASE.concat(PATHS[pick]);
+const stop = r => r && r[0] !== "note" && !(r[0] === "choice" && pick !== null);
+const seek = (i, d) => { const R = rows(); do i += d; while (i >= 0 && i < R.length && !stop(R[i])); return i; };
+const line = i => rows().slice(0, i + 1).filter(r => r[0] !== "note" && r[0] !== "choice").length;
+const total = () => rows().filter(r => r[0] !== "note" && r[0] !== "choice").length;
+const finished = () => idx >= rows().length, choosing = () => !finished() && rows()[idx][0] === "choice";
+function say(cls, t) { $("chat").append(el("div", cls, t)); while ($("chat").children.length > 8) $("chat").firstChild.remove(); }
+function hint(t) { $("status").className = "status" + (t ? " hint" : ""); $("status").textContent = t || msg; }
+function hintFor(i) { const r = rows()[i];
+  if (r[0] === "choice") return pick === null ? null : "Click to choose again. Nothing is sent.";
+  if (i === idx) return null;
+  let to = i; if (r[0] === "note") { to = seek(i, 1); if (to >= rows().length) to = seek(i, -1); }
+  return to === idx ? null : "Click to move to line " + line(to) + ". Nothing is sent."; }
+function draw() {
+  const R = rows(), done = finished(), ch = choosing(), L = $("list");
+  $("prompter").style.setProperty("--w", $("w").value + "px"); $("ptitle").textContent = story; L.innerHTML = "";
+  const add = (cls, badge, text, tip, click) => { const d = el("div", "row " + cls); d.append(el("span", "b", badge), el("span", "", text));
+    d.onmouseenter = () => hint(tip); d.onmouseleave = () => hint(); d.onclick = click; L.append(d); return d; };
+  R.forEach((r, i) => add(r[0] + (i < idx ? " sent" : i === idx ? " cur" : ""), r[0].toUpperCase(), r[1] + (r[0] === "choice" && pick !== null ? "  -> " + r[2][pick] : ""), hintFor(i), () => {
+    if (r[0] === "choice") { if (pick !== null) { pick = null; idx = i; msg = "Pick an option."; draw(); } return; }
+    if (hintFor(i) === null) return;
+    let to = i; if (r[0] === "note") { to = seek(i, 1); if (to >= R.length) to = seek(i, -1); }
+    idx = to; msg = "Now at line " + line(to) + ". Nothing sent."; draw(); }));
+  if (ch) R[idx][2].forEach((o, k) => add("opt", k + 1, (k + 1) + ". " + o, "Click to pick option " + (k + 1) + ". Nothing is sent.", () => { pick = k; idx = BASE.length; msg = "Picked " + (k + 1) + ": " + o; draw(); }));
+  const c = L.querySelector(".cur"); L.scrollTop = ch || done ? 9999 : c ? c.offsetTop - L.offsetTop - L.clientHeight / 3 : 0;
+  $("count").textContent = Math.min(line(idx), total()) + " / " + total() + (ch ? "+" : "");
+  const S = $("send"); S.innerHTML = ""; S.append(el("span", "", done ? "Choose next story" : ch ? "Pick an option" : "Send next line"));
+  if (!done && !ch) S.append(el("span", "key", "[F]"));
+  S.disabled = ch; S.className = "btn send" + (done ? "" : " pri");
+  S.dataset.tip = done ? "Choose next story|Opens the Story Library. Nothing is sent.\nYour Send key does nothing here." : "Send next line|Sends the highlighted line.\nKey: F";
+  $("back").disabled = seek(idx, -1) < 0; $("skip").disabled = done || ch; hint();
+}
+function sendLine(fromKey) {
+  if (finished()) { if (fromKey) say("own", "lmtyas: That was the last line. Restart to tell it again, or choose another story."); else if (Date.now() - doneAt > 600) show("library"); return; }
+  if (choosing()) return;
+  const r = rows()[idx], n = line(idx); say(r[0] === "emote" ? "em" : "", r[0] === "say" ? "Storyteller says: " + r[1] : "Storyteller " + r[1]);
+  idx = seek(idx, 1); if (finished()) { doneAt = Date.now(); msg = "Last line sent. The story is finished."; } else msg = choosing() ? "Pick an option." : "Sent line " + n + " as " + r[0].toUpperCase() + "."; draw(); }
+$("send").onclick = () => sendLine(false); $("press").onclick = () => { show("prompter"); sendLine(true); };
+$("back").onclick = () => { idx = seek(idx, -1); msg = "Back to line " + line(idx) + "."; draw(); };
+$("skip").onclick = () => { idx = seek(idx, 1); msg = finished() ? "The story is finished." : "Skipped to line " + line(idx) + ". Nothing sent."; draw(); };
+$("restart").onclick = () => { pick = null; idx = 1; msg = "Story restarted at line 1."; draw(); };
+$("toend").onclick = () => { show("prompter"); pick = 0; idx = rows().length - 1; msg = "Now at line " + line(idx) + ". Nothing sent."; draw(); };
+$("fail").onclick = () => { show("prompter"); msg = "Not sent: chat blocked here. Press to retry."; hint(); $("status").style.color = "#ff4040"; setTimeout(() => $("status").style.color = "", 2500); };
+$("w").onchange = draw;
+
+/* ---------- menus ---------- */
+function menu(anchor, items, up) { const M = $("menu"); if (!M.hidden && M.owner === anchor) { M.hidden = true; return; }
+  M.innerHTML = ""; M.owner = anchor; items.forEach(([label, fn, why]) => { const b = el("button", "", label); b.setAttribute("role", "menuitem"); if (why) { b.setAttribute("aria-disabled", "true"); b.dataset.tip = label + "|" + why; }
+    b.onclick = () => { if (why) return; M.hidden = true; fn(); }; M.append(b); });
+  M.hidden = false; const z = parseFloat(getComputedStyle($("game")).zoom) || 1, g = $("game").getBoundingClientRect(), a = anchor.getBoundingClientRect();
+  M.style.left = (a.left - g.left) / z + "px"; M.style.top = (up ? (a.top - g.top) / z - M.offsetHeight - 2 : (a.bottom - g.top) / z + 2) + "px"; M.querySelector("button").focus({ preventScroll:true }); }
+$("gear").onclick = e => { e.stopPropagation(); menu($("gear"), [["Settings", () => say("own", "(Opens the lmtyas settings, unchanged)")], ["Key bindings", () => say("own", "(Opens the game's Key Bindings, unchanged)")]]); };
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("menu").hidden = true; });
+
+/* ---------- library ---------- */
+let copies = 0;
+const lib = [{ t:"The Miller's Lantern", own:true, n:12, zone:"Westfall", tone:"dark", faction:"Alliance", suits:"", tags:"", src:"The mill stopped the night the lantern was lit.\n*glances at the dark window*\nNobody has asked it to turn since." },
+{ t:"Embers and Roads", n:10, zone:"", tone:"", faction:"", suits:"", tags:"campfire", src:"Come in close, friends.\n*warms both hands*\n/bow" }, { t:"Hogger of the Riverpaw", n:26, zone:"Elwynn Forest", tone:"dark", faction:"Alliance", suits:"", tags:"gnoll, bounty", src:"There is a price on the river, friends.\n*holds up a torn notice*" }];
+let sel = lib[0];
+function drawLib() { const B = $("stories"); B.innerHTML = "";
+  [["My stories", true], ["Bundled stories", false]].forEach(([h, own]) => { B.append(el("h3", "", h)); lib.filter(s => !!s.own === own).forEach(s => { const b = el("button", "s" + (s === sel ? " on" : ""), s.t + "  " + s.n + " lines"); b.append(el("br"), el("small", "", [s.zone, s.tone, s.faction].filter(Boolean).join(" \u00b7 ") || "\u00a0")); b.onclick = () => { sel = s; drawLib(); }; b.ondblclick = tellSel; B.append(b); }); });
+  $("detail").innerHTML = ""; if (sel) $("detail").append(el("b", "", sel.t), el("div", "", [sel.zone || "Unspecified", sel.faction || "Unspecified", sel.n + " lines"].join(" \u00b7 "))); else $("detail").textContent = "Select a story to see its details.";
+  $("tell").disabled = $("lbg").disabled = !sel; }
+function tellSel() { if (!sel) return; story = sel.t; pick = null; idx = 1; msg = "Ready. Press Send for line 1."; show("prompter"); draw(); }
+$("tell").onclick = tellSel;
+$("more").onclick = e => { e.stopPropagation(); const s = sel, none = "Select a story first.";
+  menu($("more"), [["Edit text", () => openImport("edit", s), !s ? none : !s.own && "Bundled stories can't be edited. Use Duplicate to make your own copy."],
+    ["Duplicate", () => { copies++; const c = { ...s, own:true, t:s.t + " (copy" + (copies > 1 ? " " + copies : "") + ")" }; lib.unshift(c); sel = c; drawLib(); openImport("copy", c); }, !s ? none : s.own && "This is already your own story. Use Edit text to change it."],
+    ["Delete", () => { if (confirm('Delete "' + s.t + '"? This cannot be undone.')) { lib.splice(lib.indexOf(s), 1); sel = null; drawLib(); } }, !s ? none : !s.own && "Bundled stories can't be deleted. Only your own stories can."]], true); };
+
+/* ---------- import ---------- */
+let mode = "new", target = null; const F = ["zone", "tone", "faction", "suits", "tags"], NAMES = { zone:"Zone", tone:"Tone", faction:"Faction", suits:"Suits", tags:"Tags" };
+function drawDetails() { const set = F.filter(k => $(k).value.trim()), open = !$("details").hidden;
+  $("det").textContent = set.length ? "Details (" + set.length + ")" : "Details"; $("det").setAttribute("aria-expanded", open);
+  $("det").dataset.tip = "Details|" + (set.length ? set.map(k => NAMES[k] + ": " + $(k).value).join("\n") : "Optional: zone, tone, faction, suits and tags.") + "\n" + (open ? "Click to fold." : "Click to show."); }
+function drawPreview() { const P = $("pv"), L = $("src").value.split("\n").filter(x => x.trim()); P.innerHTML = "";
+  P.append(el("p", "", !L.length ? "Paste or write your story on the left." : $("t").value.trim() ? "0 errors, 0 warnings" : "0 errors, 0 warnings. Add a title to save."));
+  L.forEach(x => { const k = /^\*.*\*$/.test(x) ? "emote" : x[0] === "/" ? "anim" : x[0] === "#" ? "note" : "say", d = el("div", "row " + k); d.append(el("span", "b", k.toUpperCase()), el("span", "", x.replace(/^\*|\*$|^#\s*|^\//g, ""))); P.append(d); });
+  $("save").disabled = !L.length || !$("t").value.trim(); $("insert").disabled = !!L.length; }
+function openImport(m, s) { mode = m; target = s || null; $("ititle").textContent = { new:"New story", edit:"Edit story", copy:"Edit your copy" }[m];
+  $("t").value = s ? s.t : ""; $("src").value = s ? s.src : ""; F.forEach(k => $(k).value = s ? s[k] : ""); $("details").hidden = true; drawDetails(); drawPreview(); show("import"); }
+$("det").onclick = () => { $("details").hidden = !$("details").hidden; drawDetails(); };
+F.forEach(k => $(k).oninput = drawDetails); $("t").oninput = $("src").oninput = drawPreview;
+$("insert").onclick = () => { $("src").value = "# This is a teller note.\nCome close, friends.\n*pokes the fire*\n/bow"; drawPreview(); };
+$("save").onclick = () => { const s = target || { own:true }; s.t = $("t").value.trim(); s.src = $("src").value; s.n = s.src.split("\n").filter(x => x.trim() && x[0] !== "#").length; F.forEach(k => s[k] = $(k).value); if (!target) lib.unshift(s); sel = s; say("own", 'lmtyas: Saved "' + s.t + '".'); drawLib(); show("library"); };
+$("limport").onclick = () => openImport("new");
+$("iw").onchange = () => $("import").style.setProperty("--iw", $("iw").value + "px");
+
+/* ---------- shell ---------- */
+const TRY = { prompter:["Point at the rows and read the status line at the bottom.", "Pick an option, then point at the choice: a click lets you choose again.", "Press \"Jump to the last line\", then Send. The button becomes \"Choose next story\".", "Press \"Press the Send key\" there: no window opens.", "Open the gear."],
+  library:["Open More with your own story selected, then with a bundled one.", "Point at a grey action to see why.", "Try Duplicate and look at the window title."],
+  import:["Open and fold Details.", "Fill in a zone and a tag, fold it, and point at the count.", "Open a story with Edit text from the Library to see values already there."] };
+function show(id) { ["prompter", "library", "import"].forEach(x => $(x).hidden = x !== id); $("menu").hidden = true; $("tip").hidden = true;
+  $("game").style.setProperty("--z", id === "import" ? 1.1 : 1.3); document.querySelectorAll("[data-win]").forEach(b => b.setAttribute("aria-pressed", b.dataset.win === id));
+  $("shead").textContent = "Try this"; $("try").innerHTML = ""; TRY[id].forEach(t => $("try").append(el("li", "", t))); }
+document.querySelectorAll("[data-win]").forEach(b => b.onclick = () => b.dataset.win === "import" ? openImport("new") : show(b.dataset.win));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => show(b.closest(".win").id === "import" ? "library" : "prompter"));
+$("lib").onclick = () => show("library");
+document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { $("tip").hidden = true; return; }
+  const [h, b] = t.dataset.tip.split("|"), T = $("tip"); T.innerHTML = ""; T.append(el("b", "", h), document.createTextNode(b)); T.hidden = false;
+  const r = t.getBoundingClientRect(); T.style.left = Math.max(8, Math.min(r.right + 8, innerWidth - T.offsetWidth - 8)) + "px"; T.style.top = Math.max(8, Math.min(r.top, innerHeight - T.offsetHeight - 8)) + "px"; });
+draw(); drawLib(); openImport("new"); show("prompter");
+</script>
+</body>
+</html>
