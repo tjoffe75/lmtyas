@@ -41,6 +41,7 @@ local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
 
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
 UI.frame = frame
+UI.offersNext = false
 -- Action bars and most HUD frames are MEDIUM; HIGH keeps the teleprompter above them. Library,
 -- Import and the library sheet viewer stay DIALOG so windows opened from here appear above it;
 -- StaticPopups, menus and tooltips stay above too. HIGH + toplevel matches the Blizzard
@@ -219,7 +220,7 @@ function UI:UpdateSendKey()
   local key = GetBindingKey("LMTYAS_SEND_NEXT")
   keyText:SetText(key and Copy.keyOnSendFmt:format(GetBindingText(key, true)) or Copy.noKeyShort)
   local extra = UI.KEY_GAP + keyText:GetStringWidth()
-  local show = button:IsEnabled() and label:GetStringWidth() + extra <= button:GetWidth() - UI.SEND_INSET
+  local show = button:IsEnabled() and not self.offersNext and label:GetStringWidth() + extra <= button:GetWidth() - UI.SEND_INSET
   keyText:SetShown(show)
   -- Centre label and key as a pair.
   label:ClearAllPoints()
@@ -252,7 +253,7 @@ do
     if noStory(state) then return ns.Copy.tipSendNoStoryTitle end
     if state.choice then return ns.Copy.tipSendChoiceTitle end
     if state.rehearsing then return state.finished and ns.Copy.rehearsalDoneLabel or ns.Copy.rehearseLineLabel end
-    if state.finished then return ns.Copy.tipSendFinishedTitle end
+    if state.finished then return ns.Copy.nextStoryLabel end
     return ns.Copy.tipSendTitle
   end, function()
     local state = ns.Player:State()
@@ -264,7 +265,7 @@ do
     elseif state.rehearsing then
       body = state.finished and ns.Copy.tipRehearsalDoneBody or ns.Copy.tipRehearseLineBody
     elseif state.finished then
-      body = ns.Copy.tipSendFinishedBody
+      return ns.Copy.tipNextStoryBody -- no key line: the key does nothing here
     else
       body = ns.Copy.tipSendBody
     end
@@ -350,6 +351,17 @@ local function optionText(element)
   return element.option .. ". " .. ns.Story.Sanitize(element.label or "")
 end
 
+-- What a click on this row does, or nil when it does nothing (04.4 D-03).
+local function rowHint(row)
+  local Copy = ns.Copy
+  if row.optionIndex then return Copy.hintPick:format(row.optionIndex) end
+  if not row.dataIndex or row.dataIndex == UI.editingIndex then return nil end
+  local target = ns.Player:JumpTarget(row.dataIndex)
+  if not target then return nil end
+  if target.action == "unpick" then return Copy.hintRepick end
+  return target.choice and Copy.hintChoice or Copy.hintMove:format(target.pos)
+end
+
 -- Row initializer: badge, wrapped text, byte flag and a highlight for the current row.
 UI.view:SetElementInitializer("Button", function(row, element)
   if not row.lmtyasInit then
@@ -383,6 +395,11 @@ UI.view:SetElementInitializer("Button", function(row, element)
       function() return ns.Copy.tipEditBody end)
     row.Highlight = ns.Style.Glow(row)
     ns.Style.HoverWash(row)
+    row:HookScript("OnEnter", function(self)
+      local text = rowHint(self)
+      if text then UI:ShowHint(self, text) end
+    end)
+    row:HookScript("OnLeave", function(self) UI:HideHint(self) end)
     -- Clicking a row only moves the cursor; it never sends (D-03).
     row:RegisterForClicks("LeftButtonUp")
     row:SetScript("OnClick", function(self)
@@ -394,6 +411,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
     end)
   end
 
+  UI:HideHint(row) -- the row may be reused for another line under the pointer
   -- Every call: a text-size change reflows reinitialized rows.
   row.Text:SetFontObject(ns.Style.fonts.row)
   row.Badge:SetFontObject(ns.Style.fonts.badge)
@@ -531,12 +549,33 @@ local COLORS = {
   finished = GRAY_FONT_COLOR,
 }
 
+-- A row hint borrows the status line: { row, text, color, full } of what it covers. Every real
+-- status goes through SetStatus and so wins over the hint (04.4 D-02).
+local covered
+
 function UI:SetStatus(text, colorKey, full)
+  covered = nil
   self.statusFull = full
   local c = COLORS[colorKey] or COLORS.neutral
   self.statusColor = colorKey or "neutral"
   self.statusText:SetTextColor(c.r, c.g, c.b)
   self.statusText:SetText(text or "")
+end
+
+function UI:ShowHint(row, text)
+  if covered then
+    covered.row = row
+  else
+    covered = { row = row, text = self.statusText:GetText(), color = self.statusColor, full = self.statusFull }
+  end
+  local c = ns.Style.MUTED_COLOR
+  self.statusFull = nil
+  self.statusText:SetTextColor(c.r, c.g, c.b)
+  self.statusText:SetText(text)
+end
+
+function UI:HideHint(row)
+  if covered and covered.row == row then self:SetStatus(covered.text, covered.color, covered.full) end
 end
 
 -- Status that survives a refresh with no cause (window shown again).
@@ -571,10 +610,19 @@ end
 
 -- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
 -- leave it wrong. Returns true when the list was moved.
-function UI:ShowMode(rehearsing)
+-- offersNext: the live story is finished and the Send button opens the Library (04.4 D-04).
+function UI:ShowMode(rehearsing, offersNext, cause)
+  if offersNext ~= self.offersNext then
+    self.offersNext = offersNext
+    -- An echo can turn the button back into Send on its own; every other way back is the teller's.
+    local surprise = offersNext or cause == "failed" or cause == "unconfirmed"
+    self.swappedAt = surprise and GetTime() or nil
+  elseif cause == "load" or cause == "resume" or cause == "restart" or cause == "jump" or cause == "prev" then
+    self.swappedAt = nil -- the teller has chosen a line since
+  end
   local Copy = ns.Copy
   self.rehearseButton:SetText(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel)
-  self.sendButton.lmtyasSetEmber(not rehearsing)
+  self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)
   self.bannerTitle:SetText(Copy.bannerTitle)
   self.bannerText:SetText(Copy.bannerText)
   if self.rehearsalBanner:IsShown() == rehearsing then return false end
@@ -596,14 +644,14 @@ function UI:Refresh(state, result, cause)
     self.skipButton:SetEnabled(false)
     self.restartButton:SetEnabled(false)
     self.rehearseButton:SetEnabled(false)
-    self:ShowMode(false)
+    self:ShowMode(false, false)
     self:UpdateSendKey()
     self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
     return
   end
 
   local rehearsing = state.rehearsing == true
-  local moved = self:ShowMode(rehearsing)
+  local moved = self:ShowMode(rehearsing, state.finished and not rehearsing, cause)
   self.rehearseButton:SetEnabled(true)
   self.titleText:SetText(state.title)
   self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
@@ -630,8 +678,8 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetText(Copy.pickLabel)
     self.sendButton:SetEnabled(false)
   elseif state.finished then
-    self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or Copy.finishedLabel)
-    self.sendButton:SetEnabled(false)
+    self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or Copy.nextStoryLabel)
+    self.sendButton:SetEnabled(not rehearsing)
   else
     self.sendButton:SetText(rehearsing and Copy.rehearseLineLabel or Copy.sendLabel)
     self.sendButton:SetEnabled(true)
@@ -653,7 +701,7 @@ function UI:Refresh(state, result, cause)
     setBaseStatus(Copy.movedBack:format(state.pos), "neutral")
   elseif cause == "skip" then
     if state.finished then
-      setBaseStatus(Copy.finished, "finished", Copy.finishedFull)
+      self:ShowFinished()
     else
       setBaseStatus(Copy.skipped:format(state.pos), "neutral")
     end
@@ -706,6 +754,15 @@ function UI:Refresh(state, result, cause)
   if moved then self:Relayout() else self:ScrollToCurrent(state) end
 end
 
+-- The end was reached without sending the last line, or Send was pressed there again.
+function UI:ShowFinished()
+  if ns.Player.IsRehearsing() then
+    setBaseStatus(ns.Copy.rehearsalFinished, "finished")
+  else
+    setBaseStatus(ns.Copy.finishedSkipped, "finished", ns.Copy.finishedFull)
+  end
+end
+
 function UI:ShowNavRefusal(reason)
   self:SetStatus(ns.Copy.errors[reason] or ns.Copy.errors.error, "error",
     ns.Copy.errorsFull[reason] or ns.Copy.errorsFull.error)
@@ -751,7 +808,13 @@ ns.Events:On("SEND_UNCONFIRMED", function(state, p)
   if not UI:IsShown() then print("lmtyas: " .. full) end
 end)
 
-UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)
+-- The button has two meanings: speak in public, or open the Library. A click right after it changed
+-- was meant for the other one, so it is ignored. The key only ever sends.
+UI.SWAP_GUARD = 0.6
+UI.sendButton:SetScript("OnClick", function()
+  if UI.swappedAt and GetTime() - UI.swappedAt < UI.SWAP_GUARD then return end
+  if UI.offersNext then ns.LibraryUI:Open() else LMTYAS_SendNext() end
+end)
 UI.prevButton:SetScript("OnClick", function() LMTYAS_Prev() end)
 UI.skipButton:SetScript("OnClick", function() LMTYAS_Skip() end)
 UI.restartButton:SetScript("OnClick", function() LMTYAS_Restart() end)

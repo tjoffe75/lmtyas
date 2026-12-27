@@ -336,7 +336,7 @@ do
   WowStub.Click(UI.rehearseButton)
   WowStub.Click(UI.rehearseButton)
   T.eq(UI.statusText:GetText(), "Rehearsal ended. The story is finished.", "ended on a finished story")
-  T.eq(UI.sendButton:GetText(), C.finishedLabel, "live finished label back")
+  T.eq(UI.sendButton:GetText(), C.nextStoryLabel, "live finished label back")
 
   -- an edit kept in rehearsal
   P:Load(two)

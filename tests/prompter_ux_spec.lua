@@ -43,8 +43,8 @@ end
 T.eq(UI.prevButton:GetText(), "Back", "back label")
 T.eq(UI.skipButton:GetText(), "Skip", "skip label")
 T.eq(UI.restartButton:GetText(), "Restart", "restart label")
-for _, k in ipairs({ "finishedFull", "tipSkipFinished", "tipSendFinishedBody" }) do
-  T.ok(Copy[k]:find("Press Restart to", 1, true) ~= nil, k .. " names the button as it reads")
+for _, k in ipairs({ "finishedFull", "tipSkipFinished" }) do
+  T.ok(Copy[k]:find("press Restart to", 1, true) ~= nil, k .. " names the button as it reads")
 end
 
 -- Bottom row at MIN_W: fixed side buttons, Send stretched between Back and Skip.
@@ -101,7 +101,7 @@ do
   T.ok(has(l, Copy.tipSendNoStoryTitle) and has(l, Copy.noKey), "send no story shows key line")
   ns.Player.State = function() return { storyId = "x", finished = true, pos = 1, sendableTotal = 1, rows = {}, index = 1 } end
   l = hover(UI.sendButton)
-  T.ok(has(l, Copy.tipSendFinishedTitle) and has(l, Copy.noKey), "send finished shows key line")
+  T.ok(has(l, Copy.nextStoryLabel) and not has(l, Copy.noKey), "at the end: no key line")
   ns.Player.State = function() return { storyId = "x", choice = { options = {} }, pos = 1, sendableTotal = 1, rows = {}, index = 1 } end
   l = hover(UI.sendButton)
   T.ok(has(l, Copy.tipSendChoiceTitle) and has(l, Copy.noKey), "send choice shows key line")
@@ -169,7 +169,7 @@ do
   T.eq(keyText:IsShown(), false, "finished: no key")
   T.eq(offset(), 0, "finished label centred")
   bind("H")
-  T.eq(keyText:IsShown(), false, "a new binding does not bring it back while disabled")
+  T.eq(keyText:IsShown(), false, "a new binding does not bring it back at the end")
   P:Restart()
   T.eq(keyText:IsShown(), true, "restart: key again")
 
@@ -271,7 +271,7 @@ end
 
 -- Status copy: every short message fits one line (D-18).
 do
-  local shorts = { Copy.ready, Copy.sent, Copy.finished, Copy.restarted, Copy.skipped, Copy.jumped,
+  local shorts = { Copy.ready, Copy.sent, Copy.finished, Copy.finishedSkipped, Copy.restarted, Copy.skipped, Copy.jumped,
     Copy.editDiscarded, Copy.editKept, Copy.editTooLong, Copy.unconfirmed, Copy.late }
   for _, v in pairs(Copy.errors) do shorts[#shorts + 1] = v end
   for i, v in ipairs(shorts) do

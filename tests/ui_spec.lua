@@ -19,7 +19,7 @@ for i = 1, SN do
 end
 WowStub.printed = {}
 LMTYAS_SendNext()
-T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.finishedFull, "hidden finished print")
+T.eq(WowStub.printed[1], "lmtyas: " .. ns.Copy.finishedChat, "hidden finished print")
 ns.Player:Restart()
 
 -- Shown window: no print
@@ -121,8 +121,8 @@ T.eq(P:State().index, 7, "cursor unchanged on lockdown")
 
 -- Finished state
 seek(N + 1)
-T.eq(UI.sendButton:GetText(), "Story finished", "finished label")
-T.eq(UI.sendButton:IsEnabled(), false, "finished disabled")
+T.eq(UI.sendButton:GetText(), "Choose next story", "finished label")
+T.eq(UI.sendButton:IsEnabled(), true, "finished: enabled")
 T.eq(UI.counterText:GetText(), SN .. " / " .. SN, "finished counter")
 WowStub.Click(UI.restartButton)
 T.eq(UI.statusText:GetText(), C.restarted, "restart status")

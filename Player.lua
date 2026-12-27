@@ -539,16 +539,30 @@ function Player.Skip()
   return moveTo(Player.NextSendable(index), "skip")
 end
 
+-- Where a click on row i puts the cursor: a note leads to the next line, or back when none follows.
+local function landingOf(i)
+  if isStop(rows[i]) then return i end
+  local target = Player.NextSendable(i)
+  if target > #rows then target = Player.PrevSendable(i) or target end
+  return target
+end
+
+-- What JumpTo(i) would change, for the row hints (04.4 D-03): nil when nothing.
+-- { action = "unpick" } or { action = "move", index, pos, choice = true when a choice waits there }.
+function Player.JumpTarget(_, i)
+  local row = story and rows[i]
+  if not row then return nil end
+  if row.kind == "choice" and row.picked then return { action = "unpick" } end
+  local target = landingOf(i)
+  if target == index or target > #rows then return nil end
+  return { action = "move", index = target, pos = ordinalOf(target), choice = rows[target].kind == "choice" }
+end
+
 function Player.JumpTo(_, i)
   if not story then return { ok = false, reason = "no_story" } end
   i = math.max(1, math.min(math.floor(tonumber(i) or 1), #rows))
   if rows[i].kind == "choice" and rows[i].picked then return unpickAt(i) end
-  local target = i
-  if not isStop(rows[i]) then
-    target = Player.NextSendable(i)
-    if target > #rows then target = Player.PrevSendable(i) or target end
-  end
-  return moveTo(target, "jump")
+  return moveTo(landingOf(i), "jump")
 end
 
 function Player.PendingCount()

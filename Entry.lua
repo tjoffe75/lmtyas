@@ -16,11 +16,13 @@ ns.Copy = {
   readyFull = "Ready. Press the button or your keybind to send line 1.",
   sent = "Sent line %d as %s.",
   sentFull = "Sent line %d as %s. Press again for the next line.",
-  finished = "Last line sent. Restart to tell it again.",
-  finishedFull = "That was the last line. Press Restart to tell it again.",
+  finished = "Last line sent. The story is finished.",
+  finishedSkipped = "The story is finished.",
+  finishedFull = "That was the last line. Choose the next story, or press Restart to tell this one again.",
+  finishedChat = "That was the last line. Restart to tell it again, or choose another story.",
   restarted = "Story restarted at line 1.",
   sendLabel = "Send next line",
-  finishedLabel = "Story finished",
+  nextStoryLabel = "Choose next story",
   hiddenSent = "lmtyas: sent line %d/%d.",
   rehearseLabel = "Rehearse",
   endRehearsalLabel = "End rehearsal",
@@ -49,6 +51,10 @@ ns.Copy = {
   movedBack = "Back to line %d.",
   skipped = "Skipped to line %d. Nothing sent.",
   jumped = "Now at line %d. Nothing sent.",
+  hintMove = "Click to move to line %d. Nothing is sent.",
+  hintChoice = "Click to go to the choice. Nothing is sent.",
+  hintPick = "Click to pick option %d. Nothing is sent.",
+  hintRepick = "Click to choose again. Nothing is sent.",
   tagNotSent = "not sent",
   tagUnconfirmed = "unconfirmed",
   editLabel = "Edit",
@@ -230,7 +236,7 @@ ns.Copy = {
   tipRestartBody = "Goes back to line 1. Asks first. Nothing is sent.",
   tipRestartNoStory = "No story is loaded. Open the Library and press Tell.",
   tipPrevAtStart = "Already at the first line. Nothing is sent.",
-  tipSkipFinished = "The story is finished. Press Restart to tell it again.",
+  tipSkipFinished = "The story is finished. Choose the next story, or press Restart to tell this one again.",
   tipEditTitle = "Edit this line",
   tipEditBody = "Changes the line for this telling only. Nothing is sent.",
   keysLabel = "Keys",
@@ -247,8 +253,7 @@ ns.Copy = {
   noKey = "No key set. Click Keys or type /lmtyas keys.",
   tipSendChoiceTitle = "Pick an option first",
   tipSendChoiceBody = "A choice is waiting. Choose option 1-9 with your keys, or click an option.",
-  tipSendFinishedTitle = "Story finished",
-  tipSendFinishedBody = "Press Restart to tell it again.",
+  tipNextStoryBody = "Opens the Story Library. Nothing is sent. Your Send key does nothing here.",
   tipSendNoStoryTitle = "No story loaded",
   tipSendNoStoryBody = "Open the Library and press Tell.",
   tipCounterTitle = "Line %d of %d",
@@ -314,7 +319,7 @@ local function reportPosition()
 end
 
 local function reportFinished()
-  report(ns.Player.IsRehearsing() and ns.Copy.rehearsalDoneChat or ns.Copy.finishedFull)
+  report(ns.Player.IsRehearsing() and ns.Copy.rehearsalDoneChat or ns.Copy.finishedChat)
 end
 
 ns.Events:On("REHEARSED", function(result)
@@ -348,6 +353,8 @@ function LMTYAS_SendNext()
   if ns.UI:IsShown() then
     if not result.ok and result.reason == "choice_pending" and ns.UI.ShowNavRefusal then
       ns.UI:ShowNavRefusal(result.reason)
+    elseif result.reason == "finished" then
+      ns.UI:ShowFinished()
     end
   else
     if result.ok then
