@@ -1,20 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: 05
-current_phase_name: release
-status: executing
+current_phase: "04.3"
+current_phase_name: first-time-experience
+status: Ready to plan Phase 04.3 (Phase 05 on hold at 05-05)
 stopped_at: Phase 4.2 UI-SPEC approved
-last_updated: "2026-12-27T21:51:00.116Z"
-last_activity: 2026-11-24
+last_updated: "2026-12-27T22:50:19.496Z"
+last_activity: 2026-12-27
 last_activity_desc: Phase 05 execution started
-state_head: 393b5be635dd717a33408d2bfbd01670c7de7299
+state_head: 33d35133365ab970d98f1b50436d13046e1ffd09
 progress:
-  total_phases: 7
+  total_phases: 9
   completed_phases: 6
   total_plans: 47
-  completed_plans: 42
-  percent: 86
+  completed_plans: 46
 milestone_name: milestone
 ---
 
@@ -25,13 +24,13 @@ milestone_name: milestone
 See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 05 — release
+**Current focus:** Phase 04.3 — first-time-experience
 
 ## Current Position
 
-Phase: 05 (release) — EXECUTING
-Plan: 1 of 5
-Status: Executing Phase 05
+Phase: 04.3 (first-time-experience) — NOT PLANNED
+Plan: 0 of 0
+Status: Ready to plan Phase 04.3 (Phase 05 on hold at 05-05)
 Last activity: 2026-12-27 - Completed quick task 261227-vpg: Ignore CRLF/LF differences in check_package parity gate
 
 Progress: [█████████░] 87%
@@ -77,6 +76,8 @@ Progress: [█████████░] 87%
 
 - Phase 4.1 inserted after Phase 4: GUI design pass after features work (sketch -> UI-SPEC -> restyle UI only)
 - Phase 4.2 inserted after Phase 4.1: UX Polish: fix all 14 usability findings from the pre-release UI review before release (owner decision 2026-11-23) (URGENT)
+- Phase 04.3 inserted after Phase 4.2: First-Time Experience: findings 1-6 from the player-experience investigation 2026-12-27 (owner decision: all 11 before v1.0.0)
+- Phase 04.4 inserted after Phase 4.3: Everyday Clarity: findings 7-11 from the player-experience investigation 2026-12-27
 
 ### Decisions
 

@@ -21,6 +21,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.1: GUI Design** (INSERTED) - Custom look for all lmtyas windows, chosen via sketches after the features work; UI layer only
  (completed 2026-11-23)
 - [x] **Phase 4.2: UX Polish** (INSERTED) - Fixes all 14 usability findings from the pre-release UI review (keybind discoverability, tooltips, import help, consistent switching, a calmer Library, text cues next to colors) (completed 2026-11-24)
+- [ ] **Phase 4.3: First-Time Experience** (INSERTED) - The first telling works without help: visible Send after Tell, safe drafts, a welcome window, rehearsal mode, the key on the Send button, Back/Skip in words
+- [ ] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -255,11 +257,66 @@ Plans:
 
 **UI hint**: yes
 
+### Phase 4.3: First-Time Experience (INSERTED)
+
+**Goal**: A roleplayer who has just installed lmtyas gets from login to a confidently told first story without reading the README, can practise without anyone hearing, and never loses a draft
+**Mode:** mvp
+**Depends on**: Phase 4.2
+**Requirements**: none new (usability of PROMPT-*, PLAY-*, LIB-*, IMP-* UI). Source: player-experience investigation 2026-12-27, findings 1-6 (owner decision: include all 11 findings)
+**Success Criteria** (what must be TRUE):
+
+  1. **Tell shows the prompter (bug):** after Tell (button, double-click or a confirmed Switch) the Library closes, so at default window positions the whole prompter, including Send, is visible. Today the Library stays open above it (`UI_Library.lua`, `L:DoTell`).
+  2. **Drafts are safe (bug):** Edit text and Duplicate never overwrite an unsaved draft without asking. Cancelling an edit does not leave that story's text behind in the next new import. A new draft and its details (zone, tone, faction, suits, tags) are kept together (`UI_Import.lua`, `Import:Open`).
+  3. **There is a starting point:** on the first login after install a welcome window offers "Try the starter story", "Choose a story" and "Set a key". It shows once per account, can be closed without choosing, and can be opened again later.
+  4. **The teller can rehearse:** a clearly marked rehearsal mode steps through a story, including choices, and shows the lines only to the teller. Nothing reaches chat or performs an animation in this mode, and it cannot be mistaken for live telling.
+  5. **The key is visible:** the Send button or the text next to it shows the bound key, or says that no key is set. It updates when the binding changes.
+  6. **Back and Skip say what they do:** the `<` and `>` buttons carry the words "Back" and "Skip", and the bottom row still fits at the minimum width of 360 px.
+
+  The work must also hold to these rules:
+  - One hardware event sends at most one chat message in live telling. Live send behaviour in Sender and Player is unchanged; rehearsal stops before Sender and specs prove that it makes no send or emote calls.
+  - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas). All existing specs and luacheck stay green.
+  - The welcome window reverses Phase 5 D-18 and extends 4.2 D-20 (one chat line only). Record this in the phase CONTEXT.
+
+**Approach**: `/gsd-discuss-phase 4.3` → `/gsd-ui-phase 4.3` → plan → execute → in-game owner UAT
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 4.3 to break down)
+
+**UI hint**: yes
+
+### Phase 4.4: Everyday Clarity (INSERTED)
+
+**Goal**: A teller who uses lmtyas regularly always sees what a click will do and what the next step is, with fewer controls on screen
+**Mode:** mvp
+**Depends on**: Phase 4.3
+**Requirements**: none new (usability of PROMPT-*, LIB-*, IMP-* UI). Source: player-experience investigation 2026-12-27, findings 7-11 (owner decision: include all 11 findings)
+**Success Criteria** (what must be TRUE):
+
+  1. **Row clicks are explained:** hovering a prompter row says that a click moves the telling there and that nothing is sent.
+  2. **The end of a story leads on:** when a story is finished, the prompter offers an enabled button to choose the next story, next to Restart. No dead end with only a grey Send button.
+  3. **The Library action row is calmer:** Tell and Background stay visible, and Edit text, Duplicate and Delete move to a "More" menu. Unavailable actions still say why.
+  4. **Import says what it is doing:** the window title matches the mode (new story, edit, or edit a copy), and the optional details are folded under "Details" so that title and text come first. Folded details that hold values are not hidden silently.
+  5. **Settings are reachable from the prompter:** a gear button opens the lmtyas settings, and the header still fits at 360 px with a readable title.
+
+  The work must also hold to these rules:
+  - UI layer and copy only; the send path is untouched. All existing specs and luacheck stay green.
+  - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
+
+**Approach**: `/gsd-discuss-phase 4.4` → `/gsd-ui-phase 4.4` → plan → execute → in-game owner UAT
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 4.4 to break down)
+
+**UI hint**: yes
 ### Phase 5: Release
 
 **Goal**: Forever roleplayers can install lmtyas from CurseForge, and it works the first time
 **Mode:** mvp
-**Depends on**: Phase 4.2 (UX polish must land before release; 05-03 README/CF description and the 05-05 checklist must reflect it)
+**Depends on**: Phase 4.4 (4.2-4.4 must land before release; the README, the CurseForge description and the 05-05 checklist must reflect them, and v1.0.0 needs a new beta and a new checklist run)
 **Requirements**: REL-01, REL-02, REL-03
 **Success Criteria** (what must be TRUE):
 
@@ -291,7 +348,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phase 4 content writing may run alongside Phases 2–3)
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 5 (Phase 4 content writing may run alongside Phases 2–3)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -301,4 +358,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
+| 4.3 First-Time Experience (INSERTED) | 0/0 | Not started | - |
+| 4.4 Everyday Clarity (INSERTED) | 0/0 | Not started | - |
 | 5. Release | 4/5 | In Progress|  |
