@@ -15,19 +15,23 @@ The addon ships with original, lore-grounded stories and lets you write, import 
 1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
 2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The Keys button in the window, or `/lmtyas keys`, opens Key Bindings for you.
 3. Pick a story from the Library (`/lmtyas library`).
-4. Press the Send next line button or your keybind. One press sends one line.
+4. Press the Send next line button or your keybind. One press sends one line. The button shows your key.
 
 You can hide the window and keep telling the story with your keybinds.
 
-The addon prints one welcome line in chat the first time it loads. There is no in-game tutorial; this README is the guide.
+The first time you log in, a welcome window offers three ways to begin: try the starter story in rehearsal, choose a story, or set a key. `/lmtyas welcome` opens it again.
 
 ## Telling a story
 
 - A line is sent as `/say`, as an emote (`/e`), or as an animation such as `/bow`. Teller notes are for your eyes only and are never sent.
-- Previous line, Skip line and Restart story are buttons and key bindings.
+- Back, Skip and Restart move through the story without sending anything. They have key bindings too.
 - You can edit a line before sending it, or improvise.
 - Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
 - Your place in a story is remembered, so you can resume later.
+
+### Rehearse first
+
+Press Rehearse to practise a story from line 1. Each line appears only in your own chat, marked `[Rehearsal]`, and nothing is sent. Choices, Back, Skip, Restart and your keys work as usual. End rehearsal takes you back to the line you were on, and your next Send is public again.
 
 ## Bundled stories
 
@@ -93,6 +97,7 @@ Open them with `/lmtyas settings`.
 | `/lmtyas settings` | Open the options |
 | `/lmtyas minimap` | Show or hide the minimap button |
 | `/lmtyas keys` | Open Key Bindings |
+| `/lmtyas welcome` | Open the welcome window |
 | `/lmtyas reset` | Delete all lmtyas data (asks first) |
 | `/lmtyas help` | List the commands |
 

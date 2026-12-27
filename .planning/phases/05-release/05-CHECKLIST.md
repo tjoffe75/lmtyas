@@ -89,6 +89,15 @@ expected: Quit the client. Move the backed-up files back, or keep the new data. 
 proves: D-14
 result: pass (owner, v1.0.0-beta1)
 
+## Changes for the next run
+
+The results above belong to `v1.0.0-beta1`. Phase 4.3 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta2` or later) and a new run of every test on that file, with these differences:
+
+- Test 1: the version line shows the new beta, and the zip contains `UI_Welcome.lua`.
+- Test 2: the first login shows the welcome window instead of a chat line. It does not come back after `/reload`, and `/lmtyas welcome` opens it. `/lmtyas help` also lists welcome.
+- Test 3: the buttons are named Back, Skip and Restart, and Send shows its key. The key binding names are unchanged.
+- New test, rehearsal: press Rehearse outdoors and go through a story with a choice. The lines appear only in your own chat, marked `[Rehearsal]`, with no chat bubble and no animation. End rehearsal returns to the line you were on, and the next Send is public.
+
 ## Gate
 
 - Every test passes: the owner replies "approved - tag v1.0.0".
