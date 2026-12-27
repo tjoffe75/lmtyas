@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: "04.3"
-current_phase_name: first-time-experience
-status: Phase 04.3 complete, phase 04.4 next (Phase 05 on hold at 05-05)
-stopped_at: Phase 04.4 UI-SPEC drafted, waiting for owner approval of sketch 006
-last_updated: "2026-12-27T23:37:15.683Z"
+current_phase: "04.4"
+current_phase_name: everyday-clarity
+status: Phase 04.4 planned, ready to execute (Phase 05 on hold at 05-05)
+stopped_at: Phase 04.4 planned (4 plans), ready to execute
+last_updated: "2026-12-27T23:42:13.935Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.3 approved in-game by the owner
-state_head: ae8fd1d94b1e42dac3ff3d647b9eaccb5a723909
+last_activity_desc: Phase 04.4 look approved, four plans written
+state_head: 58d8e7439ed94fb3d47f5c65c02e781b9ba74893
 progress:
   total_phases: 9
   completed_phases: 7
-  total_plans: 52
+  total_plans: 56
   completed_plans: 51
 milestone_name: milestone
 ---
@@ -24,14 +24,14 @@ milestone_name: milestone
 See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 04.3 — first-time-experience
+**Current focus:** Phase 04.4 — everyday-clarity
 
 ## Current Position
 
-Phase: 04.3 (first-time-experience) — COMPLETE
-Plan: 5 of 5
-Status: Phase 04.3 complete, phase 04.4 next (Phase 05 on hold at 05-05)
-Last activity: 2026-12-28 - Phase 04.3 approved in-game by the owner
+Phase: 04.4 (everyday-clarity) — READY TO EXECUTE
+Plan: 0 of 4
+Status: Phase 04.4 planned, ready to execute (Phase 05 on hold at 05-05)
+Last activity: 2026-12-28 - Phase 04.4 look approved, four plans written
 
 Progress: [█████████░] 87%
 
@@ -125,6 +125,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-27T23:37:14.660Z
-Stopped at: Phase 04.4 UI-SPEC drafted, waiting for owner approval of sketch 006
-Resume file: .planning/phases/04.4-everyday-clarity/04.4-UI-SPEC.md
+Last session: 2026-12-27T23:42:12.866Z
+Stopped at: Phase 04.4 planned (4 plans), ready to execute
+Resume file: .planning/phases/04.4-everyday-clarity/04.4-01-PLAN.md

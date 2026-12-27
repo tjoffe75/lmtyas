@@ -2,7 +2,7 @@
 sketch: 006
 name: everyday-clarity
 question: "How do row hints, the end of a story, the More menu, folded Details and the gear fit the existing look, also at minimum width?"
-winner: pending the owner
+winner: "Approved as drawn (2026-12-28)"
 tags: [prompter, library, import, phase-04.4]
 ---
 

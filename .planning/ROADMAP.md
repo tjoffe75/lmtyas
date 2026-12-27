@@ -321,11 +321,23 @@ Plans:
   - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
 
 **Approach**: `/gsd-discuss-phase 4.4` → `/gsd-ui-phase 4.4` → plan → execute → in-game owner UAT
-**Plans:** 0 plans
-
+**Plans:** 0/4 plans executed
 Plans:
+**Wave 1**
 
-- [ ] TBD (run /gsd-plan-phase 4.4 to break down)
+- [ ] 04.4-01-PLAN.md — Row hints that match the click; Choose next story at the end (SC-1, SC-2)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04.4-02-PLAN.md — Gear menu in the prompter; More menu in the Library (SC-5, SC-3)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04.4-03-PLAN.md — Import: mode titles and foldable Details (SC-4)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04.4-04-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-5)
 
 **UI hint**: yes
 ### Phase 5: Release
@@ -375,5 +387,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.4 Everyday Clarity (INSERTED) | 0/0 | Not started | - |
+| 4.4 Everyday Clarity (INSERTED) | 0/4 | Planned | - |
 | 5. Release | 4/5 | In Progress|  |
