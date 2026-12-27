@@ -569,10 +569,12 @@ function L:Toggle()
   if frame:IsShown() then frame:Hide() else self:Open() end
 end
 
--- Loads the story with its saved position and shows the prompter.
+-- Loads the story with its saved position and shows the prompter. The Library closes, because at
+-- its default position it covers the prompter and its Send button (04.3 D-02).
 function L:DoTell(id)
   if not id or not ns.Library[id] then return end
   ns.Player:Load(id, { resume = true })
+  frame:Hide()
   ns.UI:Show()
 end
 
@@ -608,6 +610,7 @@ function L:Tell(id)
   if not id or not ns.Library[id] then return end
   local state = ns.Player:State()
   if id == state.storyId then
+    frame:Hide()
     ns.UI:Show()
   elseif ns.Player:IsMidStory() then
     self:OfferSwitch(id)

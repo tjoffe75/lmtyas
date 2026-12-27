@@ -105,8 +105,10 @@ T.eq(Lib.tellButton._enabled, false, "broken story cannot be told")
 T.eq(Lib.editButton._enabled, true, "broken story can be edited")
 T.eq(Lib.deleteButton._enabled, true, "broken story can be deleted")
 local before = st().storyId
+frame:Show()
 Lib:Tell("u:50")
 T.eq(st().storyId, before, "Tell refuses a broken story")
+T.ok(frame:IsShown(), "a refused Tell leaves the library open")
 LMTYAS_DB.stories["u:50"] = nil
 ns.DB:Init()
 
@@ -143,6 +145,8 @@ P:Load("b:starter")
 WowStub.Click(Lib.tellButton)
 T.eq(st().storyId, bell, "Tell loads the selected story")
 T.ok(ns.UI:IsShown(), "Tell shows the prompter")
+T.ok(not frame:IsShown(), "Tell closes the library")
+Lib:Open()
 T.eq(#WowStub.calls, calls, "Tell sends nothing")
 
 -- Progress refresh on CURSOR_CHANGED
@@ -216,8 +220,13 @@ do
   T.eq(lastPopup().text_arg1, "Switch story? You're on line 2 of Tale.", "switch popup text")
   T.eq(lastPopup().data.id, other, "switch popup carries the target id")
   T.eq(st().storyId, tale, "nothing loads before accepting")
+  T.eq(st().pos, 2, "position unchanged before accepting")
+  T.ok(frame:IsShown(), "library stays open while the switch question waits")
   StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, lastPopup().data)
   T.eq(st().storyId, other, "accepting loads the target")
+  T.ok(not frame:IsShown(), "an accepted switch closes the library")
+  T.ok(ns.UI:IsShown(), "an accepted switch shows the prompter")
+  Lib:Open()
   T.eq(StaticPopupDialogs["LMTYAS_SWITCH"].text, "%s", "popup text is a plain %s")
 
   -- switching back resumes
@@ -232,6 +241,8 @@ do
   T.eq(#WowStub.popupArgs, popups, "no popup for the loaded story")
   T.ok(ns.UI:IsShown(), "loaded story just shows the prompter")
   T.eq(st().pos, 2, "loaded story not reloaded")
+  T.ok(not frame:IsShown(), "telling the loaded story closes the library")
+  Lib:Open()
 
   -- not mid-story: no confirm
   P:Load(other)
@@ -240,6 +251,8 @@ do
   WowStub.Click(Lib.tellButton)
   T.eq(#WowStub.popupArgs, popups, "no popup when not mid-story")
   T.eq(st().storyId, tale, "loaded directly when not mid-story")
+  T.ok(not frame:IsShown(), "a direct Tell closes the library")
+  Lib:Open()
 
   -- Edit text
   pickRow(tale)
@@ -610,7 +623,10 @@ do
       local dbl = row:GetScript("OnDoubleClick")
       local n = #WowStub.popups
       P:Load("b:det")
+      frame:Show()
       dbl(row)
+      T.ok(not frame:IsShown(), "double-click closes the library")
+      frame:Show()
       T.eq(st().storyId, "b:starter", "double-click tells when idle")
       T.eq(#WowStub.popups, n, "no popup when idle")
     end
