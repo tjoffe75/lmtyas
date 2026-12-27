@@ -78,10 +78,12 @@ def main():
             failed += 1
             continue
         try:
-            failed += int(chunk("lmtyas", ns) or 0)
+            chunk("lmtyas", ns)
         except Exception as e:  # noqa: BLE001
             print(f"luatest: error in {spec}: {e}")
             failed += 1
+        # Read the counter itself: a spec that forgets "return T.failures()" must still fail the run.
+        failed += int(lua.eval("T._fail"))
         errs = lua.eval("WowStub.errors")
         for k in range(1, len(errs) + 1):
             print(f"luatest: listener error in {pathlib.Path(spec).name}: {errs[k]}")
