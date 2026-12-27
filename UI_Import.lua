@@ -440,16 +440,77 @@ function Import:CollectMeta()
   }
 end
 
-function Import:FillMeta(meta)
-  meta = type(meta) == "table" and meta or {}
-  self.zoneBox:SetText(table.concat(meta.zones or {}, ", "))
-  self.tagsBox:SetText(table.concat(meta.tags or {}, ", "))
-  self.suitsBox:SetText(ns.Voice.FormatSuits(meta.suits))
-  self.meta.tone = meta.tone
-  self.meta.faction = meta.faction
-  if self.toneDropdown.GenerateMenu then self.toneDropdown:GenerateMenu() end
-  if self.factionDropdown.GenerateMenu then self.factionDropdown:GenerateMenu() end
+-- Drafts (04.3 D-03, D-04), kept for the session only. The window has one set of fields, so the
+-- unsaved new story and unsaved edits of own stories are set aside while another story is shown.
+Import.newDraft = nil
+Import.editDrafts = {} -- own story id -> fields
+local FIELDS = { "title", "source", "zone", "tags", "suits", "tone", "faction" }
+
+-- The raw box texts, so half-typed values survive too.
+local function captureFields()
+  return {
+    title = Import.titleBox:GetText() or "",
+    source = Import.box:GetText() or "",
+    zone = Import.zoneBox:GetText() or "",
+    tags = Import.tagsBox:GetText() or "",
+    suits = Import.suitsBox:GetText() or "",
+    tone = Import.meta.tone,
+    faction = Import.meta.faction,
+  }
 end
+
+local function recordFields(record)
+  local meta = type(record.meta) == "table" and record.meta or {}
+  return {
+    title = record.title,
+    source = record.source,
+    zone = table.concat(meta.zones or {}, ", "),
+    tags = table.concat(meta.tags or {}, ", "),
+    suits = ns.Voice.FormatSuits(meta.suits),
+    tone = meta.tone,
+    faction = meta.faction,
+  }
+end
+
+local function sameFields(a, b)
+  if not a or not b then return false end
+  for _, k in ipairs(FIELDS) do
+    if a[k] ~= b[k] then return false end
+  end
+  return true
+end
+
+-- nil empties every field.
+local function applyFields(f)
+  f = f or {}
+  Import.titleBox:SetText(f.title or "")
+  Import.box:SetText(f.source or "")
+  Import.zoneBox:SetText(f.zone or "")
+  Import.tagsBox:SetText(f.tags or "")
+  Import.suitsBox:SetText(f.suits or "")
+  Import.meta.tone = f.tone
+  Import.meta.faction = f.faction
+  if Import.toneDropdown.GenerateMenu then Import.toneDropdown:GenerateMenu() end
+  if Import.factionDropdown.GenerateMenu then Import.factionDropdown:GenerateMenu() end
+end
+
+-- Sets aside what the window holds before another story takes its place. A hidden window holds
+-- a cancelled edit, which is not kept.
+local function setAside()
+  local id = Import.editingId
+  if id == nil then
+    Import.newDraft = captureFields()
+  elseif frame:IsShown() then
+    local record, now = ns.Own.Get(id), captureFields()
+    if record and not sameFields(now, recordFields(record)) then Import.editDrafts[id] = now end
+  end
+end
+
+-- Cancel or the close button discards an edit. When only a parent is hidden (Alt-Z, loading
+-- screen) the frame itself still counts as shown, and nothing is discarded.
+frame:HookScript("OnHide", function()
+  if Import.editingId and not frame:IsShown() then Import.editDrafts[Import.editingId] = nil end
+end)
 
 function Import:Commit(mode, data)
   if type(data) ~= "table" then return end
@@ -459,7 +520,7 @@ function Import:Commit(mode, data)
   elseif mode == "new" then
     ok, result = ns.Own.Save(ns.Own.UniqueTitle(data.title), data.source, nil, data.meta)
   else
-    ok, result = ns.Own.Save(data.title, data.source, self.editingId, data.meta)
+    ok, result = ns.Own.Save(data.title, data.source, data.editingId, data.meta)
   end
   if not ok then
     self.status:SetText(ns.Story.Sanitize(tostring(result[1] or "The story could not be saved.")))
@@ -467,11 +528,19 @@ function Import:Commit(mode, data)
   end
   local record = ns.Own.Get(result)
   local loaded = ns.Player:State().storyId
-  frame:Hide()
-  self.editingId = nil
-  self.box:SetText("")
-  self.titleBox:SetText("")
-  self:FillMeta(nil)
+  -- The title question can be answered after the window moved on to another story or the text was
+  -- changed: only a window that still holds exactly what was saved is closed and emptied.
+  if data.editingId == nil then
+    if sameFields(self.newDraft, data.fields) then self.newDraft = nil end
+  elseif sameFields(self.editDrafts[data.editingId], data.fields) then
+    self.editDrafts[data.editingId] = nil
+  end
+  self.editDrafts[result] = nil -- its text was just replaced, so an older unsaved edit is obsolete
+  if self.editingId == data.editingId and sameFields(captureFields(), data.fields) then
+    frame:Hide()
+    self.editingId = nil
+    applyFields(data.editingId ~= nil and self.newDraft or nil)
+  end
   print("lmtyas: " .. copy().importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
   self:UpdateInsertState()
   if loaded ~= result then
@@ -491,28 +560,32 @@ function Import:Save()
   local source = self.box:GetText() or ""
   if not res or #res.errors > 0 or title == "" then return end
   local meta = self:CollectMeta()
+  local data = { title = title, source = source, meta = meta, editingId = self.editingId, fields = captureFields() }
   local other = ns.Own.FindByTitle(title)
   if other and other ~= self.editingId then
     ensureDialog()
-    StaticPopup_Show("LMTYAS_TITLE_CLASH", copy().titleClash:format(ns.Story.Sanitize(title)), nil,
-      { otherId = other, title = title, source = source, meta = meta })
+    data.otherId = other
+    StaticPopup_Show("LMTYAS_TITLE_CLASH", copy().titleClash:format(ns.Story.Sanitize(title)), nil, data)
     return
   end
-  self:Commit("direct", { title = title, source = source, meta = meta })
+  self:Commit("direct", data)
 end
 
--- Opens the window. With an own story id it is pre-filled for editing; otherwise the
--- current draft is kept.
+-- Opens the window. With an own story id it is pre-filled for editing; otherwise it shows the
+-- unsaved new story, with all its details.
 function Import:Open(storyId)
   local record = ns.Own.Get(storyId)
   if record then
-    self.editingId = storyId
-    self.titleBox:SetText(record.title)
-    self.box:SetText(record.source)
-    self:FillMeta(record.meta)
-  else
+    -- Already open for this story: keep what is typed.
+    if not (self.editingId == storyId and frame:IsShown()) then
+      setAside()
+      self.editingId = storyId
+      applyFields(self.editDrafts[storyId] or recordFields(record))
+    end
+  elseif self.editingId ~= nil then
+    setAside()
     self.editingId = nil
-    self:FillMeta(nil)
+    applyFields(self.newDraft)
   end
   frame:Show()
   self.insertButton:SetText(copy().insertExampleLabel)

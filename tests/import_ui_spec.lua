@@ -399,4 +399,141 @@ do
   T.eq(ns.Player:State().storyId, cid, "replaced story stays loaded")
 end
 
+-- Drafts are kept apart from edits (04.3 D-03, D-04)
+do
+  local function put(f)
+    typeSource(f.source)
+    typeTitle(f.title)
+    I.zoneBox:SetText(f.zone)
+    I.suitsBox:SetText(f.suits)
+    I.tagsBox:SetText(f.tags)
+    I.meta.tone, I.meta.faction = f.tone, f.faction
+  end
+  local function check(f, label)
+    T.eq(I.titleBox:GetText(), f.title, label .. ": title")
+    T.eq(I.box:GetText(), f.source, label .. ": source")
+    T.eq(I.zoneBox:GetText(), f.zone, label .. ": zone")
+    T.eq(I.suitsBox:GetText(), f.suits, label .. ": suits")
+    T.eq(I.tagsBox:GetText(), f.tags, label .. ": tags")
+    T.eq(I.meta.tone, f.tone, label .. ": tone")
+    T.eq(I.meta.faction, f.faction, label .. ": faction")
+  end
+  local EMPTY = { title = "", source = "", zone = "", suits = "", tags = "" }
+  -- Half-typed details must survive as typed.
+  local DRAFT = { title = "My draft", source = "d1\nd2\n/bow", zone = "Duskwood, ", suits = "human", tags = "Ghost",
+    tone = "eerie", faction = "Alliance" }
+  local _, one = ns.Own.Save("Draft One", "one\n/bow", nil, { zones = { "Elwynn" }, tone = "heroic" })
+  local _, two = ns.Own.Save("Draft Two", "two\n/bow")
+  ns.Player:Load("b:starter")
+  local function dialog() return StaticPopupDialogs["LMTYAS_TITLE_CLASH"] end
+  local function lastData() return WowStub.popupArgs[#WowStub.popupArgs].data end
+
+  I:Open()
+  put(EMPTY)
+  WowStub.Click(I.cancelButton)
+
+  -- no draft: an edit leaves nothing behind
+  I:Open(one)
+  T.eq(I.zoneBox:GetText(), "Elwynn", "edit shows the story's details")
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  check(EMPTY, "no draft after a cancelled edit")
+
+  -- cancel keeps the draft with its details
+  put(DRAFT)
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  check(DRAFT, "draft after Cancel")
+
+  -- editing, from an open or a closed window
+  I:Open(one)
+  T.eq(I.titleBox:GetText(), "Draft One", "edit replaces the shown draft")
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  check(DRAFT, "draft after a cancelled edit")
+  WowStub.Click(I.cancelButton)
+  I:Open(one)
+  rawType("one changed\n/bow")
+  WowStub.Click(I.saveButton)
+  T.eq(ns.Own.Get(one).source, "one changed\n/bow", "edit saved")
+  I:Open()
+  check(DRAFT, "draft after a saved edit")
+
+  -- Duplicate
+  ns.LibraryUI:Duplicate("b:starter")
+  T.ok(I.editingId ~= nil, "Duplicate opens the copy")
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  check(DRAFT, "draft after Duplicate")
+
+  -- unsaved edits
+  I:Open(one)
+  rawType("one unsaved\n/bow")
+  I:Open(one)
+  T.eq(I.box:GetText(), "one unsaved\n/bow", "opening the same story again keeps the changes")
+  I:Open(two)
+  T.eq(I.box:GetText(), "two\n/bow", "the other story is shown")
+  I:Open()
+  check(DRAFT, "draft after two edits")
+  I:Open(one)
+  T.eq(I.box:GetText(), "one unsaved\n/bow", "unsaved edit comes back")
+  -- a hidden parent (Alt-Z) runs OnHide while the frame itself is still shown
+  for _, h in ipairs(I.frame._hooks.OnHide) do h(I.frame) end
+  T.eq(I.editDrafts[one] ~= nil, true, "a hidden parent discards nothing")
+  WowStub.Click(I.cancelButton)
+  I:Open(one)
+  T.eq(I.box:GetText(), "one changed\n/bow", "Cancel discards the edit")
+  WowStub.Click(I.cancelButton)
+
+  -- the title question answered after the window moved on
+  I:Open()
+  typeTitle("Draft Two")
+  WowStub.Click(I.saveButton)
+  local data = lastData()
+  I:Open(one)
+  rawType("one in progress\n/bow")
+  dialog().OnAlt(nil, data)
+  local copyId = ns.Own.FindByTitle("Draft Two (2)")
+  T.ok(copyId ~= nil, "late answer saves the draft")
+  T.eq(ns.Own.Get(one).source, "one changed\n/bow", "late answer leaves the shown story alone")
+  T.eq(I.frame:IsShown(), true, "window stays open")
+  T.eq(I.box:GetText(), "one in progress\n/bow", "shown edit untouched")
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  check(EMPTY, "saved draft is gone")
+
+  -- the draft was changed while the question waited
+  put(DRAFT)
+  typeTitle("Draft Two")
+  WowStub.Click(I.saveButton)
+  data = lastData()
+  rawType("newer text\n/bow")
+  dialog().OnAlt(nil, data)
+  T.eq(I.box:GetText(), "newer text\n/bow", "newer text is not thrown away")
+
+  -- a late Replace drops the replaced story's older unsaved edit
+  typeTitle("Draft Two")
+  WowStub.Click(I.saveButton)
+  data = lastData()
+  I:Open(two)
+  rawType("two unsaved\n/bow")
+  I:Open(one)
+  dialog().OnAccept(nil, data)
+  T.eq(ns.Own.Get(two).source, "newer text\n/bow", "late Replace stores the draft")
+  I:Open(two)
+  T.eq(I.box:GetText(), "newer text\n/bow", "no obsolete edit after Replace")
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  check(EMPTY, "draft used by Replace is gone")
+  put(DRAFT)
+
+  -- a saved draft is gone
+  typeTitle("Draft Three")
+  WowStub.Click(I.saveButton)
+  T.eq(I.frame:IsShown(), false, "saved and closed")
+  I:Open()
+  check(EMPTY, "empty after saving the draft")
+  WowStub.Click(I.cancelButton)
+end
+
 return T.failures()
