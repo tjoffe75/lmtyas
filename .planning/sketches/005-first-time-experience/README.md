@@ -2,7 +2,7 @@
 sketch: 005
 name: first-time-experience
 question: "How do the welcome window, rehearsal mode, visible key and Back/Skip labels fit the existing look, also at 360 px?"
-winner: pending owner review
+winner: approved as drawn (owner, 2026-12-27)
 tags: [welcome, rehearsal, prompter, phase-04.3]
 ---
 

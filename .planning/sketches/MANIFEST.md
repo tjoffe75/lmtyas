@@ -16,7 +16,7 @@
 | 002 | readability-opacity-textsize | Does the current line stay readable at every opacity and text size? Which defaults? | **B: presets; default 80 %, Normal 12 px** | readability, settings |
 | 003 | chrome-buttons | Thin chrome from Forever pieces: title bar, close, button style | **B: Forever metal corners** | chrome, buttons |
 | 004 | library-import-coherence | Do Library, sheet viewer and Import read as one family with the prompter? | **A: Uniform (ember everywhere)** | library, import, coherence |
-| 005 | first-time-experience | How do the welcome window, rehearsal, visible key and Back/Skip fit at 360 px? | pending owner review | welcome, rehearsal, prompter |
+| 005 | first-time-experience | How do the welcome window, rehearsal, visible key and Back/Skip fit at 360 px? | **Approved as drawn** | welcome, rehearsal, prompter |
 
 ## Overall Direction (after 001-004)
 - **Palette (001-A Ember Glow):** fill rgb(12,10,8), warm-brown edges (#3a2c1c, #5a4428, #8a6a3a), ember rgb(255,122,32). Gold current text uses NORMAL_FONT_COLOR. Badge colours follow chat: SAY white, EMOTE (1, 0.5, 0.25), ANIM pale gold, CHOICE gold. Notes are #b9ab8c and sent lines are at alpha 0.45.

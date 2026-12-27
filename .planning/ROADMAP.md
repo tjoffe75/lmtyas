@@ -278,11 +278,27 @@ Plans:
   - The welcome window reverses Phase 5 D-18 and extends 4.2 D-20 (one chat line only). Record this in the phase CONTEXT.
 
 **Approach**: `/gsd-discuss-phase 4.3` → `/gsd-ui-phase 4.3` → plan → execute → in-game owner UAT
-**Plans:** 0 plans
-
+**Plans:** 0/5 plans executed
 Plans:
+**Wave 1**
 
-- [ ] TBD (run /gsd-plan-phase 4.3 to break down)
+- [ ] 04.3-01-PLAN.md — Tell closes the Library; new-story draft kept apart from edits (SC-1, SC-2)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04.3-02-PLAN.md — Back, Skip and Restart in words, visible Send key, bottom row fits 360 px (SC-5, SC-6)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04.3-03-PLAN.md — Rehearsal mode: private lines, nothing sent, live telling untouched (SC-4)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04.3-04-PLAN.md — Welcome window on first login and /lmtyas welcome (SC-3)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 04.3-05-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-6)
 
 **UI hint**: yes
 
