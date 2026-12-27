@@ -321,7 +321,7 @@ Plans:
   - The look follows the 04.1 "Campfire dark" style (sketch-findings-lmtyas).
 
 **Approach**: `/gsd-discuss-phase 4.4` → `/gsd-ui-phase 4.4` → plan → execute → in-game owner UAT
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 Plans:
 **Wave 1**
 
@@ -329,7 +329,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04.4-02-PLAN.md — Gear menu in the prompter; More menu in the Library (SC-5, SC-3)
+- [x] 04.4-02-PLAN.md — Gear menu in the prompter; More menu in the Library (SC-5, SC-3)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -387,5 +387,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.4 Everyday Clarity (INSERTED) | 1/4 | In Progress | - |
+| 4.4 Everyday Clarity (INSERTED) | 2/4 | In Progress | - |
 | 5. Release | 4/5 | In Progress|  |
