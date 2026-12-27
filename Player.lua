@@ -21,6 +21,31 @@ local MAX_PENDING = 20
 local storyFp
 -- Choice picks (option numbers, one per resolved choice on the walked path).
 local picks = {}
+local voiceCtx
+
+-- Rehearsal (04.3 D-09..D-11): while the teller practises, the live telling is parked here and the
+-- locals above belong to the rehearsal. In memory only; nothing from a rehearsal is ever saved.
+local live
+
+local function captureSet()
+  return {
+    story = story, rows = rows, index = index, navGen = navGen, overrides = overrides, rowStatus = rowStatus,
+    pending = pending, storyFp = storyFp, picks = picks, voiceCtx = voiceCtx,
+  }
+end
+
+local function applySet(t)
+  story, rows, index, navGen = t.story, t.rows, t.index, t.navGen
+  overrides, rowStatus, pending = t.overrides, t.rowStatus, t.pending
+  storyFp, picks, voiceCtx = t.storyFp, t.picks, t.voiceCtx
+end
+
+-- Back to the live telling without an event: the caller is about to load or reload it.
+local function endRehearsalQuietly()
+  if not live then return end
+  applySet(live)
+  live = nil
+end
 
 local function copyList(t)
   local c = {}
@@ -53,6 +78,7 @@ end
 
 -- Persists the cursor (D-18) and this story's own reading position (D-23). Must run after every index change.
 local function saveResume()
+  if live then return end -- a rehearsal never touches saved progress
   local cdb = ns.DB and ns.DB.charDb
   if not cdb or not story then return end
   local row = rows[index]
@@ -146,6 +172,7 @@ function Player.State()
     navGen = navGen,
     overrides = overrides,
     rowStatus = rowStatus,
+    rehearsing = live ~= nil,
   }
 end
 
@@ -162,8 +189,6 @@ end
 function Player.RowStatus(i)
   return rowStatus[i]
 end
-
-local voiceCtx
 
 local function loadStory(s, p)
   story = s
@@ -249,6 +274,7 @@ end
 function Player.Load(_, storyId, opts)
   local s = ns.Library[storyId]
   if not s then return false end
+  endRehearsalQuietly()
   local notice
   local r = opts and opts.resume and positionRecord(storyId)
   if r then
@@ -274,6 +300,7 @@ function Player.Reload()
   if not story then return false end
   local s = ns.Library[story.id]
   if not s then return false end
+  endRehearsalQuietly()
   local cdb = ns.DB and ns.DB.charDb
   local r = positionRecord(story.id)
   if not r and cdb and validRecord(cdb.resume) and cdb.resume.storyId == story.id then r = cdb.resume end
@@ -305,6 +332,7 @@ end
 
 -- Restores the saved position (D-18).
 function Player.Resume(_)
+  endRehearsalQuietly()
   local cdb = ns.DB and ns.DB.charDb
   local r = cdb and cdb.resume
   local notice = "none"
@@ -330,6 +358,41 @@ function Player.Resume(_)
   return true
 end
 
+-- Starts a private run through the loaded story from its first line. The live telling is parked.
+function Player.StartRehearsal()
+  if not story or live then return false end
+  local parked = captureSet()
+  loadStory(story)
+  live = parked
+  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "rehearse")
+  return true
+end
+
+-- Puts the live telling back exactly as it was.
+function Player.StopRehearsal()
+  if not live then return false end
+  endRehearsalQuietly()
+  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "rehearse_end")
+  return true
+end
+
+function Player.IsRehearsing()
+  return live ~= nil
+end
+
+-- One rehearsed line: the same cursor step as a send, but only the teller hears of it.
+local function rehearseLine()
+  local row = rows[index]
+  local result = {
+    ok = true, sent = false, rehearsed = true, kind = row.kind, index = index, pos = ordinalOf(index),
+    text = ns.Story.Sanitize(overrides[index] or row.text or ""), token = row.token,
+  }
+  index = Player.NextSendable(index)
+  ns.Events:Fire("REHEARSED", result)
+  ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "rehearsed")
+  return result
+end
+
 function Player.Next()
   if not story then
     return { ok = false, sent = false, reason = "no_story" }
@@ -340,6 +403,8 @@ function Player.Next()
   if rows[index].kind == "choice" then
     return { ok = false, sent = false, reason = "choice_pending", index = index }
   end
+  -- Must stay above the only ns.Sender call: a rehearsed line never becomes public (D-10).
+  if live then return rehearseLine() end
   local acted = index
   local pos = ordinalOf(acted)
   local row = rows[acted]
@@ -522,8 +587,45 @@ local function findPending(kind, text)
   return nil
 end
 
--- Own chat echo seen. Returns true when it matched a pending line.
-function Player:ConfirmEcho(kind, text)
+-- Echo bookkeeping belongs to the live telling, also when it arrives during a rehearsal: a line
+-- the client dropped just before must still be marked. withLive swaps the live telling in, runs fn
+-- (which may save), and puts the rehearsal back. The prompter shows the rehearsal, so the usual
+-- events are held; a problem is reported as LIVE_SEND_PROBLEM instead.
+local held
+
+local function fire(name, ...)
+  if not held then
+    ns.Events:Fire(name, ...)
+    return
+  end
+  local _, r = ...
+  if name == "SEND_FAILED" then
+    held[#held + 1] = { reason = "failed", pos = r.pos }
+  elseif name == "SEND_UNCONFIRMED" then
+    held[#held + 1] = { reason = "unconfirmed", pos = ordinalOf(r.idx) }
+  end
+end
+
+local function withLive(fn)
+  if not live then return fn() end
+  local practice = captureSet()
+  applySet(live)
+  live = nil
+  held = {}
+  local ok, ret = pcall(fn)
+  local problems = held
+  held = nil
+  live = captureSet()
+  applySet(practice)
+  if not ok then
+    geterrorhandler()(ret)
+    return false
+  end
+  for _, p in ipairs(problems) do ns.Events:Fire("LIVE_SEND_PROBLEM", p.reason, p.pos) end
+  return ret
+end
+
+local function confirmEcho(kind, text)
   if not story or type(text) ~= "string" then return false end
   local p = findPending(kind, text)
   if not p then return false end
@@ -534,16 +636,20 @@ function Player:ConfirmEcho(kind, text)
     rowStatus[p.idx] = nil
     index = Player.NextSendable(p.idx)
     saveResume()
-    ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "late")
+    fire("CURSOR_CHANGED", Player.State(), nil, "late")
   else
     rowStatus[p.idx] = nil
-    ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "lateclear")
+    fire("CURSOR_CHANGED", Player.State(), nil, "lateclear")
   end
   return true
 end
 
--- No echo within ECHO_TIMEOUT. Snap back if the teller has not acted since, else flag it.
-function Player:EchoTimeout(seq)
+-- Own chat echo seen. Returns true when it matched a pending line.
+function Player.ConfirmEcho(_, kind, text)
+  return withLive(function() return confirmEcho(kind, text) end)
+end
+
+local function echoTimeout(seq)
   local p
   for _, q in ipairs(pending) do
     if q.seq == seq then
@@ -558,20 +664,36 @@ function Player:EchoTimeout(seq)
     rowStatus[p.idx] = "failed"
     p.state = "rolledBack"
     saveResume()
-    ns.Events:Fire("SEND_FAILED", Player.State(),
+    fire("SEND_FAILED", Player.State(),
       { ok = false, sent = false, kind = p.kind, reason = "no_echo", index = p.idx, pos = ordinalOf(p.idx), async = true })
   else
     p.state = "unconfirmed"
     if rowStatus[p.idx] ~= "failed" then rowStatus[p.idx] = "unconfirmed" end
-    ns.Events:Fire("SEND_UNCONFIRMED", Player.State(), p)
+    fire("SEND_UNCONFIRMED", Player.State(), p)
   end
 end
 
--- Mid-story: past the first sendable line and not finished (D-05).
-function Player.IsMidStory()
+-- No echo within ECHO_TIMEOUT. Snap back if the teller has not acted since, else flag it.
+function Player.EchoTimeout(_, seq)
+  withLive(function() echoTimeout(seq) end)
+end
+
+local function midStory()
   if not story then return false end
   if pendingChoiceIndex() then return true end
   return index > Player.NextSendable(0) and index <= #rows
+end
+
+-- Mid-story: past the first sendable line and not finished (D-05). During a rehearsal this and
+-- LivePosition answer for the live telling, because that is what switching story would leave.
+function Player.IsMidStory()
+  return withLive(midStory)
+end
+
+-- Position and title of the live telling.
+function Player.LivePosition()
+  local state = withLive(Player.State)
+  return state and state.pos or 0, state and state.title or ""
 end
 
 ns.Events:On("DB_READY", function()

@@ -19,7 +19,9 @@ UI.ROW_VPAD = 8
 UI.ROW_FALLBACK_W = 300
 UI.SCROLLBAR_W = 20
 UI.BUTTON_H = 28
-UI.STATUS_H = 14
+UI.STATUS_ROW_H = 20 -- status text and the Rehearse toggle
+UI.REHEARSE_W = 80 -- fits "Rehearse" and "End rehearsal"
+UI.BANNER_H = 20
 UI.PASSED_ALPHA = 0.45
 UI.EDIT_EXTENT = 96
 UI.EDIT_W = 40
@@ -34,7 +36,7 @@ UI.HEADER_BUTTON_H = 18
 local PAD = UI.PAD
 local TOP = -28 - 16 -- below the 28 px title bar plus padding
 local HEADER_H = 20
-local BUTTON_Y = PAD + UI.STATUS_H + 8
+local BUTTON_Y = PAD + UI.STATUS_ROW_H + 8
 local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
 
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
@@ -138,10 +140,23 @@ end, function()
   return state.choice and ns.Copy.tipCounterChoiceBody or ns.Copy.tipCounterBody
 end, "ANCHOR_BOTTOM")
 
--- Status line at the bottom, button bar above it, list in between.
+-- Status row at the bottom (text, then the Rehearse toggle), button bar above it, list in between.
+UI.rehearseButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.rehearseButton, "secondary")
+UI.rehearseButton:SetSize(UI.REHEARSE_W, UI.HEADER_BUTTON_H)
+UI.CompactHeaderButton(UI.rehearseButton)
+UI.rehearseButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
+UI.rehearseButton:SetText("Rehearse")
+UI.rehearseButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
+ns.Style.Tooltip(UI.rehearseButton, function() return UI.rehearseButton:GetText() end, function()
+  local state = ns.Player:State()
+  if not state or not state.storyId then return ns.Copy.tipRestartNoStory end
+  return state.rehearsing and ns.Copy.tipEndRehearsalBody or ns.Copy.tipRehearseBody
+end)
+
 UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.statusText:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
-UI.statusText:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
+UI.statusText:SetPoint("LEFT", frame, "BOTTOMLEFT", PAD, PAD + UI.HEADER_BUTTON_H / 2)
+UI.statusText:SetPoint("RIGHT", UI.rehearseButton, "LEFT", -8, 0)
 UI.statusText:SetJustifyH("LEFT")
 UI.statusText:SetWordWrap(false)
 UI.statusText:SetMaxLines(1)
@@ -150,7 +165,9 @@ UI.statusHit = CreateFrame("Frame", nil, frame)
 UI.statusHit:SetAllPoints(UI.statusText)
 UI.statusHit:SetMouseClickEnabled(false)
 UI.statusHit:SetMouseMotionEnabled(true)
-ns.Style.Tooltip(UI.statusHit, nil, function() return UI.statusFull end, "ANCHOR_BOTTOM")
+ns.Style.Tooltip(UI.statusHit, nil, function()
+  return UI.statusFull or (UI.statusText:IsTruncated() and UI.statusText:GetText()) or nil
+end, "ANCHOR_BOTTOM")
 
 -- Bottom row at MIN_W 360: Back 48 | Send 156 | Skip 48 | Restart 64, with 4 px gaps. Send takes
 -- whatever width is left, so it grows with the window.
@@ -234,6 +251,7 @@ do
     local state = ns.Player:State()
     if noStory(state) then return ns.Copy.tipSendNoStoryTitle end
     if state.choice then return ns.Copy.tipSendChoiceTitle end
+    if state.rehearsing then return state.finished and ns.Copy.rehearsalDoneLabel or ns.Copy.rehearseLineLabel end
     if state.finished then return ns.Copy.tipSendFinishedTitle end
     return ns.Copy.tipSendTitle
   end, function()
@@ -243,6 +261,8 @@ do
       body = ns.Copy.tipSendNoStoryBody
     elseif state.choice then
       body = ns.Copy.tipSendChoiceBody
+    elseif state.rehearsing then
+      body = state.finished and ns.Copy.tipRehearsalDoneBody or ns.Copy.tipRehearseLineBody
     elseif state.finished then
       body = ns.Copy.tipSendFinishedBody
     else
@@ -251,14 +271,43 @@ do
     return body .. "\n" .. keyLine()
   end)
   ns.Style.Tooltip(UI.restartButton, function() return ns.Copy.tipRestartTitle end, function()
-    if noStory(ns.Player:State()) then return ns.Copy.tipRestartNoStory end
-    return ns.Copy.tipRestartBody
+    local state = ns.Player:State()
+    if noStory(state) then return ns.Copy.tipRestartNoStory end
+    return state.rehearsing and ns.Copy.tipRestartRehearsalBody or ns.Copy.tipRestartBody
   end)
 end
 
+-- Banner under the header, only while rehearsing (04.3 D-12). It takes its height from the list.
+local LIST_TOP = TOP - HEADER_H - 8
+UI.rehearsalBanner = CreateFrame("Frame", nil, frame)
+UI.rehearsalBanner:SetHeight(UI.BANNER_H)
+UI.rehearsalBanner:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, LIST_TOP)
+UI.rehearsalBanner:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, LIST_TOP)
+do
+  local banner = UI.rehearsalBanner
+  local border = banner:CreateTexture(nil, "BACKGROUND", nil, 0)
+  border:SetAllPoints(banner)
+  border:SetColorTexture(0.541, 0.416, 0.227, 1)
+  local fill = banner:CreateTexture(nil, "BACKGROUND", nil, 1)
+  fill:SetPoint("TOPLEFT", banner, "TOPLEFT", 1, -1)
+  fill:SetPoint("BOTTOMRIGHT", banner, "BOTTOMRIGHT", -1, 1)
+  fill:SetColorTexture(0.141, 0.102, 0.063, 1)
+  UI.bannerTitle = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  UI.bannerTitle:SetPoint("LEFT", banner, "LEFT", 8, 0)
+  UI.bannerText = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  UI.bannerText:SetPoint("LEFT", UI.bannerTitle, "RIGHT", 8, 0)
+  local c = ns.Style.MUTED_COLOR
+  UI.bannerText:SetTextColor(c.r, c.g, c.b)
+  banner:Hide()
+end
+
 UI.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - HEADER_H - 8)
-UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM)
+local function anchorList(top)
+  UI.list:ClearAllPoints()
+  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
+  UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM)
+end
+anchorList(LIST_TOP)
 UI.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 UI.scrollBar:SetPoint("TOPLEFT", UI.list, "TOPRIGHT", 4, 0)
 UI.scrollBar:SetPoint("BOTTOMLEFT", UI.list, "BOTTOMRIGHT", 4, 0)
@@ -520,6 +569,20 @@ function UI:Relayout()
   self:ScrollToCurrent(ns.Player:State())
 end
 
+-- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
+-- leave it wrong. Returns true when the list was moved.
+function UI:ShowMode(rehearsing)
+  local Copy = ns.Copy
+  self.rehearseButton:SetText(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel)
+  self.sendButton.lmtyasSetEmber(not rehearsing)
+  self.bannerTitle:SetText(Copy.bannerTitle)
+  self.bannerText:SetText(Copy.bannerText)
+  if self.rehearsalBanner:IsShown() == rehearsing then return false end
+  self.rehearsalBanner:SetShown(rehearsing)
+  anchorList(rehearsing and LIST_TOP - UI.BANNER_H - 8 or LIST_TOP)
+  return true
+end
+
 -- Renders the prompter from Player state. Status copy is set only when cause is given.
 function UI:Refresh(state, result, cause)
   local Copy = ns.Copy
@@ -532,11 +595,16 @@ function UI:Refresh(state, result, cause)
     self.prevButton:SetEnabled(false)
     self.skipButton:SetEnabled(false)
     self.restartButton:SetEnabled(false)
+    self.rehearseButton:SetEnabled(false)
+    self:ShowMode(false)
     self:UpdateSendKey()
     self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
     return
   end
 
+  local rehearsing = state.rehearsing == true
+  local moved = self:ShowMode(rehearsing)
+  self.rehearseButton:SetEnabled(true)
   self.titleText:SetText(state.title)
   self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
 
@@ -551,7 +619,7 @@ function UI:Refresh(state, result, cause)
     end
   end
   if cause == "load" or cause == "restart" or cause == "resume" or cause == "pick" or cause == "unpick"
-    or self.elementCount ~= #elements then
+    or cause == "rehearse" or cause == "rehearse_end" or self.elementCount ~= #elements then
     self.elementCount = #elements
     self.list:SetDataProvider(CreateDataProvider(elements))
   else
@@ -562,10 +630,10 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetText(Copy.pickLabel)
     self.sendButton:SetEnabled(false)
   elseif state.finished then
-    self.sendButton:SetText(Copy.finishedLabel)
+    self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or Copy.finishedLabel)
     self.sendButton:SetEnabled(false)
   else
-    self.sendButton:SetText(Copy.sendLabel)
+    self.sendButton:SetText(rehearsing and Copy.rehearseLineLabel or Copy.sendLabel)
     self.sendButton:SetEnabled(true)
   end
   self:UpdateSendKey()
@@ -573,7 +641,15 @@ function UI:Refresh(state, result, cause)
   self.prevButton:SetEnabled(ns.Player.PrevSendable(state.index) ~= nil)
   self.skipButton:SetEnabled(not state.finished)
 
-  if cause == "prev" then
+  if rehearsing and state.finished and (cause == "rehearsed" or cause == "skip") then
+    setBaseStatus(Copy.rehearsalFinished, "finished")
+  elseif cause == "rehearse" or (rehearsing and cause == "restart") then
+    setBaseStatus(Copy.rehearsalStart, "neutral")
+  elseif cause == "rehearsed" then
+    setBaseStatus(Copy.rehearsedLine:format(result.pos), "neutral")
+  elseif cause == "rehearse_end" then
+    setBaseStatus(state.finished and Copy.rehearsalEndedDone or Copy.rehearsalEnded:format(state.pos), "neutral")
+  elseif cause == "prev" then
     setBaseStatus(Copy.movedBack:format(state.pos), "neutral")
   elseif cause == "skip" then
     if state.finished then
@@ -626,7 +702,8 @@ function UI:Refresh(state, result, cause)
     setBaseStatus(Copy.choiceStatus, "neutral")
   end
 
-  self:ScrollToCurrent(state)
+  -- Relayout also scrolls; it is needed when the banner changed the list's height.
+  if moved then self:Relayout() else self:ScrollToCurrent(state) end
 end
 
 function UI:ShowNavRefusal(reason)
@@ -745,7 +822,11 @@ local function commitEdit()
   local ok, reason = ns.Player:SetOverride(i, text)
   if ok then
     UI:EndEdit()
-    setBaseStatus(ns.Copy.editKept, "neutral", ns.Copy.editKeptFull)
+    if ns.Player.IsRehearsing() then
+      setBaseStatus(ns.Copy.editKeptRehearsal, "neutral")
+    else
+      setBaseStatus(ns.Copy.editKept, "neutral", ns.Copy.editKeptFull)
+    end
   elseif reason == "empty" then
     UI:EndEdit()
   elseif reason == "too_long" then

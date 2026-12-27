@@ -348,8 +348,9 @@ function Style.Button(btn, kind)
     for _, t in ipairs(edges) do t:SetColorTexture(r, g, b, 1) end
   end
 
+  local inner
   if kind == "primary" then
-    local inner = btn:CreateTexture(nil, "BORDER", nil, 1)
+    inner = btn:CreateTexture(nil, "BORDER", nil, 1)
     inner:SetAllPoints(btn)
     inner:SetColorTexture(1, 1, 1, 1)
     inner:SetGradient("VERTICAL",
@@ -369,6 +370,19 @@ function Style.Button(btn, kind)
   end
   local function restoreEdges()
     setEdges(edgeColour[1], edgeColour[2], edgeColour[3])
+  end
+
+  -- The ember look means "this is public": rehearsal takes it off the Send button (04.3).
+  if inner then
+    btn.lmtyasEmber = true
+    function btn.lmtyasSetEmber(on)
+      on = on and true or false
+      if btn.lmtyasEmber == on then return end
+      btn.lmtyasEmber = on
+      inner:SetShown(on)
+      edgeColour = on and C.primaryBorder or C.edgeHi
+      if not disabled() then restoreEdges() end
+    end
   end
 
   btn:HookScript("OnEnter", function()

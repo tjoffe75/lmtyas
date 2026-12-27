@@ -571,9 +571,11 @@ end
 
 -- Loads the story with its saved position and shows the prompter. The Library closes, because at
 -- its default position it covers the prompter and its Send button (04.3 D-02).
-function L:DoTell(id)
+-- opts.rehearse: start in rehearsal instead of live. Loading ends any rehearsal in progress.
+function L:DoTell(id, opts)
   if not id or not ns.Library[id] then return end
   ns.Player:Load(id, { resume = true })
+  if opts and opts.rehearse then ns.Player.StartRehearsal() end
   frame:Hide()
   ns.UI:Show()
 end
@@ -588,7 +590,7 @@ local function ensureDialogs()
       button1 = Copy.switchLabel,
       button2 = Copy.cancelLabel,
       OnAccept = function(_, data)
-        if data and data.id then L:DoTell(data.id) end
+        if data and data.id then L:DoTell(data.id, { rehearse = data.rehearse }) end
       end,
       timeout = 0, whileDead = true, hideOnEscape = true,
     }
@@ -606,24 +608,28 @@ local function ensureDialogs()
   end
 end
 
-function L:Tell(id)
+function L:Tell(id, opts)
   if not id or not ns.Library[id] then return end
   local state = ns.Player:State()
   if id == state.storyId then
+    -- Tell means live, also for the story being rehearsed.
+    ns.Player.StopRehearsal()
+    if opts and opts.rehearse then ns.Player.StartRehearsal() end
     frame:Hide()
     ns.UI:Show()
   elseif ns.Player:IsMidStory() then
-    self:OfferSwitch(id)
+    self:OfferSwitch(id, opts)
   else
-    self:DoTell(id)
+    self:DoTell(id, opts)
   end
 end
 
 -- Asks before leaving the story in progress for story `id` (shared with Import save).
-function L:OfferSwitch(id)
+function L:OfferSwitch(id, opts)
   ensureDialogs()
-  local state = ns.Player:State()
-  StaticPopup_Show("LMTYAS_SWITCH", ns.Copy.switchConfirm:format(state.pos, sanitize(state.title)), nil, { id = id })
+  local pos, title = ns.Player:LivePosition()
+  StaticPopup_Show("LMTYAS_SWITCH", ns.Copy.switchConfirm:format(pos, sanitize(title)), nil,
+    { id = id, rehearse = opts and opts.rehearse })
 end
 
 function L:Edit(id)

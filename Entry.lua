@@ -22,6 +22,29 @@ ns.Copy = {
   sendLabel = "Send next line",
   finishedLabel = "Story finished",
   hiddenSent = "lmtyas: sent line %d/%d.",
+  rehearseLabel = "Rehearse",
+  endRehearsalLabel = "End rehearsal",
+  rehearseLineLabel = "Rehearse line",
+  rehearsalDoneLabel = "Rehearsal done",
+  bannerTitle = "Rehearsal",
+  bannerText = "Only you see these lines.",
+  rehearsalStart = "Rehearsal at line 1. Nothing is sent.",
+  rehearsedLine = "Rehearsed line %d. Nothing was sent.",
+  rehearsalFinished = "Rehearsal finished. Nothing was sent.",
+  rehearsalEnded = "Rehearsal ended. Live at line %d.",
+  rehearsalEndedDone = "Rehearsal ended. The story is finished.",
+  editKeptRehearsal = "Edit kept for this rehearsal.",
+  tipRehearseBody = "Practise this story. Only you see the lines and nothing is sent.",
+  tipEndRehearsalBody = "Goes back to the line you were on. Your next Send is public again.",
+  tipRehearseLineBody = "Shows the next line only to you. Nothing is sent.",
+  tipRehearsalDoneBody = "Press Restart to rehearse again, or End rehearsal to tell it for real.",
+  tipRestartRehearsalBody = "Starts the rehearsal over from line 1. Nothing is sent.",
+  rehearsalPrefix = "[Rehearsal] ",
+  rehearsalSayFmt = "You say: %s",
+  rehearsalEmoteFmt = "You: %s",
+  rehearsalAnimFmt = "Animation: %s",
+  rehearsalAtFmt = "Now at line %d/%d.",
+  rehearsalDoneChat = "Finished. Nothing was sent.",
   restartConfirm = "Restart from line 1?",
   movedBack = "Back to line %d.",
   skipped = "Skipped to line %d. Nothing sent.",
@@ -257,13 +280,53 @@ ns.Events:On("RESUME_NOTICE", function(notice, pos)
   end
 end)
 
+-- Rehearsal lines go to the teller's own chat frame only, always marked and never in the say or
+-- emote colour, so they cannot be taken for a public line (04.3 D-09, D-12).
+local function printRehearsal(text)
+  local c = ns.Style.NOTE_COLOR
+  local function byte(v) return math.floor(v * 255 + 0.5) end
+  print(("|cff%02x%02x%02x"):format(byte(c.r), byte(c.g), byte(c.b)) .. ns.Copy.rehearsalPrefix .. text .. "|r")
+end
+
+-- Feedback for a key press while the window is hidden.
+local function report(text)
+  if ns.Player.IsRehearsing() then printRehearsal(text) else print("lmtyas: " .. text) end
+end
+
+local function reportPosition()
+  local s = ns.Player:State()
+  if s.rehearsing then
+    printRehearsal(ns.Copy.rehearsalAtFmt:format(s.pos, s.sendableTotal))
+  else
+    print(ns.Copy.hiddenAt:format(s.pos, s.sendableTotal))
+  end
+end
+
+local function reportFinished()
+  report(ns.Player.IsRehearsing() and ns.Copy.rehearsalDoneChat or ns.Copy.finishedFull)
+end
+
+ns.Events:On("REHEARSED", function(result)
+  local Copy = ns.Copy
+  if result.kind == "anim" then
+    printRehearsal(Copy.rehearsalAnimFmt:format(ns.Story.ANIM_NAMES[result.token] or ""))
+  else
+    printRehearsal((result.kind == "say" and Copy.rehearsalSayFmt or Copy.rehearsalEmoteFmt):format(result.text))
+  end
+end)
+
+-- A public line from just before the rehearsal turned out not to be heard.
+ns.Events:On("LIVE_SEND_PROBLEM", function(reason, pos)
+  print("lmtyas: " .. (reason == "failed" and ns.Copy.errorsFull.no_echo or ns.Copy.unconfirmedFull:format(pos)))
+end)
+
 -- Hidden window: show the pending choice in chat so the teller can pick by number.
 local function printChoice(state)
   local c = state.choice
   if not c then return end
-  print("lmtyas: " .. ns.Copy.choiceHeader:format(c.prompt))
+  report(ns.Copy.choiceHeader:format(c.prompt))
   for i, label in ipairs(c.options) do
-    print("lmtyas: " .. ns.Copy.choiceOption:format(i, label))
+    report(ns.Copy.choiceOption:format(i, label))
   end
 end
 
@@ -277,17 +340,16 @@ function LMTYAS_SendNext()
     end
   else
     if result.ok then
-      print(ns.Copy.hiddenSent:format(result.pos, before.sendableTotal))
-      if ns.Player:State().finished then
-        print("lmtyas: " .. ns.Copy.finishedFull)
-      end
+      -- A rehearsed line has already printed itself.
+      if not result.rehearsed then print(ns.Copy.hiddenSent:format(result.pos, before.sendableTotal)) end
+      if ns.Player:State().finished then reportFinished() end
       printChoice(ns.Player:State())
     elseif result.reason == "finished" then
-      print("lmtyas: " .. ns.Copy.finishedFull)
+      reportFinished()
     elseif result.reason == "no_story" then
       print("lmtyas: " .. ns.Copy.errorsFull.no_story)
     elseif result.reason == "choice_pending" then
-      print("lmtyas: " .. ns.Copy.errorsFull.choice_pending)
+      report(ns.Copy.errorsFull.choice_pending)
       printChoice(ns.Player:State())
     else
       print("lmtyas: " .. (ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error))
@@ -303,10 +365,9 @@ local function reportNav(result)
     return
   end
   if result.ok then
-    local s = ns.Player:State()
-    print(ns.Copy.hiddenAt:format(s.pos, s.sendableTotal))
+    reportPosition()
   else
-    print("lmtyas: " .. (ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error))
+    report(ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error)
   end
 end
 
@@ -327,9 +388,8 @@ function LMTYAS_Choose(n)
   local result = ns.Player:Choose(n)
   if not result.ok then return result end
   if not ns.UI:IsShown() then
-    print("lmtyas: " .. ns.Copy.picked:format(result.option, result.label))
-    local s = ns.Player:State()
-    print(ns.Copy.hiddenAt:format(s.pos, s.sendableTotal))
+    report(ns.Copy.picked:format(result.option, result.label))
+    reportPosition()
   end
   return result
 end
@@ -363,13 +423,18 @@ StaticPopupDialogs["LMTYAS_RESET"] = {
   exclusive = true,
 }
 
--- Mid-story restart asks first; shown even with the window hidden.
+-- Mid-story restart asks first; shown even with the window hidden. A rehearsal has nothing to lose.
 function LMTYAS_Restart()
-  if ns.Player:IsMidStory() then
+  if not ns.Player.IsRehearsing() and ns.Player:IsMidStory() then
     StaticPopup_Show("LMTYAS_RESTART")
   else
     ns.Player:Restart()
   end
+end
+
+function LMTYAS_ToggleRehearsal()
+  if ns.Player.IsRehearsing() then return ns.Player.StopRehearsal() end
+  return ns.Player.StartRehearsal()
 end
 
 function LMTYAS_Toggle()

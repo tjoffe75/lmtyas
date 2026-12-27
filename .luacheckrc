@@ -20,6 +20,7 @@ globals = {
   "LMTYAS_Skip",
   "LMTYAS_Restart",
   "LMTYAS_Choose",
+  "LMTYAS_ToggleRehearsal",
   "BINDING_NAME_LMTYAS_CHOOSE_1",
   "BINDING_NAME_LMTYAS_CHOOSE_2",
   "BINDING_NAME_LMTYAS_CHOOSE_3",
