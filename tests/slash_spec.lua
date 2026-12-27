@@ -73,8 +73,9 @@ do
   T.eq(LMTYAS_CharDB.tellAs, "auto", "tellAs rebuilt")
 end
 
--- first-run hint (printed on first world entry, not at PLAYER_LOGIN)
+-- first-run welcome (window on the first world entry, not at PLAYER_LOGIN; details in welcome_spec)
 do
+  local W = ns.Welcome.frame
   LMTYAS_DB = nil
   ns.DB:Init()
   T.eq(LMTYAS_DB.seenWelcome, false, "flag initialised false")
@@ -83,21 +84,21 @@ do
   T.eq(#WowStub.printed, 0, "nothing at PLAYER_LOGIN")
   T.eq(LMTYAS_DB.seenWelcome, false, "flag untouched at login")
   WowStub.Fire("PLAYER_ENTERING_WORLD", true, false)
-  T.eq(WowStub.printed[1], Copy.welcome, "welcome printed on first world entry")
-  T.eq(#WowStub.printed, 1, "welcome printed once")
+  T.eq(W:IsShown(), true, "welcome shown on first world entry")
+  T.eq(#WowStub.printed, 0, "no chat line")
   T.eq(LMTYAS_DB.seenWelcome, true, "flag set")
-  WowStub.printed = {}
+  W:Hide()
   WowStub.Fire("PLAYER_ENTERING_WORLD", false, false)
-  T.eq(#WowStub.printed, 0, "no welcome on zone change")
+  T.eq(W:IsShown(), false, "no welcome on zone change")
   WowStub.Fire("PLAYER_ENTERING_WORLD", false, true)
-  T.eq(#WowStub.printed, 0, "no welcome on reload")
+  T.eq(W:IsShown(), false, "no welcome on reload")
 
   LMTYAS_DB = { schema = 1, seenWelcome = "yes" }
   ns.DB:Init()
   T.eq(LMTYAS_DB.seenWelcome, false, "non-boolean validated")
-  WowStub.printed = {}
   WowStub.Fire("PLAYER_ENTERING_WORLD", true, false)
-  T.eq(WowStub.printed[1], Copy.welcome, "welcome after invalid flag")
+  T.eq(W:IsShown(), true, "welcome after invalid flag")
+  W:Hide()
 
   LMTYAS_DB = { schema = 99 }
   ns.DB:Init()
@@ -105,13 +106,14 @@ do
   WowStub.Fire("PLAYER_ENTERING_WORLD", true, false)
   WowStub.Fire("PLAYER_ENTERING_WORLD", false, false)
   T.eq(#WowStub.printed, 0, "newer schema never printed")
+  T.eq(W:IsShown(), false, "newer schema never shown")
   T.eq(LMTYAS_DB.seenWelcome, nil, "newer schema flag not written")
 
   LMTYAS_DB = nil
   ns.DB:Init()
-  WowStub.printed = {}
   WowStub.Fire("PLAYER_ENTERING_WORLD", false, true)
-  T.eq(WowStub.printed[1], Copy.welcome, "welcome again after reset")
+  T.eq(W:IsShown(), true, "welcome again after reset")
+  W:Hide()
 end
 
 return T.failures()

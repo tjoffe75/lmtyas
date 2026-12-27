@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmote", "loadstring"]
 # Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
 ALLOWED = {"Minimap.lua": {"OnUpdate"}, "Echo.lua": {"C_Timer"}, "UI_Import.lua": {"C_Timer"}}
-NO_SEND_FILES = {"Minimap.lua", "Echo.lua", "Parse.lua", "Own.lua", "UI_Import.lua", "UI_Library.lua", "Voice.lua", "Catalog.lua", "UI_Style.lua", "UI_Settings.lua"}
+NO_SEND_FILES = {"Minimap.lua", "Echo.lua", "Parse.lua", "Own.lua", "UI_Import.lua", "UI_Library.lua", "Voice.lua", "Catalog.lua", "UI_Style.lua", "UI_Settings.lua", "UI_Welcome.lua"}
 SKIP_DIRS = {"Dev", "tests", "tools", ".venv", "dist", ".git", ".planning"}
 
 

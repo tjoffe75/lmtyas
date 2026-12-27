@@ -64,5 +64,5 @@ read_globals = {
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame", "LMTYASWelcomeFrame" },
 }

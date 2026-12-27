@@ -40,6 +40,7 @@ UI_Window.lua
 UI_Import.lua
 UI_Library.lua
 UI_Settings.lua
+UI_Welcome.lua
 Minimap.lua
 Entry.lua
 
