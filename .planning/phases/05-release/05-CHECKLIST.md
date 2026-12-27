@@ -1,0 +1,95 @@
+---
+status: pending
+phase: 05-release
+source: [05-01-PLAN.md, 05-02-PLAN.md, 05-03-PLAN.md, 05-04-PLAN.md]
+started: 2026-12-27
+updated: 2026-12-27
+---
+
+Test keybinds use NUMPAD1..NUMPAD9 (owner preference).
+
+Artifact: the CurseForge file for `v1.0.0-beta1`, project https://wow.curseforge.com/projects/1910488 (Files).
+Fallback if CurseForge has not approved it yet: https://github.com/tjoffe75/lmtyas/releases/download/v1.0.0-beta1/lmtyas-v1.0.0-beta1-forever.zip
+Never test a zip from the local `dist` folder: this checklist is about the file users get.
+
+Game folder on this machine: `D:\Blizzard\World of Warcraft\_forever_`
+
+## Current Test
+
+[not started]
+
+## Tests
+
+### 1. Artifact check
+expected: The zip holds one `lmtyas` folder. `lmtyas\lmtyas.toc` has `## Version: v1.0.0-beta1` and `## Interface: 16001`. `LICENSE` and `Stories\LICENSE` are there; there is no `Dev` folder. On CurseForge the file shows game version WoW: Forever (1.60.1) and type Beta.
+proves: REL-01, REL-02, D-13
+result: [pending]
+
+### 2. Fresh install
+expected: Quit the client. In `D:\Blizzard\World of Warcraft\_forever_\WTF\Account`, move every `lmtyas.lua` and `lmtyas.lua.bak` (one pair in `<ACCOUNT>\SavedVariables`, one pair per character) to a dated backup folder, keeping the folder structure. Delete any old `lmtyas` folder in `Interface\AddOns` and unzip the beta there. Start the client with BugSack enabled.
+- No Lua errors, and the AddOns list does not mark lmtyas as out of date.
+- Exactly one welcome line in chat on the first login, and none after `/reload`.
+- `/lmtyas`, the minimap button and the AddOn Compartment entry each open and close the window.
+- The Library shows the starter story and 8 lore retellings. Settings are at their defaults.
+- `/lmtyas help` lists the toggle, library, import, settings, minimap, keys and reset commands.
+proves: REL-03, D-14, D-18
+result: [pending]
+
+### 3. Send matrix outdoors
+expected: Bind Send next line NUMPAD1, Previous line NUMPAD2, Skip line NUMPAD3, Show / hide window NUMPAD4, Choose option 1-3 NUMPAD7-9. Stand outdoors and tell "Hogger of the Riverpaw" from start to end.
+- a) A say line is sent with the button.
+- b) A say line is sent with the keybind, window shown.
+- c) A say line is sent with the keybind, window hidden.
+- d) An emote text line is sent.
+- e) An animation line plays without a target.
+- f) A choice is picked with a Choose keybind, and nothing is sent by the pick itself.
+- g) A line is edited before sending, and the edited text is what appears in chat.
+- h) No press sends more than one message. Press fast on a few lines and check the chat log.
+proves: REL-03, D-16
+result: [pending]
+
+### 4. Set up the restart test
+expected: Open `/lmtyas import`. Type the title `Åsa vid elden - UTF-8 test` in the Title field (the title is not part of the text). Paste everything from `E:\Egna_appar\lmtyas\.planning\phases\05-release\05-TEST-STORY-NONASCII.txt`. The preview shows 0 errors and 3 warnings (lines 2, 3 and 5 are sent as 2 messages). Save. Then tell a bundled story to about the middle and note the line number, and change background opacity and text size.
+proves: D-15 setup
+result: [pending]
+
+### 5. Cold client restart
+expected: Quit the client completely (not `/reload`), start it and log in on the same character. The imported story is in the Library, the bundled story resumes at the noted line, and opacity and text size are kept.
+proves: REL-03, D-15
+result: [pending]
+
+### 6. Non-ASCII 255-byte test
+<!-- Computed with the addon's own Parse.Run and Story.Split:
+line 1 (A): say,   247 bytes, 1 row
+line 2 (B): say,   310 bytes, rows 252 + 57  (0-based byte 254 is the first byte of a 2-byte character)
+line 3 (C): say,   307 bytes, rows 253 + 53  (0-based byte 254 is the first byte of a 3-byte character)
+line 4 (D): emote, 184 bytes, 1 row
+line 5 (F): say,   273 bytes, rows 254 + 19  (no spaces, so the cut must fall between two characters)
+line 6 (E): say,     5 bytes, 1 row
+-->
+expected: Tell the imported story outdoors. It has 9 rows. Press Edit on a row to see its byte counter (Esc cancels).
+
+| Row | Text | Bytes |
+|-----|------|-------|
+| 1 | Så var det. Åsa satte sig ... | 247 |
+| 2, 3 | Åh, Över ängarna ... / för att följa ... | 252, 57 |
+| 4, 5 | “Vem där?” ... / — “då ska du ... | 253, 53 |
+| 6 | (emote) drar kåpan tätare ... | 184 |
+| 7, 8 | Ååäöåäö ... / åäöåäöåäö! | 254, 19 |
+| 9 | Slut. | 5 |
+
+- The counters match the table, and split rows are marked part 1/2 and part 2/2.
+- All rows arrive in chat with å ä ö, — and “ ” intact, with no `?` or box characters. Look closely at the end of row 7 and the start of row 8.
+- Restart the story, edit row 1 and type until the counter passes 255. It turns red, and Enter is refused with a "Too long" message.
+proves: REL-03, D-17
+result: [pending]
+
+### 7. Restore the backup
+expected: Quit the client. Move the backed-up files back, or keep the new data. Note which one here.
+proves: D-14
+result: [pending]
+
+## Gate
+
+- Every test passes: the owner replies "approved - tag v1.0.0".
+- Any issue: record it under the test. Claude fixes it, publishes the next beta (`v1.0.0-beta2`), and the checklist is run again on that file (D-13).
