@@ -65,6 +65,29 @@ class CheckPackageTests(unittest.TestCase):
         r = self.run_check(pk, base_files())
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_crlf_in_all_text_files(self):
+        # The packager ships text files as CRLF; build.py ships the repo bytes.
+        pk = base_files()
+        for n in ("lmtyas/Core.lua", "lmtyas/README.md", "lmtyas/lmtyas.toc", "lmtyas/Bindings.xml"):
+            pk[n] = crlf(pk[n])
+        r = self.run_check(pk, base_files())
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_crlf_does_not_hide_content_change(self):
+        pk = base_files()
+        pk["lmtyas/Core.lua"] = b"-- other\r\n"
+        r = self.run_check(pk, base_files())
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("content differs: lmtyas/Core.lua", r.stdout)
+
+    def test_binary_is_compared_exactly(self):
+        pk, bd = base_files(), base_files()
+        pk["lmtyas/Media/icon.tga"] = b"\x00\r\n\x01"
+        bd["lmtyas/Media/icon.tga"] = b"\x00\n\x01"
+        r = self.run_check(pk, bd)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("content differs: lmtyas/Media/icon.tga", r.stdout)
+
     def test_extra_file(self):
         pk = base_files()
         pk["lmtyas/notes.md"] = b"n"

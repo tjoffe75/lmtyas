@@ -3,7 +3,7 @@
 Usage: python tools/check_package.py [--packager-zip P] [--build-zip B]
 Compares the BigWigsMods packager zip (.release/) with the tools/build.py
 release zip (dist/). Differences allowed: CHANGELOG.md, CRLF line endings in
-the TOC and Bindings.xml, and the "## Version:" line. Also fails on dev-only
+text files (TEXT_SUFFIXES), and the "## Version:" line. Also fails on dev-only
 paths or probe content in either zip. Exit 0 ok, 1 errors, 2 missing input.
 """
 import argparse
@@ -20,6 +20,8 @@ BINDINGS_NAME = "lmtyas/Bindings.xml"
 FORBIDDEN_DIRS = ("Dev/", "tests/", "tools/", ".planning/", ".github/", "dist/", "types/", ".release/", ".venv/")
 FORBIDDEN_TEXT = ("PROBE", "Dev\\", "Dev/", "do-not-package", "@project-version@")
 REQUIRED = (TOC_NAME, "lmtyas/LICENSE", "lmtyas/Stories/LICENSE", "lmtyas/README.md")
+# The packager ships text files as CRLF; build.py ships the repo bytes as they are.
+TEXT_SUFFIXES = (".lua", ".md", ".toc", ".txt", ".xml")
 VERSION_LINE = re.compile(r"^## Version:.*$", re.M)
 
 
@@ -34,7 +36,7 @@ def read_zip(path):
 
 
 def norm(name, data):
-    if name in (TOC_NAME, BINDINGS_NAME):
+    if name.endswith(TEXT_SUFFIXES):
         data = data.replace(b"\r\n", b"\n")
     if name == TOC_NAME:
         data = VERSION_LINE.sub("## Version: X", data.decode("utf-8", "replace")).encode("utf-8")
