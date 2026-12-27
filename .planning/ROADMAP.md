@@ -278,11 +278,11 @@ Plans:
   - The welcome window reverses Phase 5 D-18 and extends 4.2 D-20 (one chat line only). Record this in the phase CONTEXT.
 
 **Approach**: `/gsd-discuss-phase 4.3` → `/gsd-ui-phase 4.3` → plan → execute → in-game owner UAT
-**Plans:** 0/5 plans executed
+**Plans:** 1/5 plans executed
 Plans:
 **Wave 1**
 
-- [ ] 04.3-01-PLAN.md — Tell closes the Library; new-story draft kept apart from edits (SC-1, SC-2)
+- [x] 04.3-01-PLAN.md — Tell closes the Library; new-story draft kept apart from edits (SC-1, SC-2)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
