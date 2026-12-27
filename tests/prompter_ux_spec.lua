@@ -39,9 +39,39 @@ do
   T.ok(has(hover(h), "body only"), "nil title allowed")
 end
 
--- Nav buttons keep glyphs and say nothing is sent.
-T.eq(UI.prevButton:GetText(), "<", "prev glyph")
-T.eq(UI.skipButton:GetText(), ">", "skip glyph")
+-- Nav buttons carry words and say nothing is sent (04.3 D-14).
+T.eq(UI.prevButton:GetText(), "Back", "back label")
+T.eq(UI.skipButton:GetText(), "Skip", "skip label")
+T.eq(UI.restartButton:GetText(), "Restart", "restart label")
+for _, k in ipairs({ "finishedFull", "tipSkipFinished", "tipSendFinishedBody" }) do
+  T.ok(Copy[k]:find("Press Restart to", 1, true) ~= nil, k .. " names the button as it reads")
+end
+
+-- Bottom row at MIN_W: fixed side buttons, Send stretched between Back and Skip.
+do
+  local function anchor(f, point)
+    for i = 1, 8 do
+      local pt, rel, rp, x, y = f:GetPoint(i)
+      if not pt then return nil end
+      if pt == point then return rel, rp, x, y end
+    end
+  end
+  local function hangs(f, point, wantRel, wantPoint, wantX, label)
+    local rel, rp, x, y = anchor(f, point)
+    T.ok(rel == wantRel and rp == wantPoint and x == wantX and y == 0, label)
+  end
+  T.eq(UI.prevButton:GetWidth(), 48, "Back width")
+  T.eq(UI.skipButton:GetWidth(), 48, "Skip width")
+  T.eq(UI.restartButton:GetWidth(), 64, "Restart width")
+  for _, b in ipairs({ UI.prevButton, UI.sendButton, UI.skipButton, UI.restartButton }) do
+    T.eq(b:GetHeight(), 28, "bottom row height")
+  end
+  hangs(UI.sendButton, "LEFT", UI.prevButton, "RIGHT", 4, "Send starts after Back")
+  hangs(UI.sendButton, "RIGHT", UI.skipButton, "LEFT", -4, "Send ends before Skip")
+  hangs(UI.skipButton, "RIGHT", UI.restartButton, "LEFT", -4, "Skip ends before Restart")
+  T.eq(rawget(UI.sendButton, "_w"), nil, "Send has no fixed width")
+  T.eq(UI.MIN_W - 2 * UI.PAD - (48 + 48 + 64 + 3 * UI.BUTTON_GAP), 156, "Send width at MIN_W")
+end
 local prev = hover(UI.prevButton)
 T.ok(has(prev, Copy.tipPrevTitle), "prev title")
 T.ok(has(hover(UI.skipButton), Copy.tipSkipTitle), "skip title")
@@ -79,6 +109,88 @@ do
   ns.Player.State = real
 end
 T.ok(has(hover(UI.counterHit), "Line "), "counter tooltip")
+
+-- The key on Send: visible without hovering, live, and never at the label's expense (04.3 D-13).
+do
+  local P, B = ns.Player, WowStub.bindings
+  local keyText, label = UI.sendKeyText, UI.sendButton:GetFontString()
+  local function bind(key)
+    B["LMTYAS_SEND_NEXT"] = key
+    WowStub.Fire("UPDATE_BINDINGS")
+  end
+  local function resize(w)
+    UI.sendButton:SetWidth(w)
+    UI.sendButton._scripts.OnSizeChanged(UI.sendButton)
+  end
+  local function offset()
+    local pt, rel, rp, x = label:GetPoint(1)
+    T.ok(pt == "CENTER" and rel == UI.sendButton and rp == "CENTER" and label:GetPoint(2) == nil,
+      "label has one CENTER anchor")
+    return x
+  end
+  resize(300)
+  P:Restart()
+  bind(nil)
+  T.eq(keyText:GetText(), "no key", "unbound")
+  T.eq(keyText:IsShown(), true, "no key is shown")
+  T.eq(keyText._color.r, S.MUTED_COLOR.r, "key text is muted")
+  bind("F")
+  T.eq(keyText:GetText(), "[F]", "binding shows at once")
+  local _, rel, rp, x = keyText:GetPoint(1)
+  T.ok(rel == label and rp == "RIGHT" and x == 6, "key follows the label")
+  T.eq(offset(), -(6 + keyText:GetStringWidth()) / 2, "label and key centred as a pair")
+  bind("CTRL-SHIFT-F")
+  T.eq(keyText:GetText(), "[c-s-F]", "short form on the button")
+  T.ok(has(hover(UI.sendButton), Copy.keyFmt:format("CTRL-SHIFT-F")), "full form in the tooltip")
+
+  -- exactly fits, then one pixel short
+  local need = label:GetStringWidth() + 6 + keyText:GetStringWidth() + 16
+  resize(need)
+  T.eq(keyText:IsShown(), true, "shown when it just fits")
+  resize(need - 1)
+  T.eq(keyText:IsShown(), false, "hidden when one pixel short")
+  T.eq(offset(), 0, "label centred alone")
+  T.eq(UI.sendButton:GetText(), Copy.sendLabel, "label keeps its full text")
+  T.ok(has(hover(UI.sendButton), Copy.keyFmt:format("CTRL-SHIFT-F")), "tooltip still has the key")
+  resize(300)
+  T.eq(keyText:IsShown(), true, "back when there is room")
+  bind(nil)
+  T.eq(keyText:GetText(), "no key", "unbinding shows at once")
+
+  -- a change made while the window was hidden
+  UI:Hide()
+  B["LMTYAS_SEND_NEXT"] = "G"
+  UI:Show()
+  T.eq(keyText:GetText(), "[G]", "current when shown again")
+
+  -- finished
+  P:JumpTo(99)
+  P:Skip()
+  T.eq(keyText:IsShown(), false, "finished: no key")
+  T.eq(offset(), 0, "finished label centred")
+  bind("H")
+  T.eq(keyText:IsShown(), false, "a new binding does not bring it back while disabled")
+  P:Restart()
+  T.eq(keyText:IsShown(), true, "restart: key again")
+
+  -- choice waiting, then picked
+  local _, id = ns.Own.Save("Key Choice", "One\n? Which?\n-> A @a\n-> B @b\n\n@a\nTwo\n\n@b\nThree")
+  P:Load(id)
+  P:Skip()
+  T.ok(P:State().choice ~= nil, "choice is waiting")
+  T.eq(keyText:IsShown(), false, "choice: no key")
+  P:Choose(1)
+  T.eq(keyText:IsShown(), true, "picked: key again")
+
+  -- no story
+  UI:Refresh(nil)
+  T.eq(keyText:IsShown(), false, "no story: no key")
+  P:Load(ns.DEFAULT_STORY_ID)
+  T.eq(keyText:IsShown(), true, "story loaded: key again")
+  ns.Own.Delete(id)
+  bind(nil)
+  UI:Hide()
+end
 
 -- Keys button and /lmtyas keys.
 local W = WowStub.settings

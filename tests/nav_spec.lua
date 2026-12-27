@@ -139,8 +139,9 @@ end
 local UI = ns.UI
 ns.UI:Show()
 P:Restart()
-T.eq(UI.prevButton:GetText(), "<", "prev button text")
-T.eq(UI.skipButton:GetText(), ">", "skip button text")
+T.eq(UI.prevButton:GetText(), "Back", "prev button text")
+T.eq(UI.skipButton:GetText(), "Skip", "skip button text")
+T.eq(UI.restartButton:GetText(), "Restart", "restart button text")
 T.eq(UI.prevButton:IsEnabled(), false, "prev disabled at start")
 T.eq(UI.skipButton:IsEnabled(), true, "skip enabled")
 T.eq(UI.restartButton:IsEnabled(), true, "restart enabled")

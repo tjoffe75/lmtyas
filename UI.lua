@@ -152,33 +152,62 @@ UI.statusHit:SetMouseClickEnabled(false)
 UI.statusHit:SetMouseMotionEnabled(true)
 ns.Style.Tooltip(UI.statusHit, nil, function() return UI.statusFull end, "ANCHOR_BOTTOM")
 
-UI.NAV_W = 32
+-- Bottom row at MIN_W 360: Back 48 | Send 156 | Skip 48 | Restart 64, with 4 px gaps. Send takes
+-- whatever width is left, so it grows with the window.
+UI.NAV_W = 48
+UI.RESTART_W = 64
 UI.BUTTON_GAP = 4
+UI.KEY_GAP = 6 -- between the Send label and its key
+UI.SEND_INSET = 16 -- room kept free inside Send, both sides together
 
 UI.prevButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.prevButton, "normal")
 UI.prevButton:SetSize(UI.NAV_W, UI.BUTTON_H)
 UI.prevButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
-UI.prevButton:SetText("<")
+UI.prevButton:SetText("Back")
 
 UI.sendButton = CreateFrame("Button", "LMTYASSendButton", frame)
 ns.Style.Button(UI.sendButton, "primary")
-UI.sendButton:SetSize(140, UI.BUTTON_H)
-UI.sendButton:SetPoint("BOTTOMLEFT", UI.prevButton, "BOTTOMRIGHT", UI.BUTTON_GAP, 0)
+UI.sendButton:SetHeight(UI.BUTTON_H)
+UI.sendButton:SetPoint("LEFT", UI.prevButton, "RIGHT", UI.BUTTON_GAP, 0)
 UI.sendButton:SetText("Send next line")
 UI.sendButton:RegisterForClicks("LeftButtonUp")
 
 UI.skipButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.skipButton, "normal")
 UI.skipButton:SetSize(UI.NAV_W, UI.BUTTON_H)
-UI.skipButton:SetPoint("BOTTOMLEFT", UI.sendButton, "BOTTOMRIGHT", UI.BUTTON_GAP, 0)
-UI.skipButton:SetText(">")
+UI.skipButton:SetText("Skip")
 
 UI.restartButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.restartButton, "secondary")
-UI.restartButton:SetSize(104, UI.BUTTON_H)
+UI.restartButton:SetSize(UI.RESTART_W, UI.BUTTON_H)
 UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
-UI.restartButton:SetText("Restart story")
+UI.restartButton:SetText("Restart")
+UI.skipButton:SetPoint("RIGHT", UI.restartButton, "LEFT", -UI.BUTTON_GAP, 0)
+UI.sendButton:SetPoint("RIGHT", UI.skipButton, "LEFT", -UI.BUTTON_GAP, 0)
+
+-- The bound key beside the Send label (04.3 D-13), so the teller need not hover to find it.
+UI.sendKeyText = UI.sendButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+UI.sendKeyText:SetTextColor(ns.Style.MUTED_COLOR.r, ns.Style.MUTED_COLOR.g, ns.Style.MUTED_COLOR.b)
+UI.sendKeyText:SetWordWrap(false)
+UI.sendKeyText:SetPoint("LEFT", UI.sendButton:GetFontString(), "RIGHT", UI.KEY_GAP, 0)
+UI.sendKeyText:Hide()
+
+-- Shows the key when Send can be pressed and both texts fit; the label itself is never cut.
+function UI:UpdateSendKey()
+  local Copy = ns.Copy
+  if not Copy then return end -- Entry.lua loads after this file
+  local button, keyText = self.sendButton, self.sendKeyText
+  local label = button:GetFontString()
+  local key = GetBindingKey("LMTYAS_SEND_NEXT")
+  keyText:SetText(key and Copy.keyOnSendFmt:format(GetBindingText(key, true)) or Copy.noKeyShort)
+  local extra = UI.KEY_GAP + keyText:GetStringWidth()
+  local show = button:IsEnabled() and label:GetStringWidth() + extra <= button:GetWidth() - UI.SEND_INSET
+  keyText:SetShown(show)
+  -- Centre label and key as a pair.
+  label:ClearAllPoints()
+  label:SetPoint("CENTER", button, "CENTER", show and -extra / 2 or 0, 0)
+end
 
 -- Tooltips on the bottom row. Bodies read Player state at hover time and explain disabled buttons.
 do
@@ -503,6 +532,7 @@ function UI:Refresh(state, result, cause)
     self.prevButton:SetEnabled(false)
     self.skipButton:SetEnabled(false)
     self.restartButton:SetEnabled(false)
+    self:UpdateSendKey()
     self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
     return
   end
@@ -538,6 +568,7 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetText(Copy.sendLabel)
     self.sendButton:SetEnabled(true)
   end
+  self:UpdateSendKey()
   self.restartButton:SetEnabled(true)
   self.prevButton:SetEnabled(ns.Player.PrevSendable(state.index) ~= nil)
   self.skipButton:SetEnabled(not state.finished)
@@ -647,6 +678,10 @@ UI.sendButton:SetScript("OnClick", function() LMTYAS_SendNext() end)
 UI.prevButton:SetScript("OnClick", function() LMTYAS_Prev() end)
 UI.skipButton:SetScript("OnClick", function() LMTYAS_Skip() end)
 UI.restartButton:SetScript("OnClick", function() LMTYAS_Restart() end)
+-- Send is stretched with the window, and a binding can change while the prompter is open.
+UI.sendButton:SetScript("OnSizeChanged", function() UI:UpdateSendKey() end)
+ns.RegisterEvent("UPDATE_BINDINGS", function() UI:UpdateSendKey() end)
+-- OnShow refreshes the key too, through Refresh.
 UI.frame:SetScript("OnShow", function()
   UI:Refresh(ns.Player:State(), nil, nil)
   UI:Relayout()

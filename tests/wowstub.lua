@@ -63,7 +63,15 @@ function frameMT.GetCenter() return 100, 100 end
 function frameMT.IsShown(self) return self._shown end
 function frameMT.RegisterEvent(self, e) self._events[e] = true end
 function frameMT.UnregisterEvent(self, e) self._events[e] = nil end
-function frameMT.SetText(self, s) self._text = s end
+function frameMT.SetText(self, s)
+  self._text = s
+  -- A button writes its text into its own font string.
+  local fs = rawget(self, "_fontString")
+  if fs then fs._text = s end
+end
+function frameMT.SetFontString(self, fs) self._fontString = fs end
+function frameMT.GetFontString(self) return rawget(self, "_fontString") end
+function frameMT.SetShown(self, v) if v then self:Show() else self:Hide() end end
 function frameMT.GetText(self) return self._text end
 function frameMT.SetEnabled(self, v) self._enabled = v and true or false end
 function frameMT.IsEnabled(self) return self._enabled end
@@ -72,7 +80,8 @@ function frameMT.Disable(self) self._enabled = false end
 function frameMT.SetDataProvider(self, dp) self._dp = dp end
 function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
 function frameMT.GetStringHeight() return 14 end
-function frameMT.GetStringWidth(self) return #tostring(rawget(self, "_text") or "") * 8 end
+-- 7 px per character is on the wide side for the 12 px button font.
+function frameMT.GetStringWidth(self) return #tostring(rawget(self, "_text") or "") * 7 end
 function frameMT.GetWidth(self) return rawget(self, "_w") or 400 end
 function frameMT.GetHeight(self) return rawget(self, "_h") or 300 end
 function frameMT.SetSize(self, w, h) self._w, self._h = w, h end
@@ -288,7 +297,11 @@ WowStub.settings.openedNames = {}
 SettingsPanel = { Open = function() if WowStub.settings.panelError then error("Open failed") end end }
 WowStub.bindings = {}
 function GetBindingKey(action) return WowStub.bindings[action] end
-function GetBindingText(key) return key end
+-- The short form is a stand-in; the client's own abbreviations are checked in-game.
+function GetBindingText(key, abbreviate)
+  if not abbreviate then return key end
+  return (key:gsub("CTRL%-", "c-"):gsub("SHIFT%-", "s-"):gsub("ALT%-", "a-"))
+end
 
 Enum = {
   AddOnRestrictionType = { Chat = 5 },
