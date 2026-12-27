@@ -277,7 +277,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 05-04-PLAN.md — History scan, owner CurseForge/secret/public checkpoint, CI green on GitHub, publish v1.0.0-beta1
+- [x] 05-04-PLAN.md — History scan, owner CurseForge/secret/public checkpoint, CI green on GitHub, publish v1.0.0-beta1
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -301,4 +301,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 5 (Phas
 | 4. Bundled Lore Library | 9/9 | Complete   | 2026-11-21 |
 | 4.1 GUI Design (INSERTED) | 4/4 | Complete   | 2026-11-23 |
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
-| 5. Release | 3/5 | In Progress|  |
+| 5. Release | 4/5 | In Progress|  |
