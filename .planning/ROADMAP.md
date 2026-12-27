@@ -278,7 +278,7 @@ Plans:
   - The welcome window reverses Phase 5 D-18 and extends 4.2 D-20 (one chat line only). Record this in the phase CONTEXT.
 
 **Approach**: `/gsd-discuss-phase 4.3` → `/gsd-ui-phase 4.3` → plan → execute → in-game owner UAT
-**Plans:** 2/5 plans executed
+**Plans:** 3/5 plans executed
 Plans:
 **Wave 1**
 
@@ -290,7 +290,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04.3-03-PLAN.md — Rehearsal mode: private lines, nothing sent, live telling untouched (SC-4)
+- [x] 04.3-03-PLAN.md — Rehearsal mode: private lines, nothing sent, live telling untouched (SC-4)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
