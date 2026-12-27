@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-Updated for phase 4.3 on 2026-12-28. The published page still has the beta1 text: paste this version when the next beta is out, not before.
+Updated for phases 4.3 and 4.4 on 2026-12-28. The published page still has the beta1 text: paste this version when the next beta is out, not before.
 
 ## Project settings
 
@@ -22,15 +22,16 @@ Updated for phase 4.3 on 2026-12-28. The published page still has the beta1 text
 
 - One press sends one line. Nothing is automated, no timers.
 - Original, lore-grounded stories: a starter story plus 8 retellings of Azeroth lore, each with a background sheet citing its sources.
-- Library with filters, "pick for me" and duplicate-to-customize.
+- Library with filters and "pick for me". Under More... you can duplicate a bundled story and make it your own.
 - Write or import your own stories with a simple text markup. Branching stories let the audience choose the path.
 - Rehearse a story in private: the lines appear only in your own chat and nothing is sent.
 - Edit or improvise lines live. Go back, skip or restart at any time. Your place is remembered.
+- Point at any line to see what a click does. A click never sends anything.
 
 ### Getting started
 
 1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
-2. Bind keys in Key Bindings -> AddOns -> Let Me Tell You A Story (the Keys button or `/lmtyas keys` opens it). No default keys are set.
+2. Bind keys in Key Bindings -> AddOns -> Let Me Tell You A Story (the gear in the window or `/lmtyas keys` opens it). No default keys are set.
 3. Pick a story in the Library (`/lmtyas library`) and press Send next line.
 
 A welcome window helps you begin the first time you log in. `/lmtyas welcome` opens it again.
@@ -53,11 +54,11 @@ They say a bell still rings under the lake...
 A fox once outwitted a whole village...
 ```
 
-The Insert example button fills the box with a longer example. Errors block Save, warnings do not, and long lines are split at 255 bytes.
+Zone, tone, faction, suits and tags are optional and sit under Details. The Insert example button fills the box with a longer example. Errors block Save, warnings do not, and long lines are split at 255 bytes.
 
 ### Settings and commands
 
-`/lmtyas settings`: background opacity, text size, Tell as (race or faction), minimap button, reset. Other commands: `/lmtyas library`, `/lmtyas import`, `/lmtyas minimap`, `/lmtyas keys`, `/lmtyas welcome`, `/lmtyas reset`, `/lmtyas help`.
+The gear in the window or `/lmtyas settings`: background opacity, text size, Tell as (race or faction), minimap button, reset. Other commands: `/lmtyas library`, `/lmtyas import`, `/lmtyas minimap`, `/lmtyas keys`, `/lmtyas welcome`, `/lmtyas reset`, `/lmtyas help`.
 
 ### License
 

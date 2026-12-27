@@ -91,12 +91,16 @@ result: pass (owner, v1.0.0-beta1)
 
 ## Changes for the next run
 
-The results above belong to `v1.0.0-beta1`. Phase 4.3 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta2` or later) and a new run of every test on that file, with these differences:
+The results above belong to `v1.0.0-beta1`. Phases 4.3 and 4.4 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta2` or later) and a new run of every test on that file, with these differences:
 
 - Test 1: the version line shows the new beta, and the zip contains `UI_Welcome.lua`.
 - Test 2: the first login shows the welcome window instead of a chat line. It does not come back after `/reload`, and `/lmtyas welcome` opens it. `/lmtyas help` also lists welcome.
 - Test 3: the buttons are named Back, Skip and Restart, and Send shows its key. The key binding names are unchanged.
 - New test, rehearsal: press Rehearse outdoors and go through a story with a choice. The lines appear only in your own chat, marked `[Rehearsal]`, with no chat bubble and no animation. End rehearsal returns to the line you were on, and the next Send is public.
+- Test 3, after the last line: Send becomes Choose next story and opens the Library. The Send key then sends nothing and opens no window.
+- Test 4: Edit text, Duplicate and Delete are under More... in the Library. Zone, tone, faction, suits and tags are folded under Details in Import.
+- New test, gear: it replaces the Keys button and opens Settings and Key bindings.
+- New test, row hints: pointing at a line shows in the status line what a click does, and the click does that.
 
 ## Gate
 

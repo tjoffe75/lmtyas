@@ -13,7 +13,7 @@ The addon ships with original, lore-grounded stories and lets you write, import 
 ## Quick start
 
 1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
-2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The Keys button in the window, or `/lmtyas keys`, opens Key Bindings for you.
+2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The gear in the window (Key bindings), or `/lmtyas keys`, opens Key Bindings for you.
 3. Pick a story from the Library (`/lmtyas library`).
 4. Press the Send next line button or your keybind. One press sends one line. The button shows your key.
 
@@ -25,9 +25,11 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 
 - A line is sent as `/say`, as an emote (`/e`), or as an animation such as `/bow`. Teller notes are for your eyes only and are never sent.
 - Back, Skip and Restart move through the story without sending anything. They have key bindings too.
+- Click a line to move there. Point at it first, and the status line tells you what the click does. A click never sends anything.
 - You can edit a line before sending it, or improvise.
 - Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
 - Your place in a story is remembered, so you can resume later.
+- After the last line the Send button becomes Choose next story, which opens the Library. Your Send key sends nothing more until you go back, restart or load a story.
 
 ### Rehearse first
 
@@ -36,12 +38,13 @@ Press Rehearse to practise a story from line 1. Each line appears only in your o
 ## Bundled stories
 
 - A short starter story plus 8 original retellings of Azeroth lore.
-- The Library has filters, a "pick for me" button and "duplicate to customize" to copy a story into your own.
+- The Library has filters and a "pick for me" button.
+- More... holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change.
 - Each story has a background sheet that cites its sources.
 
 ## Write your own story
 
-Open Import with `/lmtyas import`, paste your text and press Save. The Insert example button fills the box with a short story that explains every feature in `#` notes.
+Open Import with `/lmtyas import`, give the story a title, paste your text and press Save. Zone, tone, faction, suits and tags are optional and sit under Details. The Insert example button fills the box with a short story that explains every feature in `#` notes.
 
 One text line is one story line. This short story shows the basics:
 
@@ -79,7 +82,7 @@ Original work.
 
 ## Settings
 
-Open them with `/lmtyas settings`.
+Open them with the gear in the window or `/lmtyas settings`.
 
 - **Background opacity:** 70 to 100 percent.
 - **Text size.**
