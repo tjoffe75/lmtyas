@@ -1,5 +1,9 @@
 package-as: lmtyas
 
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - .planning
   - .github
