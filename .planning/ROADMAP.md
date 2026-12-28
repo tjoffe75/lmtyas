@@ -514,6 +514,8 @@ Plans:
 
 ## Progress
 
+Phases 4.3 to 4.7 are built, but their in-game results are unconfirmed (see STATE.md). 05-CHECKLIST-BETA3.md covers them.
+
 **Execution Order:**
 Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 4.5 → 4.6 → 4.7 → 5 (Phase 4 content writing may run alongside Phases 2–3)
 

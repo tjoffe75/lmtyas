@@ -108,6 +108,7 @@ None yet.
 
 ### Blockers/Concerns
 
+- [Release]: The in-game results for beta1 and phases 4.3 to 4.7 are unconfirmed: the game folder shows no trace of them (lmtyas deleted 2026-12-14, last saved 2026-12-13). 05-CHECKLIST-BETA3.md must be run in full before v1.0.0
 - [Phase 1]: Undocumented on Forever: PerformEmote hardware-event status, sends per press, send-failure signal, cold-start SavedVariables. Must be probed in-game outdoors.
 - [Phase 4]: Lore verification and Forever uiMapIDs need research; there must be no verbatim wiki (CC BY-SA) text
 - [Phase 4] Story.Register rejects invalid bundled stories silently; a bad bundled story vanishes from the Library with no error. Consider a dev-mode warning or per-story registration assertion.

@@ -27,6 +27,8 @@ The file work can be done by a script. Quit the game before each step:
 
 It uses the GitHub files. For the file from CurseForge, add `-Beta3Zip <path>` to check and beta3. Backups go to `E:\Egna_appar\lmtyas-beta-test` and are never deleted.
 
+The in-game results of phases 4.3 to 4.7 and beta1 are unconfirmed, so for those features this list is the first confirmed run.
+
 ## Current Test
 
 number: 1
