@@ -82,6 +82,7 @@ for _, fo in pairs(Style.fonts) do
   fo:SetShadowColor(0, 0, 0, 1)
   fo:SetShadowOffset(1, -1)
 end
+Style.fonts.sheet:SetJustifyH("LEFT")
 -- Muted label for the quieter "secondary" button kind (#c8bfae).
 if _G.GameFontNormal then Style.fonts.secondary:CopyFontObject(_G.GameFontNormal) end
 ns.Util.SetColor(Style.fonts.secondary, Style.MUTED_COLOR)
@@ -563,6 +564,16 @@ function Style.InputFill(frame, outsetLeft)
   return t
 end
 
+-- An edit box takes its alignment from its font, and GameFontHighlight is centred.
+Style.INPUT_FONT = "GameFontHighlightLeft"
+
+-- A ScrollingEditBoxTemplate. It sets its font again from fontName each time it gets new text.
+function Style.TextBox(box)
+  Style.InputFill(box)
+  box:GetEditBox().fontName = Style.INPUT_FONT
+  box:SetFontObject(Style.INPUT_FONT)
+end
+
 function Style.Input(eb)
   if eb.lmtyasBorder then return end
   for _, k in ipairs({ "Left", "Middle", "Right" }) do
@@ -577,7 +588,7 @@ function Style.Input(eb)
   eb:HookScript("OnEditFocusLost", function()
     recolour(eb.lmtyasBorder, C.edgeHi[1], C.edgeHi[2], C.edgeHi[3])
   end)
-  if GameFontHighlight then eb:SetFontObject(GameFontHighlight) end
+  eb:SetFontObject(Style.INPUT_FONT)
 end
 
 -- A button that opens a menu beside itself: above it when `up`, else below. The menu closes on a

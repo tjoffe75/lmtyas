@@ -1,0 +1,6 @@
+ns.LibraryUI:DoTell("b:hogger")
+ns.UI:Show()
+ns.Sheet:Toggle()
+ns.UI:BeginEdit(2)
+check("the line being edited is left-aligned", ns.UI.editBox:GetJustifyH() == "LEFT")
+check("the background sheet is left-aligned", ns.Style.sheetBoxes[1]:GetJustifyH() == "LEFT")

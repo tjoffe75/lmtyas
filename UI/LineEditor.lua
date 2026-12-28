@@ -8,7 +8,7 @@ local Copy, UI = ns.Copy, ns.UI
 UI.editBox = CreateFrame("EditBox", nil, UI.list)
 UI.editBox:SetMultiLine(true)
 UI.editBox:SetAutoFocus(false)
-UI.editBox:SetFontObject("GameFontHighlight")
+UI.editBox:SetFontObject(ns.Style.INPUT_FONT)
 ns.Style.InputFill(UI.editBox)
 -- The client counts the terminator; the commit-time #text check in Player is authoritative.
 UI.editBox:SetMaxBytes(ns.Story.MAX_BYTES + 1)

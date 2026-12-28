@@ -115,7 +115,7 @@ Import.box = CreateFrame("Frame", nil, frame, "ScrollingEditBoxTemplate")
 local editBox = Import.box:GetEditBox()
 if editBox then editBox:SetMaxBytes(Import.BOX_BYTES) end
 Import.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
-ns.Style.InputFill(Import.box)
+ns.Style.TextBox(Import.box)
 ns.Style.ScrollThumb(Import.scrollBar)
 Import.scrollBar:SetPoint("TOPLEFT", Import.box, "TOPRIGHT", 4, 0)
 Import.scrollBar:SetPoint("BOTTOMLEFT", Import.box, "BOTTOMRIGHT", 4, 0)

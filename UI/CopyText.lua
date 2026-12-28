@@ -38,7 +38,7 @@ local box = CreateFrame("Frame", nil, frame, "ScrollingEditBoxTemplate")
 CopyText.box = box
 box:SetPoint("TOPLEFT", CopyText.help, "BOTTOMLEFT", 0, -GAP)
 box:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), PAD + BUTTON_H + GAP)
-ns.Style.InputFill(box)
+ns.Style.TextBox(box)
 local bar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 bar:SetPoint("TOPLEFT", box, "TOPRIGHT", 4, 0)
 bar:SetPoint("BOTTOMLEFT", box, "BOTTOMRIGHT", 4, 0)

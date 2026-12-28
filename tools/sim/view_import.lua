@@ -1,2 +1,6 @@
 SlashCmdList.LMTYAS("import")
 check("Import is open", LMTYASImportFrame:IsShown())
+paste(LANTERN)
+ns.Import.titleBox:SetText("The Lantern")
+check("the story text is left-aligned", ns.Import.box:GetEditBox():GetJustifyH() == "LEFT")
+check("the title is left-aligned", ns.Import.titleBox:GetJustifyH() == "LEFT")

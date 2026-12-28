@@ -116,6 +116,7 @@ function frameMT.SetGradient(self, orient, minColor, maxColor)
   self._gradient = { orient = orient, min = minColor, max = maxColor }
 end
 function frameMT.SetFontObject(self, fo) self._fontObject = fo end
+function frameMT.SetJustifyH(self, side) self._justifyH = side end
 function frameMT.SetFont(self, path, size, flags) self._font = { path, size, flags } end
 function frameMT.GetFont(self)
   local f = rawget(self, "_font")

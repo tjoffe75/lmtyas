@@ -114,4 +114,16 @@ end
 T.eq(ns.UI.sendButton.lmtyasKind, "primary", "send primary")
 T.eq(ns.UI.restartButton.lmtyasKind, "secondary", "restart secondary")
 
+
+-- Text boxes are left-aligned: the box takes its alignment from the font.
+local LEFT = "GameFontHighlightLeft"
+for name, box in pairs({ import = ns.Import.box, copy = ns.CopyText.box }) do
+  T.eq(box._fontObject, LEFT, name .. " box font")
+  T.eq(box:GetEditBox().fontName, LEFT, name .. " box keeps the font when its text is set")
+end
+for name, eb in pairs({ title = ns.Import.titleBox, search = ns.LibraryUI.searchBox, line = ns.UI.editBox }) do
+  T.eq(eb._fontObject, LEFT, name .. " field font")
+end
+T.eq(ns.Style.fonts.sheet._justifyH, "LEFT", "background sheet font")
+
 return T.failures()
