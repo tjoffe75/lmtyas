@@ -105,13 +105,22 @@ Under "Good to know", replace the line about timers, since the addon now uses ti
 - Nothing is sent by itself. No timer and no automation ever sends a line: one press is at most one chat message.
 - Replies from nearby players are shown for 30 seconds and never saved. You can turn them off in Settings.
 
-## Screenshot shot list
+## When the file with fifteen stories is published
 
-1. **Prompter mid-story at a campfire.** Stand at a campfire, open a bundled story (for example "Hogger of the Riverpaw") a few lines in, with the current line highlighted. Caption: "Tell it line by line, in your own rhythm."
-2. **Chat log.** Same scene with the chat frame showing a `/say` line, an emote and an animation sent one after another. Caption: "One press, one line, in character."
-3. **Library.** Library window with filters set and several stories listed. Caption: "Original lore retellings, easy to filter."
-4. **Background sheet.** A story's background sheet open on the Sources section. Caption: "Every story cites its sources."
-5. **Import window.** Import window with markup on the left and the live preview on the right, no errors. Caption: "Write or paste your own story."
-6. **Branching choice.** A story paused at a choice with options 1 and 2 shown. Caption: "Let the audience choose the path."
-7. **Settings panel.** `/lmtyas settings` showing opacity, text size, Tell as and minimap button. Caption: "Make it fit your UI."
-8. **Key Bindings.** Key Bindings -> AddOns -> Let Me Tell You A Story expanded with numpad keys bound. Caption: "Bind Send next line to any key."
+Replace the **Start right away** line with:
+
+- **Start right away.** Fifteen stories are included: a short starter story and fourteen original retellings of Azeroth lore, from Hogger to the Plaguelands. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
+
+## Pictures
+
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order, once the file with fifteen stories is published, since they show the new stories:
+
+| File | Title | Description |
+|------|-------|-------------|
+| `1_prompter.png` | Tell it line by line | One press says the next line, in character. |
+| `2_library.png` | Fifteen stories to begin with | Funny, sad and eerie tales of Azeroth. |
+| `3_choice.png` | Let the audience choose | Stories can branch, and your listeners decide. |
+| `4_background.png` | Know your story | Names, places and answers beside you. |
+| `5_import.png` | Write your own | Plain text in, a story out. |
+
+One picture has to be taken in the game: people around a real campfire, with the prompter open and the chat visible. Put it first. Hide other players' names (Alt+Z hides everything, so turn names off in Options instead), or ask them.

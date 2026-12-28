@@ -1,0 +1,5 @@
+place(LMTYASMainFrame, -280, -70, 520, 450, 1.8)
+tell("b:three_hammers", 6)
+ns.Sheet:Toggle()
+caption("Know your story", "Names, places and answers beside you, when a listener has a question.")
+check("the prompter is shown", LMTYASMainFrame:IsVisible())

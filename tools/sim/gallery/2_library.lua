@@ -1,0 +1,5 @@
+ns.Lists.AddTonight("b:hogger")
+ns.LibraryUI:Open("b:gnomeregan")
+caption("Fifteen stories to begin with", "Funny, sad and eerie tales of Azeroth, each with a background sheet for when someone asks.")
+place(LMTYASLibraryFrame, 0, -75, 660, 560, 1.52)
+check("the library is shown", LMTYASLibraryFrame:IsVisible())
