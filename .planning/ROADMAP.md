@@ -458,8 +458,8 @@ Plans:
   - Imported text is treated as data: no code in stories, and errors are shown before saving.
   - No libraries.
 
-**Open questions (test in-game first)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire"), and is the target's name readable
-**Approach**: `/gsd-discuss-phase 4.7` → in-game probe → `/gsd-ui-phase 4.7` → plan → execute → owner in-game UAT
+**Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire"), and is the target's name readable
+**Approach**: `/gsd-discuss-phase 4.7` → `/gsd-ui-phase 4.7` → plan → execute → owner in-game UAT
 **Plans:** 0 plans
 
 **UI hint**: yes
