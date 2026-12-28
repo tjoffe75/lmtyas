@@ -118,6 +118,7 @@ function Catalog.Entries(ctx)
       }
     end
   end
+  for _, e in ipairs(out) do e.favourite = ns.Lists.IsFavourite(e.id) end
   return out
 end
 
@@ -168,6 +169,7 @@ function Catalog.Filter(entries, state, ctx)
     end
     if ok then ok = matchesChoice(state.tone, e.tone) end
     if ok then ok = matchesChoice(state.faction, e.faction) end
+    if ok and state.fav then ok = e.favourite == true end
     if ok and state.mine then ok = Catalog.Suits(e, ctx) end
     if ok then out[#out + 1] = e end
   end
@@ -247,25 +249,52 @@ local function sortedOrder(buckets)
   return out
 end
 
--- Groups filtered entries. The For-you group (explicit suits match) comes first and its
--- stories are not repeated below, so every entry appears exactly once (D-15, D-16).
+-- Splits entries in those that pass the test and the rest, both in the order they had.
+local function split(entries, test)
+  local yes, no = {}, {}
+  for _, e in ipairs(entries) do
+    if test(e) then yes[#yes + 1] = e else no[#no + 1] = e end
+  end
+  return yes, no
+end
+
+local function zoneKey(name)
+  return trim(tostring(name or "")):lower()
+end
+
+-- Any of a story's zones counts, not only the first (04.6 D-12, D-15).
+function Catalog.InZone(entry, zone)
+  local want = zoneKey(zone)
+  if want == "" then return false end
+  for _, z in ipairs(entry.zones or {}) do
+    if zoneKey(z) == want then return true end
+  end
+  return false
+end
+
+-- Groups filtered entries: first the stories for the zone the teller is in (ctx.zone), then the
+-- For-you group (explicit suits match), then the rest. A story in one group is not repeated in a
+-- later one, so every entry appears exactly once (D-15, D-16).
 function Catalog.Group(entries, groupBy, ctx)
   local Copy = ns.Copy
   ctx = ctx or {}
   local groups = {}
   local rest = entries
+  local here
+  here, rest = split(rest, function(e) return Catalog.InZone(e, ctx.zone) end)
+  if #here > 0 then
+    table.sort(here, byTitle)
+    groups[#groups + 1] = { header = Copy.hereFmt:format(clean(ctx.zone)), key = "here", items = here }
+  end
   if ctx.race or ctx.faction then
-    local mine, others = {}, {}
-    for _, e in ipairs(entries) do
-      if Catalog.ExplicitMatch(e, ctx) then mine[#mine + 1] = e else others[#others + 1] = e end
-    end
+    local mine
+    mine, rest = split(rest, function(e) return Catalog.ExplicitMatch(e, ctx) end)
     if #mine > 0 then
       table.sort(mine, byTitle)
-      groups[1] = {
+      groups[#groups + 1] = {
         header = Copy.forYouFmt:format(clean(ctx.label or ctx.faction or ctx.race)),
         key = "foryou", items = mine,
       }
-      rest = others
     end
   end
 

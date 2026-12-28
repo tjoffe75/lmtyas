@@ -67,7 +67,7 @@ function DB:Init()
   -- "Tell as" voice: auto, neutral or a race token (validated by Voice, D-05).
   if type(charDb.tellAs) ~= "string" then charDb.tellAs = "auto" end
   if db.seenWelcome ~= true then db.seenWelcome = false end
-  for _, key in ipairs({ "ui", "minimap", "stories" }) do
+  for _, key in ipairs({ "ui", "minimap", "stories", "favourites" }) do
     if type(db[key]) ~= "table" then db[key] = {} end
     self[key] = db[key]
   end

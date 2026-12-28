@@ -443,6 +443,55 @@ function Style.FitButton(btn, minW)
   btn:SetWidth(math.max(minW or 0, math.ceil(w or 0) + 24))
 end
 
+-- Small signs drawn with lines, as the grip is: { x1, y1, x2, y2 } from the bottom left of 18 x 18.
+Style.GLYPH = 18
+local GLYPHS = {
+  up = { { 5, 7, 9, 12 }, { 9, 12, 13, 7 } },
+  down = { { 5, 11, 9, 6 }, { 9, 6, 13, 11 } },
+  plus = { { 4, 9, 14, 9 }, { 9, 4, 9, 14 } },
+  minus = { { 4, 9, 14, 9 } },
+  tick = { { 4, 9, 7, 5 }, { 7, 5, 14, 13 } },
+}
+
+function Style.Glyph(frame, kind)
+  local c = Style.MUTED_COLOR
+  for _, p in ipairs(GLYPHS[kind]) do
+    local l = frame:CreateLine(nil, "OVERLAY")
+    l:SetThickness(2)
+    l:SetColorTexture(c.r, c.g, c.b, 1)
+    l:SetStartPoint("BOTTOMLEFT", frame, p[1], p[2])
+    l:SetEndPoint("BOTTOMLEFT", frame, p[3], p[4])
+  end
+end
+
+-- A small borderless button for a row. kind "star" is Blizzard's own art and has SetOn(bool).
+function Style.GlyphButton(parent, kind)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(Style.GLYPH, Style.GLYPH)
+  b:RegisterForClicks("LeftButtonUp")
+  local fill = b:CreateTexture(nil, "BACKGROUND")
+  fill:SetAllPoints(b)
+  fill:SetColorTexture(C.buttonBottom[1], C.buttonBottom[2], C.buttonBottom[3], 0.9)
+  Style.HoverWash(b)
+  if kind == "star" then
+    b.Icon = b:CreateTexture(nil, "ARTWORK")
+    b.Icon:SetSize(14, 14)
+    b.Icon:SetPoint("CENTER")
+    function b.SetOn(_, on)
+      b.on = on
+      Style.SetIcon(b.Icon, on and "auctionhouse-icon-favorite" or "auctionhouse-icon-favorite-off",
+        "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+      b.Icon:SetDesaturated(not on)
+      if on then b.Icon:SetVertexColor(1, 1, 1) end
+    end
+  else
+    Style.Glyph(b, kind)
+  end
+  b:HookScript("OnDisable", function() b:SetAlpha(0.35) end)
+  b:HookScript("OnEnable", function() b:SetAlpha(1) end)
+  return b
+end
+
 function Style.Grip(btn)
   local function stroke(x1, y1, x2, y2)
     local l = btn:CreateLine(nil, "OVERLAY")

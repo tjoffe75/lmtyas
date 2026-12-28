@@ -78,7 +78,9 @@ function frameMT.SetEnabled(self, v) self._enabled = v and true or false end
 function frameMT.IsEnabled(self) return self._enabled end
 function frameMT.Enable(self) self._enabled = true end
 function frameMT.Disable(self) self._enabled = false end
-function frameMT.SetDataProvider(self, dp) self._dp = dp end
+function frameMT.SetDataProvider(self, dp, retain) self._dp = dp; self._retained = retain == true end
+function frameMT.SetChecked(self, v) self._checked = v and true or false end
+function frameMT.GetChecked(self) return rawget(self, "_checked") == true end
 function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
 -- Which rows are on screen is not laid out here: a spec says so with list._inView.
 function frameMT.FindFrameByPredicate(self) if rawget(self, "_inView") ~= false then return self end end
@@ -405,7 +407,7 @@ function GetBuildInfo() return "1.60.1", "70959", "Nov 2026", 16001 end
 function GetTime() return WowStub.now or 0 end
 time = os.time
 date = os.date
-function GetZoneText() return "Stub Zone" end
+function GetZoneText() return WowStub.state.zone or "Stub Zone" end
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 tinsert = table.insert
 

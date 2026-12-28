@@ -332,7 +332,7 @@ end
 
 -- True for a story that is there, also when it could not be read this session: an own story with
 -- a saved record, or a shipped story that failed to register.
-local function storyExists(id)
+function Player.StoryExists(id)
   if type(id) ~= "string" then return false end
   if ns.Library[id] then return true end
   if ns.DB.stories and ns.DB.stories[id] ~= nil then return true end
@@ -349,7 +349,7 @@ function Player.Resume(_)
   local cdb = ns.DB and ns.DB.charDb
   local r = cdb and cdb.resume
   local notice = "none"
-  local unreadable = type(r) == "table" and storyExists(r.storyId) and not ns.Library[r.storyId]
+  local unreadable = type(r) == "table" and Player.StoryExists(r.storyId) and not ns.Library[r.storyId]
   if validRecord(r) then
     notice = restore(r)
   else
@@ -727,7 +727,7 @@ ns.Events:On("DB_READY", function()
   local cdb = ns.DB.charDb
   if cdb and type(cdb.positions) == "table" then
     for k in pairs(cdb.positions) do
-      if not storyExists(k) then cdb.positions[k] = nil end
+      if not Player.StoryExists(k) then cdb.positions[k] = nil end
     end
   end
   Player:Resume()

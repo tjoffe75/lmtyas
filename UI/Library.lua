@@ -31,7 +31,7 @@ end, { defaultW = 560, defaultH = 560, minW = 480, minH = 420 })
 
 L.selectedId = nil
 -- Session-only view state (D-18): never written to SavedVariables.
-L.state = { q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "source" }
+L.state = { q = "", zone = nil, tone = nil, faction = nil, mine = false, fav = false, groupBy = "source" }
 L.lastPickId = nil
 L.filteredIds = {}
 
@@ -99,7 +99,7 @@ ns.Style.Input(L.searchBox)
 -- HookScript keeps the template's own clear-button and hint handling.
 L.searchBox:HookScript("OnTextChanged", function(self)
   L.state.q = self:GetText() or ""
-  L:Refresh()
+  L:Refresh(true)
 end)
 
 -- Row 2 (always visible): Filter toggle, Pick for me, Clear, Telling as (D-10, D-12).
@@ -109,7 +109,7 @@ L.filterButton:SetSize(64, 20)
 L.filterButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW2 - 2)
 L.filterButton:SetScript("OnClick", function() L:SetFiltersOpen(not L.filterArea:IsShown()) end)
 
--- Collapsible area below row 2: Zone, Tone, Faction, Group by, Only mine.
+-- Collapsible area below row 2: Zone, Tone, Faction, Group by, Only mine, Only favourites.
 L.filterArea = CreateFrame("Frame", nil, frame)
 L.filterArea:SetPoint("TOPLEFT", L.filterButton, "BOTTOMLEFT", 0, -4)
 L.filterArea:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP - ROW3)
@@ -148,6 +148,12 @@ L.mineCheck:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, -28)
 L.mineLabel = L.filterArea:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 L.mineLabel:SetPoint("LEFT", L.mineCheck, "RIGHT", 2, 0)
 L.mineLabel:SetText(Copy.onlyMine)
+L.favCheck = CreateFrame("CheckButton", nil, L.filterArea, "UICheckButtonTemplate")
+L.favCheck:SetSize(24, 24)
+L.favCheck:SetPoint("LEFT", L.mineLabel, "RIGHT", 12, 0)
+L.favLabel = L.filterArea:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+L.favLabel:SetPoint("LEFT", L.favCheck, "RIGHT", 2, 0)
+L.favLabel:SetText(Copy.onlyFavourites)
 
 -- Read-only voice line; the setting lives in Settings (D-12).
 L.tellingAsHit = CreateFrame("Frame", nil, frame)
@@ -166,7 +172,7 @@ local function filterMenu(dropdown, field, anyLabel, valuesFn)
     local function add(label, value)
       root:CreateRadio(label, function() return L.state[field] == value end, function()
         L.state[field] = value
-        L:Refresh()
+        L:Refresh(true)
       end)
     end
     add(Copy[anyLabel], nil)
@@ -207,19 +213,23 @@ L.groupDropdown:SetupMenu(function(_, root)
   }) do
     root:CreateRadio(g[2], function() return L.state.groupBy == g[1] end, function()
       L.state.groupBy = g[1]
-      L:Refresh()
+      L:Refresh(true)
     end)
   end
 end)
 
 L.mineCheck:SetScript("OnClick", function(self)
   L.state.mine = self:GetChecked() and true or false
-  L:Refresh()
+  L:Refresh(true)
+end)
+L.favCheck:SetScript("OnClick", function(self)
+  L.state.fav = self:GetChecked() and true or false
+  L:Refresh(true)
 end)
 
 local function filterActive()
   local s = L.state
-  return (s.q or ""):match("%S") ~= nil or s.zone ~= nil or s.tone ~= nil or s.faction ~= nil or s.mine
+  return (s.q or ""):match("%S") ~= nil or s.zone ~= nil or s.tone ~= nil or s.faction ~= nil or s.mine or s.fav
 end
 
 local function filterCount()
@@ -229,6 +239,7 @@ local function filterCount()
   if s.tone ~= nil then n = n + 1 end
   if s.faction ~= nil then n = n + 1 end
   if s.mine then n = n + 1 end
+  if s.fav then n = n + 1 end
   return n
 end
 
@@ -276,13 +287,14 @@ end
 
 function L:ClearFilters()
   local s = self.state
-  s.q, s.zone, s.tone, s.faction, s.mine = "", nil, nil, nil, false
+  s.q, s.zone, s.tone, s.faction, s.mine, s.fav = "", nil, nil, nil, false, false
   self.searchBox:SetText("")
   self.mineCheck:SetChecked(false)
+  self.favCheck:SetChecked(false)
   for _, d in ipairs({ self.zoneDropdown, self.toneDropdown, self.factionDropdown, self.groupDropdown }) do
     d:GenerateMenu()
   end
-  self:Refresh()
+  self:Refresh(true)
 end
 
 function L:PickForMe()
@@ -302,13 +314,18 @@ end
 -- Filtered catalog flattened into header / hint / story elements (D-14, D-15).
 function L:BuildElements()
   local ctx = ns.Voice.Context()
+  self.zone = GetZoneText()
+  ctx.zone = self.zone
   local entries = ns.Catalog.Entries(ctx)
   local filtered = ns.Catalog.Filter(entries, self.state, ctx)
   self.filteredEntries = filtered
   self.filteredIds = {}
   for i, e in ipairs(filtered) do self.filteredIds[i] = e.id end
   local active = filterActive()
-  if #filtered == 0 and active then return { { hint = Copy.noMatch } } end
+  if #filtered == 0 and active then
+    local none = self.state.fav and not ns.Lists.HasFavourites()
+    return { { hint = none and Copy.noFavourites or Copy.noMatch } }
+  end
   local elements = {}
   for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, ctx)) do
     if #g.items > 0 or (not active and (g.hint or g.key == "bundled")) then
@@ -422,6 +439,53 @@ function L:UpdateDetail()
   self.detailSummary:SetText(e.summary and sanitize(e.summary) or "")
 end
 
+-- Small buttons at the right end of a story row, for the row under the pointer and the selected one.
+-- A set star always shows. They act on the row's own story and never select or open it.
+local GLYPH_GAP = 3
+
+local function buildControls(row)
+  row.Star = ns.Style.GlyphButton(row, "star")
+  row.Star:SetScript("OnClick", function() ns.Lists.ToggleFavourite(row.storyId) end)
+  ns.Style.Tooltip(row.Star, function() return row.Star.on and Copy.isFavourite or Copy.markFavourite end,
+    function() return row.Star.on and Copy.tipIsFavourite or Copy.tipMarkFavourite end)
+  row.controls = { row.Star } -- from the right
+end
+
+local function placeControls(row)
+  local e = row.entry
+  local hot = not row.isHeaderOrHint and (row.over or e.id == L.selectedId)
+  local x = -4
+  for _, b in ipairs(row.controls) do
+    local on = hot and (not b.fits or b.fits(e)) or (b == row.Star and e.favourite == true)
+    b:SetShown(on)
+    if on then
+      b:ClearAllPoints()
+      b:SetPoint("RIGHT", row, "RIGHT", x, 0)
+      x = x - ns.Style.GLYPH - GLYPH_GAP
+    end
+  end
+  row.Text:SetPoint("RIGHT", row, "RIGHT", x, 0)
+  row.Line2:SetPoint("RIGHT", row, "RIGHT", x, 0)
+end
+
+-- The pointer on a button of the row is still on the row.
+local function watchPointer(row)
+  local function enter()
+    row.over = true
+    placeControls(row)
+  end
+  local function leave()
+    row.over = row:IsMouseOver() == true
+    placeControls(row)
+  end
+  row:HookScript("OnEnter", enter)
+  row:HookScript("OnLeave", leave)
+  for _, b in ipairs(row.controls) do
+    b:HookScript("OnEnter", enter)
+    b:HookScript("OnLeave", leave)
+  end
+end
+
 L.view:SetElementInitializer("Button", function(row, e)
   if not row.lmtyasInit then
     row.lmtyasInit = true
@@ -449,9 +513,15 @@ L.view:SetElementInitializer("Button", function(row, e)
     row:SetScript("OnDoubleClick", function(self)
       if self.storyId and not self.isHeaderOrHint then L:Tell(self.storyId) end
     end)
+    buildControls(row)
+    watchPointer(row)
   end
+  row.entry = e
   row.storyId = e.id
   row.isHeaderOrHint = (e.header or e.hint) and true or false
+  row.over = row:IsMouseOver() == true
+  row.Star:SetOn(e.favourite == true)
+  placeControls(row)
   row.Line2:SetText("")
   if e.header then
     row.Text:SetText(e.header)
@@ -497,7 +567,8 @@ function L:UpdateButtons()
   end
 end
 
-function L:Refresh()
+-- fromTop: the teller changed what is listed. Otherwise the list stays where it was scrolled.
+function L:Refresh(fromTop)
   local elements = self:BuildElements()
   if self.selectedId then
     local found = false
@@ -507,7 +578,7 @@ function L:Refresh()
     if not found then self.selectedId = nil end
   end
   self.elements = elements
-  self.list:SetDataProvider(CreateDataProvider(elements))
+  self.list:SetDataProvider(CreateDataProvider(elements), not fromTop and ScrollBoxConstants.RetainScrollPosition or nil)
   self:UpdateFilterLabel()
   self:UpdateTellingAs()
   self:UpdateButtons()
@@ -516,7 +587,7 @@ end
 function L:Open()
   frame:Show()
   self:SetFiltersOpen(ns.DB and ns.DB.ui and ns.DB.ui.libraryFiltersOpen, true)
-  self:Refresh()
+  self:Refresh(true)
 end
 
 function L:Toggle()
@@ -625,7 +696,7 @@ local function selectionInfo()
   return id, registered, own, broken
 end
 
--- The More menu: each item says why when it is grey. It acts on the story it was opened for.
+-- The More menu: marks first, then the three that change the story. Each item says why when it is grey. It acts on the story it was opened for.
 function L:FillMore(root)
   local id, registered, own, broken = selectionInfo()
   local bundled = registered and not own
@@ -638,6 +709,10 @@ function L:FillMore(root)
       tooltip:AddLine(body, 1, 1, 1, true)
     end)
   end
+  local favourite = id ~= nil and ns.Lists.IsFavourite(id)
+  add(favourite and Copy.removeFavourite or Copy.markFavourite, id ~= nil,
+    ownReason or (favourite and Copy.tipIsFavourite or Copy.tipMarkFavourite),
+    function() ns.Lists.ToggleFavourite(id) end)
   local duplicateBody = Copy.tipDuplicateBody
   if own then
     duplicateBody = Copy.tipDuplicateOwn
@@ -683,5 +758,14 @@ local function onChanged()
 end
 ns.Events:On("LIBRARY_CHANGED", onChanged)
 ns.Events:On("CURSOR_CHANGED", onChanged)
+ns.Events:On("LISTS_CHANGED", onChanged)
+
+-- The zone group follows the teller (04.6 D-14). A closed Library reads the zone when it opens.
+local function onZone()
+  if frame:IsShown() and GetZoneText() ~= L.zone then L:Refresh() end
+end
+for _, event in ipairs({ "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA" }) do
+  ns.RegisterEvent(event, onZone)
+end
 
 ns.SlashHandlers.library = function() L:Toggle() end

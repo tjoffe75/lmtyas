@@ -685,8 +685,9 @@ do
   local C = ns.Copy
   local function menu()
     local out = {}
+    -- The marks above these three are covered in lists_spec.
     for i, item in ipairs(WowStub.OpenMenu(Lib.moreButton)) do
-      out[i] = item.text .. (item.enabled and "+" or "-") .. " " .. item.tip()[2]
+      if i > 1 then out[#out + 1] = item.text .. (item.enabled and "+" or "-") .. " " .. item.tip()[2] end
     end
     return table.concat(out, "\n")
   end
