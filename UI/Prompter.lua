@@ -578,7 +578,7 @@ end
 
 -- Status that survives a refresh with no cause (window shown again).
 local lastStatus = { text = "", color = "neutral" }
-local function setBaseStatus(text, colorKey, full)
+function UI:SetBaseStatus(text, colorKey, full)
   lastStatus.text, lastStatus.color, lastStatus.full = text, colorKey, full
   UI:SetStatus(text, colorKey, full)
 end
@@ -682,54 +682,54 @@ function UI:Refresh(state, result, cause)
   self.skipButton:SetEnabled(not state.finished)
 
   if rehearsing and state.finished and (cause == "rehearsed" or cause == "skip") then
-    setBaseStatus(Copy.rehearsalFinished, "finished")
+    UI:SetBaseStatus(Copy.rehearsalFinished, "finished")
   elseif cause == "rehearse" or (rehearsing and cause == "restart") then
-    setBaseStatus(Copy.rehearsalStart, "neutral")
+    UI:SetBaseStatus(Copy.rehearsalStart, "neutral")
   elseif cause == "rehearsed" then
-    setBaseStatus(Copy.rehearsedLine:format(result.pos), "neutral")
+    UI:SetBaseStatus(Copy.rehearsedLine:format(result.pos), "neutral")
   elseif cause == "rehearse_end" then
-    setBaseStatus(state.finished and Copy.rehearsalEndedDone or Copy.rehearsalEnded:format(state.pos), "neutral")
+    UI:SetBaseStatus(state.finished and Copy.rehearsalEndedDone or Copy.rehearsalEnded:format(state.pos), "neutral")
   elseif cause == "prev" then
-    setBaseStatus(Copy.movedBack:format(state.pos), "neutral")
+    UI:SetBaseStatus(Copy.movedBack:format(state.pos), "neutral")
   elseif cause == "skip" then
     if state.finished then
       self:ShowFinished()
     else
-      setBaseStatus(Copy.skipped:format(state.pos), "neutral")
+      UI:SetBaseStatus(Copy.skipped:format(state.pos), "neutral")
     end
   elseif cause == "jump" then
-    setBaseStatus(Copy.jumped:format(state.pos), "neutral")
+    UI:SetBaseStatus(Copy.jumped:format(state.pos), "neutral")
   elseif cause == "load" then
-    setBaseStatus(Copy.ready, "neutral", Copy.readyFull)
+    UI:SetBaseStatus(Copy.ready, "neutral", Copy.readyFull)
   elseif cause == "resume" then
     local notice = result and result.notice
     if notice == "same" then
-      setBaseStatus(Copy.resumed:format(state.pos), "neutral")
+      UI:SetBaseStatus(Copy.resumed:format(state.pos), "neutral")
     elseif notice == "updated" then
-      setBaseStatus(Copy.resumeUpdated:format(state.pos), "neutral")
+      UI:SetBaseStatus(Copy.resumeUpdated:format(state.pos), "neutral")
     elseif notice == "changed" then
-      setBaseStatus(Copy.resumeChanged, "neutral")
+      UI:SetBaseStatus(Copy.resumeChanged, "neutral")
     else
-      setBaseStatus(Copy.ready, "neutral", Copy.readyFull)
+      UI:SetBaseStatus(Copy.ready, "neutral", Copy.readyFull)
     end
   elseif cause == "restart" then
-    setBaseStatus(Copy.restarted, "neutral")
+    UI:SetBaseStatus(Copy.restarted, "neutral")
   elseif cause == "sent" then
     if state.finished then
-      setBaseStatus(Copy.finished, "finished", Copy.finishedFull)
+      UI:SetBaseStatus(Copy.finished, "finished", Copy.finishedFull)
     else
       local pos, label = result.pos, ns.Story.BadgeFor(result.kind)
-      setBaseStatus(Copy.sent:format(pos, label), "neutral", Copy.sentFull:format(pos, label))
+      UI:SetBaseStatus(Copy.sent:format(pos, label), "neutral", Copy.sentFull:format(pos, label))
     end
   elseif cause == "late" then
     local n = state.finished and state.pos or state.pos - 1
-    setBaseStatus(Copy.late:format(n), "neutral", Copy.lateFull:format(n))
+    UI:SetBaseStatus(Copy.late:format(n), "neutral", Copy.lateFull:format(n))
   elseif cause == "pick" and not state.choice then
     -- The event fires before Choose fills result.option, so read the newest picked choice row.
     for i = #state.rows, 1, -1 do
       local r = state.rows[i]
       if r.kind == "choice" and r.picked then
-        setBaseStatus(Copy.picked:format(r.picked, r.options[r.picked]), "neutral")
+        UI:SetBaseStatus(Copy.picked:format(r.picked, r.options[r.picked]), "neutral")
         break
       end
     end
@@ -739,7 +739,7 @@ function UI:Refresh(state, result, cause)
   -- A waiting choice outranks the per-cause message (D-09).
   if state.choice and cause ~= nil and cause ~= "failed" and cause ~= "unconfirmed" and cause ~= "late"
     and cause ~= "lateclear" then
-    setBaseStatus(Copy.choiceStatus, "neutral")
+    UI:SetBaseStatus(Copy.choiceStatus, "neutral")
   end
 
   -- Relayout also scrolls; it is needed when the banner changed the list's height.
@@ -749,9 +749,9 @@ end
 -- The end was reached without sending the last line, or Send was pressed there again.
 function UI:ShowFinished()
   if ns.Player.IsRehearsing() then
-    setBaseStatus(Copy.rehearsalFinished, "finished")
+    UI:SetBaseStatus(Copy.rehearsalFinished, "finished")
   else
-    setBaseStatus(Copy.finishedSkipped, "finished", Copy.finishedFull)
+    UI:SetBaseStatus(Copy.finishedSkipped, "finished", Copy.finishedFull)
   end
 end
 
@@ -782,7 +782,7 @@ ns.Events:On("SEND_FAILED", function(state, result)
   UI:Refresh(state, result, "failed")
   local copy = Copy.errors[result.reason] or Copy.errors.error
   local full = Copy.errorsFull[result.reason] or Copy.errorsFull.error
-  setBaseStatus(copy, "error", full)
+  UI:SetBaseStatus(copy, "error", full)
   -- An async failure (echo timeout) has no press to report it; tell the teller in chat too.
   if result.async and not UI:IsShown() then ns.Print(full) end
 end)
@@ -795,7 +795,7 @@ ns.Events:On("SEND_UNCONFIRMED", function(state, p)
   end
   local copy = Copy.unconfirmed:format(pos)
   local full = Copy.unconfirmedFull:format(pos)
-  setBaseStatus(copy, "warning", full)
+  UI:SetBaseStatus(copy, "warning", full)
   if not UI:IsShown() then ns.Print(full) end
 end)
 
@@ -877,14 +877,14 @@ local function commitEdit()
   if ok then
     UI:EndEdit()
     if ns.Player.IsRehearsing() then
-      setBaseStatus(Copy.editKeptRehearsal, "neutral")
+      UI:SetBaseStatus(Copy.editKeptRehearsal, "neutral")
     else
-      setBaseStatus(Copy.editKept, "neutral", Copy.editKeptFull)
+      UI:SetBaseStatus(Copy.editKept, "neutral", Copy.editKeptFull)
     end
   elseif reason == "empty" then
     UI:EndEdit()
   elseif reason == "too_long" then
-    setBaseStatus(Copy.editTooLong:format(#text), "error")
+    UI:SetBaseStatus(Copy.editTooLong:format(#text), "error")
   else
     UI:EndEdit()
   end
