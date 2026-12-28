@@ -383,7 +383,7 @@ function GameTooltip:AddLine(s) table.insert(self.lines, s) end
 function GameTooltip:Show() self.shown = true end
 function GameTooltip:Hide() self.shown = false end
 
-function UnitName() return WowStub.state.playerName end
+function UnitName() return WowStub.state.playerName, WowStub.state.surname end
 function UnitRace(unit)
   if unit ~= "player" or WowStub.state.race == nil then return nil end
   return WowStub.state.raceName or WowStub.state.race, WowStub.state.race, 1

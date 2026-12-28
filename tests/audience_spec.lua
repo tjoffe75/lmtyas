@@ -111,6 +111,36 @@ T.eq(named("EMOTE", "looks at you"), false, "you in a typed emote is anyone")
 T.eq(named("TEXT_EMOTE", "Anna waves at you."), true, "you in a ready-made emote is the teller")
 T.eq(named("TEXT_EMOTE", "Anna waves at Young Bo."), false, "you as part of a word")
 
+-- Forever names: "First Surname"
+do
+  local own = ns.Util.IsOwnLine
+  T.eq(ns.Util.PlayerFullName(), "Tjoff", "no surname")
+  T.eq(own("Tjoff Stone", ""), false, "another player with the same first name")
+  WowStub.state.surname = "Stone"
+  T.eq(ns.Util.PlayerFullName(), "Tjoff Stone", "both names")
+  for _, n in ipairs({ "Tjoff", "Tjoff Stone", "Tjoff-Stone", "Tjoff Stone-Realm" }) do T.eq(own(n, ""), true, "own: " .. n) end
+  for _, n in ipairs({ "Tjoff Stonesson", "Tjoff Berg", "Tjoff-Berg", "Tjoffa Stone", "Anna Stone" }) do T.eq(own(n, ""), false, "not own: " .. n) end
+  T.eq(own("Tjoff Stone", ANNA), false, "the id decides when there is one")
+  T.eq(named("SAY", "Well told, Stone!"), true, "surname")
+  T.eq(named("SAY", "a stone fell"), false, "a common word is not the surname")
+  T.eq(named("SAY", "Stonework"), false, "part of a word")
+  T.eq(named("SAY", "tjoff!"), true, "the first name still counts")
+  forget()
+  hear("SAY", "Hello", "Anna Berg")
+  hear("EMOTE", "nods.", "Anna Berg")
+  hear("TEXT_EMOTE", "Anna Berg waves.", "Anna Berg")
+  T.eq(shown(), "Anna Berg: Hello|Anna Berg nods.|Anna Berg waves.", "others with both names, once")
+  -- an emote in the prompter reads as chat will show it
+  local _, id = ns.Own.Save("Names", "*leans closer*")
+  P:Load(id)
+  T.eq(WowStub.InitRows(UI.list)[1].Text:GetText():find("Tjoff Stone leans closer", 1, true) ~= nil, true, "preview with both names")
+  ns.Own.Delete(id)
+  P:Load(ns.DEFAULT_STORY_ID)
+  WowStub.state.surname = ""
+  T.eq(ns.Util.PlayerFullName(), "Tjoff", "an empty surname is none")
+  WowStub.state.surname = nil
+end
+
 hear("SAY", "Bravo Tjoff")
 T.eq(R.rows[1].Mark:IsShown(), true, "gold mark")
 T.eq(R.rows[1].Text._color.g, NORMAL_FONT_COLOR.g, "gold text")

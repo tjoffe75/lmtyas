@@ -444,7 +444,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
   local phase = ns.Player.RowPhase(element.index)
   row.Badge:SetText(ns.Story.BadgeFor(r.kind))
   local override = ns.Player:GetOverride(element.index)
-  local shown = ns.Story.DisplayText(r, UnitName("player"), override)
+  local shown = ns.Story.DisplayText(r, ns.Util.PlayerFullName(), override)
   if override then shown = shown .. " " .. Copy.editedTag end
   if r.kind == "choice" then shown = choiceText(r) end
   row.Text:SetText(shown)
@@ -538,7 +538,7 @@ UI.view:SetElementExtentCalculator(function(_, element)
   local w = textWidth()
   if isEditable(element.index, r) then w = w - (UI.EDIT_W + 2) end
   UI.measure:SetWidth(w)
-  local shown = ns.Story.DisplayText(r, UnitName("player"), override)
+  local shown = ns.Story.DisplayText(r, ns.Util.PlayerFullName(), override)
   if override then shown = shown .. " " .. Copy.editedTag end
   UI.measure:SetText(shown)
   local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)

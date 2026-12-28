@@ -30,9 +30,11 @@ local function hasWord(text, word)
 end
 
 local function namesTeller(event, text)
-  local me = UnitName("player")
+  local me, surname = ns.Util.PlayerNames()
   -- lower() only changes a-z, so a name such as "Åke" is compared as written too.
   if type(me) == "string" and (hasWord(text, me) or hasWord(text:lower(), me:lower())) then return true end
+  -- Many surnames are common words, so a surname counts only as it is written: "Stone", not "stone".
+  if type(surname) == "string" and hasWord(text, surname) then return true end
   -- A ready-made emote aimed at the teller says "you" instead of the name.
   return event == "CHAT_MSG_TEXT_EMOTE" and hasWord(text:lower(), "you")
 end

@@ -24,12 +24,28 @@ function Util.MatchText(text)
   return (strtrim(tostring(text)):gsub("%s+", " "):lower())
 end
 
+-- A Forever character is called "First Surname". Returns the two parts; the surname may be nil.
+function Util.PlayerNames()
+  local first, surname = UnitName("player")
+  return first, surname ~= "" and surname or nil
+end
+
+-- The name as chat shows it.
+function Util.PlayerFullName()
+  local first, surname = Util.PlayerNames()
+  return surname and first .. " " .. surname or first
+end
+
 -- True for the teller's own chat line. Never call it with a secret value.
 function Util.IsOwnLine(playerName, guid)
   if guid ~= nil and guid ~= "" then return guid == UnitGUID("player") end
-  local me = UnitName("player")
-  return type(playerName) == "string" and me ~= nil
-    and (playerName == me or playerName:sub(1, #me + 1) == me .. "-")
+  local me, surname = Util.PlayerNames()
+  if type(playerName) ~= "string" or not me or playerName:sub(1, #me) ~= me then return false end
+  local rest = playerName:sub(#me + 1)
+  if rest == "" then return true end
+  if not surname then return rest:sub(1, 1) == "-" end
+  local after = rest:sub(#surname + 2, #surname + 2)
+  return rest:find("^[ %-]") ~= nil and rest:sub(2, #surname + 1) == surname and (after == "" or after == "-")
 end
 
 -- Chat text from other players as plain words: a link keeps the text it shows; colours, textures
