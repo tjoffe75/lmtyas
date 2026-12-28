@@ -37,6 +37,10 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 - A thin line above Send fills while your listeners read the last line. It is only a hint: press whenever you like.
 - Both can be turned off in Settings.
 
+### At the campfire
+
+Sit down at a campfire, and after a few seconds a small box asks whether you will tell a story. Choose a story opens the Library, and nothing is sent. It asks at most once per fire, never in combat or while you are telling, and goes away by itself. You can turn it off in Settings.
+
 ### Rehearse first
 
 Press Rehearse to practise a story from line 1. Each line appears only in your own chat, marked `[Rehearsal]`, and nothing is sent. Choices, Back, Skip, Restart and your keys work as usual. End rehearsal takes you back to the line you were on, and your next Send is public again.
@@ -48,7 +52,7 @@ Press Rehearse to practise a story from line 1. Each line appears only in your o
 - Stories set in the zone you are in come first, under Here in and the zone's name.
 - Click the star on a story to make it a favourite. Filter has Only favourites. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
-- More... holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change.
+- More... holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change. It also copies your stories as text.
 - Each story has a background sheet that cites its sources.
 
 ## Write your own story
@@ -89,6 +93,13 @@ Original work.
 - `@background` with `##` headings adds a background sheet.
 - Errors block Save and warnings do not. A title is required. Lines over 255 bytes are split automatically.
 
+## Share and back up your stories
+
+- **One story:** in the Library, choose More... and Copy as text. Press Ctrl+C, and send the text to a friend or keep it in a file. It holds the title, the details and the story.
+- **All of them:** More... and Copy all my stories. A large collection is shown in parts; copy each part.
+- **Back again:** paste the text into Import. One story fills the fields for you. With several stories Import lists what will happen to each, and one press saves them all.
+- Nothing is overwritten: a story whose title is taken is saved with a number after it, and one you already have is skipped.
+
 ## Settings
 
 Open them with the gear in the window or `/lmtyas settings`.
@@ -98,6 +109,7 @@ Open them with the gear in the window or `/lmtyas settings`.
 - **Tell as:** which race or faction the stories are told as. Auto uses your character.
 - **Minimap button:** show or hide it.
 - **Show replies from nearby players** and **Show reading time:** on from the start.
+- **Offer a story at a campfire:** on from the start.
 - **Reset all lmtyas data:** deletes everything after asking you first.
 
 ## Commands and key bindings

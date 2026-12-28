@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "04.7"
 current_phase_name: at-the-fire
-status: "Phase 04.7: plan 1 of 4 built. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open"
-stopped_at: Completed 04.7-01-PLAN.md
-last_updated: "2026-12-28T07:50:44.000Z"
+status: "Phase 04.7: plans 1 to 3 of 4 built, waiting for the owner's in-game tests. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open"
+stopped_at: 04.7-04-PLAN.md task 2 (owner tests)
+last_updated: "2026-12-28T12:09:46.000Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.7 plan 01 built
+last_activity_desc: Phase 04.7 plans 02 and 03 built, in-game checklist written
 state_head: d7bc70544e18c6d7eb55df509deb638a7cdcdcfe
 progress:
   total_phases: 12
   completed_phases: 10
   total_plans: 70
-  completed_plans: 66
+  completed_plans: 68
 milestone_name: milestone
 ---
 
@@ -29,11 +29,11 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 ## Current Position
 
 Phase: 04.7 (at-the-fire) - EXECUTING
-Plan: 1 of 4 done
-Status: Phase 04.7: plan 1 of 4 built. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open
-Last activity: 2026-12-28 - Phase 04.7 plan 01 built
+Plan: 3 of 4 done, plan 4 waits for the owner
+Status: Phase 04.7: plans 1 to 3 of 4 built, waiting for the owner's in-game tests. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open
+Last activity: 2026-12-28 - Phase 04.7 in-game checklist written
 
-Progress: [█████████░] 94%
+Progress: [█████████░] 97%
 
 ## Performance Metrics
 
@@ -129,5 +129,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27T23:57:28.736Z
-Stopped at: Completed 04.7-01-PLAN.md
-Resume file: .planning/phases/04.7-at-the-fire/04.7-02-PLAN.md
+Stopped at: 04.7-04-PLAN.md task 2 (owner tests)
+Resume file: .planning/phases/04.7-at-the-fire/04.7-HUMAN-UAT.md

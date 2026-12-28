@@ -89,7 +89,7 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Coming in the next version
 
-Not on the page yet, and not in `v1.0.0-beta2`. Add this only when a file with phase 4.6 is published.
+Not on the page yet, and not in `v1.0.0-beta2`. Add this only when a file with phases 4.6 and 4.7 is published.
 
 Under "What you can do":
 
@@ -97,6 +97,8 @@ Under "What you can do":
 - **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
 - **Find a story for the place.** Stories set in the zone you are in come first, and you can star your favourites.
 - **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
+- **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
+- **Share and back up.** Copy one story, or all of them, as text. Paste it into Import to get everything back. Nothing is overwritten.
 
 Under "Good to know", replace the line about timers, since the addon now uses timers for what it shows:
 

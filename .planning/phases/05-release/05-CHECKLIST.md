@@ -91,7 +91,7 @@ result: pass (owner, v1.0.0-beta1)
 
 ## Changes for the next run
 
-The results above belong to `v1.0.0-beta1`. Phases 4.3 to 4.6 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta3` or later: beta2 has no phase 4.6) and a new run of every test on that file, with these differences:
+The results above belong to `v1.0.0-beta1`. Phases 4.3 to 4.7 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta3` or later: beta2 has no phase 4.6 or 4.7) and a new run of every test on that file, with these differences:
 
 - Test 1: the version line shows the new beta, and the zip contains the folders `Core`, `UI` and `Stories`, with `UI\Welcome.lua`, and no `.lua` file directly in `lmtyas`.
 - Test 2: the first login shows the welcome window instead of a chat line. It does not come back after `/reload`, and `/lmtyas welcome` opens it. `/lmtyas help` also lists welcome.
@@ -105,6 +105,9 @@ The results above belong to `v1.0.0-beta1`. Phases 4.3 to 4.6 changed the addon,
 - New test, row hints: pointing at a line shows in the status line what a click does, and the click does that.
 - New test, audience: another player's `/say`, `/e` and emote show above the buttons and go away after 30 seconds. Your own lines do not. The reading line above Send fills and never sends. Both can be turned off in Settings.
 - New test, Library: Here in and the zone's name comes first and follows you to another zone. Favourites are shared by your characters, Tonight is not, and both are there after a cold restart.
+- Test 4: More... in the Library also has Copy as text and Copy all my stories.
+- New test, campfire: sit down at a fire with all lmtyas windows closed. The box shows after a few seconds, once per fire, never in combat or with an lmtyas window open, and it sends nothing. The setting turns it off.
+- New test, copy and paste: a story copied as text and pasted into Import has the same title, details and text. A backup of all own stories lists the right result for each before Save, and overwrites nothing.
 
 ## Gate
 

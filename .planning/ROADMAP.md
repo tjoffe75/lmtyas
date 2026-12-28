@@ -467,11 +467,11 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04.7-02-PLAN.md — Copy as text: the text form and the window (SC-2)
+- [x] 04.7-02-PLAN.md — Copy as text: the text form and the window (SC-2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04.7-03-PLAN.md — The way back: one copied story, or a whole backup, in Import (SC-2)
+- [x] 04.7-03-PLAN.md — The way back: one copied story, or a whole backup, in Import (SC-2)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -529,5 +529,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.6 Closer to the Audience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.7 At the Fire (INSERTED) | 1/4 | In Progress |  |
+| 4.7 At the Fire (INSERTED) | 3/4 | In Progress |  |
 | 5. Release | 4/5 | In Progress|  |
