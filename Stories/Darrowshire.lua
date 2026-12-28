@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Pamela Redpath and Darrowshire (Eastern Plaguelands). Original wording;
--- facts from the cited warcraft.wiki.gg pages. Draft for owner review.
+-- facts from the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:darrowshire",
   schema = 1,

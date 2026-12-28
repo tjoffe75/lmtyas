@@ -121,7 +121,7 @@ None yet.
 | 261227-vpg | Ignore CRLF/LF differences in check_package parity gate | 2026-12-27 | 393b5be | [261227-vpg-ignore-crlf-lf-differences-in-check-pack](./quick/261227-vpg-ignore-crlf-lf-differences-in-check-pack/) |
 | 261228-sim | Run the addon in wow-ui-sim before every test build | 2026-12-28 | see git log | [261228-sim-run-the-addon-in-wow-ui-sim](./quick/261228-sim-run-the-addon-in-wow-ui-sim/) |
 | 261228-left | Left-align the text in every text box | 2026-12-28 | 93e24a6 | [261228-left-align-text-boxes](./quick/261228-left-align-text-boxes/) |
-| 261228-more | Six more stories, and pictures for CurseForge (owner review pending) | 2026-12-28 | see git log | [261228-more-stories-and-pictures](./quick/261228-more-stories-and-pictures/) |
+| 261228-more | Six more stories, and pictures for CurseForge (stories approved, not tested in the game) | 2026-12-28 | see git log | [261228-more-stories-and-pictures](./quick/261228-more-stories-and-pictures/) |
 
 ## Deferred Items
 

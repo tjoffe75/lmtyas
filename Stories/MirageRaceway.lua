@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- Bundled lore retelling: the Mirage Raceway (Thousand Needles), with three endings. Original
--- wording; facts from the cited warcraft.wiki.gg pages, the race itself is invented. Draft for
--- owner review.
+-- wording; facts from the cited warcraft.wiki.gg pages, the race itself is invented.
+-- Approved by the owner 2026-12-28.
 ns.Story.Register({
   id = "b:mirage_raceway",
   schema = 1,

@@ -1,5 +1,5 @@
 ---
-status: owner_review
+status: approved_not_tested_in_game
 ---
 
 # Quick 261228-more: Six more stories, and pictures for CurseForge
@@ -27,7 +27,9 @@ They fill gaps: dwarf, gnome, troll and undead tellers, and the first heroic tal
 
 luatest 44 specs 0 failures (dev and --release), luacheck 0/0 (92 files), check_static 46 files 0 errors, check_verbatim 14 stories 0 FAIL, unittest 36 OK, sim_check 14 runs 0 failed, gallery 5 pictures 0 failed and looked at.
 
-Not done: the owner's review, a test in the game, a new beta.
+The owner approved all six stories on 2026-12-28, with no changes asked for.
+
+Not done: a test in the game, a new beta.
 
 ## Deviation
 Done inline, without a separate plan, gsd-planner or gsd-executor.

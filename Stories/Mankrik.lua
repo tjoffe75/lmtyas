@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Mankrik and Olgra (The Barrens). Original wording; facts from the
--- cited warcraft.wiki.gg pages, with the quest that WoW: Forever added. Draft for owner review.
+-- cited warcraft.wiki.gg pages, with the quest that WoW: Forever added.
 ns.Story.Register({
   id = "b:mankrik",
   schema = 1,

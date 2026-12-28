@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Sen'jin and the Darkspear (Durotar). Original wording; facts from the
--- cited warcraft.wiki.gg pages. Draft for owner review.
+-- cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:senjin",
   schema = 1,
