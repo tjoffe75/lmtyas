@@ -124,6 +124,7 @@ function frameMT.GetFont(self)
   return f[1], f[2], f[3]
 end
 
+function frameMT.GetFrameLevel() return 1 end
 function frameMT.SetFrameStrata(self, s) self._strata = s end
 function frameMT.GetFrameStrata(self) return rawget(self, "_strata") or "MEDIUM" end
 function frameMT.SetToplevel(self, v) self._toplevel = v and true or false end
@@ -136,7 +137,7 @@ function frameMT.SetMaxBytes(self, n) self._maxBytes = n end
 
 -- Menu root: records the elements a generator adds. pick() does what a click on the item would do.
 local function menuRoot(items)
-  local function add(_, text, a, b)
+  local function add(list, text, a, b)
     local item = { text = text, enabled = true, fn = b or a }
     function item.SetEnabled(self, v) self.enabled = v and true or false end
     function item.SetTooltip(self, fn) self.tooltip = fn end
@@ -146,10 +147,14 @@ local function menuRoot(items)
       if item.tooltip then item.tooltip(GameTooltip, item) end
       return GameTooltip.lines
     end
-    table.insert(items, item)
+    item.items = {} -- a submenu
+    local function addSub(_, ...) return add(item.items, ...) end
+    item.CreateButton, item.CreateRadio, item.CreateCheckbox = addSub, addSub, addSub
+    table.insert(list, item)
     return item
   end
-  return { CreateButton = add, CreateRadio = add }
+  local function addTop(_, ...) return add(items, ...) end
+  return { CreateButton = addTop, CreateRadio = addTop, CreateCheckbox = addTop }
 end
 -- Presses a DropdownButton and returns its menu items.
 function WowStub.OpenMenu(button)

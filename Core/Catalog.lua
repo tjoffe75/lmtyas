@@ -141,11 +141,6 @@ function Catalog.Suits(entry, ctx)
     or (ctx.faction ~= nil and hasValue(entry.suits, ctx.faction))
 end
 
-function Catalog.ExplicitMatch(entry, ctx)
-  if not entry.explicitSuits then return false end
-  return Catalog.Suits(entry, ctx)
-end
-
 local trim = ns.Util.Trim
 
 local function matchesChoice(want, value)
@@ -173,7 +168,6 @@ function Catalog.Filter(entries, state, ctx)
     end
     if ok then ok = matchesChoice(state.tone, e.tone) end
     if ok then ok = matchesChoice(state.faction, e.faction) end
-    if ok and state.fav then ok = e.favourite == true end
     if ok and state.mine then ok = Catalog.Suits(e, ctx) end
     if ok then out[#out + 1] = e end
   end
@@ -253,15 +247,6 @@ local function sortedOrder(buckets)
   return out
 end
 
--- Splits entries in those that pass the test and the rest, both in the order they had.
-local function split(entries, test)
-  local yes, no = {}, {}
-  for _, e in ipairs(entries) do
-    if test(e) then yes[#yes + 1] = e else no[#no + 1] = e end
-  end
-  return yes, no
-end
-
 local function zoneKey(name)
   return trim(tostring(name or "")):lower()
 end
@@ -276,59 +261,49 @@ function Catalog.InZone(entry, zone)
   return false
 end
 
--- Groups filtered entries: first Tonight in the teller's order, then the stories for the zone the teller is in (ctx.zone), then the
--- For-you group (explicit suits match), then the rest. A story in one group is not repeated in a
--- later one, so every entry appears exactly once (D-15, D-16).
-function Catalog.Group(entries, groupBy, ctx)
-  local Copy = ns.Copy
-  ctx = ctx or {}
-  local groups = {}
-  local rest = entries
-  local tonight
-  tonight, rest = split(rest, function(e) return e.tonight ~= nil end)
-  if #tonight > 0 then
-    table.sort(tonight, function(a, b) return a.tonight < b.tonight end)
-    groups[1] = { header = Copy.tonight, key = "tonight", items = tonight }
-  end
-  local here
-  here, rest = split(rest, function(e) return Catalog.InZone(e, ctx.zone) end)
-  if #here > 0 then
-    table.sort(here, byTitle)
-    groups[#groups + 1] = { header = Copy.hereFmt:format(clean(ctx.zone)), key = "here", items = here }
-  end
-  if ctx.race or ctx.faction then
-    local mine
-    mine, rest = split(rest, function(e) return Catalog.ExplicitMatch(e, ctx) end)
-    if #mine > 0 then
-      table.sort(mine, byTitle)
-      groups[#groups + 1] = {
-        header = Copy.forYouFmt:format(clean(ctx.label or ctx.faction or ctx.race)),
-        key = "foryou", items = mine,
-      }
-    end
-  end
+-- The Library's tabs, in order. test(entry, ctx) says which stories a tab holds.
+Catalog.TABS = {
+  { key = "all", test = function() return true end },
+  { key = "nearby", test = function(e, ctx) return Catalog.InZone(e, ctx.zone) end },
+  { key = "tonight", test = function(e) return e.tonight ~= nil end },
+  { key = "favourites", test = function(e) return e.favourite == true end },
+  { key = "own", test = function(e) return e.own == true end },
+}
 
-  local body
-  if groupBy == "zone" then
-    body = bucketGroups(rest, function(e) return e.zone1 end, sortedOrder, function(k) return k end, "zone:")
-  elseif groupBy == "tone" then
-    body = bucketGroups(rest, function(e) return e.tone end, fixedOrder(ns.Story.TONES), capitalise, "tone:")
-  elseif groupBy == "faction" then
-    body = bucketGroups(rest, function(e) return e.faction end, fixedOrder(ns.Story.FACTIONS),
-      function(k) return k end, "faction:")
-  else
-    local own, bundled = {}, {}
-    for _, e in ipairs(rest) do
-      if e.own then own[#own + 1] = e else bundled[#bundled + 1] = e end
+function Catalog.InTab(entries, key, ctx)
+  local out = {}
+  for _, tab in ipairs(Catalog.TABS) do
+    if tab.key == key then
+      for _, e in ipairs(entries) do
+        if tab.test(e, ctx or {}) then out[#out + 1] = e end
+      end
     end
-    table.sort(bundled, byTitle)
-    body = {
-      { header = Copy.groupOwn, key = "own", items = own, hint = #own == 0 and Copy.emptyOwn or nil },
-      { header = Copy.groupBundled, key = "bundled", items = bundled },
-    }
   end
-  for _, g in ipairs(body) do groups[#groups + 1] = g end
-  return groups
+  return out
+end
+
+-- Orders the stories of a tab in groups. Tonight keeps the teller's order whatever groupBy says.
+-- Without groupBy there is one group with no header: by title, or newest first for own stories.
+-- Every entry appears exactly once.
+function Catalog.Group(entries, groupBy, tab)
+  if tab ~= "tonight" then
+    if groupBy == "zone" then
+      return bucketGroups(entries, function(e) return e.zone1 end, sortedOrder, function(k) return k end, "zone:")
+    elseif groupBy == "tone" then
+      return bucketGroups(entries, function(e) return e.tone end, fixedOrder(ns.Story.TONES), capitalise, "tone:")
+    elseif groupBy == "faction" then
+      return bucketGroups(entries, function(e) return e.faction end, fixedOrder(ns.Story.FACTIONS),
+        function(k) return k end, "faction:")
+    end
+  end
+  local items = {}
+  for i, e in ipairs(entries) do items[i] = e end
+  if tab == "tonight" then
+    table.sort(items, function(a, b) return a.tonight < b.tonight end)
+  elseif tab ~= "own" then
+    table.sort(items, byTitle)
+  end
+  return { { items = items } }
 end
 
 -- A random non-broken entry id, avoiding an immediate repeat when there is a choice (D-17).
@@ -353,11 +328,19 @@ function Catalog.Minutes(lines)
   return math.max(1, math.floor(lines * SECONDS_PER_LINE / 60 + 0.5))
 end
 
+-- The minutes of the longest way through, for a row: "7 min".
+function Catalog.MinutesText(entry)
+  local lines = entry.max or (entry.stats and entry.stats.sendable)
+  return lines and ns.Copy.minutesFmt:format(Catalog.Minutes(lines)) or ""
+end
+
+-- Minutes and lines, or with ranges when the story branches.
 function Catalog.LengthText(entry)
   local Copy = ns.Copy
   local lo, hi = entry.min, entry.max
   if not lo and entry.stats then lo, hi = entry.stats.sendable, entry.stats.sendable end
   if not lo then return "" end
-  if lo == hi then return Copy.lengthFmt:format(lo, Catalog.Minutes(lo)) end
-  return Copy.lengthRangeFmt:format(lo, hi, Catalog.Minutes(lo), Catalog.Minutes(hi))
+  if lo == hi then return Copy.lengthFmt:format(Catalog.Minutes(lo), lo) end
+  local a, b = Catalog.Minutes(lo), Catalog.Minutes(hi)
+  return Copy.lengthRangeFmt:format(a == b and tostring(a) or a .. "-" .. b, lo, hi)
 end

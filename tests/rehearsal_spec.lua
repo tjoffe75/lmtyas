@@ -297,7 +297,7 @@ do
     T.eq(listTop(), banner and top - 28 or top, label .. ": list position")
   end
   look("live", false, C.sendLabel, "Rehearse", true)
-  T.eq(UI.rehearseButton:GetWidth(), 80, "toggle width")
+  T.eq(UI.rehearseButton:GetWidth(), #"Rehearse" * 7 + 14, "toggle fits its text")
   T.eq(UI.rehearseButton:GetHeight(), 18, "toggle height")
   T.eq(UI.rehearseButton.lmtyasKind, "secondary", "toggle kind")
   T.ok(hover(UI.rehearseButton):find(C.tipRehearseBody, 1, true) ~= nil, "toggle tooltip")

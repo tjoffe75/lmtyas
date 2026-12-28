@@ -25,7 +25,7 @@ do
 end
 
 local GOLD, WHITE = NORMAL_FONT_COLOR, HIGHLIGHT_FONT_COLOR
-local MUTED = "|cffc8bfae" -- Style.MUTED_COLOR
+local MUTED = "|cffb3a792" -- Style.MUTED_COLOR
 
 -- Lines from the bottom up: rows[1] is the lowest. Motion only, so that the window still drags.
 R.rows = {}

@@ -9,24 +9,30 @@ ns.Sheet = Sheet
 
 Sheet.SHEET_W = 300
 Sheet.GAP = 10
-Sheet.BUTTON_W = 72
-Sheet.BUTTON_H = 18
 Sheet.EMPTY = Copy.noBackground
 Sheet.renderedId = nil
 
 local SHEET_W = Sheet.SHEET_W
 local GAP = Sheet.GAP
-local PAD = ns.UI.PAD
 local parent = ns.UI.frame
 
--- Pure: "== Heading ==", blank line, text, blank line per section. "|" is escaped as "||".
+local GOLD, DIM = "|cffffd100", ns.Style.DIM_CODE
+
+-- In the usual sections the word to look for starts each line: a name or a place before the first
+-- comma, a question before its answer. It is shown in gold, so it is found at a glance.
+local LEAD = { Names = "^([^,\n]+)(,.*)$", Places = "^([^,\n]+)(,.*)$", ["If asked..."] = "^([^?\n]+%?)(.*)$" }
+
+-- Pure: heading, text and a blank line per section, with colours. "|" in the story is escaped as "||".
 function Sheet.Format(background)
   if type(background) ~= "table" or #background == 0 then return Sheet.EMPTY end
   local out = {}
   for _, sec in ipairs(background) do
-    out[#out + 1] = "== " .. (tostring(sec.heading):gsub("|", "||")) .. " =="
-    out[#out + 1] = ""
-    out[#out + 1] = (tostring(sec.text):gsub("|", "||"))
+    local heading = tostring(sec.heading)
+    out[#out + 1] = DIM .. heading:gsub("|", "||") .. "|r"
+    for line in (tostring(sec.text):gsub("|", "||") .. "\n"):gmatch("(.-)\n") do
+      local lead, rest = line:match(LEAD[heading] or "^$")
+      out[#out + 1] = lead and rest and GOLD .. lead .. "|r" .. rest or line
+    end
     out[#out + 1] = ""
   end
   return table.concat(out, "\n")
@@ -38,11 +44,11 @@ frame:SetWidth(SHEET_W)
 ns.Style.Window(frame, Copy.backgroundLabel)
 frame:Hide()
 
-local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD / 2, -32)
+local TOP = -ns.Style.BAR_H - 10
+local scroll = ns.Style.ScrollFrame(frame)
+scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", ns.Style.TITLE_X, TOP)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -28, 8)
 Sheet.scroll = scroll
-ns.Style.InputFill(scroll)
 
 -- Read-only trick (D-15): the full text lives in an upvalue; any user edit is reverted.
 local fullText = ""
@@ -90,16 +96,16 @@ function Sheet.Toggle()
   end
 end
 
--- Header button: sits left of the gear. Header reads: title | Background | gear | Library | counter.
+-- In the prompter's title bar, left of Library.
 local button = CreateFrame("Button", nil, parent)
 Sheet.button = button
-ns.Style.Button(button, "normal")
-button:SetSize(Sheet.BUTTON_W, Sheet.BUTTON_H)
-ns.UI.CompactHeaderButton(button)
-button:SetPoint("RIGHT", ns.UI.gearButton, "LEFT", -4, 0)
+ns.Style.Button(button, "secondary")
+button:SetHeight(ns.UI.HEADER_BUTTON_H)
+button:SetPoint("RIGHT", ns.UI.libraryButton, "LEFT", 0, 0)
 button:SetText(Copy.backgroundLabel)
+ns.Style.FitButton(button)
 button:SetScript("OnClick", function() Sheet:Toggle() end)
-ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -8, 0)
+ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -4, 0)
 
 ns.Events:On("CURSOR_CHANGED", function(state)
   -- Saving an own story makes a new table, with the same id.
@@ -125,10 +131,9 @@ local function ensureViewer()
   viewer:SetFrameStrata("DIALOG")
   viewer:SetWidth(SHEET_W)
   viewer:Hide()
-  local vscroll = CreateFrame("ScrollFrame", nil, viewer, "UIPanelScrollFrameTemplate")
-  vscroll:SetPoint("TOPLEFT", viewer, "TOPLEFT", PAD / 2, -32)
+  local vscroll = ns.Style.ScrollFrame(viewer)
+  vscroll:SetPoint("TOPLEFT", viewer, "TOPLEFT", ns.Style.TITLE_X, TOP)
   vscroll:SetPoint("BOTTOMRIGHT", viewer, "BOTTOMRIGHT", -28, 8)
-  ns.Style.InputFill(vscroll)
   viewerText = ""
   viewerEdit = CreateFrame("EditBox", nil, vscroll)
   Sheet.viewerEdit = viewerEdit

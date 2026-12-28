@@ -48,11 +48,11 @@ Press Rehearse to practise a story from line 1. Each line appears only in your o
 ## Bundled stories
 
 - A short starter story plus 14 original retellings of Azeroth lore, from the Barrens to the Plaguelands.
-- The Library has filters and a "pick for me" button.
+- The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Filter narrows the list, and Pick for me chooses a story.
 - Stories set in the zone you are in come first, under Here in and the zone's name.
 - Click the star on a story to make it a favourite. Filter has Only favourites. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
-- More... holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change. It also copies your stories as text.
+- More holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change. It also copies your stories as text.
 - Each story has a background sheet that cites its sources.
 
 ## Write your own story
@@ -95,8 +95,8 @@ Original work.
 
 ## Share and back up your stories
 
-- **One story:** in the Library, choose More... and Copy as text. Press Ctrl+C, and send the text to a friend or keep it in a file. It holds the title, the details and the story.
-- **All of them:** More... and Copy all my stories. A large collection is shown in parts; copy each part.
+- **One story:** in the Library, choose More and Copy as text. Press Ctrl+C, and send the text to a friend or keep it in a file. It holds the title, the details and the story.
+- **All of them:** More and Copy all my stories. A large collection is shown in parts; copy each part.
 - **Back again:** paste the text into Import. One story fills the fields for you. With several stories Import lists what will happen to each, and one press saves them all.
 - Nothing is overwritten: a story whose title is taken is saved with a number after it, and one you already have is skipped.
 

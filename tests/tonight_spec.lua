@@ -206,41 +206,34 @@ Lists.ClearTonight()
 for _, id in ipairs({ two, "b:hogger", one }) do Lists.AddTonight(id) end
 ns.DB.charDb.tonight[2].told = true
 Lib:Open()
-T.eq(Lib.elements[1].header, "Tonight", "at the very top")
-T.eq(Lib.elements[2].id .. Lib.elements[3].id .. Lib.elements[4].id, two .. "b:hogger" .. one, "in the teller's order")
+WowStub.Click(Lib.tabs.tonight)
+T.eq(#Lib.elements, 3, "the tab has the list and nothing else")
+T.eq(Lib.elements[1].id .. Lib.elements[2].id .. Lib.elements[3].id, two .. "b:hogger" .. one, "in the teller's order")
+T.eq(Lib.clearListButton:IsShown(), true, "Clear list shows")
 do
-  local seen = {}
-  for _, e in ipairs(Lib.elements) do
-    if e.id then
-      T.eq(seen[e.id], nil, "listed once: " .. e.id)
-      seen[e.id] = true
-    end
-  end
+  Lib.selectedId = "b:hogger"
   local rows = WowStub.InitRows(Lib.list)
-  T.eq(rows[1].Clear:IsShown(), true, "Clear list on the header")
-  T.eq(rows[2].Clear:IsShown(), false, "and nowhere else")
-  T.eq(rows[2].Number:GetText(), "1.", "number")
-  T.eq(rows[2].Tick:IsShown(), false, "no tick")
-  T.eq(rows[3].Number:GetText(), "", "told: no number")
-  T.eq(rows[3].Tick:IsShown(), true, "but a tick")
-  T.eq(rows[3].Text._alpha, 0.5, "dimmed")
-  T.eq(rows[4].Number:GetText(), "3.", "the number is the place in the list")
-  T.eq(rows[4].Text._alpha, 1, "not dimmed")
+  T.eq(rows[1].Number:GetText(), "1.", "number")
+  T.eq(rows[1].Tick:IsShown(), false, "no tick")
+  T.eq(rows[2].Number:GetText(), "", "told: no number")
+  T.eq(rows[2].Tick:IsShown(), true, "but a tick")
+  T.eq(rows[2].Text._alpha, 0.5, "dimmed")
+  T.eq(rows[3].Number:GetText(), "3.", "the number is the place in the list")
+  T.eq(rows[3].Text._alpha, 1, "not dimmed")
+  T.eq(rows[2].Up:IsShown(), true, "the chosen row keeps its buttons here")
+  T.eq(rows[1].Up:IsShown(), false, "others at rest have none")
   -- controls
-  WowStub.Enter(rows[2])
-  T.ok(rows[2].Up:IsShown() and rows[2].Down:IsShown() and rows[2].Remove:IsShown() and not rows[2].Add:IsShown(), "controls in Tonight")
-  T.eq(rows[2].Up:IsEnabled(), false, "first: up is grey")
-  T.eq(rows[2].Down:IsEnabled(), true, "first: down works")
-  T.eq(rows[4].Down:IsEnabled(), false, "last: down is grey")
-  local other = rowOf("b:defias")
-  WowStub.Enter(other)
-  T.ok(other.Add:IsShown() and not other.Up:IsShown() and not other.Remove:IsShown(), "controls elsewhere")
+  WowStub.Enter(rows[1])
+  T.ok(rows[1].Up:IsShown() and rows[1].Down:IsShown() and rows[1].Remove:IsShown() and not rows[1].Add:IsShown(), "controls on Tonight")
+  T.eq(rows[1].Up:IsEnabled(), false, "first: up is grey")
+  T.eq(rows[1].Down:IsEnabled(), true, "first: down works")
+  T.eq(rows[3].Down:IsEnabled(), false, "last: down is grey")
   -- a reused row
-  Lib.view._init(rows[3], { header = "x", key = "own" })
-  T.ok(not rows[3].Tick:IsShown() and not rows[3].Clear:IsShown() and rows[3].Text._alpha == 1, "a reused row is clean")
+  Lib.view._init(rows[2], { header = "x" })
+  T.ok(not rows[2].Tick:IsShown() and rows[2].Text._alpha == 1, "a reused row is clean")
 
   Lib.selectedId = one
-  WowStub.Click(rows[2].Down)
+  WowStub.Click(rows[1].Down)
   T.eq(names(), "b:hogger* " .. two .. " " .. one, "moved down")
   T.eq(Lib.selectedId, one, "the selection stays")
   T.eq(Lib.list._retained, true, "and the scroll place")
@@ -248,32 +241,39 @@ do
   T.eq(names(), "b:hogger* " .. one .. " " .. two, "moved up")
   Lists.MoveTonight("b:hogger", -1)
   T.eq(names(), "b:hogger* " .. one .. " " .. two, "nothing above the first")
-  WowStub.Click(rowOf("b:defias").Add)
+
+  -- on the other tabs
+  Lib:SetTab("all")
+  T.eq(Lib.clearListButton:IsShown(), false, "Clear list only on Tonight")
+  T.eq(rowOf(two).Number:GetText(), "", "no numbers")
+  T.eq(rowOf("b:hogger").Text._alpha, 1, "nothing dimmed")
+  local other, listedRow = rowOf("b:defias"), rowOf(two)
+  WowStub.Enter(other)
+  WowStub.Enter(listedRow)
+  T.ok(other.Add:IsShown() and not other.Up:IsShown() and not other.Remove:IsShown(), "a story can be added")
+  T.ok(listedRow.Remove:IsShown() and not listedRow.Up:IsShown() and not listedRow.Add:IsShown(), "or removed")
+  WowStub.Click(other.Add)
   T.eq(names(), "b:hogger* " .. one .. " " .. two .. " b:defias", "added from the row")
   T.eq(Lib.selectedId, one, "without selecting it")
   WowStub.Click(rowOf(one).Remove)
   T.eq(names(), "b:hogger* " .. two .. " b:defias", "removed from the row")
   T.ok(ns.Library[one] ~= nil, "the story is still there")
 
+  Lib:SetTab("tonight")
   -- filters keep the numbers
   Lib.state.q = "Two"
   Lib:Refresh(true)
   T.eq(rowOf(two).Number:GetText(), "2.", "numbers from the whole list")
   Lib:ClearFilters()
 
-  -- Tonight goes before the zone, whatever Group by says
-  WowStub.state.zone = "Westfall"
-  for _, g in ipairs({ "source", "zone", "tone", "faction" }) do
-    Lib.state.groupBy = g
-    Lib:Refresh(true)
-    local n = {}
-    for _, e in ipairs(Lib.elements) do if e.id then n[e.id] = (n[e.id] or 0) + 1 end end
-    T.eq(Lib.elements[1].header, "Tonight", g .. ": Tonight first")
-    for id, times in pairs(n) do T.eq(times, 1, g .. ": once: " .. id) end
-  end
-  Lib.state.groupBy, WowStub.state.zone = "source", nil
+  -- Group by does not touch the order
+  Lib.state.groupBy = "zone"
+  Lib:Refresh(true)
+  T.eq(Lib.elements[1].id, "b:hogger", "no headers on Tonight")
+  Lib.state.groupBy = "none"
 
   -- More
+  Lib:SetTab("all")
   local function item(text)
     for _, i in ipairs(WowStub.OpenMenu(Lib.moreButton)) do if i.text == text then return i end end
   end
@@ -286,9 +286,10 @@ do
   item(C.removeTonight).pick()
   T.eq(Lists.PlaceInTonight(one), nil, "removed from More")
 
-  WowStub.Click(WowStub.InitRows(Lib.list)[1].Clear)
+  Lib:SetTab("tonight")
+  WowStub.Click(Lib.clearListButton)
   T.eq(names(), "", "Clear list")
-  T.eq(Lib.elements[1].header, C.groupOwn, "the group is gone")
+  T.eq(Lib.elements[1].hint, C.noTonight, "and the tab says so")
 end
 
 -- full

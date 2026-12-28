@@ -29,6 +29,19 @@ local function act(text)
     if item.text == text then return item end
   end
 end
+-- An item of the Filter menu, or of one of its submenus. A submenu's label may say what is chosen.
+local function filter(text, choice)
+  for _, item in ipairs(WowStub.OpenMenu(Lib.filterButton)) do
+    if item.text == text or item.text:find(text .. ": ", 1, true) == 1 then
+      if not choice then return item end
+      for _, sub in ipairs(item.items) do if sub.text == choice then return sub end end
+    end
+  end
+end
+local function fact(key)
+  local f = Lib.page.facts[key]
+  return f:IsShown() and f:GetText() or nil
+end
 
 -- Window basics
 T.ok(frame ~= nil and Lib.frame == frame, "library frame exists")
@@ -44,53 +57,64 @@ T.eq(ns.UI.libraryButton:GetText(), "Library", "button text")
 WowStub.Click(ns.UI.libraryButton)
 T.ok(not frame:IsShown(), "Library button toggles")
 
--- Elements with no own stories
-local els = Lib:BuildElements()
-T.eq(els[1].header, ns.Copy.groupOwn, "first header")
-T.eq(els[2].hint, ns.Copy.emptyOwn, "empty hint row")
-T.eq(els[3].header, ns.Copy.groupBundled, "bundled header")
-T.eq(ns.Copy.emptyOwn, "No stories yet. Press Import... to add one.", "hint copy")
+-- The tab for own stories while there are none
+Lib:Open()
+WowStub.Click(Lib.tabs.own)
+T.eq(#Lib.elements, 1, "one element")
+T.eq(Lib.elements[1].hint, "No stories of your own yet.", "which says so")
+T.eq(Lib.emptyImport:IsShown(), true, "with a way to get one")
+T.eq(Lib.selectedId, nil, "nothing to show on the page")
+T.eq(Lib.page.Summary:GetText(), ns.Copy.detailEmpty, "the page says what to do")
+T.eq(Lib.backgroundButton:IsShown(), false, "without buttons for a story")
+WowStub.Click(Lib.emptyImport)
+T.ok(ns.Import.frame:IsShown(), "Import a story opens Import")
+ns.Import.frame:Hide()
 
 -- Own stories: Fox Tale older, Drowned Bell newer with a choice
 local _, fox = ns.Own.Save("Fox Tale", "f1\nf2\nf3")
 local _, bell = ns.Own.Save("Drowned Bell", "d1\n? Which?\n-> Alpha @a\n-> Beta @b\n@a\na1\n@b\nb1")
 LMTYAS_DB.stories[bell].modified = LMTYAS_DB.stories[fox].modified + 100
 ns.Events:Fire("LIBRARY_CHANGED", bell)
-els = Lib:BuildElements()
-T.eq(els[1].header, ns.Copy.groupOwn, "own header")
-T.eq(els[2].id, bell, "newest own story first")
-T.eq(els[3].id, fox, "older own story second")
-T.eq(els[4].header, ns.Copy.groupBundled, "bundled header after own")
-local starterAt = elementIndex(els, function(e) return e.id == "b:starter" end)
-T.ok(starterAt ~= nil and starterAt > 4, "starter in the bundled group")
-local devAt = elementIndex(els, function(e) return e.id == "d:long" end)
-if devAt then T.ok(devAt < starterAt, "bundled sorted by title (Dev: before Embers)") end
+local els = Lib.elements
+T.eq(els[1].id .. els[2].id, bell .. fox, "newest own story first")
+T.eq(Lib.emptyImport:IsShown(), false, "no longer empty")
+T.eq(Lib.tabs.own:GetText(), "Yours " .. ns.Style.DIM_CODE .. "2|r", "the tab counts them")
+T.eq(Lib.tabs.favourites:GetText(), "Favourites", "a zero is not shown")
+T.eq(Lib.tabs.own.on, true, "the chosen tab is marked")
+T.eq(Lib.tabs.all.on, false, "and only that")
+WowStub.Click(Lib.tabs.all)
+els = Lib.elements
+do
+  local count, before = 0, nil
+  for _, e in ipairs(els) do
+    T.ok(e.id ~= nil, "All is a plain list")
+    T.ok(not before or before <= e.title:lower(), "by title: " .. e.title)
+    before, count = e.title:lower(), count + 1
+  end
+  T.eq(Lib.tabs.all:GetText(), "All " .. ns.Style.DIM_CODE .. count .. "|r", "All has every story")
+end
 
 -- Row text
-Lib:Open()
 local rows = WowStub.InitRows(Lib.list)
-local function textOf(id)
-  for _, row in ipairs(rows) do
-    if row.storyId == id then return row.Text:GetText() end
-  end
+local function rowFor(id)
+  for _, row in ipairs(rows) do if row.storyId == id then return row end end
 end
-local bellText = textOf(bell)
-T.ok(bellText:find("Drowned Bell", 1, true) ~= nil, "row has the title")
-T.ok(bellText:find("3 lines", 1, true) ~= nil, "row has the line count from Stats")
-T.ok(bellText:find("branch", 1, true) ~= nil, "branching story has the tag")
-local foxText = textOf(fox)
-T.ok(foxText:find("3 lines", 1, true) ~= nil, "fox has 3 lines")
-T.ok(foxText:find("branch", 1, true) == nil, "linear story has no tag")
-T.ok(not foxText:find("  line ", 1, true), "no progress text for an untouched story")
+T.eq(rowFor(bell).Text:GetText(), "Drowned Bell", "row has the title and nothing more")
+T.eq(rowFor(bell).Minutes:GetText(), "1 min", "minutes to the right")
+T.eq(rowFor(bell).Line2:GetText(), "", "no line for a story without details")
+T.eq(select(5, rowFor(bell).Text:GetPoint(1)), -13, "the title alone is in the middle")
+T.eq(select(5, rowFor("b:hogger").Text:GetPoint(1)), -6, "above its line")
 
 -- Progress appears after telling
 P:Load(fox)
 P.Next(); P.Next()
 rows = WowStub.InitRows(Lib.list)
-T.ok(textOf(fox):find("line 2", 1, true) ~= nil, "progress shown for a started story")
+T.eq(rowFor(fox).Line2:GetText(), "line 2", "progress shown for a started story")
 P:Load("b:starter")
 rows = WowStub.InitRows(Lib.list)
-T.ok(textOf(fox):find("line 2", 1, true) ~= nil, "progress kept after switching away")
+T.eq(rowFor(fox).Line2:GetText(), "line 2", "progress kept after switching away")
+Lib:Select(fox)
+T.eq(fact("place"), "line 2", "and on the page")
 
 -- Broken own story
 LMTYAS_DB.stories["u:50"] = {
@@ -102,12 +126,14 @@ local brokenAt = elementIndex(els, function(e) return e.id == "u:50" end)
 T.ok(brokenAt ~= nil and els[brokenAt].broken ~= nil, "broken story listed with its error")
 Lib:Refresh()
 rows = WowStub.InitRows(Lib.list)
-T.ok(textOf("u:50"):find(ns.Copy.brokenTag, 1, true) ~= nil, "broken row says needs fixing")
-local brokenRow
-for _, row in ipairs(rows) do if row.storyId == "u:50" then brokenRow = row end end
+local brokenRow = rowFor("u:50")
+T.eq(brokenRow.Line2:GetText():find(ns.Copy.brokenTag .. ": ", 1, true), 1, "broken row says needs fixing")
 T.eq(brokenRow.Text._color.r, RED_FONT_COLOR.r, "broken row is red")
 WowStub.Click(brokenRow)
 T.eq(Lib.selectedId, "u:50", "broken story can be selected")
+T.eq(Lib.page.Title:GetText(), "Cracked", "its page has the title")
+T.eq(Lib.page.Summary:GetText(), brokenRow.Line2:GetText(), "and what is wrong")
+T.eq(fact("suits"), nil, "but no facts")
 T.eq(Lib.tellButton._enabled, false, "broken story cannot be told")
 T.eq(act("Edit text").enabled, true, "broken story can be edited")
 T.eq(act("Delete").enabled, true, "broken story can be deleted")
@@ -121,18 +147,13 @@ ns.DB:Init()
 
 -- Selection and button states
 Lib:Refresh()
+T.eq(Lib.selectedId, "b:starter", "a story that is gone gives way to the one in the prompter")
 Lib.selectedId = nil
 Lib:UpdateButtons()
 T.eq(Lib.tellButton._enabled, false, "nothing selected: Tell off")
 T.eq(act("Edit text").enabled, false, "nothing selected: Edit off")
 T.eq(act("Delete").enabled, false, "nothing selected: Delete off")
 rows = WowStub.InitRows(Lib.list)
-local function rowFor(id)
-  for _, row in ipairs(rows) do if row.storyId == id then return row end end
-end
-local headerRow = rows[1]
-WowStub.Click(headerRow)
-T.eq(Lib.selectedId, nil, "headers are not selectable")
 WowStub.Click(rowFor("b:starter"))
 T.eq(Lib.selectedId, "b:starter", "click selects a bundled story")
 T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
@@ -158,45 +179,47 @@ T.eq(#WowStub.calls, calls, "Tell sends nothing")
 
 -- Progress refresh on CURSOR_CHANGED
 rows = WowStub.InitRows(Lib.list)
-local beforeText = textOf(bell)
+local beforeText = rowFor(bell).Line2:GetText()
 P.Next()
 P:Choose(1)
 rows = WowStub.InitRows(Lib.list)
-T.ok(textOf(bell) ~= beforeText, "list refreshes after a send")
+T.ok(rowFor(bell).Line2:GetText() ~= beforeText, "list refreshes after a send")
 
--- Selection cleared when the story disappears
+-- The page never shows a story that is gone
 Lib.selectedId = fox
 Lib:Refresh()
 ns.Own.Delete(fox)
-T.eq(Lib.selectedId, nil, "selection cleared when the story is deleted")
-els = Lib:BuildElements()
-T.eq(elementIndex(els, function(e) return e.id == fox end), nil, "deleted story gone from the list")
+T.eq(Lib.selectedId, bell, "a deleted story gives way to the one in the prompter")
+T.eq(elementIndex(Lib.elements, function(e) return e.id == fox end), nil, "deleted story gone from the list")
 
 -- Geometry
-T.eq(frame._bounds[1], 480, "min width")
-T.eq(frame._bounds[2], 420, "min height")
-frame:SetSize(500, 420)
+T.eq(frame._bounds[1], 620, "min width")
+T.eq(frame._bounds[2], 520, "min height")
+frame:SetSize(700, 540)
 frame._scripts.OnDragStop(frame)
 local store = ns.DB.ui.library
 T.eq(type(store), "table", "geometry store created")
-T.eq(store.w, 500, "saved w")
-T.eq(store.h, 420, "saved h")
+T.eq(store.w, 700, "saved w")
+T.eq(store.h, 540, "saved h")
 T.eq(type(store.point), "string", "saved point")
 T.eq(type(store.x), "number", "saved x")
 T.eq(type(store.y), "number", "saved y")
 LMTYAS_DB = { schema = 1, ui = { library = { point = "NOWHERE", relPoint = "CENTER", x = 0 / 0, y = 1, w = "big", h = 99999 } } }
 ns.DB:Init()
-T.eq(frame:GetWidth(), 560, "garbage w falls back to default")
+T.eq(frame:GetWidth(), 680, "garbage w falls back to default")
 T.eq(frame:GetHeight(), 1080, "huge h clamps to the screen")
 local p, _, _, x = frame:GetPoint(1)
 T.eq(p, "CENTER", "garbage anchor falls back to center")
 T.eq(x, 0, "garbage x falls back")
-LMTYAS_DB = { schema = 1, ui = { library = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 30, y = -40, w = 520, h = 480 } } }
+LMTYAS_DB = { schema = 1, ui = { library = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 30, y = -40, w = 660, h = 540 } } }
 ns.DB:Init()
-T.eq(frame:GetWidth(), 520, "valid w restored")
+T.eq(frame:GetWidth(), 660, "valid w restored")
 p, _, _, x = frame:GetPoint(1)
 T.eq(p, "TOPLEFT", "valid anchor restored")
 T.eq(x, 30, "valid x restored")
+LMTYAS_DB = { schema = 1, ui = { library = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, w = 480, h = 420 } } }
+ns.DB:Init()
+T.eq(frame:GetWidth() .. "x" .. frame:GetHeight(), "620x520", "a size from before the two pages grows to the least one")
 
 -- Only the one explicit Player.Next above sent anything
 T.eq(#WowStub.calls, calls + 1, "library itself never sends chat")
@@ -291,7 +314,7 @@ do
   T.ok(ns.Own.Get(other) ~= nil, "nothing deleted before accepting")
   StaticPopupDialogs["LMTYAS_DELETE"].OnAccept({}, lastPopup().data)
   T.eq(ns.Own.Get(other), nil, "accepting deletes the story")
-  T.eq(Lib.selectedId, nil, "row gone and selection cleared")
+  T.ok(Lib.selectedId ~= other, "row gone, and another story on the page")
 
   -- Deleting the loaded story leaves the starter loaded
   P:Load(tale)
@@ -306,10 +329,9 @@ do
   T.eq(#WowStub.calls, sendsBefore + 1, "popups and buttons sent no chat")
 end
 
--- ===== Phase 4: search, filters, grouping, For you, Pick for me, Tell as =====
+-- ===== Search, filters, grouping, Pick for me, Tell as =====
 do
-  -- Shipped lore stories (Phase 4 content) would change these counts: set them aside
-  -- for this block and restore them at its end.
+  -- Shipped lore stories would change these counts: set them aside for this block.
   local hiddenLore = {}
   for id, story in pairs(ns.Library) do
     if id:sub(1, 2) == "b:" and id ~= "b:starter" and not (story.meta and story.meta.starter) then
@@ -328,33 +350,38 @@ do
     for _, v in ipairs(list) do if v == id then return true end end
     return false
   end
+  local function headers()
+    local out = {}
+    for _, e in ipairs(Lib.elements) do if e.header then out[#out + 1] = e.header end end
+    return table.concat(out, ",")
+  end
 
+  Lib:Open()
+  Lib:SetTab("all")
   Lib:ClearFilters()
-  T.eq(Lib.state.groupBy, "source", "default grouping is Source")
-  els = Lib:BuildElements()
-  T.eq(els[1].header, ns.Copy.groupOwn, "no filters: own header first")
-  T.ok(elementIndex(els, function(e) return e.header == ns.Copy.groupBundled end) ~= nil, "no filters: bundled header")
+  T.eq(Lib.state.groupBy, "none", "no grouping by default")
+  T.eq(headers(), "", "and so no headers")
+  T.eq(Lib.clearButton:IsShown(), false, "nothing to clear")
 
   -- search
-  Lib.state.q = "embers"
-  Lib:Refresh()
-  local found = storyIds(Lib.elements)
-  T.eq(#found, 1, "search leaves one story")
-  T.eq(found[1], "b:starter", "search finds Embers and Roads")
-  T.ok(Lib.pickButton._enabled, "pick enabled with a match")
-  -- the search box script feeds the same state
-  Lib.searchBox._text = "road"
+  Lib.searchBox._text = "embers"
   Lib.searchBox._hooks.OnTextChanged[1](Lib.searchBox)
-  T.eq(Lib.state.q, "road", "search box updates the state")
-  T.ok(has(storyIds(Lib.elements), "b:starter"), "search by typed text")
+  T.eq(Lib.state.q, "embers", "search box updates the state")
+  T.eq(table.concat(storyIds(Lib.elements), ","), "b:starter", "search finds Embers and Roads")
+  T.eq(Lib.selectedId, "b:starter", "and shows it")
+  T.ok(Lib.pickButton._enabled, "pick enabled with a match")
+  T.eq(Lib.clearButton:IsShown(), true, "Clear shows")
+  T.eq(Lib.filterButton:GetText(), "Filter", "a search is not counted as a filter")
 
   -- no match
   Lib:ClearFilters()
-  Lib.state.tone = "eerie"
-  Lib:Refresh()
+  filter("Tone", "Eerie").pick()
+  T.eq(Lib.state.tone, "eerie", "chosen from the menu")
+  T.eq(Lib.filterButton:GetText(), "Filter (1)", "counted on the button")
+  T.eq(filter("Tone").text, "Tone: Eerie", "and named in the menu")
   T.eq(#Lib.elements, 1, "no match: single element")
-  T.eq(Lib.elements[1].hint, ns.Copy.noMatch, "no match hint")
-  T.eq(ns.Copy.noMatch, "No stories match. Press Clear.", "no match copy")
+  T.eq(Lib.elements[1].hint, "No stories match. Press Clear.", "no match hint")
+  T.eq(Lib.emptyImport:IsShown(), false, "no import button for that")
   T.eq(Lib.pickButton._enabled, false, "pick disabled without a match")
   Lib:PickForMe()
   T.eq(Lib.lastPickId, nil, "pick with no match does nothing")
@@ -362,18 +389,18 @@ do
   -- clear
   Lib.state.q, Lib.state.zone, Lib.state.faction, Lib.state.mine, Lib.state.groupBy = "x", "Z", "Horde", true, "zone"
   Lib.searchBox._text = "x"
-  Lib:ClearFilters()
-  T.eq(Lib.state.q, "", "clear resets q")
-  T.eq(Lib.state.zone, nil, "clear resets zone")
-  T.eq(Lib.state.tone, nil, "clear resets tone")
-  T.eq(Lib.state.faction, nil, "clear resets faction")
-  T.eq(Lib.state.mine, false, "clear resets mine")
-  T.eq(Lib.state.groupBy, "zone", "clear keeps groupBy")
-  Lib.state.groupBy = "source"
+  Lib:UpdateFilterLabel()
+  T.eq(Lib.filterButton:GetText(), "Filter (4)", "all four counted")
+  WowStub.Click(Lib.clearButton)
+  local s = Lib.state
+  T.ok(s.q == "" and s.zone == nil and s.tone == nil and s.faction == nil and s.mine == false, "Clear resets search and filters")
+  T.eq(s.groupBy, "zone", "clear keeps groupBy")
   T.eq(Lib.searchBox:GetText(), "", "clear empties the search box")
+  T.eq(Lib.clearButton:IsShown(), false, "and Clear goes")
   T.ok(#storyIds(Lib.elements) > 1, "clear restores the full list")
+  filter("Group by", "None").pick()
 
-  -- tone filter and grouping with real metadata
+  -- filters and grouping with real metadata
   ns.Story.Register({
     id = "b:t-eerie", schema = 1, rev = 1, title = "Zed Ghost", start = "main",
     meta = { zones = { "Duskwood" }, tone = "eerie", faction = "Alliance", suits = { "Dwarf" } },
@@ -384,51 +411,42 @@ do
     meta = { zones = { "Westfall" }, tone = "heroic", faction = "Neutral" },
     nodes = { main = { lines = { { kind = "say", text = "a" }, { kind = "say", text = "b" } } } },
   })
-  Lib.state.tone = "eerie"
-  Lib:Refresh()
-  local f2 = storyIds(Lib.elements)
-  T.eq(#f2, 1, "tone filter keeps one story")
-  T.eq(f2[1], "b:t-eerie", "tone filter keeps the eerie story")
-  Lib:ClearFilters()
-  Lib.state.groupBy = "zone"
-  Lib:Refresh()
-  T.ok(elementIndex(Lib.elements, function(e) return e.header == "Duskwood" end) ~= nil, "group by zone header")
-  T.ok(elementIndex(Lib.elements, function(e) return e.header == ns.Copy.unspecified end) ~= nil, "zone group Unspecified")
-  local total = #storyIds(Lib.elements)
-  Lib.state.groupBy = "source"
-  Lib:Refresh()
-  T.eq(#storyIds(Lib.elements), total, "every story appears once in any grouping")
-
-  -- For you
-  WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Dwarf", "Dwarf", "Alliance"
-  Lib:Refresh()
-  T.eq(Lib.elements[1].header, "For you (Dwarf)", "For you group first")
-  T.eq(Lib.elements[2].id, "b:t-eerie", "For you lists the matching story")
-  local repeated = 0
-  for _, e in ipairs(Lib.elements) do
-    if e.id == "b:t-eerie" then repeated = repeated + 1 end
+  for _, f in ipairs({ { "Zone", "Duskwood" }, { "Tone", "Eerie" }, { "Faction", "Alliance" } }) do
+    filter(f[1], f[2]).pick()
+    T.eq(table.concat(storyIds(Lib.elements), ","), "b:t-eerie", f[1] .. " keeps one story")
+    Lib:ClearFilters()
   end
-  T.eq(repeated, 1, "For you story not repeated below")
-  Lib.state.mine = true
-  Lib:Refresh()
+  local total = #storyIds(Lib.elements)
+  for _, g in ipairs({ { "Zone", "Duskwood,Westfall," }, { "Tone", "Eerie," }, { "Faction", "Alliance,Neutral," } }) do
+    filter("Group by", g[1]).pick()
+    T.eq(#storyIds(Lib.elements), total, "every story appears once by " .. g[1])
+    if g[1] == "Zone" then
+      T.ok(headers():find("Duskwood", 1, true) and headers():find("Westfall", 1, true), "zones as headers")
+    end
+    T.ok(headers():find(ns.Copy.unspecified, 1, true), "and Unspecified by " .. g[1])
+  end
+  filter("Group by", "None").pick()
+
+  -- only for my race or faction
+  WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Dwarf", "Dwarf", "Alliance"
+  filter(ns.Copy.onlyMine).pick()
+  T.eq(Lib.state.mine, true, "ticked")
   T.ok(has(storyIds(Lib.elements), "b:t-eerie"), "mine keeps the matching story")
   WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Orc", "Orc", "Horde"
   Lib:Refresh()
   T.ok(not has(storyIds(Lib.elements), "b:t-eerie"), "mine drops stories for other races")
   WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = nil, nil, nil
   Lib:ClearFilters()
-  T.ok(Lib.elements[1].header ~= "For you (Dwarf)", "no For you group without a race")
 
   -- Pick for me
   local realRandom = math.random
   rawset(math, "random", function() return 1 end)
-  Lib:ClearFilters()
   Lib.lastPickId = nil
   Lib:PickForMe()
   local first = Lib.selectedId
   T.ok(first ~= nil and ns.Library[first] ~= nil, "pick selects a story")
   T.eq(Lib.lastPickId, first, "pick remembers the last id")
-  T.ok(Lib.elements[Lib.list._scrollTo.index].id == first, "scroll index points at the story, not a header")
+  T.ok(Lib.elements[Lib.list._scrollTo.index].id == first, "scroll index points at the story")
   Lib:PickForMe()
   T.ok(Lib.selectedId ~= first, "second pick avoids the immediate repeat")
   Lib.state.tone = "heroic"
@@ -437,14 +455,22 @@ do
   Lib:PickForMe()
   T.eq(Lib.selectedId, "b:t-plain", "pick respects the filter")
   rawset(math, "random", realRandom)
-  Lib:ClearFilters()
+
+  -- Select: a story that the tab or a filter hides is still found
+  Lib:SetTab("favourites")
+  Lib:Select("b:starter")
+  T.eq(Lib.selectedId .. Lib.state.tab, "b:starterall", "goes to All with no filters")
+  T.eq(Lib.state.tone, nil, "filter cleared")
+  Lib:SetTab("own")
+  T.ok(Lib.selectedId == nil or ns.Own.IsOwnId(Lib.selectedId), "a tab shows one of its own")
+  Lib:SetTab("all")
 
   -- session-only state (D-18)
   Lib.state.q, Lib.state.zone, Lib.state.tone, Lib.state.groupBy = "keep", "Duskwood", "eerie", "tone"
   local function leaks(t, depth)
     if type(t) ~= "table" or depth > 4 then return false end
     for k, v in pairs(t) do
-      if k == "q" or k == "zone" or k == "tone" or k == "groupBy" or k == "mine" then return true end
+      if k == "q" or k == "zone" or k == "tone" or k == "groupBy" or k == "mine" or k == "tab" then return true end
       if leaks(v, depth + 1) then return true end
     end
     return false
@@ -453,6 +479,7 @@ do
   Lib:Refresh()
   T.ok(not leaks(LMTYAS_DB, 0), "filter state is not in LMTYAS_DB")
   T.ok(not leaks(LMTYAS_CharDB, 0), "filter state is not in LMTYAS_CharDB")
+  Lib.state.groupBy = "none"
   Lib:ClearFilters()
 
   -- Tell as
@@ -469,12 +496,10 @@ do
   Lib:SetTellAs("auto")
   T.eq(LMTYAS_CharDB.tellAs, "auto", "Tell as back to auto")
   T.eq(ns.Copy.tellAsAuto:format("Dwarf"), "Auto (my race: Dwarf)", "auto label copy")
-  T.eq(ns.Copy.pickForMe, "Pick for me", "pick copy")
-  T.eq(ns.Copy.forYouFmt:format("Dwarf"), "For you (Dwarf)", "for you copy")
   for id, story in pairs(hiddenLore) do ns.Library[id] = story end
 end
 
--- ===== Phase 4: short rows and the detail panel =====
+-- ===== Rows and the page =====
 do
   local lines = {}
   for i = 1, 6 do lines[i] = { kind = "say", text = "l" .. i } end
@@ -497,130 +522,123 @@ do
     meta = { zones = { "Zo|ne" }, tags = { "t|ag" }, tone = "ee|rie", author = "au|thor", summary = "su|mmary" },
     nodes = { main = { lines = { { kind = "say", text = "x" } } } },
   }
-  Lib:ClearFilters()
-  Lib.selectedId = nil
-  Lib:Refresh()
-  T.eq(Lib.detailTitle:GetText(), ns.Copy.detailEmpty, "empty selection shows the empty text")
-  T.eq(Lib.tellButton._enabled, false, "no selection: Tell off")
-  T.eq(act("Edit text").enabled, false, "no selection: Edit text off")
-  T.eq(act("Delete").enabled, false, "no selection: Delete off")
-
-  -- row text
   P:Load("b:starter")
-  local rs = WowStub.InitRows(Lib.list)
-  local detRow
-  for _, row in ipairs(rs) do if row.storyId == "b:det" then detRow = row end end
-  local rt = detRow.Text:GetText()
-  T.ok(rt:find("Detail Tale", 1, true) ~= nil, "row has the title")
-  T.ok(rt:find("6 lines", 1, true) ~= nil, "row has the line count")
-  T.ok(rt:find("Duskwood", 1, true) == nil, "zone moved off line 1")
-  T.ok(detRow.Line2:GetText():find("Duskwood", 1, true) ~= nil, "line 2 has the first zone")
-  T.eq(detRow.Line2:GetText(), "Duskwood \194\183 Eerie \194\183 Alliance", "line 2 zone, tone, faction")
-  T.ok(rt:find("Westfall", 1, true) == nil, "row shows only the first zone")
-  T.ok(rt:find("branch", 1, true) ~= nil, "row has the branch tag")
-  local starterRow
-  for _, row in ipairs(rs) do if row.storyId == "b:starter" then starterRow = row end end
-  T.ok(starterRow.Text:GetText():find("nil", 1, true) == nil, "row without a zone shows no nil")
+  Lib:Open()
+  Lib:ClearFilters()
 
-  -- detail panel for a bundled story
-  WowStub.Click(detRow)
+  -- rows
+  local rs = WowStub.InitRows(Lib.list)
+  local byId = {}
+  for _, row in ipairs(rs) do byId[row.storyId] = row end
+  local det = byId["b:det"]
+  T.eq(det.Text:GetText(), "Detail Tale", "row title")
+  T.eq(det.Line2:GetText(), "Duskwood \194\183 Eerie", "first zone and tone under it")
+  T.eq(byId["b:starter"].Line2:GetText():find("nil", 1, true), nil, "row without a zone shows no nil")
+  T.eq(byId["b:pipe"].Text:GetText():find("|", 1, true), nil, "row text has no raw pipe")
+  T.eq(byId["b:pipe"].Line2:GetText():find("|", 1, true), nil, "nor its line")
+  T.eq(det.Highlight:IsShown(), false, "not chosen")
+
+  -- the page of a bundled story
+  WowStub.Click(det)
   T.eq(Lib.selectedId, "b:det", "bundled story selected")
-  T.eq(Lib.detailTitle:GetText(), "Detail Tale", "detail title")
-  local info = Lib.detailInfo:GetText()
-  T.ok(info:find("Duskwood, Westfall", 1, true) ~= nil, "detail lists zones")
-  T.ok(info:find("Alliance", 1, true) ~= nil, "detail shows the faction")
-  T.ok(info:find("eerie, ghost, grief", 1, true) ~= nil, "detail shows tone and tags")
-  T.eq(Lib.detailLength:GetText(), "3-5 lines (~1-1 min) \194\183 by tjoffe75", "detail length range and author")
-  T.eq(Lib.detailSuits:GetText(), "Suits: Human, Alliance", "detail suits")
-  T.eq(Lib.detailSources:GetText(), "Sources: 3", "detail sources count")
-  T.eq(Lib.detailSummary:GetText(), "A lantern in the dark.", "detail summary")
+  Lib.view._init(det, det.entry)
+  T.eq(det.Highlight:IsShown(), true, "chosen: marked")
+  T.eq(det.Text._color.g, NORMAL_FONT_COLOR.g, "in gold")
+  local page = Lib.page
+  T.eq(page.Title:GetText(), "Detail Tale", "title")
+  T.eq(page.Length:GetText(), "1 min \194\183 3-5 lines \194\183 branching \194\183 by tjoffe75", "length and author")
+  T.eq(page.Summary:GetText(), "A lantern in the dark.", "summary")
+  T.eq(fact("where"), "Duskwood, Westfall", "all zones")
+  T.eq(fact("mood"), "Eerie, ghost, grief", "tone and tags")
+  T.eq(fact("side"), "Alliance", "faction")
+  T.eq(fact("suits"), "Human, Alliance", "suits")
+  T.eq(fact("sources"), "3", "number of sources")
+  T.eq(fact("place"), nil, "not started")
   T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
   T.eq(act("Edit text").enabled, false, "bundled story: Edit text off")
   T.eq(act("Delete").enabled, false, "bundled story: Delete off")
-  Lib.selectedId = "b:starter"
-  Lib:UpdateButtons()
-  T.eq(Lib.detailSuits:GetText(), ns.Copy.suitsAny, "no explicit suits reads anyone")
-  T.eq(Lib.detailSources:GetText() ~= "Sources: 3", true, "sources line follows the selection")
-  T.eq(act("Edit text").enabled, false, "b:starter Edit text off")
-  T.eq(act("Delete").enabled, false, "b:starter Delete off")
 
   -- no raw pipes from story data
-  Lib.selectedId = "b:pipe"
-  Lib:UpdateButtons()
-  for _, fs in ipairs({ Lib.detailTitle, Lib.detailInfo, Lib.detailLength, Lib.detailSuits, Lib.detailSummary }) do
-    T.ok(fs:GetText():find("|", 1, true) == nil, "detail text has no raw pipe")
-  end
-  rs = WowStub.InitRows(Lib.list)
-  for _, row in ipairs(rs) do
-    if row.storyId == "b:pipe" then T.ok(row.Text:GetText():find("|", 1, true) == nil, "row text has no raw pipe") end
+  Lib:Select("b:pipe")
+  for _, fs in ipairs({ page.Title, page.Length, page.Summary, page.facts.where, page.facts.mood }) do
+    T.eq(fs:GetText():find("|", 1, true), nil, "page text has no raw pipe")
   end
 
-  -- own story: all three buttons
+  -- marks from the page
+  Lib:Select("b:det")
+  T.eq(Lib.tonightButton:GetText(), "+ Tonight", "not on the list")
+  WowStub.Click(Lib.tonightButton)
+  T.ok(ns.Lists.PlaceInTonight("b:det"), "added")
+  T.eq(Lib.tonightButton:GetText(), "- Tonight", "and can be removed")
+  WowStub.Enter(Lib.tonightButton)
+  T.eq(GameTooltip.lines[1], ns.Copy.removeTonight, "in full words in the tooltip")
+  WowStub.Click(Lib.tonightButton)
+  T.eq(ns.Lists.PlaceInTonight("b:det"), nil, "removed")
+  T.eq(Lib.favouriteButton.Icon._atlas, "auctionhouse-icon-favorite-off", "hollow star")
+  WowStub.Click(Lib.favouriteButton)
+  T.eq(ns.Lists.IsFavourite("b:det"), true, "marked")
+  T.eq(Lib.favouriteButton.Icon._atlas, "auctionhouse-icon-favorite", "filled star")
+  WowStub.Click(Lib.favouriteButton)
+  T.eq(ns.Lists.IsFavourite("b:det"), false, "unmarked")
+
+  -- a page with too much on it: the summary gives way, line by line
+  do
+    local shown
+    page.Summary.SetMaxLines = function(_, n) shown = n end
+    Lib.tellButton.GetTop = function() return 100 end
+    Lib.tonightButton.GetBottom = function() return 160 - 15 * shown end
+    Lib:FitPage()
+    T.eq(shown, 4, "as many lines as fit")
+    Lib.tonightButton.GetBottom = function() return 200 end
+    Lib:FitPage()
+    T.eq(shown, 6, "all of them when there is room")
+    Lib.tonightButton.GetBottom = function() return 0 end
+    Lib:FitPage()
+    T.eq(shown, 1, "never none")
+    page.Summary.SetMaxLines, Lib.tellButton.GetTop, Lib.tonightButton.GetBottom = nil, nil, nil
+  end
+
+  -- own story: what is not known is left out
   local _, mine = ns.Own.Save("Mine Tale", "m1\nm2")
-  Lib.selectedId = mine
-  Lib:Refresh()
+  Lib:Select(mine)
   T.eq(Lib.tellButton._enabled, true, "own: Tell on")
   T.eq(act("Edit text").enabled, true, "own: Edit text on")
   T.eq(act("Delete").enabled, true, "own: Delete on")
-  T.eq(Lib.detailTitle:GetText(), "Mine Tale", "own detail title")
-  T.eq(Lib.detailInfo:GetText(), ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified .. " \194\183 " .. ns.Copy.unspecified, "own story without metadata is Unspecified")
-  T.eq(Lib.detailLength:GetText(), "2 lines (~1 min)", "own detail length without author")
+  T.eq(page.Title:GetText(), "Mine Tale", "own title")
+  T.eq(page.Length:GetText(), "1 min \194\183 2 lines", "own length without author")
+  for _, k in ipairs({ "where", "mood", "side", "sources" }) do T.eq(fact(k), nil, "no " .. k) end
+  T.eq(fact("suits"), "Anyone", "suits anyone")
   ns.Own.Delete(mine)
 end
 
--- Phase 04.2 plan 05: filter toggle, Telling as, two-line rows, double-click, tooltips
+-- Telling as, row heights, double-click, tooltips
 do
   local C = ns.Copy
-  T.eq(Lib.tellAsDropdown, nil, "no Tell as dropdown in the Library")
   Lib:Open()
   Lib:ClearFilters()
-  T.eq(Lib.filterArea:IsShown(), false, "filters start closed")
-  T.eq(Lib.list:GetPoint(1), "TOPLEFT", "list anchored")
-  local _, rel = Lib.list:GetPoint(1)
-  T.eq(rel, Lib.filterButton, "closed list sits under row 2")
-  WowStub.Click(Lib.filterButton)
-  T.eq(Lib.filterArea:IsShown(), true, "toggle opens")
-  T.eq(ns.DB.ui.libraryFiltersOpen, true, "open state persisted")
-  _, rel = Lib.list:GetPoint(1)
-  T.eq(rel, Lib.filterArea, "open list sits under the area")
-  T.eq(#Lib.list._points, 2, "list has two points after re-anchor")
-  Lib.state.zone, Lib.state.mine = "Duskwood", true
-  Lib:UpdateFilterLabel()
-  T.eq(Lib.filterButton:GetText(), C.filterCountFmt:format(2), "count label")
-  Lib.state.zone, Lib.state.mine, Lib.state.q = nil, false, "road"
-  Lib:UpdateFilterLabel()
-  T.eq(Lib.filterButton:GetText(), C.filterLabel, "search does not count")
-  Lib.state.groupBy = "tone"
-  Lib:ClearFilters()
-  T.eq(Lib.state.groupBy, "tone", "clear keeps group by")
-  T.eq(Lib.filterArea:IsShown(), true, "clear keeps open state")
-  Lib.state.groupBy = "source"
-  WowStub.Click(Lib.filterButton)
-  T.eq(ns.DB.ui.libraryFiltersOpen, false, "closing persists false")
   Lib:SetTellAs("neutral")
   T.eq(Lib.tellingAsText:GetText(), C.tellingAsFmt:format(C.tellAsNeutral), "telling as neutral")
   Lib:SetTellAs("auto")
   T.ok(Lib.tellingAsText:GetText():find(C.tellingAsAuto, 1, true) ~= nil, "telling as auto marker")
 
   -- rows
-  Lib.selectedId = nil
+  Lib.state.groupBy = "zone"
   Lib:Refresh()
   local spyCalls = 0
   local realSet = Lib.list.SetDataProvider
   Lib.list.SetDataProvider = function(...) spyCalls = spyCalls + 1 return realSet(...) end
   local rs = WowStub.InitRows(Lib.list)
   for i, row in ipairs(rs) do
-    local e = Lib.elements[i]
-    if e.header then
-      T.eq(WowStub.Extent(Lib.list, i), 22, "header extent")
+    local header = Lib.elements[i].header ~= nil
+    T.eq(WowStub.Extent(Lib.list, i), header and 26 or 40, "row height")
+    if header then
+      local was = Lib.selectedId
       T.eq(row.Line2:GetText(), "", "header has no line 2")
       WowStub.Click(row)
-    elseif e.hint then
-      T.eq(WowStub.Extent(Lib.list, i), 20, "hint extent")
-    else
-      T.eq(WowStub.Extent(Lib.list, i), 36, "story extent")
+      T.eq(Lib.selectedId, was, "headers are not selectable")
     end
   end
+  T.ok(Lib.elements[1].header ~= nil, "there were headers")
   local reinitBefore = Lib.list._reinit or 0
   for _, row in ipairs(rs) do
     if row.storyId == "b:starter" then
@@ -656,6 +674,7 @@ do
   local n = #WowStub.popups
   hdrRow:GetScript("OnDoubleClick")(hdrRow)
   T.eq(#WowStub.popups, n, "header double-click does nothing")
+  Lib.state.groupBy = "none"
 
   -- tooltips
   local function tipBody(btn)
@@ -693,13 +712,13 @@ do
   end
   local function expect(label, ...) T.eq(menu(), table.concat({ ... }, "\n"), label) end
   for _, k in ipairs({ "editButton", "duplicateButton", "deleteButton" }) do T.eq(rawget(Lib, k), nil, k .. " is gone") end
-  T.eq(Lib.moreButton:GetText(), "More...", "More label")
+  T.eq(Lib.moreButton:GetText(), "More", "More label")
   local a = Lib.moreButton._menuAnchor
   T.ok(a[1] == "BOTTOMLEFT" and a[2] == Lib.moreButton and a[3] == "TOPLEFT", "the menu opens above the button")
 
   Lib:Open()
   Lib.selectedId = nil
-  Lib:Refresh()
+  Lib:UpdateButtons()
   T.eq(Lib.moreButton:IsEnabled(), true, "More is always enabled")
   expect("nothing selected", "Edit text- " .. C.tipSelectAny, "Duplicate- " .. C.tipSelectAny,
     "Copy as text- " .. C.tipSelectAny, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipSelectAny)
@@ -751,19 +770,16 @@ end
 
 -- Duplicate and Background (04-05)
 do
-  -- Bottom action row fits at the minimum window width: left and right groups do not overlap (04-09 fix)
-  local PADL, PADR, GAP, MINW = 16, 24, 6, 480
-  local leftEnd = PADL + Lib.moreButton:GetWidth()
-  local rightStart = MINW - PADR - (Lib.tellButton:GetWidth() + GAP + Lib.backgroundButton:GetWidth())
-  local _, bgRel, bgPoint = Lib.backgroundButton:GetPoint(1)
-  T.ok(bgRel == Lib.tellButton and bgPoint == "LEFT", "Background sits beside Tell")
-  T.ok(leftEnd < rightStart, "action buttons do not overlap at min size 480")
+  -- The links on the page fit beside each other at the least window width
+  local pageW = 620 - math.floor(620 * 0.48) - 1 - 2 * 20
+  local links = Lib.tonightButton:GetWidth() + Lib.favouriteButton:GetWidth() + Lib.backgroundButton:GetWidth()
+  T.ok(links - 7 <= pageW, "links fit: " .. links .. " of " .. pageW)
   local Sheet = ns.Sheet
   local viewer = _G.LMTYASLibrarySheetFrame
   T.eq(viewer, nil, "no viewer frame before first use")
   Lib:Open()
   Lib.selectedId = nil
-  Lib:Refresh()
+  Lib:UpdateButtons()
   T.eq(act("Duplicate").enabled, false, "no selection: Duplicate off")
   T.eq(Lib.backgroundButton._enabled, false, "no selection: Background off")
   Lib.selectedId = "b:starter"

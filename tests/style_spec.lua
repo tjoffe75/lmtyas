@@ -53,7 +53,7 @@ reload({ schema = 1, ui = { opacity = 0.5, opacityRev = 2 } })
 T.eq(LMTYAS_DB.ui.opacity, 0.7, "saved below minimum clamps and is written back")
 
 reload({ schema = 1, ui = { libraryFiltersOpen = "x" } })
-T.eq(LMTYAS_DB.ui.libraryFiltersOpen, false, "garbage filter flag written back")
+T.eq(LMTYAS_DB.ui.libraryFiltersOpen, nil, "a setting that is no longer used goes")
 
 reload({ schema = 1, ui = { opacity = 0.75, opacityRev = 2, textSize = "large" } })
 T.eq(ns.UI.BADGE_W, 56, "large badge width")
@@ -83,7 +83,7 @@ T.eq(f.lmtyasStyled, true, "frame styled")
 local inFills = false
 for _, bg in ipairs(S.fills) do if bg == f.Bg then inFills = true end end
 T.ok(inFills, "Bg in fills")
-T.eq(f.TitleText:GetText(), "Let Me Tell You A Story", "title text")
+T.eq(f.TitleText:GetText(), "", "the prompter's bar has the story's title instead")
 T.ok(f.CloseButton ~= nil, "close button")
 local n = #S.fills
 S.Window(f, "x")

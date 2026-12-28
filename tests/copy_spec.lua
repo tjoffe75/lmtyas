@@ -77,7 +77,7 @@ local C, L, I, UI = ns.Copy, ns.LibraryUI, ns.Import, ns.UI
 for name, pair in pairs({
   send = { UI.sendButton, C.sendLabel }, back = { UI.prevButton, C.backLabel }, skip = { UI.skipButton, C.skipLabel },
   restart = { UI.restartButton, C.restartLabel }, library = { UI.libraryButton, C.libraryLabel },
-  title = { UI.titleText, C.noStoryTitle }, window = { UI.frame.TitleText, C.title },
+  title = { UI.titleText, C.noStoryTitle }, background = { ns.Sheet.button, C.backgroundLabel }, filter = { L.filterButton, C.filterLabel },
   more = { L.moreButton, C.moreLabel }, pick = { L.pickButton, C.pickForMe }, clear = { L.clearButton, C.clearLabel },
   libraryTitle = { L.frame.TitleText, C.libraryTitle }, insert = { I.insertButton, C.insertExampleLabel },
   welcome = { ns.Welcome.lead, C.welcomeLead },
@@ -87,11 +87,13 @@ end
 
 -- Menus were built once at load, without saved data; opened after login they are complete.
 WowStub.Fire("ADDON_LOADED", "lmtyas")
-local zones = WowStub.OpenMenu(L.zoneDropdown)
+local filter = WowStub.OpenMenu(L.filterButton)
+T.eq(#filter, 5, "Filter has three filters, a tick and Group by")
+local zones = filter[1].items
 T.ok(#zones > 4, "the Zone menu lists zones")
 T.ok(zones[1].text == C.anyZone and zones[#zones].text == C.unspecified, "between Any zone and Unspecified")
 T.eq(#WowStub.OpenMenu(L.moreButton), 7, "More has seven items")
 T.eq(#WowStub.OpenMenu(UI.gearButton), 2, "the gear has two items")
-T.eq(#WowStub.OpenMenu(L.groupDropdown), 4, "Group by has four items")
+T.eq(#filter[5].items, 4, "Group by has four items")
 
 return T.failures()

@@ -8,7 +8,7 @@ local Import = {}
 ns.Import = Import
 
 local PAD = 12
-local TOP = -38
+local TOP = -ns.Style.BAR_H - 10
 local BUTTON_W, BUTTON_H = 100, 24
 local LINE_W, BADGE_W = 34, 58
 local ROW_MIN, ROW_VPAD, MSG_H = 18, 6, 13

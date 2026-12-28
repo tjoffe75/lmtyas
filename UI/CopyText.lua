@@ -8,7 +8,7 @@ ns.CopyText = CopyText
 
 CopyText.W, CopyText.H = 520, 380
 
-local PAD, TOP, BUTTON_H, GAP = 16, -38, 24, 8
+local PAD, TOP, BUTTON_H, GAP = 16, -ns.Style.BAR_H - 10, 24, 8
 local SCROLLBAR_W = 20
 
 local frame = CreateFrame("Frame", "LMTYASCopyTextFrame", UIParent)

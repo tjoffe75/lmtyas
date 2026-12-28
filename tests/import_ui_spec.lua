@@ -543,7 +543,7 @@ do
   local widgets = { "zoneLabel", "zoneBox", "toneDropdown", "factionDropdown", "suitsLabel", "suitsBox", "tagsLabel", "tagsBox" }
   local function layout(open, label)
     for _, k in ipairs(widgets) do T.eq(I[k]:IsShown(), open, label .. ": " .. k) end
-    local top = open and -128 or -72
+    local top = open and -132 or -76
     for k, y in pairs({ box = top, summary = top, preview = top - 50 }) do
       T.eq(select(5, I[k]:GetPoint(1)), y, label .. ": " .. k .. " top")
       T.eq(#I[k]._points, 2, label .. ": " .. k .. " anchors")

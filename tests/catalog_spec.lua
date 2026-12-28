@@ -60,28 +60,41 @@ T.eq(C.Suits(hum, {}), false, "neutral ctx: explicit suits do not match")
 T.eq(C.Suits(hum, nil), false, "nil ctx: explicit suits do not match")
 T.eq(C.Suits(plain, { race = "Orc", faction = "Horde" }), true, "no suits suits everyone")
 T.eq(C.Suits(plain, {}), true, "no suits suits neutral")
-T.eq(C.ExplicitMatch(hum, { race = "Human" }), true, "explicit match")
-T.eq(C.ExplicitMatch(plain, { race = "Human" }), false, "no suits is not an explicit match")
-T.eq(C.ExplicitMatch(hum, {}), false, "neutral ctx has no explicit match")
 local orcCtx = { race = "Orc", faction = "Horde" }
 T.eq(ids(C.Filter({ hum, plain }, { mine = true }, orcCtx)), "b:p", "mine drops stories that do not suit")
 T.eq(#C.Filter({ hum, plain }, { mine = true }, {}), 1, "mine under neutral keeps only unrestricted")
 T.eq(#C.Filter({ hum, plain }, { mine = false }, orcCtx), 2, "mine off keeps all")
 
--- ===== Group: source =====
+-- ===== Group: none =====
 local own1 = mk("u:1", "Zeta Own", { own = true })
 local own2 = mk("u:2", "Alpha Own", { own = true })
 local bB = mk("b:b", "beta", {})
 local bA = mk("b:a", "Alpha", {})
 local bA2 = mk("b:a2", "Alpha", {})
-local g = C.Group({ own1, own2, bB, bA2, bA }, "source", {})
-T.eq(g[1].header, Copy.groupOwn, "own group first")
-T.eq(g[2].header, Copy.groupBundled, "bundled group second")
-T.eq(ids(g[1].items), "u:1,u:2", "own keep input order")
-T.eq(ids(g[2].items), "b:a,b:a2,b:b", "bundled by lowercase title then id")
-g = C.Group({ bB }, "source", {})
-T.eq(g[1].hint, Copy.emptyOwn, "empty own group carries the hint")
-T.eq(#g[1].items, 0, "empty own group has no items")
+local g = C.Group({ own1, own2, bB, bA2, bA }, "none", "all")
+T.eq(#g, 1, "one group")
+T.eq(g[1].header, nil, "without a header")
+T.eq(ids(g[1].items), "b:a,b:a2,u:2,b:b,u:1", "by lowercase title then id")
+T.eq(ids(C.Group({ own1, own2 }, "none", "own")[1].items), "u:1,u:2", "own stories keep the input order")
+T.eq(#C.Group({}, "none", "all")[1].items, 0, "no stories")
+
+-- ===== Tabs =====
+do
+  local t1 = mk("t1", "Z", { zones = { "Westfall" } })
+  local t2 = mk("t2", "Y", { own = true })
+  local t3 = mk("t3", "X", { zones = { "Duskwood", "westfall" } })
+  t1.tonight, t3.tonight, t2.favourite = 2, 1, true
+  local three = { t1, t2, t3 }
+  T.eq(ids(C.InTab(three, "all", {})), "t1,t2,t3", "All")
+  T.eq(ids(C.InTab(three, "nearby", { zone = "Westfall" })), "t1,t3", "Nearby: any of its zones, any case")
+  T.eq(ids(C.InTab(three, "nearby", {})), "", "Nearby without a zone")
+  T.eq(ids(C.InTab(three, "tonight", {})), "t1,t3", "Tonight")
+  T.eq(ids(C.InTab(three, "favourites", {})), "t2", "Favourites")
+  T.eq(ids(C.InTab(three, "own", {})), "t2", "Yours")
+  for _, by in ipairs({ "none", "zone", "tone" }) do
+    T.eq(ids(C.Group({ t1, t3 }, by, "tonight")[1].items), "t3,t1", "Tonight keeps the teller's order: " .. by)
+  end
+end
 
 -- ===== Group: zone / tone / faction =====
 local a = mk("a", "A", { zones = { "Westfall", "Duskwood" }, tone = "tragic", faction = "Horde" })
@@ -89,45 +102,22 @@ local b = mk("b", "B", { zones = { "Duskwood" }, tone = "eerie", faction = "Alli
 local c = mk("c", "C", { tone = "eerie" })
 local d = mk("d", "D", { zones = { "Ashenvale" }, tone = "mythic", faction = "Neutral" })
 local set = { a, b, c, d }
-g = C.Group(set, "zone", {})
+g = C.Group(set, "zone")
 T.eq(g[1].header, "Ashenvale", "zone groups sorted")
 T.eq(g[2].header, "Duskwood", "zone uses zones[1] only (b)")
 T.eq(g[3].header, "Westfall", "story a sits under its first zone")
 T.eq(g[#g].header, Copy.unspecified, "unspecified zone last")
 T.eq(#g, 4, "four zone groups")
-g = C.Group(set, "tone", {})
+g = C.Group(set, "tone")
 T.eq(g[1].header, "Eerie", "tone follows Story.TONES order, capitalised")
 T.eq(g[2].header, "Tragic", "tragic second")
 T.eq(g[3].header, "Mythic", "mythic after tragic per TONES order")
 T.eq(#g, 3, "no empty tone groups and no unspecified without need")
-g = C.Group(set, "faction", {})
+g = C.Group(set, "faction")
 T.eq(g[1].header, "Alliance", "faction order Alliance")
 T.eq(g[2].header, "Horde", "faction order Horde")
 T.eq(g[3].header, "Neutral", "faction order Neutral")
 T.eq(g[4].header, Copy.unspecified, "unspecified faction last")
-
--- ===== For you =====
-local dw = mk("dw", "Dwarf Tale", { suits = { "Dwarf" } })
-local al = mk("al", "Alli Tale", { suits = { "Alliance" } })
-local hd = mk("hd", "Horde Tale", { suits = { "Horde" } })
-local free = mk("fr", "Free Tale", { zones = { "Loch Modan" } })
-local pool = { dw, al, hd, free }
-local dwarfCtx = { race = "Dwarf", faction = "Alliance", label = "Dwarf" }
-g = C.Group(pool, "source", dwarfCtx)
-T.eq(g[1].header, "For you (Dwarf)", "for-you group first")
-T.eq(g[1].key, "foryou", "for-you key")
-T.eq(ids(g[1].items), "al,dw", "for-you lists explicit matches")
-for i = 2, #g do
-  for _, e in ipairs(g[i].items) do
-    T.ok(e.id ~= "dw" and e.id ~= "al", "for-you stories not repeated below")
-  end
-end
-g = C.Group(pool, "source", {})
-T.ok(g[1].header ~= "For you (Dwarf)" and g[1].key ~= "foryou", "neutral ctx has no for-you group")
-g = C.Group({ free, hd }, "source", { mode = "auto" })
-T.ok(g[1].key ~= "foryou", "ctx without race and faction has no for-you group")
-g = C.Group({ free }, "source", dwarfCtx)
-T.ok(g[1].key ~= "foryou", "no explicit match, no for-you group")
 
 -- ===== Union rule =====
 local function multiset(groups)
@@ -140,17 +130,15 @@ local function multiset(groups)
   end
   return seen, n
 end
-local universe = { a, b, c, d, dw, al, hd, free, own1, bB }
-for _, by in ipairs({ "source", "zone", "tone", "faction" }) do
-  for _, cx in ipairs({ {}, dwarfCtx, orcCtx }) do
-    local seen, n = multiset(C.Group(universe, by, cx))
-    T.eq(n, #universe, "union size for " .. by)
-    local once = true
-    for _, e in ipairs(universe) do
-      if seen[e.id] ~= 1 then once = false end
-    end
-    T.ok(once, "every entry exactly once for " .. by)
+local universe = { a, b, c, d, own1, bB }
+for _, by in ipairs({ "none", "zone", "tone", "faction" }) do
+  local seen, n = multiset(C.Group(universe, by, "all"))
+  T.eq(n, #universe, "union size for " .. by)
+  local once = true
+  for _, e in ipairs(universe) do
+    if seen[e.id] ~= 1 then once = false end
   end
+  T.ok(once, "every entry exactly once for " .. by)
 end
 
 -- ===== Pick =====
@@ -172,10 +160,13 @@ T.eq(table.concat(zl, ","), "Ashenvale,Duskwood,Westfall", "zones sorted unique"
 T.eq(C.Minutes(28), 6, "28 lines is 6 min")
 T.eq(C.Minutes(1), 1, "1 line is 1 min")
 T.eq(C.Minutes(0), 1, "0 lines is 1 min")
-T.eq(C.LengthText({ min = 28, max = 28 }), "28 lines (~6 min)", "fixed length text")
-T.eq(C.LengthText({ min = 18, max = 26 }), "18-26 lines (~4-6 min)", "range length text")
-T.eq(C.LengthText({ stats = { sendable = 5 } }), "5 lines (~1 min)", "stats fallback")
+T.eq(C.LengthText({ min = 28, max = 28 }), "6 min \194\183 28 lines", "fixed length text")
+T.eq(C.LengthText({ min = 18, max = 26 }), "4-6 min \194\183 18-26 lines", "range length text")
+T.eq(C.LengthText({ stats = { sendable = 5 } }), "1 min \194\183 5 lines", "stats fallback")
+T.eq(C.LengthText({ min = 3, max = 5 }), "1 min \194\183 3-5 lines", "both ways take as long")
 T.eq(C.LengthText({}), "", "no length data")
+T.eq(C.MinutesText({ min = 18, max = 26 }), "6 min", "a row shows the longest way")
+T.eq(C.MinutesText({}), "", "a broken story has no minutes")
 
 -- ===== Entry / Entries with real stories =====
 local lines = {}

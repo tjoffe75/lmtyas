@@ -47,7 +47,7 @@ for _, k in ipairs({ "finishedFull", "tipSkipFinished" }) do
   T.ok(Copy[k]:find("press Restart to", 1, true) ~= nil, k .. " names the button as it reads")
 end
 
--- Bottom row at MIN_W: fixed side buttons, Send stretched between Back and Skip.
+-- Button row at MIN_W: fixed side buttons, Send stretched between Back and Skip. Restart is in the row below.
 do
   local function anchor(f, point)
     for i = 1, 8 do
@@ -62,15 +62,14 @@ do
   end
   T.eq(UI.prevButton:GetWidth(), 48, "Back width")
   T.eq(UI.skipButton:GetWidth(), 48, "Skip width")
-  T.eq(UI.restartButton:GetWidth(), 64, "Restart width")
-  for _, b in ipairs({ UI.prevButton, UI.sendButton, UI.skipButton, UI.restartButton }) do
-    T.eq(b:GetHeight(), 28, "bottom row height")
+  for _, b in ipairs({ UI.prevButton, UI.sendButton, UI.skipButton }) do
+    T.eq(b:GetHeight(), 28, "button row height")
   end
   hangs(UI.sendButton, "LEFT", UI.prevButton, "RIGHT", 4, "Send starts after Back")
   hangs(UI.sendButton, "RIGHT", UI.skipButton, "LEFT", -4, "Send ends before Skip")
-  hangs(UI.skipButton, "RIGHT", UI.restartButton, "LEFT", -4, "Skip ends before Restart")
+  hangs(UI.rehearseButton, "RIGHT", UI.restartButton, "LEFT", 0, "Rehearse sits left of Restart")
   T.eq(rawget(UI.sendButton, "_w"), nil, "Send has no fixed width")
-  T.eq(UI.MIN_W - 2 * UI.PAD - (48 + 48 + 64 + 3 * UI.BUTTON_GAP), 156, "Send width at MIN_W")
+  T.eq(UI.MIN_W - 2 * UI.PAD - (48 + 48 + 2 * UI.BUTTON_GAP), 224, "Send width at MIN_W")
 end
 local prev = hover(UI.prevButton)
 T.ok(has(prev, Copy.tipPrevTitle), "prev title")
@@ -269,37 +268,45 @@ W.openError, W.panelError = nil, nil
 T.ok(printedHas(Copy.keysFallbackFmt:format(BINDING_HEADER_LMTYAS)), "fallback line")
 T.ok(UI.gearButton ~= nil and UI.titleText ~= nil, "header widgets exist")
 
--- Header layout (UAT 5): every button hangs off its own neighbour, title keeps >= 80 px at 360.
+-- Title bar: every button hangs off its own neighbour, and the title has room at the least width.
 do
   local bg = ns.Sheet.button
   local _, r1 = bg:GetPoint(1)
-  local _, r2 = UI.gearButton:GetPoint(1)
-  local _, r3 = UI.libraryButton:GetPoint(1)
-  T.ok(r1 ~= r2 and r2 ~= r3 and r1 ~= r3, "header buttons use distinct anchors")
-  T.eq(r2, UI.libraryButton, "gear anchors to Library")
-  T.eq(UI.libraryButton:GetWidth(), UI.HEADER_LIBRARY_W, "Library header width")
-  T.eq(UI.gearButton:GetWidth(), 18, "gear width")
-  T.eq(UI.libraryButton:GetHeight(), 18, "Library height")
-  T.eq(UI.gearButton:GetHeight(), 18, "gear height")
-  T.eq(bg:GetHeight(), 18, "Background height")
-  T.eq(UI.TITLE_MIN_W, 80, "TITLE_MIN_W")
-  T.eq(UI.MIN_W, 360, "MIN_W unchanged")
-  local used = UI.COUNTER_MAX_W + 8 + UI.libraryButton:GetWidth() + 4 + UI.gearButton:GetWidth()
-    + 4 + bg:GetWidth() + 8
-  T.eq(UI.MIN_W - 2 * UI.PAD - used, 106, "title width at MIN_W")
-  local titleRight
-  for i = 1, 8 do
-    local pt, rel, rp, x = UI.titleText:GetPoint(i)
-    if not pt then break end
-    if pt == "RIGHT" then titleRight = { rel, rp, x } end
+  local _, r2 = UI.libraryButton:GetPoint(1)
+  local _, r3 = UI.gearButton:GetPoint(1)
+  T.eq(r1, UI.libraryButton, "Background anchors to Library")
+  T.eq(r2, UI.gearButton, "Library anchors to the gear")
+  T.eq(r3, UI.frame.CloseButton, "the gear anchors to close")
+  for name, b in pairs({ Background = bg, Library = UI.libraryButton, gear = UI.gearButton }) do
+    T.eq(b:GetHeight(), 18, name .. " height")
+    T.eq(b.lmtyasKind, "secondary", name .. " is only text")
   end
-  T.ok(titleRight ~= nil and titleRight[1] == bg and titleRight[2] == "LEFT" and titleRight[3] == -8,
-    "title RIGHT anchors to Background LEFT -8")
-  T.eq(UI.gearButton.lmtyasKind, "secondary", "gear is secondary")
-  T.eq(UI.libraryButton._normalFont, _G.GameFontNormalSmall, "Library uses small font")
-  T.eq(bg._normalFont, _G.GameFontNormalSmall, "Background uses small font")
-  T.eq(bg._highlightFont, _G.GameFontHighlightSmall, "small hover font")
-  T.eq(bg._disabledFont, _G.GameFontDisableSmall, "small disabled font")
+  T.eq(UI.MIN_W, 360, "MIN_W unchanged")
+  local used = 8 + 18 + 2 + UI.gearButton:GetWidth() + UI.libraryButton:GetWidth() + bg:GetWidth() + 4 + S.TITLE_X
+  T.ok(UI.MIN_W - used >= 120, "title width at MIN_W: " .. UI.MIN_W - used)
+  local right
+  for i = 1, 8 do
+    local pt, rel = UI.titleText:GetPoint(i)
+    if pt == "RIGHT" then right = rel end
+  end
+  T.eq(right, bg, "the title ends at Background")
+end
+
+-- The line under the bar shows how far the story has come.
+do
+  local P = ns.Player
+  P:Load("b:starter")
+  T.eq(UI.progressPart, 0, "nothing told")
+  P:Skip()
+  T.eq(UI.progressPart, 1 / P:State().sendableTotal, "one line further")
+  P.StartRehearsal()
+  T.eq(UI.progressFill._tex.r, S.C.edge[1], "no ember in rehearsal")
+  P.StopRehearsal()
+  T.eq(UI.progressFill._tex.r, S.C.ember[1], "ember when live")
+  while not P:State().finished do P:Skip() end
+  T.eq(UI.progressPart, 1, "full at the end")
+  P:Restart()
+  T.eq(UI.progressPart, 0, "empty again")
 end
 
 -- Strata: prompter above action bars; dialogs opened from it stay above it.

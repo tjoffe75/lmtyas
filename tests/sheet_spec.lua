@@ -62,18 +62,12 @@ WowStub.Fire("ADDON_LOADED", "lmtyas")
 local Sh = ns.Sheet
 T.ok(Sh ~= nil, "ns.Sheet exists")
 T.eq(Sh.button:GetText(), "Background", "button text")
--- Header row: title | Background | gear | Library | counter (no two buttons on one anchor)
+-- Title bar: title | Background | Library | gear | close
 do
-  local p, rel, rp, x = Sh.button:GetPoint(1)
+  local p, rel, rp = Sh.button:GetPoint(1)
   T.eq(p, "RIGHT", "Background anchors by its RIGHT")
-  T.eq(rel, ns.UI.gearButton, "Background sits left of the gear")
+  T.eq(rel, ns.UI.libraryButton, "Background sits left of Library")
   T.eq(rp, "LEFT", "Background relPoint LEFT")
-  T.eq(x, -4, "Background gap 4")
-  local _, lrel, _, lx = ns.UI.libraryButton:GetPoint(1)
-  T.eq(lrel, ns.UI.counterText, "Library sits left of the counter")
-  T.eq(lx, -8, "Library gap 8")
-  T.eq(Sh.button:GetWidth(), Sh.BUTTON_W, "Background fixed width")
-  T.eq(Sh.BUTTON_W, 72, "Background width 72")
 end
 T.eq(Sh.frame:IsShown(), false, "sheet hidden at load")
 T.eq(Sh:IsShown(), false, "IsShown false at load")
@@ -86,11 +80,26 @@ T.eq(Sh.Format(nil), Sh.EMPTY, "Format(nil) is EMPTY")
 T.eq(Sh.Format({}), Sh.EMPTY, "Format({}) is EMPTY")
 T.eq(Sh.EMPTY, "This story has no background sheet.", "EMPTY text")
 local fmt = Sh.Format(st.background)
-T.ok(fmt:find("^== Names ==") ~= nil, "Format starts with first heading")
+T.eq(fmt:sub(1, 17), ns.Style.DIM_CODE .. "Names|r", "Format starts with first heading")
 for _, sec in ipairs(st.background) do
-  T.ok(fmt:find("== " .. sec.heading .. " ==", 1, true) ~= nil, "Format has " .. sec.heading)
+  T.ok(fmt:find(ns.Style.DIM_CODE .. sec.heading .. "|r\n", 1, true) ~= nil, "Format has " .. sec.heading)
 end
 T.ok(Sh.Format({ { heading = "H", text = "a|b" } }):find("a||b", 1, true) ~= nil, "pipe escaped")
+do
+  local function plain(t) return (t:gsub("|cff%x%x%x%x%x%x", ""):gsub("|r", "")) end
+  local G = "|cffffd100"
+  T.eq(Sh.Format({ { heading = "Names", text = "Hogger, a gnoll.\nNo comma here." } }),
+    ns.Style.DIM_CODE .. "Names|r\n" .. G .. "Hogger|r, a gnoll.\nNo comma here.\n", "names stand out")
+  T.ok(Sh.Format({ { heading = "If asked...", text = "Who? \"Me.\"" } }):find(G .. "Who?|r \"Me.\"", 1, true), "so do questions")
+  T.ok(not Sh.Format({ { heading = "Facts", text = "One, two." } }):find(G, 1, true), "other sections are plain")
+  for id, story in pairs(ns.Library) do
+    if story.background then
+      local want = {}
+      for _, sec in ipairs(story.background) do want[#want + 1] = sec.heading .. "\n" .. sec.text .. "\n" end
+      T.eq(plain(Sh.Format(story.background)), table.concat(want, "\n"), "nothing is lost or added: " .. id)
+    end
+  end
+end
 
 T.eq(Sh.renderedId, "b:starter", "rendered starter")
 T.eq(Sh.editBox:GetText(), fmt, "editBox shows starter sheet")

@@ -13,6 +13,7 @@ UI.PAD = 16
 UI.ANCHOR = 0.33 -- the current row sits about one third from the top of the list
 UI.ROW_MIN = 20
 UI.ROW_GAP = 2
+UI.ROW_X = 10 -- text starts here, right of the bar on the current row
 UI.BADGE_W = 48
 UI.BADGE_GAP = 8
 UI.FLAG_H = 14
@@ -20,24 +21,20 @@ UI.ROW_VPAD = 8
 UI.ROW_FALLBACK_W = 300
 UI.SCROLLBAR_W = 20
 UI.BUTTON_H = 28
-UI.STATUS_ROW_H = 20 -- status text and the Rehearse toggle
-UI.REHEARSE_W = 80 -- fits "Rehearse" and "End rehearsal"
+UI.STATUS_ROW_H = 20 -- status text, counter, Rehearse and Restart
 UI.BANNER_H = 20
 UI.PASSED_ALPHA = 0.45
 UI.EDIT_EXTENT = 96
 UI.EDIT_W = 40
 UI.EDIT_H = 18
--- Header budget at MIN_W: title | Background | gear | Library | counter. Title keeps >= TITLE_MIN_W.
-UI.TITLE_MIN_W = 80
-UI.COUNTER_MAX_W = 56 -- estimate for "99 / 99+"
-UI.HEADER_LIBRARY_W = 52
-UI.HEADER_GEAR_W = 18
+UI.HEADER_GEAR_W = 20
 UI.HEADER_BUTTON_H = 18
+UI.PROGRESS_H = 2
 
 local PAD = UI.PAD
-local TOP = -28 - 16 -- below the 28 px title bar plus padding
-local HEADER_H = 20
-local BUTTON_Y = PAD + UI.STATUS_ROW_H + 8
+local LIST_TOP = -ns.Style.BAR_H - UI.PROGRESS_H - 6
+UI.FOOT_Y = 10 -- the status row
+local BUTTON_Y = UI.FOOT_Y + UI.STATUS_ROW_H + 6
 local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
 UI.LIST_BOTTOM = LIST_BOTTOM
 
@@ -51,7 +48,7 @@ UI.offersNext = false
 -- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
 frame:SetFrameStrata("HIGH")
 frame:SetToplevel(true)
-ns.Style.Window(frame, Copy.title)
+ns.Style.Window(frame, "") -- the bar holds the title of the story, see titleText
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
 frame:SetPoint("CENTER", 0, 120)
 frame:SetMovable(true)
@@ -62,9 +59,7 @@ frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 frame:SetClampedToScreen(true)
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
--- Header reads: title | Background | gear | Library | counter. UI_Sheet adds the Background button
--- and re-anchors the title to it. Budget at MIN_W 360: title keeps >= TITLE_MIN_W (80 px).
--- Header buttons use fixed widths and 10 px labels instead of widening the window.
+-- Small labels, for the buttons in the bottom row.
 local headerSecondaryFont
 function UI.CompactHeaderButton(btn)
   if btn.lmtyasKind == "secondary" then
@@ -81,43 +76,78 @@ function UI.CompactHeaderButton(btn)
   if _G.GameFontDisableSmall then btn:SetDisabledFontObject(_G.GameFontDisableSmall) end
 end
 
--- Header: story title on the left, "pos / total" counter on the right.
-UI.counterText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.counterText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, TOP)
-UI.counterText:SetJustifyH("RIGHT")
-
--- Library button lives in the header (the bottom bar is full at MIN_W).
-UI.libraryButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.libraryButton, "normal")
-UI.libraryButton:SetSize(UI.HEADER_LIBRARY_W, UI.HEADER_BUTTON_H)
-UI.CompactHeaderButton(UI.libraryButton)
-UI.libraryButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
-UI.libraryButton:SetText(Copy.libraryLabel)
-UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
-ns.Style.Tooltip(UI.libraryButton, function() return Copy.tipLibraryTitle end,
-  function() return Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
-
+-- The title bar reads: story title | Background | Library | gear | close. UI/Sheet.lua adds the
+-- Background button and ends the title there.
 -- Gear: settings and key bindings, through the same openers as the slash commands (04.4 D-15).
 UI.gearButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
   root:CreateButton(Copy.menuSettings, function() ns.SlashHandlers.settings() end)
   root:CreateButton(Copy.menuKeys, function() ns.OpenKeybindings() end)
 end)
 UI.gearButton:SetSize(UI.HEADER_GEAR_W, UI.HEADER_BUTTON_H)
-UI.gearButton:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
+UI.gearButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -2, 0)
 UI.gearIcon = UI.gearButton:CreateTexture(nil, "ARTWORK")
 UI.gearIcon:SetSize(12, 12)
 UI.gearIcon:SetPoint("CENTER")
 ns.Style.SetIcon(UI.gearIcon, "questlog-icon-setting", "Interface\\Buttons\\UI-OptionsButton")
+ns.Style.HoverWash(UI.gearButton)
 ns.Style.Tooltip(UI.gearButton, function() return Copy.tipGearTitle end,
   function() return Copy.tipGearBody end)
 
-UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
-UI.titleText:SetPoint("RIGHT", UI.gearButton, "LEFT", -8, 0)
-UI.titleText:SetHeight(HEADER_H)
+UI.libraryButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.libraryButton, "secondary")
+UI.libraryButton:SetHeight(UI.HEADER_BUTTON_H)
+UI.libraryButton:SetPoint("RIGHT", UI.gearButton, "LEFT", 0, 0)
+UI.libraryButton:SetText(Copy.libraryLabel)
+ns.Style.FitButton(UI.libraryButton)
+UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
+ns.Style.Tooltip(UI.libraryButton, function() return Copy.tipLibraryTitle end,
+  function() return Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
+
+UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+UI.titleText:SetFontObject(ns.Style.fonts.title)
+UI.titleText:SetPoint("LEFT", frame, "TOPLEFT", ns.Style.TITLE_X, -ns.Style.BAR_H / 2)
+UI.titleText:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
 UI.titleText:SetJustifyH("LEFT")
 UI.titleText:SetWordWrap(false)
 UI.titleText:SetMaxLines(1)
+
+-- How far the story has come: a thin line under the bar, ember when live and grey in rehearsal.
+UI.progress = CreateFrame("Frame", nil, frame)
+UI.progress:SetHeight(UI.PROGRESS_H)
+UI.progress:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -ns.Style.BAR_H - 1)
+UI.progress:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -ns.Style.BAR_H - 1)
+UI.progressFill = UI.progress:CreateTexture(nil, "ARTWORK")
+UI.progressFill:SetPoint("TOPLEFT", UI.progress, "TOPLEFT", 0, 0)
+UI.progressFill:SetPoint("BOTTOMLEFT", UI.progress, "BOTTOMLEFT", 0, 0)
+UI.progressPart = 0
+function UI:DrawProgress()
+  self.progressFill:SetShown(self.progressPart > 0)
+  self.progressFill:SetWidth(math.max(0.01, self.progress:GetWidth() * self.progressPart))
+end
+UI.progress:SetScript("OnSizeChanged", function() UI:DrawProgress() end)
+
+-- Bottom row, from the right: Restart | Rehearse | "pos / total" | status text.
+UI.restartButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.restartButton, "secondary")
+UI.CompactHeaderButton(UI.restartButton)
+UI.restartButton:SetHeight(UI.HEADER_BUTTON_H)
+UI.restartButton:SetText(Copy.restartLabel)
+ns.Style.FitButton(UI.restartButton)
+UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, UI.FOOT_Y)
+
+UI.rehearseButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(UI.rehearseButton, "secondary")
+UI.CompactHeaderButton(UI.rehearseButton)
+UI.rehearseButton:SetHeight(UI.HEADER_BUTTON_H)
+UI.rehearseButton:SetPoint("RIGHT", UI.restartButton, "LEFT", 0, 0)
+UI.rehearseButton:SetText(Copy.rehearseLabel)
+ns.Style.FitButton(UI.rehearseButton)
+UI.rehearseButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
+
+UI.counterText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+UI.counterText:SetPoint("RIGHT", UI.rehearseButton, "LEFT", -4, 0)
+UI.counterText:SetJustifyH("RIGHT")
+ns.Util.SetColor(UI.counterText, ns.Style.DIM_COLOR)
 
 -- Hover-only hit frames: full title when truncated, and what the counter's "+" means.
 local function hitFrame(fs)
@@ -143,14 +173,6 @@ end, function()
   return state.choice and Copy.tipCounterChoiceBody or Copy.tipCounterBody
 end, "ANCHOR_BOTTOM")
 
--- Status row at the bottom (text, then the Rehearse toggle), button bar above it, list in between.
-UI.rehearseButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.rehearseButton, "secondary")
-UI.rehearseButton:SetSize(UI.REHEARSE_W, UI.HEADER_BUTTON_H)
-UI.CompactHeaderButton(UI.rehearseButton)
-UI.rehearseButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
-UI.rehearseButton:SetText(Copy.rehearseLabel)
-UI.rehearseButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
 ns.Style.Tooltip(UI.rehearseButton, function() return UI.rehearseButton:GetText() end, function()
   local state = ns.Player:State()
   if not state or not state.storyId then return Copy.tipRestartNoStory end
@@ -158,8 +180,8 @@ ns.Style.Tooltip(UI.rehearseButton, function() return UI.rehearseButton:GetText(
 end)
 
 UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.statusText:SetPoint("LEFT", frame, "BOTTOMLEFT", PAD, PAD + UI.HEADER_BUTTON_H / 2)
-UI.statusText:SetPoint("RIGHT", UI.rehearseButton, "LEFT", -8, 0)
+UI.statusText:SetPoint("LEFT", frame, "BOTTOMLEFT", PAD, UI.FOOT_Y + UI.HEADER_BUTTON_H / 2)
+UI.statusText:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
 UI.statusText:SetJustifyH("LEFT")
 UI.statusText:SetWordWrap(false)
 UI.statusText:SetMaxLines(1)
@@ -172,16 +194,15 @@ ns.Style.Tooltip(UI.statusHit, nil, function()
   return UI.statusFull or (UI.statusText:IsTruncated() and UI.statusText:GetText()) or nil
 end, "ANCHOR_BOTTOM")
 
--- Bottom row at MIN_W 360: Back 48 | Send 156 | Skip 48 | Restart 64, with 4 px gaps. Send takes
--- whatever width is left, so it grows with the window.
+-- Button row: Back | Send | Skip, with 4 px gaps. Send takes whatever width is left, so it grows
+-- with the window.
 UI.NAV_W = 48
-UI.RESTART_W = 64
 UI.BUTTON_GAP = 4
 UI.KEY_GAP = 6 -- between the Send label and its key
 UI.SEND_INSET = 16 -- room kept free inside Send, both sides together
 
 UI.prevButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.prevButton, "normal")
+ns.Style.Button(UI.prevButton, "secondary")
 UI.prevButton:SetSize(UI.NAV_W, UI.BUTTON_H)
 UI.prevButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
 UI.prevButton:SetText(Copy.backLabel)
@@ -195,16 +216,11 @@ UI.sendButton:RegisterForClicks("LeftButtonUp")
 UI.sendButton:GetFontString():SetWordWrap(false)
 
 UI.skipButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.skipButton, "normal")
+ns.Style.Button(UI.skipButton, "secondary")
 UI.skipButton:SetSize(UI.NAV_W, UI.BUTTON_H)
 UI.skipButton:SetText(Copy.skipLabel)
 
-UI.restartButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.restartButton, "secondary")
-UI.restartButton:SetSize(UI.RESTART_W, UI.BUTTON_H)
-UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
-UI.restartButton:SetText(Copy.restartLabel)
-UI.skipButton:SetPoint("RIGHT", UI.restartButton, "LEFT", -UI.BUTTON_GAP, 0)
+UI.skipButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
 UI.sendButton:SetPoint("RIGHT", UI.skipButton, "LEFT", -UI.BUTTON_GAP, 0)
 
 -- The bound key beside the Send label (04.3 D-13), so the teller need not hover to find it.
@@ -284,7 +300,6 @@ do
 end
 
 -- Banner under the header, only while rehearsing (04.3 D-12). It takes its height from the list.
-local LIST_TOP = TOP - HEADER_H - 8
 UI.rehearsalBanner = CreateFrame("Frame", nil, frame)
 UI.rehearsalBanner:SetHeight(UI.BANNER_H)
 UI.rehearsalBanner:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, LIST_TOP)
@@ -293,7 +308,7 @@ do
   local banner = UI.rehearsalBanner
   local border = banner:CreateTexture(nil, "BACKGROUND", nil, 0)
   border:SetAllPoints(banner)
-  border:SetColorTexture(0.541, 0.416, 0.227, 1)
+  border:SetColorTexture(ns.Style.C.edge[1], ns.Style.C.edge[2], ns.Style.C.edge[3], 1)
   local fill = banner:CreateTexture(nil, "BACKGROUND", nil, 1)
   fill:SetPoint("TOPLEFT", banner, "TOPLEFT", 1, -1)
   fill:SetPoint("BOTTOMRIGHT", banner, "BOTTOMRIGHT", -1, 1)
@@ -313,7 +328,7 @@ UI.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 local listTop, stripH = LIST_TOP, 0 -- the banner takes from the top, the audience's replies from the bottom
 local function anchorList()
   UI.list:ClearAllPoints()
-  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, listTop)
+  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD - UI.ROW_X, listTop)
   UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM + stripH)
 end
 anchorList()
@@ -333,7 +348,7 @@ UI.measure:Hide()
 local function textWidth()
   local w = UI.list:GetWidth()
   if not w or w <= 0 then return UI.ROW_FALLBACK_W end
-  return math.max(w - UI.BADGE_W - UI.BADGE_GAP - 4, 40)
+  return math.max(w - UI.ROW_X - UI.BADGE_W - UI.BADGE_GAP - 4, 40)
 end
 
 local setColor = ns.Util.SetColor
@@ -372,11 +387,11 @@ UI.view:SetElementInitializer("Button", function(row, element)
   if not row.lmtyasInit then
     row.lmtyasInit = true
     row.Badge = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    row.Badge:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -4)
+    row.Badge:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X, -4)
     row.Badge:SetWidth(UI.BADGE_W)
     row.Badge:SetJustifyH("LEFT")
     row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
     row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
     row.Text:SetWordWrap(true)
     row.Text:SetJustifyH("LEFT")
@@ -430,7 +445,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
     row.EditButton:Hide()
     row.Text:Show()
     row.Text:ClearAllPoints()
-    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
     row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
     setColor(row.Text, HIGHLIGHT_FONT_COLOR)
     setColor(row.Badge, NORMAL_FONT_COLOR)
@@ -453,13 +468,13 @@ UI.view:SetElementInitializer("Button", function(row, element)
   local editable = isEditable(element.index, r)
   if editable and not editing then row.EditButton:Show() else row.EditButton:Hide() end
   row.Text:ClearAllPoints()
-  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
   row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", editable and -(UI.EDIT_W + 6) or -4, -4)
   if editing then
     row.Text:Hide()
     UI.editBox:SetParent(row)
     UI.editBox:ClearAllPoints()
-    UI.editBox:SetPoint("TOPLEFT", row, "TOPLEFT", UI.BADGE_W + UI.BADGE_GAP, -4)
+    UI.editBox:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
     UI.editBox:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, UI.FLAG_H + 2)
     UI.editBox:Show()
     UI.editCounter:SetParent(row)
@@ -655,6 +670,9 @@ function UI:ShowMode(rehearsing, offersNext, cause)
     self.swappedAt = nil -- the teller has chosen a line since
   end
   self.rehearseButton:SetText(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel)
+  ns.Style.FitButton(self.rehearseButton)
+  local c = rehearsing and ns.Style.C.edge or ns.Style.C.ember
+  self.progressFill:SetColorTexture(c[1], c[2], c[3], 1)
   self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)
   self.nextId = offersNext and ns.Lists.NextTonight(ns.Player:State().storyId) or nil
   if self.rehearsalBanner:IsShown() == rehearsing then return false end
@@ -669,6 +687,8 @@ function UI:Refresh(state, result, cause)
   if not state or not state.storyId then
     self.titleText:SetText(Copy.noStoryTitle)
     self.counterText:SetText("")
+    self.progressPart = 0
+    self:DrawProgress()
     self.sendButton:SetEnabled(false)
     self.prevButton:SetEnabled(false)
     self.skipButton:SetEnabled(false)
@@ -685,6 +705,8 @@ function UI:Refresh(state, result, cause)
   self.rehearseButton:SetEnabled(true)
   self.titleText:SetText(state.title)
   self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
+  self.progressPart = state.finished and 1 or math.max(0, state.pos - 1) / math.max(1, state.sendableTotal)
+  self:DrawProgress()
 
   -- Option elements are tail elements after the pending choice row (never in the middle).
   local elements = {}

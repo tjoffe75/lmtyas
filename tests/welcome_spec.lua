@@ -68,7 +68,7 @@ do
     T.eq(b:GetHeight(), 28, "button height")
   end
   -- 44 top, lead 14 + 8, body 14, three blocks of 16 + 28 + 4 + 14, footer 16 + 14, bottom 16
-  T.eq(frame:GetHeight(), 312, "height follows the texts")
+  T.eq(frame:GetHeight(), 316, "height follows the texts")
   local listed = false
   for _, l in ipairs(C.help) do listed = listed or l == "/lmtyas welcome opens the welcome window." end
   T.ok(listed, "listed in help")

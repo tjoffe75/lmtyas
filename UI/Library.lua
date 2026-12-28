@@ -1,25 +1,23 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- Story Library window: own and bundled stories in one list, with progress per story (LIB-01).
+-- Story Library window: tabs, a list on the left and the chosen story as a page on the right (LIB-01).
 -- Pure navigation and data management: nothing here ever sends chat.
 local L = {}
 ns.LibraryUI = L
 
-local PAD = 12
-local TOP = -34
-local ROW_H, HEADER_H, STORY_H = 20, 22, 36
-local BUTTON_W, BUTTON_H = 90, 24
--- Bottom action row: More on the left, Background and Tell on the right.
-local ACTION_W = 80
-local BROKEN_RGB = RED_FONT_COLOR
-local ROW2, ROW3 = 28, 56
-local FILTER_H = 52
-local DETAIL_H = 112
+local Style = ns.Style
+local GOLD, WHITE, RED = NORMAL_FONT_COLOR, HIGHLIGHT_FONT_COLOR, RED_FONT_COLOR
+local DOT = " \194\183 "
+local HEADER_H, HINT_H, STORY_H = 26, 48, 40
+local TABS_H = 30
+local INSET = 14 -- text in the left pane starts here, under the window title
+local PAGE_PAD = 20
+local FOOT_H = 28
 
 local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent)
 L.frame = frame
-ns.Style.Window(frame, Copy.libraryTitle)
+Style.Window(frame, Copy.libraryTitle)
 frame:SetFrameStrata("DIALOG")
 frame:Hide()
 tinsert(UISpecialFrames, "LMTYASLibraryFrame")
@@ -27,210 +25,196 @@ ns.Window.Setup(frame, function()
   local ui = ns.DB.ui
   if type(ui.library) ~= "table" then ui.library = {} end
   return ui.library
-end, { defaultW = 560, defaultH = 560, minW = 480, minH = 420 })
+end, { defaultW = 680, defaultH = 520, minW = 620, minH = 520 })
 
 L.selectedId = nil
 -- Session-only view state (D-18): never written to SavedVariables.
-L.state = { q = "", zone = nil, tone = nil, faction = nil, mine = false, fav = false, groupBy = "source" }
+L.state = { tab = "all", q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "none" }
 L.lastPickId = nil
-L.filteredIds = {}
-
-L.importButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.importButton, "normal")
-L.importButton:SetSize(BUTTON_W, BUTTON_H)
-L.importButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP)
-L.importButton:SetText(Copy.importLabel)
-L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
-
-L.tellButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.tellButton, "primary")
-L.tellButton:SetSize(ACTION_W, BUTTON_H)
-L.tellButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD)
-L.tellButton:SetText(Copy.tellLabel)
-
--- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
-L.moreButton = ns.Style.MenuButton(frame, "normal", true)
-L.moreButton:SetSize(ACTION_W, BUTTON_H)
-L.moreButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
-L.moreButton:SetText(Copy.moreLabel)
-
-L.backgroundButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.backgroundButton, "normal")
-L.backgroundButton:SetSize(ACTION_W, BUTTON_H)
-L.backgroundButton:SetPoint("RIGHT", L.tellButton, "LEFT", -6, 0)
-L.backgroundButton:SetText(Copy.backgroundLabel)
-
--- Widen an action button to its text (floor ACTION_W) so longer labels are not clipped (WR-03).
-local function fitToText(btn)
-  ns.Style.FitButton(btn, ACTION_W)
-end
-fitToText(L.backgroundButton)
-
-L.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-L.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW3)
-L.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
-L.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
-L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 4, 0)
-L.scrollBar:SetPoint("BOTTOMLEFT", L.list, "BOTTOMRIGHT", 4, 0)
-L.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 2)
-ScrollUtil.InitScrollBoxListWithScrollBar(L.list, L.scrollBar, L.view)
-ns.Style.ScrollThumb(L.scrollBar)
 
 local function sanitize(s)
   return ns.Story.Sanitize(tostring(s or ""))
 end
-
--- Filter bar: search, three filters, Group by, Pick for me, Clear, Tell as (D-14..D-17, D-05).
-local function setupDropdown(d, width, defaultText)
-  d:SetWidth(width)
-  d:SetDefaultText(defaultText)
-  ns.Style.Dropdown(d)
-  return d
-end
-
 local capitalise = ns.Util.Capitalise
 
-L.searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
-L.searchBox:SetHeight(20)
-L.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, TOP - 2)
-L.searchBox:SetPoint("TOPRIGHT", L.importButton, "TOPLEFT", -6, -2)
+local function textButton(parent, text)
+  local b = CreateFrame("Button", nil, parent)
+  Style.Button(b, "secondary")
+  b:SetHeight(22)
+  b:SetText(text)
+  Style.FitButton(b)
+  return b
+end
+
+local function newText(parent, font, colour)
+  local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  fs:SetFontObject(font)
+  if colour then ns.Util.SetColor(fs, colour) end
+  fs:SetJustifyH("LEFT")
+  return fs
+end
+
+-- Title bar ----------------------------------------------------------------------
+L.importButton = textButton(frame, Copy.importLabel)
+L.importButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -4, 0)
+L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
+L.pickButton = textButton(frame, Copy.pickForMe)
+L.pickButton:SetPoint("RIGHT", L.importButton, "LEFT", 0, 0)
+
+-- Tabs ---------------------------------------------------------------------------
+L.tabs = {}
+do
+  local before
+  for _, t in ipairs(ns.Catalog.TABS) do
+    local b = Style.Tab(frame)
+    b:SetHeight(TABS_H)
+    if before then
+      b:SetPoint("LEFT", before, "RIGHT", 18, 0)
+    else
+      b:SetPoint("TOPLEFT", frame, "TOPLEFT", INSET, -Style.BAR_H - 1)
+    end
+    b:SetScript("OnClick", function() L:SetTab(t.key) end)
+    Style.Tooltip(b, Copy.tabs[t.key], Copy.tipTabs[t.key])
+    L.tabs[t.key] = b
+    before = b
+  end
+  local rule = Style.Rule(frame)
+  rule:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -Style.BAR_H - 1 - TABS_H)
+  rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -Style.BAR_H - 1 - TABS_H)
+end
+
+-- Two panes ----------------------------------------------------------------------
+L.left = CreateFrame("Frame", nil, frame)
+L.left:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -Style.BAR_H - 2 - TABS_H)
+L.left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 1, 1)
+L.page = CreateFrame("Frame", nil, frame)
+L.page:SetPoint("TOPLEFT", L.left, "TOPRIGHT", PAGE_PAD, -16)
+L.page:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAGE_PAD, 14)
+do
+  local rule = Style.Rule(frame, true)
+  rule:SetPoint("TOPLEFT", L.left, "TOPRIGHT", 0, 0)
+  rule:SetPoint("BOTTOMLEFT", L.left, "BOTTOMRIGHT", 0, 0)
+end
+
+-- The list gets a little less than half, so the page never becomes too narrow to read.
+local function layout()
+  L.left:SetWidth(math.floor(math.min(frame:GetWidth() * 0.48, 440)))
+end
+frame:HookScript("OnSizeChanged", layout)
+layout()
+
+-- Left pane: search, Filter, Clear (only when there is something to clear), the list, Telling as.
+L.filterButton = Style.MenuButton(L.left, "secondary", false)
+L.filterButton:SetHeight(22)
+L.filterButton:SetText(Copy.filterLabel)
+L.filterButton:SetPoint("TOPRIGHT", L.left, "TOPRIGHT", -5, -10)
+L.clearButton = textButton(L.left, Copy.clearLabel)
+L.clearButton:SetPoint("RIGHT", L.filterButton, "LEFT", 0, 0)
+L.clearButton:Hide()
+
+L.searchBox = CreateFrame("EditBox", nil, L.left, "SearchBoxTemplate")
+L.searchBox:SetHeight(22)
+L.searchBox:SetPoint("TOPLEFT", L.left, "TOPLEFT", INSET, -10)
+L.searchBox:SetPoint("TOPRIGHT", L.filterButton, "TOPLEFT", -4, 0)
 L.searchBox:SetAutoFocus(false)
-ns.Style.Input(L.searchBox)
+Style.Input(L.searchBox)
 -- HookScript keeps the template's own clear-button and hint handling.
 L.searchBox:HookScript("OnTextChanged", function(self)
   L.state.q = self:GetText() or ""
   L:Refresh(true)
 end)
 
--- Row 2 (always visible): Filter toggle, Pick for me, Clear, Telling as (D-10, D-12).
-L.filterButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.filterButton, "secondary")
-L.filterButton:SetSize(64, 20)
-L.filterButton:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - ROW2 - 2)
-L.filterButton:SetScript("OnClick", function() L:SetFiltersOpen(not L.filterArea:IsShown()) end)
-
--- Collapsible area below row 2: Zone, Tone, Faction, Group by, Only mine, Only favourites.
-L.filterArea = CreateFrame("Frame", nil, frame)
-L.filterArea:SetPoint("TOPLEFT", L.filterButton, "BOTTOMLEFT", 0, -4)
-L.filterArea:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP - ROW3)
-L.filterArea:SetHeight(FILTER_H)
-L.filterArea:Hide()
-
-L.zoneDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.zoneDropdown, 90, Copy.filterZone)
-L.zoneDropdown:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, 0)
-L.toneDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.toneDropdown, 90, Copy.filterTone)
-L.toneDropdown:SetPoint("LEFT", L.zoneDropdown, "RIGHT", 4, 0)
-L.factionDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.factionDropdown, 90, Copy.filterFaction)
-L.factionDropdown:SetPoint("LEFT", L.toneDropdown, "RIGHT", 4, 0)
-
-L.pickButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.pickButton, "normal")
-L.pickButton:SetSize(BUTTON_W, BUTTON_H)
-L.pickButton:SetText(Copy.pickForMe)
-L.pickButton:SetPoint("LEFT", L.filterButton, "RIGHT", 6, 0)
-
-L.groupDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.groupDropdown, 120, Copy.groupByLabel)
-L.groupDropdown:SetPoint("LEFT", L.factionDropdown, "RIGHT", 4, 0)
-
-L.clearButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(L.clearButton, "normal")
-L.clearButton:SetSize(60, BUTTON_H)
-L.clearButton:SetText(Copy.clearLabel)
-L.clearButton:SetPoint("LEFT", L.pickButton, "RIGHT", 6, 0)
-
-L.mineCheck = CreateFrame("CheckButton", nil, L.filterArea, "UICheckButtonTemplate")
-L.mineCheck:SetSize(24, 24)
-L.mineCheck:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, -28)
-L.mineLabel = L.filterArea:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-L.mineLabel:SetPoint("LEFT", L.mineCheck, "RIGHT", 2, 0)
-L.mineLabel:SetText(Copy.onlyMine)
-L.favCheck = CreateFrame("CheckButton", nil, L.filterArea, "UICheckButtonTemplate")
-L.favCheck:SetSize(24, 24)
-L.favCheck:SetPoint("LEFT", L.mineLabel, "RIGHT", 12, 0)
-L.favLabel = L.filterArea:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-L.favLabel:SetPoint("LEFT", L.favCheck, "RIGHT", 2, 0)
-L.favLabel:SetText(Copy.onlyFavourites)
+L.list = CreateFrame("Frame", nil, L.left, "WowScrollBoxList")
+L.list:SetPoint("TOPLEFT", L.left, "TOPLEFT", 1, -42)
+L.list:SetPoint("BOTTOMRIGHT", L.left, "BOTTOMRIGHT", -14, FOOT_H)
+L.scrollBar = CreateFrame("EventFrame", nil, L.left, "MinimalScrollBar")
+L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 3, 0)
+L.scrollBar:SetPoint("BOTTOMLEFT", L.list, "BOTTOMRIGHT", 3, 0)
+L.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 0)
+ScrollUtil.InitScrollBoxListWithScrollBar(L.list, L.scrollBar, L.view)
+Style.ScrollThumb(L.scrollBar)
 
 -- Read-only voice line; the setting lives in Settings (D-12).
-L.tellingAsHit = CreateFrame("Frame", nil, frame)
-L.tellingAsHit:SetPoint("LEFT", L.clearButton, "RIGHT", 8, 0)
-L.tellingAsHit:SetPoint("RIGHT", frame, "RIGHT", -(PAD + 20), 0)
+L.clearListButton = textButton(L.left, Copy.clearList)
+L.clearListButton:SetPoint("BOTTOMRIGHT", L.left, "BOTTOMRIGHT", -5, 3)
+L.clearListButton:SetScript("OnClick", function() ns.Lists.ClearTonight() end)
+Style.Tooltip(L.clearListButton, Copy.clearList, Copy.tipClearList)
+L.clearListButton:Hide()
+L.tellingAsHit = CreateFrame("Frame", nil, L.left)
+L.tellingAsHit:SetPoint("BOTTOMLEFT", L.left, "BOTTOMLEFT", INSET, 4)
+L.tellingAsHit:SetPoint("BOTTOMRIGHT", L.clearListButton, "BOTTOMLEFT", -4, 1)
 L.tellingAsHit:SetHeight(20)
-L.tellingAsText = L.tellingAsHit:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+L.tellingAsText = newText(L.tellingAsHit, Style.fonts.small, Style.DIM_COLOR)
 L.tellingAsText:SetAllPoints(L.tellingAsHit)
-L.tellingAsText:SetJustifyH("LEFT")
 L.tellingAsText:SetWordWrap(false)
-ns.Util.SetColor(L.tellingAsText, ns.Style.MUTED_COLOR)
 
--- One radio group per filter field; zones are read again every time the menu opens.
-local function filterMenu(dropdown, field, anyLabel, valuesFn)
-  dropdown:SetupMenu(function(_, root)
-    local function add(label, value)
-      root:CreateRadio(label, function() return L.state[field] == value end, function()
-        L.state[field] = value
-        L:Refresh(true)
-      end)
-    end
-    add(Copy[anyLabel], nil)
-    for _, item in ipairs(valuesFn()) do add(item.label, item.value) end
-    add(Copy.unspecified, ns.Catalog.UNSPECIFIED)
-  end)
-end
+-- Under the hint on an empty Yours tab.
+L.emptyImport = CreateFrame("Button", nil, L.left)
+Style.Button(L.emptyImport, "normal")
+L.emptyImport:SetHeight(24)
+L.emptyImport:SetText(Copy.importStory)
+Style.FitButton(L.emptyImport)
+L.emptyImport:SetPoint("TOPLEFT", L.list, "TOPLEFT", INSET - 1, -36)
+L.emptyImport:SetFrameLevel(L.list:GetFrameLevel() + 20)
+L.emptyImport:SetScript("OnClick", function() ns.Import:Open() end)
+L.emptyImport:Hide()
 
+-- The Filter menu ------------------------------------------------------------------
 -- Blizzard's SetupMenu generates once at load time. There are no saved stories to read zones from
 -- then; the menu is generated again at every opening.
 local function zoneValues()
   local out = {}
   if not ns.DB.stories then return out end
   for _, z in ipairs(ns.Catalog.Zones(ns.Catalog.Entries(ns.Voice.Context()))) do
-    out[#out + 1] = { label = z, value = z }
+    out[#out + 1] = { z, z }
   end
   return out
 end
 local function toneValues()
   local out = {}
-  for _, t in ipairs(ns.Story.TONES) do out[#out + 1] = { label = capitalise(t), value = t } end
+  for _, t in ipairs(ns.Story.TONES) do out[#out + 1] = { capitalise(t), t } end
   return out
 end
 local function factionValues()
   local out = {}
-  for _, f in ipairs(ns.Story.FACTIONS) do out[#out + 1] = { label = f, value = f } end
+  for _, f in ipairs(ns.Story.FACTIONS) do out[#out + 1] = { f, f } end
   return out
 end
 
-filterMenu(L.zoneDropdown, "zone", "anyZone", zoneValues)
-filterMenu(L.toneDropdown, "tone", "anyTone", toneValues)
-filterMenu(L.factionDropdown, "faction", "anyFaction", factionValues)
+local GROUPS = { { Copy.groupNone, "none" }, { Copy.groupZone, "zone" }, { Copy.groupTone, "tone" }, { Copy.groupFaction, "faction" } }
 
-L.groupDropdown:SetupMenu(function(_, root)
-  for _, g in ipairs({
-    { "source", Copy.groupSource }, { "zone", Copy.groupZone },
-    { "tone", Copy.groupTone }, { "faction", Copy.groupFaction },
-  }) do
-    root:CreateRadio(g[2], function() return L.state.groupBy == g[1] end, function()
-      L.state.groupBy = g[1]
-      L:Refresh(true)
-    end)
-  end
-end)
-
-L.mineCheck:SetScript("OnClick", function(self)
-  L.state.mine = self:GetChecked() and true or false
+local function set(field, value)
+  L.state[field] = value
   L:Refresh(true)
-end)
-L.favCheck:SetScript("OnClick", function(self)
-  L.state.fav = self:GetChecked() and true or false
-  L:Refresh(true)
-end)
-
-local function filterActive()
-  local s = L.state
-  return (s.q or ""):match("%S") ~= nil or s.zone ~= nil or s.tone ~= nil or s.faction ~= nil or s.mine or s.fav
 end
+
+-- A submenu with one choice; its own label says what is chosen now.
+local function choices(root, name, field, values)
+  local now
+  for _, v in ipairs(values) do
+    if v[2] == L.state[field] and v[2] ~= nil and v[2] ~= "none" then now = v[1] end
+  end
+  local sub = root:CreateButton(now and name .. ": " .. now or name)
+  for _, v in ipairs(values) do
+    sub:CreateRadio(v[1], function() return L.state[field] == v[2] end, function() set(field, v[2]) end)
+  end
+end
+
+-- { any label, nil } first and Unspecified last.
+local function filterValues(any, values)
+  local out = { { any, nil } }
+  for _, v in ipairs(values) do out[#out + 1] = v end
+  out[#out + 1] = { Copy.unspecified, ns.Catalog.UNSPECIFIED }
+  return out
+end
+
+L.filterButton:SetupMenu(function(_, root)
+  choices(root, Copy.filterZone, "zone", filterValues(Copy.anyZone, zoneValues()))
+  choices(root, Copy.filterTone, "tone", filterValues(Copy.anyTone, toneValues()))
+  choices(root, Copy.filterFaction, "faction", filterValues(Copy.anyFaction, factionValues()))
+  root:CreateCheckbox(Copy.onlyMine, function() return L.state.mine end, function() set("mine", not L.state.mine) end)
+  choices(root, Copy.groupByLabel, "groupBy", GROUPS)
+end)
 
 local function filterCount()
   local s = L.state
@@ -239,30 +223,20 @@ local function filterCount()
   if s.tone ~= nil then n = n + 1 end
   if s.faction ~= nil then n = n + 1 end
   if s.mine then n = n + 1 end
-  if s.fav then n = n + 1 end
   return n
+end
+
+local function filterActive()
+  return (L.state.q or ""):match("%S") ~= nil or filterCount() > 0
 end
 
 function L:UpdateFilterLabel()
   local n = filterCount()
   self.filterButton:SetText(n > 0 and Copy.filterCountFmt:format(n) or Copy.filterLabel)
-  ns.Style.FitButton(self.filterButton, 64)
-end
-
--- Shows or hides the filter area and re-anchors the list below the visible controls (D-10).
-function L:SetFiltersOpen(open, noSave)
-  open = open == true
-  if open then self.filterArea:Show() else self.filterArea:Hide() end
-  if not noSave and ns.DB and type(ns.DB.ui) == "table" then ns.DB.ui.libraryFiltersOpen = open end
-  self.list:ClearAllPoints()
-  if open then
-    self.list:SetPoint("TOPLEFT", self.filterArea, "BOTTOMLEFT", 0, -8)
-  else
-    self.list:SetPoint("TOPLEFT", self.filterButton, "BOTTOMLEFT", 0, -4)
-  end
-  self.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 20), PAD + BUTTON_H + DETAIL_H + 12)
-  if self.list.FullUpdate then self.list:FullUpdate() end
-  self:UpdateFilterLabel()
+  Style.FitButton(self.filterButton)
+  local active = filterActive()
+  self.clearButton:SetShown(active)
+  self.searchBox:SetPoint("TOPRIGHT", active and self.clearButton or self.filterButton, "TOPLEFT", -4, 0)
 end
 
 function L:UpdateTellingAs()
@@ -287,13 +261,13 @@ end
 
 function L:ClearFilters()
   local s = self.state
-  s.q, s.zone, s.tone, s.faction, s.mine, s.fav = "", nil, nil, nil, false, false
+  s.q, s.zone, s.tone, s.faction, s.mine = "", nil, nil, nil, false
   self.searchBox:SetText("")
-  self.mineCheck:SetChecked(false)
-  self.favCheck:SetChecked(false)
-  for _, d in ipairs({ self.zoneDropdown, self.toneDropdown, self.factionDropdown, self.groupDropdown }) do
-    d:GenerateMenu()
-  end
+  self:Refresh(true)
+end
+
+function L:SetTab(key)
+  self.state.tab = key
   self:Refresh(true)
 end
 
@@ -315,203 +289,109 @@ function L:PickForMe()
   self:ScrollToStory(id)
 end
 
--- Filtered catalog flattened into header / hint / story elements (D-14, D-15).
+-- What an empty tab says.
+local function emptyHint(tab, zone)
+  if tab == "nearby" then
+    return zone and zone ~= "" and Copy.noNearbyFmt:format(sanitize(zone)) or Copy.noNearby
+  elseif tab == "tonight" then
+    return Copy.noTonight
+  elseif tab == "favourites" then
+    return Copy.noFavourites
+  end
+  return Copy.emptyOwn
+end
+
+-- The chosen tab, filtered and flattened into header / hint / story elements (D-14, D-15).
 function L:BuildElements()
   local ctx = ns.Voice.Context()
   self.zone = GetZoneText()
   ctx.zone = self.zone
   local entries = ns.Catalog.Entries(ctx)
-  local filtered = ns.Catalog.Filter(entries, self.state, ctx)
+  self.counts = {}
+  for _, t in ipairs(ns.Catalog.TABS) do self.counts[t.key] = #ns.Catalog.InTab(entries, t.key, ctx) end
+  local tab = self.state.tab
+  local filtered = ns.Catalog.Filter(ns.Catalog.InTab(entries, tab, ctx), self.state, ctx)
   self.filteredEntries = filtered
-  self.filteredIds = {}
-  for i, e in ipairs(filtered) do self.filteredIds[i] = e.id end
-  local active = filterActive()
-  if #filtered == 0 and active then
-    local none = self.state.fav and not ns.Lists.HasFavourites()
-    return { { hint = none and Copy.noFavourites or Copy.noMatch } }
+  if #filtered == 0 then
+    return { { hint = self.counts[tab] == 0 and emptyHint(tab, self.zone) or Copy.noMatch } }
   end
   local elements = {}
-  for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, ctx)) do
-    if #g.items > 0 or (not active and (g.hint or g.key == "bundled")) then
-      elements[#elements + 1] = { header = g.header, key = g.key }
-      if #g.items == 0 and g.hint then elements[#elements + 1] = { hint = g.hint } end
-      for _, e in ipairs(g.items) do elements[#elements + 1] = e end
-    end
+  for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, tab)) do
+    if g.header then elements[#elements + 1] = { header = g.header, key = g.key } end
+    for _, e in ipairs(g.items) do elements[#elements + 1] = e end
   end
   return elements
 end
 
-local function titleOf(e)
-  local text = sanitize(e.title)
-  if e.broken then text = text .. "  " .. Copy.brokenTag .. ": " .. sanitize(e.broken) end
-  return text
-end
-
--- Length, branch and progress tags after the title; zone moved to the tag line (D-14).
-local function metaOf(e)
-  local text = ""
-  if e.broken then return text end
-  if e.stats then text = text .. "  " .. Copy.linesFmt:format(e.stats.sendable) end
-  if e.stats and e.stats.branching then text = text .. "  " .. Copy.branchTag end
-  if e.position and e.position.pos > 0 then
-    text = text .. "  " .. Copy.progressFmt:format(e.position.pos)
-  end
-  return text
-end
-
-local function tagsOf(e)
-  if e.broken then return "" end
+-- Rows ---------------------------------------------------------------------------
+-- The line under the title: where and in what mood, and how far a started telling has come.
+local function lineOf(e)
+  if e.broken then return Copy.brokenTag .. ": " .. sanitize(e.broken) end
   local parts = {}
   if e.zone1 and e.zone1 ~= "" then parts[#parts + 1] = sanitize(e.zone1) end
   if e.tone and e.tone ~= "" then parts[#parts + 1] = capitalise(sanitize(e.tone)) end
-  if e.faction and e.faction ~= "" then parts[#parts + 1] = sanitize(e.faction) end
-  return table.concat(parts, " \194\183 ")
+  if e.position and e.position.pos > 0 then parts[#parts + 1] = Copy.progressFmt:format(e.position.pos) end
+  return table.concat(parts, DOT)
 end
 
--- Detail panel (D-12, D-19, D-21): metadata of the selected story above the action buttons.
-L.detail = CreateFrame("Frame", nil, frame)
-L.detail:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD + BUTTON_H + 6)
-L.detail:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD + BUTTON_H + 6)
-L.detail:SetHeight(DETAIL_H)
-
-local function detailLine(template, y)
-  local fs = L.detail:CreateFontString(nil, "OVERLAY", template)
-  fs:SetPoint("TOPLEFT", L.detail, "TOPLEFT", 4, y)
-  fs:SetPoint("TOPRIGHT", L.detail, "TOPRIGHT", -4, y)
-  fs:SetJustifyH("LEFT")
-  fs:SetWordWrap(false)
-  return fs
-end
-L.detailTitle = detailLine("GameFontNormal", -2)
-L.detailInfo = detailLine("GameFontHighlightSmall", -20)
-L.detailLength = detailLine("GameFontHighlightSmall", -34)
-L.detailSuits = detailLine("GameFontHighlightSmall", -48)
-L.detailSources = detailLine("GameFontHighlightSmall", -62)
-L.detailSummary = detailLine("GameFontHighlightSmall", -76)
-L.detailSummary:SetWordWrap(true)
-L.detailSummary:SetMaxLines(2)
-L.detailSummary:SetHeight(28)
-
-local function joined(list)
-  local out = {}
-  for _, v in ipairs(list or {}) do out[#out + 1] = sanitize(v) end
-  return table.concat(out, ", ")
-end
-
-function L:UpdateDetail()
-  local id = self.selectedId
-  local e
-  for _, x in ipairs(self.filteredEntries or {}) do
-    if x.id == id then e = x break end
-  end
-  if not e then
-    self.detailTitle:SetText(Copy.detailEmpty)
-    self.detailInfo:SetText("")
-    self.detailLength:SetText("")
-    self.detailSuits:SetText("")
-    self.detailSources:SetText("")
-    self.detailSummary:SetText("")
-    return
-  end
-  self.detailTitle:SetText(sanitize(e.title))
-  if e.broken then
-    self.detailInfo:SetText(Copy.brokenTag .. ": " .. sanitize(e.broken))
-    self.detailLength:SetText("")
-    self.detailSuits:SetText("")
-    self.detailSources:SetText("")
-    self.detailSummary:SetText("")
-    return
-  end
-  local zones = joined(e.zones)
-  local toneTags = {}
-  if e.tone then toneTags[1] = sanitize(e.tone) end
-  for _, t in ipairs(e.tags or {}) do toneTags[#toneTags + 1] = sanitize(t) end
-  self.detailInfo:SetText(table.concat({
-    zones ~= "" and zones or Copy.unspecified,
-    e.faction and sanitize(e.faction) or Copy.unspecified,
-    #toneTags > 0 and table.concat(toneTags, ", ") or Copy.unspecified,
-  }, " \194\183 "))
-  local length = ns.Catalog.LengthText(e)
-  if e.author then length = length .. " \194\183 " .. Copy.byFmt:format(sanitize(e.author)) end
-  self.detailLength:SetText(length)
-  if e.explicitSuits then
-    self.detailSuits:SetText(Copy.suitsFmt:format(ns.Voice.FormatSuits(e.suits)))
-  else
-    self.detailSuits:SetText(Copy.suitsAny)
-  end
-  self.detailSources:SetText(e.sources and e.sources > 0 and Copy.sourcesFmt:format(e.sources) or "")
-  self.detailSummary:SetText(e.summary and sanitize(e.summary) or "")
-end
-
--- Small buttons at the right end of a story row, for the row under the pointer and the selected one.
--- A set star always shows. They act on the row's own story and never select or open it.
+-- Small buttons at the right end of the row under the pointer, in place of the minutes. A set star
+-- always shows. They act on the row's own story and never select or open it.
 local GLYPH_GAP = 3
 
 local function buildControls(row)
-  row.Star = ns.Style.GlyphButton(row, "star")
+  row.Star = Style.GlyphButton(row, "star")
   row.Star:SetScript("OnClick", function() ns.Lists.ToggleFavourite(row.storyId) end)
-  ns.Style.Tooltip(row.Star, function() return row.Star.on and Copy.isFavourite or Copy.markFavourite end,
+  Style.Tooltip(row.Star, function() return row.Star.on and Copy.isFavourite or Copy.markFavourite end,
     function() return row.Star.on and Copy.tipIsFavourite or Copy.tipMarkFavourite end)
   local function add(key, kind, fits, title, body, run)
-    local b = ns.Style.GlyphButton(row, kind)
+    local b = Style.GlyphButton(row, kind)
     b.fits = fits
     b:SetScript("OnClick", function() run(row.storyId) end)
-    ns.Style.Tooltip(b, title, body)
+    Style.Tooltip(b, title, body)
     row[key] = b
   end
   local function listed(e) return e.tonight ~= nil end
+  local function ordered(e) return e.tonight ~= nil and L.state.tab == "tonight" end
   add("Add", "plus", function(e) return e.tonight == nil end, Copy.addTonight, Copy.tipAddTonight, ns.Lists.AddTonight)
   add("Remove", "minus", listed, Copy.removeTonight, Copy.tipRemoveTonight, ns.Lists.RemoveTonight)
-  add("Down", "down", listed, Copy.moveDown, nil, function(id) ns.Lists.MoveTonight(id, 1) end)
-  add("Up", "up", listed, Copy.moveUp, nil, function(id) ns.Lists.MoveTonight(id, -1) end)
+  add("Down", "down", ordered, Copy.moveDown, nil, function(id) ns.Lists.MoveTonight(id, 1) end)
+  add("Up", "up", ordered, Copy.moveUp, nil, function(id) ns.Lists.MoveTonight(id, -1) end)
   row.controls = { row.Star, row.Add, row.Remove, row.Down, row.Up } -- from the right
 end
 
 local function placeControls(row)
   local e = row.entry
-  local hot = not row.isHeaderOrHint and (row.over or e.id == L.selectedId)
-  local x = -4
+  local story = not row.isHeaderOrHint
+  -- On Tonight the chosen row keeps them: its page has no buttons for the order.
+  local hot = story and (row.over or (L.state.tab == "tonight" and e.id == L.selectedId))
+  row.Minutes:SetShown(story and not hot)
+  local x = -6
+  if story and not hot then x = x - 6 - math.ceil(row.Minutes:GetStringWidth()) end
   for _, b in ipairs(row.controls) do
-    local on = hot and (not b.fits or b.fits(e)) or (b == row.Star and e.favourite == true)
+    local on = hot and (not b.fits or b.fits(e)) or (story and b == row.Star and e.favourite == true)
     b:SetShown(on)
     if on then
       b:ClearAllPoints()
       b:SetPoint("RIGHT", row, "RIGHT", x, 0)
-      x = x - ns.Style.GLYPH - GLYPH_GAP
+      x = x - Style.GLYPH - GLYPH_GAP
     end
   end
-  row.Text:SetPoint("RIGHT", row, "RIGHT", x, 0)
-  row.Line2:SetPoint("RIGHT", row, "RIGHT", x, 0)
+  -- A title with no line under it stands in the middle.
+  local top = e.header and -9 or (story and row.line == "") and -13 or -6
+  row.Text:ClearAllPoints()
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", row.textX, top)
+  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", x - 2, top)
 end
 
--- Tonight's own marks: the number or a tick before the title, and Clear list on its header.
+-- Tonight's own marks: the number or a tick before the title.
 local NUMBER_W = 22
 
-local function buildTonight(row)
-  row.Number = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  row.Number:SetPoint("LEFT", row, "LEFT", 6, 0)
-  row.Tick = CreateFrame("Frame", nil, row)
-  row.Tick:SetSize(ns.Style.GLYPH, ns.Style.GLYPH)
-  row.Tick:SetPoint("LEFT", row, "LEFT", 2, 0)
-  ns.Style.Glyph(row.Tick, "tick")
-  row.Clear = CreateFrame("Button", nil, row)
-  ns.Style.Button(row.Clear, "secondary")
-  ns.UI.CompactHeaderButton(row.Clear)
-  row.Clear:SetHeight(ns.Style.GLYPH)
-  row.Clear:SetPoint("RIGHT", row, "RIGHT", -4, 0)
-  row.Clear:SetText(Copy.clearList)
-  ns.Style.FitButton(row.Clear, 60)
-  row.Clear:SetScript("OnClick", function() ns.Lists.ClearTonight() end)
-  ns.Style.Tooltip(row.Clear, Copy.clearList, Copy.tipClearList)
-end
-
 local function placeTonight(row, e)
-  local told = e.told == true
-  row.Clear:SetShown(e.key == "tonight")
+  local told = e.told == true and L.state.tab == "tonight"
+  local number = e.tonight ~= nil and L.state.tab == "tonight"
   row.Tick:SetShown(told)
-  row.Number:SetText(e.tonight and not told and e.tonight .. "." or "")
-  row.Text:ClearAllPoints()
-  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", e.tonight and 6 + NUMBER_W or 6, -4)
+  row.Number:SetText(number and not told and e.tonight .. "." or "")
+  row.textX = number and INSET - 1 + NUMBER_W or INSET - 1
   row.Text:SetAlpha(told and 0.5 or 1)
   row.Line2:SetAlpha(told and 0.5 or 1)
   row.Up:SetEnabled((e.tonight or 1) > 1)
@@ -536,67 +416,229 @@ local function watchPointer(row)
   end
 end
 
+local function buildRow(row)
+  row.Text = newText(row, Style.fonts.item)
+  row.Line2 = newText(row, Style.fonts.small)
+  row.Line2:SetPoint("TOPLEFT", row.Text, "BOTTOMLEFT", 0, -2)
+  row.Line2:SetPoint("TOPRIGHT", row.Text, "BOTTOMRIGHT", 0, -2)
+  row.Line2:SetWordWrap(false)
+  row.Minutes = newText(row, Style.fonts.small, Style.DIM_COLOR)
+  row.Minutes:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+  row.Number = newText(row, Style.fonts.small, Style.DIM_COLOR)
+  row.Number:SetPoint("LEFT", row, "LEFT", INSET - 1, 0)
+  row.Tick = CreateFrame("Frame", nil, row)
+  row.Tick:SetSize(Style.GLYPH, Style.GLYPH)
+  row.Tick:SetPoint("LEFT", row, "LEFT", INSET - 5, 0)
+  Style.Glyph(row.Tick, "tick")
+  row.Highlight = Style.Glow(row)
+  row.Wash = Style.HoverWash(row)
+  row:RegisterForClicks("LeftButtonUp")
+  row:SetScript("OnClick", function(self)
+    if self.storyId then
+      L.selectedId = self.storyId
+      L.list:ReinitializeFrames()
+      L:UpdateButtons()
+    end
+  end)
+  row:SetScript("OnDoubleClick", function(self)
+    if self.storyId and not self.isHeaderOrHint then L:Tell(self.storyId) end
+  end)
+  buildControls(row)
+  watchPointer(row)
+end
+
 L.view:SetElementInitializer("Button", function(row, e)
   if not row.lmtyasInit then
     row.lmtyasInit = true
-    row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", 6, -4)
-    row.Text:SetPoint("RIGHT", row, "RIGHT", -4, 0)
-    row.Text:SetJustifyH("LEFT")
-    row.Text:SetWordWrap(false)
-    row.Line2 = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    row.Line2:SetPoint("TOPLEFT", row.Text, "BOTTOMLEFT", 0, -2)
-    row.Line2:SetPoint("RIGHT", row, "RIGHT", -4, 0)
-    row.Line2:SetJustifyH("LEFT")
-    row.Line2:SetWordWrap(false)
-    ns.Util.SetColor(row.Line2, ns.Style.MUTED_COLOR)
-    row.Highlight = ns.Style.Glow(row)
-    ns.Style.HoverWash(row)
-    row:RegisterForClicks("LeftButtonUp")
-    row:SetScript("OnClick", function(self)
-      if self.storyId then
-        L.selectedId = self.storyId
-        L.list:ReinitializeFrames()
-        L:UpdateButtons()
-      end
-    end)
-    row:SetScript("OnDoubleClick", function(self)
-      if self.storyId and not self.isHeaderOrHint then L:Tell(self.storyId) end
-    end)
-    buildControls(row)
-    buildTonight(row)
-    watchPointer(row)
+    buildRow(row)
   end
   row.entry = e
   row.storyId = e.id
   row.isHeaderOrHint = (e.header or e.hint) and true or false
   row.over = row:IsMouseOver() == true
   row.Star:SetOn(e.favourite == true)
+  row.Minutes:SetText(e.id and ns.Catalog.MinutesText(e) or "")
+  row.line = row.isHeaderOrHint and "" or lineOf(e)
   placeTonight(row, e)
   placeControls(row)
-  row.Line2:SetText("")
-  if e.header then
-    row.Text:SetText(e.header)
-    row.Text:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
+  row.Wash:SetAlpha(row.isHeaderOrHint and 0 or 1)
+  row.Text:SetFontObject(row.isHeaderOrHint and Style.fonts.small or Style.fonts.item)
+  row.Text:SetWordWrap(e.hint ~= nil)
+  if row.isHeaderOrHint then
+    row.Text:SetText(e.header or e.hint)
+    row.Line2:SetText("")
+    ns.Util.SetColor(row.Text, e.header and Style.DIM_COLOR or Style.MUTED_COLOR)
     row.Highlight:Hide()
-  elseif e.hint then
-    row.Text:SetText(e.hint)
-    row.Text:SetTextColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
-    row.Highlight:Hide()
-  else
-    row.Text:SetText(titleOf(e) .. metaOf(e))
-    row.Line2:SetText(tagsOf(e))
-    local c = e.broken and BROKEN_RGB or HIGHLIGHT_FONT_COLOR
-    row.Text:SetTextColor(c.r, c.g, c.b)
-    if e.id == L.selectedId then row.Highlight:Show() else row.Highlight:Hide() end
+    return
   end
+  local chosen = e.id == L.selectedId
+  row.Text:SetText(sanitize(e.title))
+  row.Line2:SetText(row.line)
+  ns.Util.SetColor(row.Text, e.broken and RED or chosen and GOLD or WHITE)
+  row.Highlight:SetShown(chosen)
 end)
 
 L.view:SetElementExtentCalculator(function(_, e)
   if e.header then return HEADER_H end
-  if e.hint then return ROW_H end
+  if e.hint then return HINT_H end
   return STORY_H
 end)
+
+-- The page (D-12, D-19, D-21) -------------------------------------------------------
+local page = L.page
+local function pageText(font, colour)
+  local fs = newText(page, font, colour)
+  fs:SetWordWrap(true)
+  return fs
+end
+-- Puts a full-width text or line under the one above it.
+local function under(region, above, gap)
+  region:ClearAllPoints()
+  region:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -gap)
+  region:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, -gap)
+end
+
+page.Title = pageText(Style.fonts.heading)
+page.Title:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
+page.Title:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, 0)
+page.Title:SetMaxLines(3)
+page.Length = pageText(Style.fonts.small)
+under(page.Length, page.Title, 6)
+local SUMMARY_LINES = 6
+page.Summary = pageText("GameFontHighlight")
+page.Summary:SetSpacing(4)
+page.Summary:SetMaxLines(SUMMARY_LINES)
+under(page.Summary, page.Length, 12)
+page.Rule = Style.Rule(page)
+
+local FACT_X = 58
+page.facts = {}
+for i, key in ipairs({ "where", "mood", "side", "suits", "place", "sources" }) do
+  local names = {
+    where = Copy.factWhere, mood = Copy.factMood, side = Copy.factSide, suits = Copy.detailSuits,
+    place = Copy.factPlace, sources = Copy.factSources,
+  }
+  local value = pageText(Style.fonts.small, WHITE)
+  value:SetMaxLines(2)
+  value.Name = pageText(Style.fonts.small, Style.DIM_COLOR)
+  value.Name:SetPoint("TOPLEFT", value, "TOPLEFT", -FACT_X, 0)
+  value.Name:SetText(names[key])
+  value.key = key
+  page.facts[i] = value
+  page.facts[key] = value
+end
+
+L.tonightButton = textButton(page, Copy.linkAddTonight)
+L.tonightButton:SetScript("OnClick", function()
+  local id = L.selectedId
+  if ns.Lists.PlaceInTonight(id) then ns.Lists.RemoveTonight(id) else ns.Lists.AddTonight(id) end
+end)
+L.favouriteButton = textButton(page, Copy.isFavourite)
+L.favouriteButton:SetPoint("LEFT", L.tonightButton, "RIGHT", 0, 0)
+L.favouriteButton:SetWidth(L.favouriteButton:GetWidth() + 16)
+L.favouriteButton:GetFontString():ClearAllPoints()
+L.favouriteButton:GetFontString():SetPoint("LEFT", L.favouriteButton, "LEFT", 22, 0)
+L.favouriteButton.Icon = L.favouriteButton:CreateTexture(nil, "ARTWORK")
+L.favouriteButton.Icon:SetSize(13, 13)
+L.favouriteButton.Icon:SetPoint("LEFT", L.favouriteButton, "LEFT", 6, 0)
+L.favouriteButton:SetScript("OnClick", function() ns.Lists.ToggleFavourite(L.selectedId) end)
+L.backgroundButton = textButton(page, Copy.backgroundLabel)
+L.backgroundButton:SetPoint("LEFT", L.favouriteButton, "RIGHT", 0, 0)
+
+L.tellButton = CreateFrame("Button", nil, page)
+Style.Button(L.tellButton, "primary")
+L.tellButton:SetSize(96, 28)
+L.tellButton:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+L.tellButton:SetText(Copy.tellLabel)
+
+-- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
+L.moreButton = Style.MenuButton(page, "secondary", true)
+L.moreButton:SetHeight(28)
+L.moreButton:SetText(Copy.moreLabel)
+Style.FitButton(L.moreButton)
+L.moreButton:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", -7, 0)
+
+local function joined(list)
+  local out = {}
+  for _, v in ipairs(list or {}) do out[#out + 1] = sanitize(v) end
+  return table.concat(out, ", ")
+end
+
+function L:Selected()
+  for _, e in ipairs(self.filteredEntries or {}) do
+    if e.id == self.selectedId then return e end
+  end
+end
+
+-- What the page says about a story. A fact that is not known is left out.
+local function factsOf(e)
+  if e.broken then return {} end
+  local mood = joined(e.tags)
+  if e.tone then mood = capitalise(sanitize(e.tone)) .. (mood ~= "" and ", " .. mood or "") end
+  return {
+    where = joined(e.zones),
+    mood = mood,
+    side = e.faction and sanitize(e.faction) or "",
+    suits = e.explicitSuits and ns.Voice.FormatSuits(e.suits) or Copy.anyone,
+    place = e.position and e.position.pos > 0 and Copy.progressFmt:format(e.position.pos) or "",
+    sources = e.sources > 0 and tostring(e.sources) or "",
+  }
+end
+
+-- A story with much of everything gets fewer lines of summary, so that the links stay above Tell.
+function L:FitPage()
+  for lines = SUMMARY_LINES, 1, -1 do
+    page.Summary:SetMaxLines(lines)
+    local bottom, top = self.tonightButton:GetBottom(), self.tellButton:GetTop()
+    if not bottom or not top or bottom >= top then return end
+  end
+end
+frame:HookScript("OnSizeChanged", function() L:FitPage() end)
+
+function L:UpdateDetail()
+  local e = self:Selected()
+  local length, summary, facts = "", Copy.detailEmpty, {}
+  if e then
+    facts = factsOf(e)
+    if e.broken then
+      summary = Copy.brokenTag .. ": " .. sanitize(e.broken)
+    else
+      length = ns.Catalog.LengthText(e)
+      if e.stats and e.stats.branching then length = length .. DOT .. Copy.branchTag end
+      if e.author then length = length .. DOT .. Copy.byFmt:format(sanitize(e.author)) end
+      summary = e.summary and sanitize(e.summary) or ""
+    end
+  end
+  page.Title:SetText(e and sanitize(e.title) or "")
+  page.Length:SetText(length)
+  page.Summary:SetText(summary)
+  ns.Util.SetColor(page.Summary, e and (e.broken and RED or WHITE) or Style.MUTED_COLOR)
+
+  local above, gap = summary ~= "" and page.Summary or page.Length, 12
+  page.Rule:SetShown(next(facts) ~= nil)
+  under(page.Rule, above, 12)
+  above = page.Rule
+  for _, value in ipairs(page.facts) do
+    local text = facts[value.key] or ""
+    value:SetShown(text ~= "")
+    value.Name:SetShown(text ~= "")
+    value:SetText(text)
+    if text ~= "" then
+      under(value, above, gap)
+      value:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == page.Rule and FACT_X or 0, -gap)
+      above, gap = value, 6
+    end
+  end
+
+  for _, b in ipairs({ self.tonightButton, self.favouriteButton, self.backgroundButton }) do b:SetShown(e ~= nil) end
+  if not e then return end
+  self.tonightButton:ClearAllPoints()
+  self.tonightButton:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == page.Rule and -7 or -FACT_X - 7, -12)
+  self.tonightButton:SetText(e.tonight and Copy.linkRemoveTonight or Copy.linkAddTonight)
+  Style.FitButton(self.tonightButton)
+  Style.StarIcon(self.favouriteButton.Icon, e.favourite)
+  self:FitPage()
+end
 
 function L:UpdateButtons()
   local id = self.selectedId
@@ -607,10 +649,8 @@ function L:UpdateButtons()
   end
   self.pickButton:SetEnabled(canPick)
   self.tellButton:SetEnabled(registered)
-  local broken = false
-  for _, e in ipairs(self.filteredEntries or {}) do
-    if e.id == id and e.broken then broken = true break end
-  end
+  local e = self:Selected()
+  local broken = e ~= nil and e.broken ~= nil
   self.backgroundButton:SetEnabled(registered and not broken)
   self:UpdateDetail()
   -- An open background viewer follows the selection (re-render, not toggle).
@@ -619,33 +659,49 @@ function L:UpdateButtons()
   end
 end
 
+-- The page always shows a story of the list: the chosen one, else the one in the prompter, else the first.
+local function keepSelection(elements)
+  local loaded = ns.Player:State().storyId
+  local first, inPrompter
+  for _, e in ipairs(elements) do
+    if e.id and e.id == L.selectedId then return end
+    if e.id and e.id == loaded then inPrompter = e.id end
+    first = first or e.id
+  end
+  L.selectedId = inPrompter or first
+end
+
 -- fromTop: the teller changed what is listed. Otherwise the list stays where it was scrolled.
 function L:Refresh(fromTop)
   local elements = self:BuildElements()
-  if self.selectedId then
-    local found = false
-    for _, e in ipairs(elements) do
-      if e.id == self.selectedId then found = true break end
-    end
-    if not found then self.selectedId = nil end
-  end
+  keepSelection(elements)
   self.elements = elements
   self.list:SetDataProvider(CreateDataProvider(elements), not fromTop and ScrollBoxConstants.RetainScrollPosition or nil)
+  local tab = self.state.tab
+  for key, b in pairs(self.tabs) do b:Set(Copy.tabs[key], self.counts[key], key == tab) end
+  self.clearListButton:SetShown(tab == "tonight" and self.counts.tonight > 0)
+  self.emptyImport:SetShown(tab == "own" and self.counts.own == 0)
   self:UpdateFilterLabel()
   self:UpdateTellingAs()
   self:UpdateButtons()
 end
 
--- id: a story to select and bring into view. Filters that could hide it are cleared.
+-- Selects a story and brings it into view. The tab and filters change only when they hide it.
+function L:Select(id)
+  self.selectedId = id
+  self:Refresh(true)
+  if self.selectedId ~= id then
+    self.state.tab = "all"
+    self:ClearFilters()
+    self.selectedId = id
+    self:Refresh(true)
+  end
+  self:ScrollToStory(id)
+end
+
 function L:Open(id)
   frame:Show()
-  self:SetFiltersOpen(ns.DB and ns.DB.ui and ns.DB.ui.libraryFiltersOpen, true)
-  if id then
-    if filterActive() then self:ClearFilters() end
-    self.selectedId = id
-  end
-  self:Refresh(true)
-  if id then self:ScrollToStory(id) end
+  if id then self:Select(id) else self:Refresh(true) end
 end
 
 function L:Toggle()
@@ -727,8 +783,7 @@ function L:Duplicate(id)
     ns.Print(Copy.duplicateFailed:format(sanitize(type(res) == "table" and res[1] or "")))
     return
   end
-  self.selectedId = res
-  self:Refresh()
+  self:Select(res)
   ns.Import:Open(res, { copy = true })
 end
 
@@ -749,11 +804,8 @@ local function selectionInfo()
   local id = L.selectedId
   local registered = id ~= nil and ns.Library[id] ~= nil
   local own = id ~= nil and ns.Own.IsOwnId(id) and ns.Own.Get(id) ~= nil
-  local broken = false
-  for _, e in ipairs(L.filteredEntries or {}) do
-    if e.id == id and e.broken then broken = true break end
-  end
-  return id, registered, own, broken
+  local e = L:Selected()
+  return id, registered, own, e ~= nil and e.broken ~= nil
 end
 
 -- The More menu: marks first, then what works on the story or the whole collection. Each item says why when it is grey. It acts on the story it was opened for.
@@ -795,7 +847,7 @@ end
 L.moreButton:SetupMenu(function(_, root) L:FillMore(root) end)
 
 local function tip(button, titleKey, bodyFn)
-  ns.Style.Tooltip(button, function() return Copy[titleKey] end, bodyFn)
+  Style.Tooltip(button, function() return Copy[titleKey] end, bodyFn)
 end
 
 tip(L.filterButton, "tipFilterTitle", function() return Copy.tipFilterBody end)
@@ -805,7 +857,7 @@ tip(L.pickButton, "tipPickTitle", function()
 end)
 tip(L.clearButton, "tipClearTitle", function() return Copy.tipClearBody end)
 tip(L.importButton, "tipImportTitle", function() return Copy.tipImportBody end)
-ns.Style.Tooltip(L.tellingAsHit, function() return Copy.tipTellingAsTitle end,
+Style.Tooltip(L.tellingAsHit, function() return Copy.tipTellingAsTitle end,
   function() return Copy.tipTellingAsBody end)
 tip(L.tellButton, "tipTellTitle", function()
   local _, registered, _, broken = selectionInfo()
@@ -813,7 +865,18 @@ tip(L.tellButton, "tipTellTitle", function()
   if not registered then return Copy.tipTellNone end
   return Copy.tipTellBody
 end)
-tip(L.moreButton, "tipMoreTitle", function() return Copy.tipMoreBody end)
+tip(L.moreButton, "moreLabel", function() return Copy.tipMoreBody end)
+tip(L.emptyImport, "tipImportTitle", function() return Copy.tipImportBody end)
+Style.Tooltip(L.tonightButton, function()
+  return ns.Lists.PlaceInTonight(L.selectedId) and Copy.removeTonight or Copy.addTonight
+end, function()
+  return ns.Lists.PlaceInTonight(L.selectedId) and Copy.tipRemoveTonight or Copy.tipAddTonight
+end)
+Style.Tooltip(L.favouriteButton, function()
+  return ns.Lists.IsFavourite(L.selectedId) and Copy.isFavourite or Copy.markFavourite
+end, function()
+  return ns.Lists.IsFavourite(L.selectedId) and Copy.tipIsFavourite or Copy.tipMarkFavourite
+end)
 tip(L.backgroundButton, "tipBackgroundTitle", function()
   local _, registered, _, broken = selectionInfo()
   if broken then return Copy.tipBackgroundBroken end
@@ -828,7 +891,7 @@ ns.Events:On("LIBRARY_CHANGED", onChanged)
 ns.Events:On("CURSOR_CHANGED", onChanged)
 ns.Events:On("LISTS_CHANGED", onChanged)
 
--- The zone group follows the teller (04.6 D-14). A closed Library reads the zone when it opens.
+-- The Nearby tab follows the teller (04.6 D-14). A closed Library reads the zone when it opens.
 local function onZone()
   if frame:IsShown() and GetZoneText() ~= L.zone then L:Refresh() end
 end

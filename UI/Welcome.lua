@@ -12,7 +12,7 @@ Welcome.BUTTON_H = 28
 
 local PAD = Welcome.PAD
 local CONTENT_W = Welcome.W - 2 * PAD
-local TOP = 28 + PAD -- below the title bar
+local TOP = ns.Style.BAR_H + PAD -- below the title bar
 local BLOCK_GAP, CAPTION_GAP, TEXT_GAP = 16, 4, 8
 
 local frame = CreateFrame("Frame", "LMTYASWelcomeFrame", UIParent)
