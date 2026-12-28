@@ -1,5 +1,4 @@
 """Static checks: TOC sanity, Bindings XML, forbidden-API scan (stdlib only)."""
-import argparse
 import pathlib
 import re
 import sys
@@ -7,12 +6,16 @@ import xml.dom.minidom
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmote", "loadstring"]
+# Paths from the repository root. A path that does not exist is an error, so that a moved or
+# renamed file cannot switch a rule off.
 # Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
 ALLOWED = {"Minimap.lua": {"OnUpdate"}, "Echo.lua": {"C_Timer"}, "UI_Import.lua": {"C_Timer"}}
-NO_SEND_FILES = {"Minimap.lua", "Echo.lua", "Parse.lua", "Own.lua", "UI_Import.lua", "UI_Library.lua", "Voice.lua", "Catalog.lua", "UI_Style.lua", "UI_Settings.lua", "UI_Welcome.lua"}
+# The only files that may send chat.
+SEND_FILES = {"Sender.lua"}
 # Raw control bytes in a Lua file are always an escape sequence that was expanded by mistake.
 CONTROL = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-SKIP_DIRS = {"Dev", "tests", "tools", ".venv", "dist", ".git", ".planning"}
+# Not shipped. Folders that start with a dot are skipped too.
+SKIP_DIRS = {"Dev", "tests", "tools", "dist", "types"}
 
 
 def strip_comments(src):
@@ -20,11 +23,15 @@ def strip_comments(src):
     return re.sub(r"--[^\n]*", "", src)
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--root", type=pathlib.Path, default=ROOT)
-    root = ap.parse_args(argv).root.resolve()
+def skipped(rel):
+    top = rel.split("/")[0]
+    return "/" in rel and (top in SKIP_DIRS or top.startswith("."))
+
+
+def check(root, allowed, send_files):
+    """Returns (errors, scanned paths). Scans every Lua file that is in the TOC or on disk."""
     errs = []
+    listed = set()
     toc = root / "lmtyas.toc"
     if not toc.exists():
         errs.append("lmtyas.toc is missing")
@@ -49,36 +56,46 @@ def main(argv=None):
                 errs.append(f"lmtyas.toc lists missing file {f}")
             if f.lower() == "bindings.xml":
                 errs.append("lmtyas.toc must not list Bindings.xml (auto-loaded)")
+            if f.lower().endswith(".lua") and not f.startswith("Dev/"):
+                listed.add(f)
     b = root / "Bindings.xml"
     if b.exists():
         try:
             xml.dom.minidom.parse(str(b))
         except Exception as e:  # noqa: BLE001
             errs.append(f"Bindings.xml is malformed: {e}")
-    files = list(root.glob("*.lua"))
-    stories = root / "Stories"
-    if stories.is_dir():
-        files += list(stories.rglob("*.lua"))
-    for p in files:
-        if any(part in SKIP_DIRS for part in p.relative_to(root).parts[:-1]):
-            continue
-        for n, raw in enumerate(p.read_bytes().split(b"\n"), 1):
+    on_disk = {p.relative_to(root).as_posix() for p in root.glob("*.lua")}
+    for d in root.iterdir():
+        if d.is_dir() and not skipped(d.name + "/"):
+            on_disk |= {p.relative_to(root).as_posix() for p in d.rglob("*.lua")}
+    for f in sorted(on_disk - listed):
+        errs.append(f"{f}: not listed in lmtyas.toc")
+    for f in sorted((set(allowed) | set(send_files)) - on_disk):
+        errs.append(f"check_static.py: rule for missing file {f}")
+    files = sorted(on_disk | {f for f in listed if (root / f).is_file()})
+    for f in files:
+        data = (root / f).read_bytes()
+        for n, raw in enumerate(data.split(b"\n"), 1):
             if CONTROL.search(raw):
-                errs.append(f"{p.relative_to(root)}:{n}: control byte")
-        code = strip_comments(p.read_text(encoding="utf-8"))
-        if p.name in NO_SEND_FILES:
+                errs.append(f"{f}:{n}: control byte")
+        code = strip_comments(data.decode("utf-8"))
+        if f not in send_files:
             for tok in ("SendChatMessage", "PerformEmote"):
                 if tok in code:
-                    errs.append(f"{p.relative_to(root)}: must not use {tok}")
+                    errs.append(f"{f}: must not use {tok}")
         for tok in FORBIDDEN:
-            if tok in ALLOWED.get(p.name, set()):
-                continue
-            if tok in code:
-                errs.append(f"{p.relative_to(root)}: forbidden token {tok}")
+            if tok in code and tok not in allowed.get(f, set()):
+                errs.append(f"{f}: forbidden token {tok}")
         if re.search(r"(?<![\w.])SendChatMessage\(", code):
-            errs.append(f"{p.relative_to(root)}: bare SendChatMessage(")
+            errs.append(f"{f}: bare SendChatMessage(")
+    return errs, files
+
+
+def main():
+    errs, files = check(ROOT, ALLOWED, SEND_FILES)
     for e in errs:
         print(e)
+    print(f"check_static: {len(files)} files, {len(errs)} errors")
     return 1 if errs else 0
 
 
