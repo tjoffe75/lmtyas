@@ -121,3 +121,20 @@ local before = #WowStub.calls
 WowStub.Click(Sh.button)
 WowStub.Click(Sh.button)
 T.eq(#WowStub.calls, before, "toggle makes no chat calls")
+
+-- An own story that is edited shows its new background at once, in the prompter's sheet and beside the Library.
+do
+  local src = "hello\n@background\n## Names\n%s"
+  local ok, id = ns.Own.Save("Edited sheet", src:format("Old text"))
+  T.ok(ok, "saved")
+  ns.Player:Load(id)
+  Sh.ShowFor(id, ns.LibraryUI.frame)
+  ns.Own.Save("Edited title", src:format("New text"), id)
+  T.ok(Sh.editBox:GetText():find("New text", 1, true) ~= nil, "the prompter's sheet follows the edit")
+  T.ok(Sh.viewerEdit:GetText():find("New text", 1, true) ~= nil, "the Library's viewer follows the edit")
+  T.eq(Sh.viewer.TitleText:GetText(), "Edited title", "and so does its title")
+  T.eq(Sh.viewerId, id, "the viewer stays open")
+  Sh.HideViewer()
+  ns.Own.Save("Edited title", src:format("Third text"), id)
+  T.eq(Sh.viewer:IsShown(), false, "an edit does not open a closed viewer")
+end

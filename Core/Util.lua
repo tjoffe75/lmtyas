@@ -14,6 +14,13 @@ function Util.Finite(v)
   return type(v) == "number" and v == v and math.abs(v) < math.huge
 end
 
+-- At most max bytes, never ending inside a letter of several bytes.
+function Util.CutBytes(s, max)
+  local cut = math.min(max, #s)
+  while cut > 0 and (s:byte(cut + 1) or 0) >= 128 and s:byte(cut + 1) < 192 do cut = cut - 1 end
+  return s:sub(1, cut)
+end
+
 function Util.Capitalise(s)
   return (s:sub(1, 1):upper() .. s:sub(2))
 end

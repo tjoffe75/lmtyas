@@ -838,3 +838,19 @@ do
   ns.Own.Delete(newId)
   ns.Own.Delete(own)
 end
+
+-- Tell on the loaded story: goes on where it is, but a finished one starts over, as every other story does.
+do
+  local _, id = ns.Own.Save("Again", "one\ntwo")
+  P:Load(id)
+  P:Skip()
+  Lib:Tell(id)
+  T.eq(P:State().index, 2, "Tell keeps the place in the loaded story")
+  P:Skip()
+  T.eq(P:State().finished, true, "finished")
+  local sent = #WowStub.calls
+  Lib:Tell(id)
+  T.eq(P:State().index, 1, "Tell on the finished story starts it over")
+  T.ok(ns.UI:IsShown(), "in the prompter")
+  T.eq(#WowStub.calls, sent, "nothing is sent")
+end

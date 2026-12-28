@@ -117,7 +117,7 @@ function Own.UniqueTitle(title)
   local n = 2
   while true do
     local suffix = " (" .. n .. ")"
-    local candidate = base:sub(1, ns.Story.TITLE_MAX - #suffix) .. suffix
+    local candidate = ns.Util.CutBytes(base, ns.Story.TITLE_MAX - #suffix) .. suffix
     if not Own.FindByTitle(candidate) then return candidate end
     n = n + 1
   end

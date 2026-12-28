@@ -177,4 +177,20 @@ full1 = rawget(UI.list, "_full") or 0
 P:Skip()
 T.ok((rawget(UI.list, "_full") or 0) > full1, "cursor refresh recalculates extents")
 
+-- Pasted lines stay separate words; the line break of an Enter leaves nothing behind.
+do
+  local _, id = ns.Own.Save("Paste", "one two\nlast")
+  P:Load(id)
+  UI:Show()
+  local function typed(text)
+    UI:BeginEdit(1)
+    UI.editBox:SetText(text)
+    UI.editBox:GetScript("OnTextChanged")(UI.editBox, true)
+    return P:GetOverride(1)
+  end
+  T.eq(typed("The fire.\r\nThe night."), "The fire. The night.", "pasted lines get a space")
+  P:ClearOverride(1)
+  T.eq(typed("one t\nwo"), nil, "Enter inside a word does not split it")
+end
+
 return T.failures()

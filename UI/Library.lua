@@ -680,6 +680,8 @@ function L:Tell(id, opts)
   if id == state.storyId then
     -- Tell means live, also for the story being rehearsed.
     ns.Player.StopRehearsal()
+    -- A finished story starts over, as it does when another one is loaded.
+    if ns.Player:State().finished and not (opts and opts.rehearse) then return self:DoTell(id) end
     if opts and opts.rehearse then ns.Player.StartRehearsal() end
     frame:Hide()
     ns.UI:Show()

@@ -95,7 +95,8 @@ ns.Events:On("STORY_TOLD", function(id, told)
 end)
 
 -- Saved data can be edited by hand: keep what is sound. A story that is there but could not be read
--- this session keeps its mark, as reading positions do.
+-- this session keeps its mark, as reading positions do. This file loads before Player, which draws the
+-- prompter at login: the lists must be clean by then.
 ns.Events:On("DB_READY", function()
   local favourites = ns.DB.favourites
   for id, on in pairs(favourites) do

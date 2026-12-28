@@ -255,4 +255,12 @@ do
   T.ok(cmsg[1]:find("delete one first", 1, true) ~= nil, "cap message")
 end
 
+-- A long title is shortened between letters, never inside one.
+do
+  for i = 501, 520 do ns.Own.Delete("u:" .. i) end -- the block above filled the store
+  local title = "a" .. ("\195\165"):rep(29)
+  T.ok(ns.Own.Save(title, "x"), "long title saved")
+  T.eq(ns.Own.UniqueTitle(title), "a" .. ("\195\165"):rep(27) .. " (2)", "no half letter before the number")
+end
+
 return T.failures()

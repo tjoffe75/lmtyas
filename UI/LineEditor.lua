@@ -16,8 +16,11 @@ UI.editBox:Hide()
 UI.editCounter = UI.list:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 UI.editCounter:Hide()
 
+local before -- the text as it was at the last change
+
 local function updateCounter()
-  local n = #(UI.editBox:GetText() or "")
+  before = UI.editBox:GetText() or ""
+  local n = #before
   UI.editCounter:SetText(("%d / %d"):format(n, ns.Story.MAX_BYTES))
   local c = HIGHLIGHT_FONT_COLOR
   if n > ns.Story.MAX_BYTES then
@@ -79,9 +82,12 @@ end
 
 UI.editBox:SetScript("OnTextChanged", function(_, userInput)
   local text = UI.editBox:GetText() or ""
-  -- A multi-line box may insert a newline on Enter: treat it as a commit.
+  -- A multi-line box may insert a newline on Enter: treat it as a commit. Pasted lines come here
+  -- too, and get a space between them.
   if userInput and text:find("[\r\n]") then
-    UI.editBox:SetText((text:gsub("[\r\n]", "")))
+    local joined = text:gsub("[\r\n]", "")
+    if joined ~= before then joined = text:gsub("%s*[\r\n]+%s*", " ") end
+    UI.editBox:SetText(joined)
     updateCounter()
     commitEdit()
     return

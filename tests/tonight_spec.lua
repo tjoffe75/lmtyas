@@ -5,10 +5,16 @@ local GHOST = "u:7" -- saved, but cannot be read this session
 LMTYAS_DB = { schema = 1, storySeq = 7, stories = { [GHOST] = "damaged" } }
 LMTYAS_CharDB = {
   schema = 1,
-  tonight = { { id = "b:hogger", told = 1 }, "x", { id = "b:hogger" }, { id = GHOST, told = true }, { id = "b:gone" }, {}, { id = "b:defias" } },
+  tonight = { 5, { id = "b:hogger", told = 1 }, "x", { id = "b:hogger" }, { id = GHOST, told = true }, { id = "b:gone" }, {}, { id = "b:defias" } },
+}
+-- The last session ended on the last line, so the button asks for the next story during login.
+LMTYAS_CharDB.resume = {
+  storyId = "b:naralex", fp = ns.Story.GraphFingerprint(ns.Library["b:naralex"]), index = #ns.Story.BuildPlaylist(ns.Library["b:naralex"]) + 1,
 }
 WowStub.now = 100
 WowStub.Fire("ADDON_LOADED", "lmtyas")
+T.eq(ns.Player:State().finished, true, "login at the end of a story")
+T.eq(#WowStub.errors, 0, "a damaged list is cleaned before it is used")
 
 local P, UI, Lib, Lists, C = ns.Player, ns.UI, ns.LibraryUI, ns.Lists, ns.Copy
 local function wait(s) WowStub.now = WowStub.now + s end

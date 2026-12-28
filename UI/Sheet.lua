@@ -62,7 +62,7 @@ function Sheet:Render(storyId)
   local story = storyId and ns.Library[storyId]
   fullText = Sheet.Format(story and story.background)
   editBox:SetText(fullText)
-  self.renderedId = storyId
+  self.renderedId, self.renderedStory = storyId, story
 end
 
 -- Docks to the right of the prompter; flips to the left when it would leave the screen.
@@ -102,7 +102,8 @@ button:SetScript("OnClick", function() Sheet:Toggle() end)
 ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -8, 0)
 
 ns.Events:On("CURSOR_CHANGED", function(state)
-  if state and state.storyId and state.storyId ~= Sheet.renderedId then
+  -- Saving an own story makes a new table, with the same id.
+  if state and state.storyId and (state.storyId ~= Sheet.renderedId or ns.Library[state.storyId] ~= Sheet.renderedStory) then
     Sheet:Render(state.storyId)
   end
 end)
@@ -143,6 +144,17 @@ local function ensureViewer()
   viewer:SetScript("OnHide", function() Sheet.viewerId = nil end)
 end
 
+local function fillViewer(story)
+  viewerText = Sheet.Format(story.background)
+  viewerEdit:SetText(viewerText)
+  if viewer.TitleText then viewer.TitleText:SetText(ns.Story.Sanitize(tostring(story.title or ""))) end
+end
+
+-- The story it shows was edited.
+ns.Events:On("LIBRARY_CHANGED", function(id)
+  if id ~= nil and id == Sheet.viewerId and ns.Library[id] then fillViewer(ns.Library[id]) end
+end)
+
 function Sheet.HideViewer()
   if viewer then viewer:Hide() end
   Sheet.viewerId = nil
@@ -159,9 +171,7 @@ function Sheet.ShowFor(storyId, anchorFrame)
     Sheet.HideViewer()
     return
   end
-  viewerText = Sheet.Format(story.background)
-  viewerEdit:SetText(viewerText)
-  if viewer.TitleText then viewer.TitleText:SetText(ns.Story.Sanitize(tostring(story.title or ""))) end
+  fillViewer(story)
   viewer:ClearAllPoints()
   viewer:SetPoint("TOPLEFT", anchorFrame, "TOPRIGHT", GAP, 0)
   viewer:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMRIGHT", GAP, 0)
