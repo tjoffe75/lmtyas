@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "04.7"
 current_phase_name: at-the-fire
-status: "Phase 04.7 complete. Phase 05 remains: a new beta (beta3) and a new checklist run. v1.0.0 is on hold"
+status: "Phase 04.7 complete. v1.0.0-beta3 is published; the owner tests in 05-CHECKLIST-BETA3.md remain. v1.0.0 is on hold"
 stopped_at: Phase 04.7 complete
 last_updated: "2026-12-28T15:10:43.000Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.7 approved in-game by the owner
+last_activity_desc: v1.0.0-beta3 published
 state_head: d7bc70544e18c6d7eb55df509deb638a7cdcdcfe
 progress:
   total_phases: 12
@@ -30,8 +30,8 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 Phase: 04.7 (at-the-fire) - COMPLETE
 Plan: 4 of 4
-Status: Phase 04.7 complete. Phase 05 remains: a new beta (beta3) and a new checklist run. v1.0.0 is on hold
-Last activity: 2026-12-28 - Phase 04.7 approved in-game by the owner
+Status: Phase 04.7 complete. v1.0.0-beta3 is published; the owner tests in 05-CHECKLIST-BETA3.md remain. v1.0.0 is on hold
+Last activity: 2026-12-28 - v1.0.0-beta3 published
 
 Progress: [██████████] 99%
 
@@ -132,4 +132,4 @@ None yet.
 
 Last session: 2026-12-27T23:57:28.736Z
 Stopped at: Phase 04.7 complete
-Resume file: None
+Resume file: .planning/phases/05-release/05-CHECKLIST-BETA3.md

@@ -1,5 +1,5 @@
 ---
-status: testing
+status: superseded by 05-CHECKLIST-BETA3.md
 phase: 05-release
 source: [05-CHECKLIST.md, 05-05-PLAN.md]
 started: 2026-12-28
