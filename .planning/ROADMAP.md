@@ -369,7 +369,7 @@ Plans:
   - Each move is its own commit, apart from any behaviour change.
 
 **Approach**: `/gsd-discuss-phase 4.5` → plan → execute → in-game owner UAT (restart the client, because files move)
-**Plans:** 1/5 plans executed
+**Plans:** 2/5 plans executed
 Plans:
 **Wave 1**
 
@@ -377,7 +377,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04.5-02-PLAN.md — A static gate that follows the TOC, then the move to Core and UI folders (SC-8)
+- [x] 04.5-02-PLAN.md — A static gate that follows the TOC, then the move to Core and UI folders (SC-8)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -441,5 +441,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
-| 4.5 Solid Foundation (INSERTED) | 1/5 | In progress | - |
+| 4.5 Solid Foundation (INSERTED) | 2/5 | In progress | - |
 | 5. Release | 4/5 | In Progress|  |
