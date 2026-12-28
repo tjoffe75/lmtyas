@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>009 Cleaner look</title>
+<style>
+:root{--gold:#ffd100;--text:#efe9dd;--mut:#a89c88;--dim:#776c5c;--line:#33281b;--fill:#0f0c0a;--ember:#ff7a20;--edge:#5a4428}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0b1020,#1b1a17 60%,#3a1c0c) fixed;color:var(--text);font:12px/1.35 "Friz Quadrata TT","Palatino Linotype",Georgia,serif;padding:20px}
+nav{display:flex;gap:6px;margin:0 0 16px}nav button{font:14px sans-serif;padding:8px 14px;background:#1c1712;color:#ddd;border:1px solid #443525;cursor:pointer;border-radius:4px}nav button.on{background:#7a3510;color:#fff;border-color:#c06a30}
+.v{display:none}.v.on{display:block}.v>p{font:14px/1.5 sans-serif;color:#cfc6b8;max-width:760px;margin:0 0 14px}
+.zoom{zoom:1.35;display:flex;gap:10px;align-items:flex-start}
+.win{background:var(--fill);border:1px solid var(--edge);box-shadow:0 0 0 1px #000,0 10px 30px #000a;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;height:36px;padding:0 10px 0 14px;border-bottom:1px solid var(--line);gap:4px;flex:none}
+.top h1{font-size:15px;font-weight:400;color:var(--gold);margin:0;flex:1;white-space:nowrap}
+button{font-family:inherit}.q{background:none;border:0;color:var(--mut);font-size:12px;padding:5px 8px;cursor:pointer;white-space:nowrap}.q:hover{color:var(--gold)}
+.x{background:none;border:0;color:var(--mut);font-size:17px;cursor:pointer;padding:2px 6px}.x:hover{color:#ff6040}
+.pri{background:linear-gradient(#a34a16,#77300c);border:1px solid #c87838;color:var(--gold);font-size:13px;padding:7px 24px;cursor:pointer}.pri:hover{filter:brightness(1.2)}
+.tabs{display:flex;gap:16px;padding:0 14px;border-bottom:1px solid var(--line);flex:none}.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:8px 0 6px;font-size:12px;cursor:pointer;white-space:nowrap}.tabs button.on{color:var(--gold);border-color:var(--ember)}.tabs button:hover{color:var(--text)}
+.tabs i,.side i{font-style:normal;color:var(--dim);margin-left:4px}
+.find{display:flex;align-items:center;gap:4px;padding:8px 8px 6px 14px;flex:none}.find input{flex:1;min-width:0;background:#070504;border:1px solid var(--line);color:var(--text);padding:5px 8px;font:12px inherit;font-family:inherit;outline:0}.find input:focus{border-color:var(--edge)}
+.list{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#8a6a3a transparent;padding-bottom:6px}
+.cap{font-size:10px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;padding:10px 14px 4px}
+.r{display:flex;align-items:center;padding:6px 14px 6px 12px;border-left:2px solid transparent;cursor:pointer;gap:8px}.r:hover{background:#ffffff08}
+.r.on{border-color:var(--ember);background:linear-gradient(90deg,#ff7a2030,#ff7a2006 75%,transparent)}
+.r b{font-weight:400;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r.on b{color:var(--gold)}.r small{color:var(--mut);font-size:11px;white-space:nowrap}.r div{flex:1;min-width:0}
+.r em{font-style:normal;color:var(--dim);font-size:11px;white-space:nowrap}.r .s{color:var(--gold);font-size:12px}
+.page{display:flex;flex-direction:column;padding:20px 20px 14px;flex:1;min-width:0}.page h2{font-weight:400;font-size:20px;line-height:1.2;color:var(--gold);margin:0 0 4px}.page .sub{color:var(--mut)}.page .sum{font-size:13px;line-height:1.55;margin:16px 0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+dl{display:grid;grid-template-columns:62px 1fr;gap:6px 8px;margin:0}dt{color:var(--dim)}dd{margin:0}
+.act{display:flex;align-items:center;gap:2px;margin-top:auto}.act .pri{margin-left:auto}.links{display:flex;margin:14px 0 0 -8px;flex-wrap:wrap}
+.foot{display:flex;align-items:center;border-top:1px solid var(--line);padding:8px 14px 8px 6px;flex:none;color:var(--mut)}.foot .pri{margin-left:auto}
+.exp{padding:0 14px 12px 14px;border-left:2px solid var(--ember);background:linear-gradient(90deg,#ff7a2018,transparent 75%)}.exp p{margin:2px 0 6px;line-height:1.5}.exp .act{margin:8px 0 0 -8px}
+.side{width:138px;border-right:1px solid var(--line);padding:6px 0;flex:none}.side button{display:flex;width:100%;background:none;border:0;border-left:2px solid transparent;color:var(--mut);padding:7px 12px;font-size:12px;cursor:pointer;text-align:left}.side button i{margin-left:auto}.side button.on{color:var(--gold);border-color:var(--ember);background:linear-gradient(90deg,#ff7a2030,transparent)}
+.ln{display:grid;grid-template-columns:48px 1fr;padding:7px 14px 7px 12px;border-left:2px solid transparent;font-size:13px;line-height:1.5}.ln span{font-size:10px;color:var(--dim);padding-top:3px}.ln.e span{color:#ff8040}.ln.sent{opacity:.45}.ln.cur{border-color:var(--ember);background:linear-gradient(90deg,#ff7a2030,#ff7a2006 75%,transparent);color:var(--gold)}
+.bar{height:2px;background:var(--line)}.bar i{display:block;height:2px;width:23%;background:var(--ember)}
+.old{max-width:760px;width:100%;border:1px solid #443525}
+</style></head><body>
+<nav id="n"></nav>
+<section class="v" data-t="A · Two pages"><p>List on the left, the chosen story on the right as the page of a book. Title, length and summary are easy to read before you choose.</p><div class="zoom"><div class="win" style="width:680px;height:470px" data-k="A"></div></div></section>
+<section class="v" data-t="B · One calm list"><p>As narrow as today. The chosen story opens in the list itself, so nothing is repeated at the bottom.</p><div class="zoom"><div class="win" style="width:480px;height:520px" data-k="B"></div></div></section>
+<section class="v" data-t="C · Shelves"><p>Fixed shelves on the left. The chosen story opens in the list, as in B. Best if you collect many stories of your own.</p><div class="zoom"><div class="win" style="width:600px;height:480px" data-k="C"></div></div></section>
+<section class="v" data-t="Prompter + Background"><p>The same calm look in the other windows. It goes with A, B or C.</p><div class="zoom"><div class="win" style="width:470px;height:420px">
+<div class="top"><h1>Three Hammers, One Mountain</h1><button class="q">Background</button><button class="q">Library</button><button class="q">&#9881;</button><button class="x">&times;</button></div><div class="bar"><i></i></div>
+<div class="list" style="padding-top:6px"><div class="ln sent"><span>SAY</span>The third is Dark Iron. They lived deepest, they owned the best gems, and they did magic behind closed doors.</div><div class="ln cur"><span>SAY</span>One old king kept them from each other's throats. Modimus Anvilmar. He belonged to no clan, and he was fair to all three.</div><div class="ln"><span>SAY</span>And then he did the one thing a fair king should never do. He died.</div><div class="ln e"><span>EMOTE</span>Aldren bangs a fist on the ground.</div><div class="ln"><span>SAY</span>They did not even get the crown onto his son's head. There was fighting in the halls before the candles burned down.</div></div>
+<div class="foot" style="padding:10px 14px 4px;gap:4px"><button class="q" style="margin-left:-8px">Back</button><button class="pri" style="flex:1;margin:0">Send next line <span style="color:#c9a27a;font-size:11px">&nbsp;NUMPAD1</span></button><button class="q">Skip</button></div>
+<div class="foot" style="border:0;padding:2px 14px 8px"><span style="flex:1">Sent line 6 as SAY. &nbsp;<span style="color:var(--dim)">7 / 30</span></span><button class="q">Rehearse</button><button class="q" style="margin-right:-8px">Restart</button></div></div>
+<div class="win" style="width:270px;height:420px"><div class="top"><h1>Background</h1><button class="x">&times;</button></div><div class="list" style="line-height:1.5"><div class="cap">Names</div><div style="padding:0 14px"><span style="color:var(--gold)">Modimus Anvilmar</span><br><span style="color:var(--mut)">the High King who belonged to no clan</span><br><span style="color:var(--gold)">Madoran Bronzebeard</span><br><span style="color:var(--mut)">thane of the Bronzebeards</span><br><span style="color:var(--gold)">Khardros Wildhammer</span><br><span style="color:var(--mut)">thane of the Wildhammers</span></div><div class="cap">Places</div><div style="padding:0 14px"><span style="color:var(--gold)">Ironforge</span><br><span style="color:var(--mut)">the mountain city in Dun Morogh</span><br><span style="color:var(--gold)">Grim Batol</span><br><span style="color:var(--mut)">the Wildhammers' second home, now cursed</span><br><span style="color:var(--gold)">Aerie Peak</span><br><span style="color:var(--mut)">in the Hinterlands, where the Wildhammers live now</span></div></div></div></div></section>
+<script>
+const S=[["Hogger of the Riverpaw","Elwynn Forest","Humorous","Alliance",39,8,1,"A gnoll chieftain, a bounty at Goldshire and three ways a farm lad might face him. A tavern tale with a grin.","Human, Alliance","TF"],
+["The Ring of Manor Mistmantle","Duskwood","Eerie","Alliance",35,7,1,"A fortune-teller's warning, a dark manor on a hill and a tutor who lost himself to grief. Two tellings of one terrible night.","Human, Alliance","HF"],
+["The Stonemasons' Unpaid Debt","Westfall","Tragic","Alliance",29,6,0,"The builders who raised Stormwind from the ashes, the nobles who never paid them, and the red bandanas that came of it.","Human, Alliance","H"],
+["Blood in Ashenvale","Ashenvale","Tragic","Neutral",35,7,1,"Axes in an old forest, a demigod's anger and a tainted fountain. Told as the orcs tell it, or as the night elves do.","Orc, Night Elf",""],
+["The Arithmetic of Gnomeregan","Dun Morogh","Tragic","Alliance",28,6,0,"A city of clever people, an enemy that digs, and a best friend who has done the sums.","Gnome, Dwarf, Alliance",""],
+["The Blood God's Bargain","Stranglethorn Vale","Eerie","Neutral",28,6,0,"A jungle empire, a blood loa and a bargain whose price only grew. A sunken temple, and the fear that it is not over.","Anyone",""],
+["The Doll of Darrowshire","Eastern Plaguelands","Eerie","Neutral",27,6,0,"In a ruined village a little girl is still waiting for her father. She does not know why he is late.","Anyone","F"],
+["The Great Race on the Salt","Thousand Needles","Humorous","Neutral",37,8,1,"One gnome, one goblin, two rockets and no brakes. Your listeners bet on the winner.","Anyone","T"],
+["The Question at the Crossroads","The Barrens","Tragic","Horde",28,6,0,"An orc asks every traveller the same question. Almost nobody thinks to ask him one back.","Orc, Horde",""],
+["Three Hammers, One Mountain","Dun Morogh","Heroic","Alliance",30,6,0,"Three dwarf clans, one empty throne, and a thane so angry that something in the fire heard him.","Dwarf, Alliance",""]];
+const T=[["All",s=>1],["Nearby",s=>s[9].includes("H")],["Tonight",s=>s[9].includes("T")],["Favourites",s=>s[9].includes("F")],["Yours",s=>0]];
+const st={A:[4,0,""],B:[4,0,""],C:[4,0,""]};
+const cnt=t=>S.filter(t[1]).length;
+function row(k,s,i){const o=st[k][0]==i;let h=`<div class="r ${o?'on':''}" onclick="st.${k}[0]=${i};draw('${k}')"><div><b>${s[0]}</b><small>${s[1]} · ${s[2]}</small></div>${s[9].includes("F")?'<span class="s">★</span>':''}<em>${s[5]} min</em></div>`;
+if(o&&k!="A")h+=`<div class="exp"><p>${s[7]}</p><small style="color:var(--mut)">${s[4]} lines${s[6]?' · branching':''} · ${s[3]} · suits ${s[8]}</small><div class="act"><button class="q">+ Tonight</button><button class="q">☆ Favourite</button><button class="q">Background</button><button class="q">More</button><button class="pri">Tell</button></div></div>`;return h}
+function draw(k){const w=document.querySelector(`[data-k=${k}]`),[sel,tab,q]=st[k];const old=w.querySelector('.list'),y=old?old.scrollTop:0;
+const L=S.map((s,i)=>[s,i]).filter(([s])=>T[tab][1](s)&&(s[0]+s[1]+s[2]).toLowerCase().includes(q.toLowerCase()));
+const list=`<div class="list">${L.map(([s,i])=>row(k,s,i)).join('')||`<div style="padding:24px 14px;color:var(--mut)">${tab==4?'No stories of your own yet.<br><br><button class="q" style="padding:0;color:var(--gold)">Import a story</button>':'No stories match.'}</div>`}</div>`;
+const nav=T.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="st.${k}[1]=${i};draw('${k}')">${t[0]}<i>${cnt(t)||''}</i></button>`).join('');
+const top=`<div class="top"><h1>Story Library</h1><button class="q">Pick for me</button><button class="q">Import</button><button class="x">×</button></div>`;
+const find=`<div class="find"><input placeholder="Search" value="${q}" oninput="st.${k}[2]=this.value;draw('${k}');const f=document.querySelector('[data-k=${k}] input');f.focus();f.setSelectionRange(99,99)"><button class="q">Filter</button></div>`;
+const s=S[sel],foot=`<div class="foot"><button class="q">Telling as Human</button></div>`;
+if(k=="A")w.innerHTML=top+`<div class="tabs">${nav}</div><div style="display:flex;flex:1;min-height:0"><div style="width:330px;display:flex;flex-direction:column;border-right:1px solid var(--line)">${find}${list}</div><div class="page"><h2>${s[0]}</h2><div class="sub">${s[5]} min · ${s[4]} lines${s[6]?' · branching':''}</div><div class="sum">${s[7]}</div><dl><dt>Where</dt><dd>${s[1]}</dd><dt>Mood</dt><dd>${s[2]}</dd><dt>Side</dt><dd>${s[3]}</dd><dt>Suits</dt><dd>${s[8]}</dd></dl><div class="links"><button class="q">+ Tonight</button><button class="q">☆ Favourite</button><button class="q">Background</button></div><div class="act"><button class="q" style="margin-left:-8px">More</button><button class="pri">Tell</button></div></div></div>`;
+if(k=="B")w.innerHTML=top+`<div class="tabs">${nav}</div>`+find+list+foot;
+if(k=="C")w.innerHTML=top+`<div style="display:flex;flex:1;min-height:0"><div class="side">${nav}</div><div style="flex:1;display:flex;flex-direction:column;min-width:0">${find}${list}</div></div>`+foot;
+w.querySelector('.list').scrollTop=y}
+["A","B","C"].forEach(draw);
+const V=[...document.querySelectorAll('.v')],N=document.getElementById('n');function show(i){V.forEach((v,j)=>v.classList.toggle('on',i==j));[...N.children].forEach((b,j)=>b.classList.toggle('on',i==j))}
+V.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.dataset.t;b.onclick=()=>show(i);N.append(b)});show(+location.hash.slice(1)||0);
+</script></body></html>

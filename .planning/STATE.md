@@ -122,6 +122,7 @@ None yet.
 | 261228-sim | Run the addon in wow-ui-sim before every test build | 2026-12-28 | see git log | [261228-sim-run-the-addon-in-wow-ui-sim](./quick/261228-sim-run-the-addon-in-wow-ui-sim/) |
 | 261228-left | Left-align the text in every text box | 2026-12-28 | 39f8cb0 | [261228-left-align-text-boxes](./quick/261228-left-align-text-boxes/) |
 | 261228-more | Six more stories, and pictures for CurseForge (approved and tested in the game) | 2026-12-28 | see git log | [261228-more-stories-and-pictures](./quick/261228-more-stories-and-pictures/) |
+| 261229-look | A calmer look, and a Library with two pages (not yet tested in the game) | 2026-12-29 | see git log | [261229-cleaner-look](./quick/261229-cleaner-look/) |
 
 ## Deferred Items
 
