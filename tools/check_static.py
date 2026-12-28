@@ -9,9 +9,9 @@ FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmo
 # Paths from the repository root. A path that does not exist is an error, so that a moved or
 # renamed file cannot switch a rule off.
 # Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
-ALLOWED = {"Minimap.lua": {"OnUpdate"}, "Echo.lua": {"C_Timer"}, "UI_Import.lua": {"C_Timer"}}
+ALLOWED = {"UI/Minimap.lua": {"OnUpdate"}, "Core/Echo.lua": {"C_Timer"}, "UI/Import.lua": {"C_Timer"}}
 # The only files that may send chat.
-SEND_FILES = {"Sender.lua"}
+SEND_FILES = {"Core/Sender.lua"}
 # Raw control bytes in a Lua file are always an escape sequence that was expanded by mistake.
 CONTROL = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 # Not shipped. Folders that start with a dot are skipped too.

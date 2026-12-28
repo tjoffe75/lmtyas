@@ -14,12 +14,12 @@
 ## X-License: MIT (code), CC BY-NC 4.0 (story text)
 ## X-Curse-Project-ID: 1910488
 
-Core.lua
-DB.lua
-Story.lua
-Parse.lua
-Voice.lua
-Catalog.lua
+Core\Core.lua
+Core\DB.lua
+Core\Story.lua
+Core\Parse.lua
+Core\Voice.lua
+Core\Catalog.lua
 Stories\Starter.lua
 Stories\Stalvan.lua
 Stories\Hogger.lua
@@ -29,20 +29,20 @@ Stories\Naralex.lua
 Stories\Hakkar.lua
 Stories\MushaAnshe.lua
 Stories\GromCenarius.lua
-Own.lua
-Sender.lua
-Player.lua
-Echo.lua
-UI_Style.lua
-UI.lua
-UI_Sheet.lua
-UI_Window.lua
-UI_Import.lua
-UI_Library.lua
-UI_Settings.lua
-UI_Welcome.lua
-Minimap.lua
-Entry.lua
+Core\Own.lua
+Core\Sender.lua
+Core\Player.lua
+Core\Echo.lua
+UI\Style.lua
+UI\Prompter.lua
+UI\Sheet.lua
+UI\Window.lua
+UI\Import.lua
+UI\Library.lua
+UI\Settings.lua
+UI\Welcome.lua
+UI\Minimap.lua
+Core\Entry.lua
 
 #@do-not-package@
 Dev\Probe.lua
