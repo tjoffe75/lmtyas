@@ -23,7 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.2: UX Polish** (INSERTED) - Fixes all 14 usability findings from the pre-release UI review (keybind discoverability, tooltips, import help, consistent switching, a calmer Library, text cues next to colors) (completed 2026-11-24)
 - [x] **Phase 4.3: First-Time Experience** (INSERTED) - The first telling works without help: visible Send after Tell, safe drafts, a welcome window, rehearsal mode, the key on the Send button, Back/Skip in words
 - [x] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
-- [ ] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
+- [x] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -369,7 +369,7 @@ Plans:
   - Each move is its own commit, apart from any behaviour change.
 
 **Approach**: `/gsd-discuss-phase 4.5` → plan → execute → in-game owner UAT (restart the client, because files move)
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans complete
 Plans:
 **Wave 1**
 
@@ -389,7 +389,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 04.5-05-PLAN.md — All checks, dev zip and owner in-game UAT (SC-1..SC-9)
+- [x] 04.5-05-PLAN.md — All checks, dev zip and owner in-game UAT (SC-1..SC-9)
 
 **UI hint**: no
 
@@ -441,5 +441,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
-| 4.5 Solid Foundation (INSERTED) | 4/5 | In progress | - |
+| 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 5. Release | 4/5 | In Progress|  |
