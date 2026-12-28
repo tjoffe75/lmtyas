@@ -6,11 +6,8 @@ local Parse = {}
 ns.Parse = Parse
 
 local OPTION = "^%->%s*(.-)%s*@([%w_%-]+)$"
-local BG_HEADING_MAX = 64
 
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local trim = ns.Util.Trim
 
 local function buildStory(result, id, title, rev, rawMeta)
   local meta = { own = true }
@@ -161,8 +158,8 @@ function Parse.Run(text)
         if h == "" then
           err(n, "a '##' heading needs a name")
           bgCur = { text = "" }
-        elseif #h > BG_HEADING_MAX then
-          err(n, "heading is over " .. BG_HEADING_MAX .. " bytes")
+        elseif #h > ns.Story.BG_HEADING_MAX then
+          err(n, "heading is over " .. ns.Story.BG_HEADING_MAX .. " bytes")
           bgCur = { text = "" }
         else
           bgCur = { heading = h, text = "" }

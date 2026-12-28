@@ -12,11 +12,6 @@ ns.Echo = Echo
 -- teller press again and the campfire hears it twice (a late echo still corrects the cursor).
 Echo.ECHO_TIMEOUT = 3.0
 
--- Trim, collapse whitespace runs, lower-case: the contract Player's matcher also follows.
-function Echo.Normalize(text)
-  return (strtrim(tostring(text)):gsub("%s+", " "):lower())
-end
-
 ns.Events:On("SEND_PENDING", function(p)
   C_Timer.After(Echo.ECHO_TIMEOUT, function()
     ns.Player:EchoTimeout(p.seq)

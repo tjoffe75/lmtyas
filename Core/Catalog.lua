@@ -124,9 +124,7 @@ function Catalog.ExplicitMatch(entry, ctx)
   return Catalog.Suits(entry, ctx)
 end
 
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local trim = ns.Util.Trim
 
 local function matchesChoice(want, value)
   if want == nil then return true end
@@ -176,9 +174,7 @@ function Catalog.Zones(entries)
   return out
 end
 
-local function capitalise(s)
-  return (s:sub(1, 1):upper() .. s:sub(2))
-end
+local capitalise = ns.Util.Capitalise
 
 -- Buckets entries by a single-valued key, ordered by `order`, with Unspecified last.
 local function bucketGroups(entries, keyOf, order, headerOf, prefix)

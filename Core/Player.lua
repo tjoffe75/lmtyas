@@ -583,9 +583,7 @@ function Player.PendingCount()
   return #pending
 end
 
-local function normalise(text)
-  return (strtrim(tostring(text)):gsub("%s+", " "):lower())
-end
+local matchText = ns.Util.MatchText
 
 local function removePending(p)
   for i, q in ipairs(pending) do
@@ -600,12 +598,12 @@ end
 -- rolled-back/unconfirmed ones. No blind FIFO fallback: a hand-typed /say must never
 -- confirm (and so mask) a dropped story line (D-17).
 local function findPending(kind, text)
-  local norm = normalise(text)
+  local norm = matchText(text)
   for pass = 1, 2 do
     for _, wantWaiting in ipairs({ true, false }) do
       for _, p in ipairs(pending) do
         if p.kind == kind and (p.state == "waiting") == wantWaiting then
-          if (pass == 1 and p.text == text) or (pass == 2 and normalise(p.text) == norm) then
+          if (pass == 1 and p.text == text) or (pass == 2 and matchText(p.text) == norm) then
             return p
           end
         end

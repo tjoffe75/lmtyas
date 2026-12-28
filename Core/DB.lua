@@ -10,14 +10,7 @@ local DB = ns.DB
 DB.SCHEMA = 1
 DB.STEPS = { account = {}, char = {} }
 
-local function deepCopy(v, seen)
-  if type(v) ~= "table" then return v end
-  if seen[v] then return seen[v] end
-  local out = {}
-  seen[v] = out
-  for k, x in pairs(v) do out[deepCopy(k, seen)] = deepCopy(x, seen) end
-  return out
-end
+local deepCopy = ns.Util.DeepCopy
 
 -- A missing or impossible number means the first format.
 local function schemaOf(data)
@@ -28,7 +21,7 @@ end
 
 -- Returns an upgraded copy, or nil and the error. The data passed in is never changed.
 function DB.Upgrade(data, target, steps)
-  local new = deepCopy(data, {})
+  local new = deepCopy(data)
   for n = schemaOf(data), target - 1 do
     if not steps[n] then return nil, "no upgrade step from " .. tostring(n) end
     local ok, err = pcall(steps[n], new)
@@ -43,12 +36,12 @@ local function open(saved, steps)
   -- SavedVariables are user-editable: never trust their shape.
   if type(saved) ~= "table" then return { schema = DB.SCHEMA } end
   local n = schemaOf(saved)
-  if n > DB.SCHEMA then return deepCopy(saved, {}), "newer" end
+  if n > DB.SCHEMA then return deepCopy(saved), "newer" end
   if n < DB.SCHEMA then
     local new, err = DB.Upgrade(saved, DB.SCHEMA, steps)
     if new then return new end
     geterrorhandler()(err)
-    return deepCopy(saved, {}), "failed"
+    return deepCopy(saved), "failed"
   end
   saved.schema = n
   return saved

@@ -8,13 +8,9 @@ ns.Own = Own
 Own.MAX_STORIES = 100
 Own.broken = {} -- [id] = first error of a saved story that no longer parses
 
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local trim = ns.Util.Trim
 
-local function finite(v)
-  return type(v) == "number" and v == v and math.abs(v) < math.huge
-end
+local finite = ns.Util.Finite
 
 function Own.IsOwnId(id)
   return type(id) == "string" and id:match("^u:%d+$") ~= nil

@@ -17,9 +17,7 @@ local GRAY, RED, ORANGE = GRAY_FONT_COLOR, RED_FONT_COLOR, ORANGE_FONT_COLOR
 
 Import.DEBOUNCE = 0.3
 
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local trim = ns.Util.Trim
 
 local frame = CreateFrame("Frame", "LMTYASImportFrame", UIParent)
 Import.frame = frame
@@ -168,9 +166,7 @@ local function textWidth()
   return math.max(60, (Import.preview:GetWidth() or 300) - LINE_W - BADGE_W - 12)
 end
 
-local function setColor(fs, c)
-  fs:SetTextColor(c.r, c.g, c.b)
-end
+local setColor = ns.Util.SetColor
 
 -- Status line: Save feedback (failures).
 Import.status = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

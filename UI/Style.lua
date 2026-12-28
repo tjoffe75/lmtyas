@@ -41,9 +41,7 @@ Style.BADGE_COLORS = {
 }
 
 -- Validators (SavedVariables are user-editable) --------------------------------
-local function finite(v)
-  return type(v) == "number" and v == v and math.abs(v) < math.huge
-end
+local finite = ns.Util.Finite
 
 Style.DEFAULT_OPACITY = 0.95
 Style.MIN_OPACITY = 0.7
@@ -86,7 +84,7 @@ for _, fo in pairs(Style.fonts) do
 end
 -- Muted label for the quieter "secondary" button kind (#c8bfae).
 if _G.GameFontNormal then Style.fonts.secondary:CopyFontObject(_G.GameFontNormal) end
-Style.fonts.secondary:SetTextColor(0.784, 0.749, 0.682)
+ns.Util.SetColor(Style.fonts.secondary, Style.MUTED_COLOR)
 
 local function applyFonts(size)
   Style.fonts.row:SetFont(rowPath, size, "")

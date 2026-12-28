@@ -70,8 +70,7 @@ function UI.CompactHeaderButton(btn)
     if not headerSecondaryFont then
       headerSecondaryFont = CreateFont("LMTYASHeaderSecondaryFont")
       if _G.GameFontNormalSmall then headerSecondaryFont:CopyFontObject(_G.GameFontNormalSmall) end
-      -- Same muted label colour as Style.fonts.secondary (UI/Style.lua).
-      headerSecondaryFont:SetTextColor(0.784, 0.749, 0.682)
+      ns.Util.SetColor(headerSecondaryFont, ns.Style.MUTED_COLOR)
     end
     btn:SetNormalFontObject(headerSecondaryFont)
   elseif _G.GameFontNormalSmall then
@@ -330,9 +329,7 @@ local function textWidth()
   return math.max(w - UI.BADGE_W - UI.BADGE_GAP - 4, 40)
 end
 
-local function setColor(fs, c)
-  fs:SetTextColor(c.r, c.g, c.b)
-end
+local setColor = ns.Util.SetColor
 
 -- Only the current say/emote row can be edited (D-09, D-11).
 local function isEditable(i, r)

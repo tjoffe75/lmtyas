@@ -21,9 +21,7 @@ frame:SetDontSavePosition(true)
 frame:SetResizable(true)
 frame:SetResizeBounds(ns.UI.MIN_W, ns.UI.MIN_H)
 
-local function finite(v)
-  return type(v) == "number" and v == v and math.abs(v) < math.huge
-end
+local finite = ns.Util.Finite
 
 -- Resize grip in the bottom-right corner.
 local grip = CreateFrame("Button", nil, frame)

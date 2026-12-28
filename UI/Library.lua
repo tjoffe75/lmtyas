@@ -88,9 +88,7 @@ local function setupDropdown(d, width, defaultText)
   return d
 end
 
-local function capitalise(s)
-  return (s:sub(1, 1):upper() .. s:sub(2))
-end
+local capitalise = ns.Util.Capitalise
 
 L.searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
 L.searchBox:SetHeight(20)
@@ -160,7 +158,7 @@ L.tellingAsText = L.tellingAsHit:CreateFontString(nil, "OVERLAY", "GameFontHighl
 L.tellingAsText:SetAllPoints(L.tellingAsHit)
 L.tellingAsText:SetJustifyH("LEFT")
 L.tellingAsText:SetWordWrap(false)
-L.tellingAsText:SetTextColor(0.784, 0.749, 0.682)
+ns.Util.SetColor(L.tellingAsText, ns.Style.MUTED_COLOR)
 
 -- One radio group per filter field; zones are read again every time the menu opens.
 local function filterMenu(dropdown, field, anyLabel, valuesFn)
@@ -437,7 +435,7 @@ L.view:SetElementInitializer("Button", function(row, e)
     row.Line2:SetPoint("RIGHT", row, "RIGHT", -4, 0)
     row.Line2:SetJustifyH("LEFT")
     row.Line2:SetWordWrap(false)
-    row.Line2:SetTextColor(0.784, 0.749, 0.682)
+    ns.Util.SetColor(row.Line2, ns.Style.MUTED_COLOR)
     row.Highlight = ns.Style.Glow(row)
     ns.Style.HoverWash(row)
     row:RegisterForClicks("LeftButtonUp")

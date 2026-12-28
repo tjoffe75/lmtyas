@@ -49,7 +49,7 @@ Story.BYTE_WARN = 200
 -- Optional background sheet limits (D-14, T-02-10).
 Story.BG_MAX_SECTIONS = 20
 Story.BG_MAX_BYTES = 20000
-local BG_HEADING_MAX = 64
+Story.BG_HEADING_MAX = 64
 
 -- Validates story.background = { { heading, text }, ... }; appends "background: ..." errors.
 local function validateBackground(bg, errors)
@@ -68,8 +68,8 @@ local function validateBackground(bg, errors)
       local h, t = sec.heading, sec.text
       if type(h) ~= "string" or h == "" then
         errors[#errors + 1] = where .. "needs a non-empty heading"
-      elseif #h > BG_HEADING_MAX then
-        errors[#errors + 1] = where .. "heading over " .. BG_HEADING_MAX .. " bytes"
+      elseif #h > Story.BG_HEADING_MAX then
+        errors[#errors + 1] = where .. "heading over " .. Story.BG_HEADING_MAX .. " bytes"
       elseif h:find("[|%z\1-\31\127]") then
         errors[#errors + 1] = where .. "heading contains '|' or control byte"
       else
@@ -96,9 +96,7 @@ function Story.IsSendable(kind)
   return SENDABLE[kind] == true
 end
 
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
+local trim = ns.Util.Trim
 
 local function isContinuation(b)
   return b ~= nil and b >= 0x80 and b <= 0xBF
@@ -262,8 +260,6 @@ function Story.ValidateMeta(meta, errors)
   end
 end
 
-local function trimStr(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
-
 -- Cleans untrusted metadata (own stories, D-11): drops bad entries, never errors.
 -- Returns { zones, tone, faction, tags, suits } with only the non-empty fields, or nil.
 function Story.CleanMeta(raw)
@@ -276,7 +272,7 @@ function Story.CleanMeta(raw)
     for _, v in ipairs(list) do
       if #res >= max then break end
       if type(v) == "string" then
-        v = trimStr(v)
+        v = trim(v)
         if fold then v = v:lower() end
         if not badText(v, L.str) and not seen[v] and (not accept or accept(v)) then
           seen[v] = true
@@ -293,11 +289,11 @@ function Story.CleanMeta(raw)
   local suits = strings(raw.suits, L.suits, false, validSuit)
   if #suits > 0 then out.suits = suits; any = true end
   if type(raw.tone) == "string" then
-    local t = trimStr(raw.tone):lower()
+    local t = trim(raw.tone):lower()
     if Story.TONE_SET[t] then out.tone = t; any = true end
   end
   if type(raw.faction) == "string" then
-    local f = trimStr(raw.faction):lower()
+    local f = trim(raw.faction):lower()
     for _, canon in ipairs(Story.FACTIONS) do
       if canon:lower() == f then out.faction = canon; any = true end
     end
