@@ -415,8 +415,8 @@ Plans:
   - No libraries.
   - Stories from older saved data keep working. All specs and luacheck stay green.
 
-**Open questions (test in-game first)**: can addon code read nearby `/say` and `/e` text and sender names outdoors on Forever, and which zone ids does the client report for the tagged zones
-**Approach**: `/gsd-discuss-phase 4.6` → in-game probe → `/gsd-ui-phase 4.6` → plan → execute → owner in-game UAT
+**Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code read nearby `/say` and `/e` text and sender names outdoors on Forever, and which zone ids does the client report for the tagged zones
+**Approach**: `/gsd-discuss-phase 4.6` → `/gsd-ui-phase 4.6` → plan → execute → owner in-game UAT
 **Plans:** 0 plans
 
 **UI hint**: yes
