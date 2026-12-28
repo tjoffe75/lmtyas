@@ -1,4 +1,5 @@
 local _, ns = ...
+local Copy = ns.Copy
 
 -- Story Library window: own and bundled stories in one list, with progress per story (LIB-01).
 -- Pure navigation and data management: nothing here ever sends chat.
@@ -18,7 +19,7 @@ local DETAIL_H = 112
 
 local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent)
 L.frame = frame
-ns.Style.Window(frame)
+ns.Style.Window(frame, Copy.libraryTitle)
 frame:SetFrameStrata("DIALOG")
 frame:Hide()
 tinsert(UISpecialFrames, "LMTYASLibraryFrame")
@@ -38,26 +39,26 @@ L.importButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.importButton, "normal")
 L.importButton:SetSize(BUTTON_W, BUTTON_H)
 L.importButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -(PAD + 20), TOP)
-L.importButton:SetText("Import...")
+L.importButton:SetText(Copy.importLabel)
 L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
 
 L.tellButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.tellButton, "primary")
 L.tellButton:SetSize(ACTION_W, BUTTON_H)
 L.tellButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + 12), PAD)
-L.tellButton:SetText("Tell")
+L.tellButton:SetText(Copy.tellLabel)
 
 -- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
-L.moreButton = ns.Style.MenuButton(frame, "normal", true, function(_, root) L:FillMore(root) end)
+L.moreButton = ns.Style.MenuButton(frame, "normal", true)
 L.moreButton:SetSize(ACTION_W, BUTTON_H)
 L.moreButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD + 4, PAD)
-L.moreButton:SetText("More...")
+L.moreButton:SetText(Copy.moreLabel)
 
 L.backgroundButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.backgroundButton, "normal")
 L.backgroundButton:SetSize(ACTION_W, BUTTON_H)
 L.backgroundButton:SetPoint("RIGHT", L.tellButton, "LEFT", -6, 0)
-L.backgroundButton:SetText("Background")
+L.backgroundButton:SetText(Copy.backgroundLabel)
 
 -- Widen an action button to its text (floor ACTION_W) so longer labels are not clipped (WR-03).
 local function fitToText(btn)
@@ -118,27 +119,29 @@ L.filterArea:SetHeight(FILTER_H)
 L.filterArea:Hide()
 
 L.zoneDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.zoneDropdown, 90, "Zone")
+setupDropdown(L.zoneDropdown, 90, Copy.filterZone)
 L.zoneDropdown:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, 0)
 L.toneDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.toneDropdown, 90, "Tone")
+setupDropdown(L.toneDropdown, 90, Copy.filterTone)
 L.toneDropdown:SetPoint("LEFT", L.zoneDropdown, "RIGHT", 4, 0)
 L.factionDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.factionDropdown, 90, "Faction")
+setupDropdown(L.factionDropdown, 90, Copy.filterFaction)
 L.factionDropdown:SetPoint("LEFT", L.toneDropdown, "RIGHT", 4, 0)
 
 L.pickButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.pickButton, "normal")
 L.pickButton:SetSize(BUTTON_W, BUTTON_H)
+L.pickButton:SetText(Copy.pickForMe)
 L.pickButton:SetPoint("LEFT", L.filterButton, "RIGHT", 6, 0)
 
 L.groupDropdown = CreateFrame("DropdownButton", nil, L.filterArea, "WowStyle1DropdownTemplate")
-setupDropdown(L.groupDropdown, 120, "Group by")
+setupDropdown(L.groupDropdown, 120, Copy.groupByLabel)
 L.groupDropdown:SetPoint("LEFT", L.factionDropdown, "RIGHT", 4, 0)
 
 L.clearButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(L.clearButton, "normal")
 L.clearButton:SetSize(60, BUTTON_H)
+L.clearButton:SetText(Copy.clearLabel)
 L.clearButton:SetPoint("LEFT", L.pickButton, "RIGHT", 6, 0)
 
 L.mineCheck = CreateFrame("CheckButton", nil, L.filterArea, "UICheckButtonTemplate")
@@ -146,6 +149,7 @@ L.mineCheck:SetSize(24, 24)
 L.mineCheck:SetPoint("TOPLEFT", L.filterArea, "TOPLEFT", 0, -28)
 L.mineLabel = L.filterArea:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 L.mineLabel:SetPoint("LEFT", L.mineCheck, "RIGHT", 2, 0)
+L.mineLabel:SetText(Copy.onlyMine)
 
 -- Read-only voice line; the setting lives in Settings (D-12).
 L.tellingAsHit = CreateFrame("Frame", nil, frame)
@@ -158,32 +162,26 @@ L.tellingAsText:SetJustifyH("LEFT")
 L.tellingAsText:SetWordWrap(false)
 L.tellingAsText:SetTextColor(0.784, 0.749, 0.682)
 
--- Blizzard's SetupMenu generates at once when the dropdown is shown, but ns.Copy (Entry.lua)
--- loads after this file. Skip that load-time pass; OnShow and opening the menu regenerate it.
-local function setupMenu(dropdown, generator)
-  dropdown:SetupMenu(function(owner, root)
-    if not ns.Copy then return end
-    generator(owner, root)
-  end)
-end
-
 -- One radio group per filter field; zones are read again every time the menu opens.
 local function filterMenu(dropdown, field, anyLabel, valuesFn)
-  setupMenu(dropdown, function(_, root)
+  dropdown:SetupMenu(function(_, root)
     local function add(label, value)
       root:CreateRadio(label, function() return L.state[field] == value end, function()
         L.state[field] = value
         L:Refresh()
       end)
     end
-    add(ns.Copy[anyLabel], nil)
+    add(Copy[anyLabel], nil)
     for _, item in ipairs(valuesFn()) do add(item.label, item.value) end
-    add(ns.Copy.unspecified, ns.Catalog.UNSPECIFIED)
+    add(Copy.unspecified, ns.Catalog.UNSPECIFIED)
   end)
 end
 
+-- Blizzard's SetupMenu generates once at load time. There are no saved stories to read zones from
+-- then; the menu is generated again at every opening.
 local function zoneValues()
   local out = {}
+  if not ns.DB.stories then return out end
   for _, z in ipairs(ns.Catalog.Zones(ns.Catalog.Entries(ns.Voice.Context()))) do
     out[#out + 1] = { label = z, value = z }
   end
@@ -204,8 +202,7 @@ filterMenu(L.zoneDropdown, "zone", "anyZone", zoneValues)
 filterMenu(L.toneDropdown, "tone", "anyTone", toneValues)
 filterMenu(L.factionDropdown, "faction", "anyFaction", factionValues)
 
-setupMenu(L.groupDropdown, function(_, root)
-  local Copy = ns.Copy
+L.groupDropdown:SetupMenu(function(_, root)
   for _, g in ipairs({
     { "source", Copy.groupSource }, { "zone", Copy.groupZone },
     { "tone", Copy.groupTone }, { "faction", Copy.groupFaction },
@@ -227,20 +224,6 @@ local function filterActive()
   return (s.q or ""):match("%S") ~= nil or s.zone ~= nil or s.tone ~= nil or s.faction ~= nil or s.mine
 end
 
-function L:ApplyCopy()
-  local Copy = ns.Copy
-  self.pickButton:SetText(Copy.pickForMe)
-  self.clearButton:SetText(Copy.clearLabel)
-  self.mineLabel:SetText(Copy.onlyMine)
-  self.zoneDropdown:SetDefaultText(Copy.filterZone)
-  self.toneDropdown:SetDefaultText(Copy.filterTone)
-  self.factionDropdown:SetDefaultText(Copy.filterFaction)
-  self.groupDropdown:SetDefaultText(Copy.groupByLabel)
-  self.moreButton:SetText(Copy.moreLabel)
-  self.backgroundButton:SetText(Copy.backgroundLabel)
-  self:UpdateFilterLabel()
-end
-
 local function filterCount()
   local s = L.state
   local n = 0
@@ -252,8 +235,6 @@ local function filterCount()
 end
 
 function L:UpdateFilterLabel()
-  local Copy = ns.Copy
-  if not Copy then return end
   local n = filterCount()
   self.filterButton:SetText(n > 0 and Copy.filterCountFmt:format(n) or Copy.filterLabel)
   ns.Style.FitButton(self.filterButton, 64)
@@ -276,8 +257,6 @@ function L:SetFiltersOpen(open, noSave)
 end
 
 function L:UpdateTellingAs()
-  local Copy = ns.Copy
-  if not Copy then return end
   local ctx = ns.Voice.Context()
   local who
   if ctx.mode == "neutral" then
@@ -292,7 +271,7 @@ end
 
 function L:SetTellAs(v)
   local r = ns.Voice.SetTellAs(v)
-  if r == "deferred" then print("lmtyas: " .. ns.Copy.tellAsDeferred) end
+  if r == "deferred" then ns.Print(Copy.tellAsDeferred) end
   self:Refresh()
   return r
 end
@@ -324,7 +303,6 @@ end
 
 -- Filtered catalog flattened into header / hint / story elements (D-14, D-15).
 function L:BuildElements()
-  local Copy = ns.Copy
   local ctx = ns.Voice.Context()
   local entries = ns.Catalog.Entries(ctx)
   local filtered = ns.Catalog.Filter(entries, self.state, ctx)
@@ -346,13 +324,12 @@ end
 
 local function titleOf(e)
   local text = sanitize(e.title)
-  if e.broken then text = text .. "  " .. ns.Copy.brokenTag .. ": " .. sanitize(e.broken) end
+  if e.broken then text = text .. "  " .. Copy.brokenTag .. ": " .. sanitize(e.broken) end
   return text
 end
 
 -- Length, branch and progress tags after the title; zone moved to the tag line (D-14).
 local function metaOf(e)
-  local Copy = ns.Copy
   local text = ""
   if e.broken then return text end
   if e.stats then text = text .. "  " .. Copy.linesFmt:format(e.stats.sendable) end
@@ -403,7 +380,6 @@ local function joined(list)
 end
 
 function L:UpdateDetail()
-  local Copy = ns.Copy
   local id = self.selectedId
   local e
   for _, x in ipairs(self.filteredEntries or {}) do
@@ -540,8 +516,6 @@ function L:Refresh()
 end
 
 function L:Open()
-  self:ApplyCopy()
-  if frame.TitleText then frame.TitleText:SetText(ns.Copy.libraryTitle) end
   frame:Show()
   self:SetFiltersOpen(ns.DB and ns.DB.ui and ns.DB.ui.libraryFiltersOpen, true)
   self:Refresh()
@@ -562,33 +536,26 @@ function L:DoTell(id, opts)
   ns.UI:Show()
 end
 
--- Dialogs are built on first use: ns.Copy (Entry.lua) loads after this file. The text is
--- "%s" and the caller passes the finished sentence, so titles can never inject format codes.
-local function ensureDialogs()
-  local Copy = ns.Copy
-  if not StaticPopupDialogs["LMTYAS_SWITCH"] then
-    StaticPopupDialogs["LMTYAS_SWITCH"] = {
-      text = "%s",
-      button1 = Copy.switchLabel,
-      button2 = Copy.cancelLabel,
-      OnAccept = function(_, data)
-        if data and data.id then L:DoTell(data.id, { rehearse = data.rehearse }) end
-      end,
-      timeout = 0, whileDead = true, hideOnEscape = true,
-    }
-  end
-  if not StaticPopupDialogs["LMTYAS_DELETE"] then
-    StaticPopupDialogs["LMTYAS_DELETE"] = {
-      text = "%s",
-      button1 = Copy.deleteLabel,
-      button2 = Copy.cancelLabel,
-      OnAccept = function(_, data)
-        if data and data.id and ns.Own.IsOwnId(data.id) then ns.Own.Delete(data.id) end
-      end,
-      timeout = 0, whileDead = true, hideOnEscape = true,
-    }
-  end
-end
+-- The text is "%s" and the caller passes the finished sentence, so titles can never inject
+-- format codes.
+StaticPopupDialogs["LMTYAS_SWITCH"] = {
+  text = "%s",
+  button1 = Copy.switchLabel,
+  button2 = Copy.cancelLabel,
+  OnAccept = function(_, data)
+    if data and data.id then L:DoTell(data.id, { rehearse = data.rehearse }) end
+  end,
+  timeout = 0, whileDead = true, hideOnEscape = true,
+}
+StaticPopupDialogs["LMTYAS_DELETE"] = {
+  text = "%s",
+  button1 = Copy.deleteLabel,
+  button2 = Copy.cancelLabel,
+  OnAccept = function(_, data)
+    if data and data.id and ns.Own.IsOwnId(data.id) then ns.Own.Delete(data.id) end
+  end,
+  timeout = 0, whileDead = true, hideOnEscape = true,
+}
 
 function L:Tell(id, opts)
   if not id or not ns.Library[id] then return end
@@ -608,9 +575,8 @@ end
 
 -- Asks before leaving the story in progress for story `id` (shared with Import save).
 function L:OfferSwitch(id, opts)
-  ensureDialogs()
   local pos, title = ns.Player:LivePosition()
-  StaticPopup_Show("LMTYAS_SWITCH", ns.Copy.switchConfirm:format(pos, sanitize(title)), nil,
+  StaticPopup_Show("LMTYAS_SWITCH", Copy.switchConfirm:format(pos, sanitize(title)), nil,
     { id = id, rehearse = opts and opts.rehearse })
 end
 
@@ -621,8 +587,7 @@ end
 function L:Delete(id)
   local record = id and ns.Own.IsOwnId(id) and ns.Own.Get(id)
   if not record then return end
-  ensureDialogs()
-  StaticPopup_Show("LMTYAS_DELETE", ns.Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
+  StaticPopup_Show("LMTYAS_DELETE", Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
 end
 
 -- Copies a bundled story into the teller's own stories (in their voice) and opens it for editing.
@@ -630,7 +595,7 @@ function L:Duplicate(id)
   if not id or not ns.Library[id] or ns.Own.IsOwnId(id) then return end
   local ok, res = ns.Own.Duplicate(id, ns.Voice.Context())
   if not ok then
-    print("lmtyas: " .. ns.Copy.duplicateFailed:format(sanitize(type(res) == "table" and res[1] or "")))
+    ns.Print(Copy.duplicateFailed:format(sanitize(type(res) == "table" and res[1] or "")))
     return
   end
   self.selectedId = res
@@ -664,7 +629,6 @@ end
 
 -- The More menu: each item says why when it is grey. It acts on the story it was opened for.
 function L:FillMore(root)
-  local Copy = ns.Copy
   local id, registered, own, broken = selectionInfo()
   local bundled = registered and not own
   local ownReason = not id and Copy.tipSelectAny or nil
@@ -687,31 +651,33 @@ function L:FillMore(root)
   add(Copy.tipDeleteTitle, own, ownReason or (own and Copy.tipDeleteBody or Copy.tipDeleteBundled), L.Delete)
 end
 
+L.moreButton:SetupMenu(function(_, root) L:FillMore(root) end)
+
 local function tip(button, titleKey, bodyFn)
-  ns.Style.Tooltip(button, function() return ns.Copy[titleKey] end, bodyFn)
+  ns.Style.Tooltip(button, function() return Copy[titleKey] end, bodyFn)
 end
 
-tip(L.filterButton, "tipFilterTitle", function() return ns.Copy.tipFilterBody end)
+tip(L.filterButton, "tipFilterTitle", function() return Copy.tipFilterBody end)
 tip(L.pickButton, "tipPickTitle", function()
-  if L.pickButton:IsEnabled() then return ns.Copy.tipPickBody end
-  return ns.Copy.tipPickNone
+  if L.pickButton:IsEnabled() then return Copy.tipPickBody end
+  return Copy.tipPickNone
 end)
-tip(L.clearButton, "tipClearTitle", function() return ns.Copy.tipClearBody end)
-tip(L.importButton, "tipImportTitle", function() return ns.Copy.tipImportBody end)
-ns.Style.Tooltip(L.tellingAsHit, function() return ns.Copy.tipTellingAsTitle end,
-  function() return ns.Copy.tipTellingAsBody end)
+tip(L.clearButton, "tipClearTitle", function() return Copy.tipClearBody end)
+tip(L.importButton, "tipImportTitle", function() return Copy.tipImportBody end)
+ns.Style.Tooltip(L.tellingAsHit, function() return Copy.tipTellingAsTitle end,
+  function() return Copy.tipTellingAsBody end)
 tip(L.tellButton, "tipTellTitle", function()
   local _, registered, _, broken = selectionInfo()
-  if broken then return ns.Copy.tipTellBroken end
-  if not registered then return ns.Copy.tipTellNone end
-  return ns.Copy.tipTellBody
+  if broken then return Copy.tipTellBroken end
+  if not registered then return Copy.tipTellNone end
+  return Copy.tipTellBody
 end)
-tip(L.moreButton, "tipMoreTitle", function() return ns.Copy.tipMoreBody end)
+tip(L.moreButton, "tipMoreTitle", function() return Copy.tipMoreBody end)
 tip(L.backgroundButton, "tipBackgroundTitle", function()
   local _, registered, _, broken = selectionInfo()
-  if broken then return ns.Copy.tipBackgroundBroken end
-  if not registered then return ns.Copy.tipSelectAny end
-  return ns.Copy.tipBackgroundBody
+  if broken then return Copy.tipBackgroundBroken end
+  if not registered then return Copy.tipSelectAny end
+  return Copy.tipBackgroundBody
 end)
 
 local function onChanged()

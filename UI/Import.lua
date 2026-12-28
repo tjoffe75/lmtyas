@@ -1,4 +1,5 @@
 local _, ns = ...
+local Copy = ns.Copy
 
 -- Import window: paste marked-up text on the left, see a live line-by-line preview on the
 -- right, set a title, Save and tell it. Pure data: nothing here ever sends chat.
@@ -20,11 +21,9 @@ local function trim(s)
   return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
-local function copy() return ns.Copy end
-
 local frame = CreateFrame("Frame", "LMTYASImportFrame", UIParent)
 Import.frame = frame
-ns.Style.Window(frame, "New story")
+ns.Style.Window(frame, Copy.importNew)
 frame:SetFrameStrata("DIALOG")
 ns.Window.Setup(frame, function()
   local ui = ns.DB.ui
@@ -36,7 +35,7 @@ frame:Hide()
 
 local titleLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 titleLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 4)
-titleLabel:SetText("Title")
+titleLabel:SetText(Copy.importTitleLabel)
 
 Import.titleBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 Import.titleBox:SetSize(300, 20)
@@ -66,21 +65,21 @@ local function metaBox(x, y, w)
   b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   return b
 end
-Import.zoneLabel = metaLabel("Zone", PAD, ROW_A)
+Import.zoneLabel = metaLabel(Copy.filterZone, PAD, ROW_A)
 Import.zoneBox = metaBox(PAD + 50, ROW_A, 160)
 Import.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
 Import.toneDropdown:SetWidth(110)
 ns.Style.Dropdown(Import.toneDropdown)
-Import.toneDropdown:SetDefaultText("No tone")
+Import.toneDropdown:SetDefaultText(Copy.noTone)
 Import.toneDropdown:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 224, ROW_A + 2)
 Import.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
 Import.factionDropdown:SetWidth(120)
 ns.Style.Dropdown(Import.factionDropdown)
-Import.factionDropdown:SetDefaultText("Any faction")
+Import.factionDropdown:SetDefaultText(Copy.anyFaction)
 Import.factionDropdown:SetPoint("LEFT", Import.toneDropdown, "RIGHT", 4, 0)
-Import.suitsLabel = metaLabel("Suits", PAD, ROW_B)
+Import.suitsLabel = metaLabel(Copy.detailSuits, PAD, ROW_B)
 Import.suitsBox = metaBox(PAD + 50, ROW_B, 160)
-Import.tagsLabel = metaLabel("Tags", PAD + 224, ROW_B)
+Import.tagsLabel = metaLabel(Copy.detailTags, PAD + 224, ROW_B)
 Import.tagsBox = metaBox(PAD + 270, ROW_B, 180)
 
 Import.meta = { tone = nil, faction = nil }
@@ -98,17 +97,14 @@ Import.detailsButton:SetPoint("LEFT", Import.titleBox, "RIGHT", 8, 0)
 Import.detailsButton:SetScript("OnClick", function() Import:SetDetailsOpen(not Import.detailsOpen) end)
 
 local function radioMenu(dropdown, field, anyLabelKey, values)
-  -- SetupMenu generates at once when the dropdown is shown, but ns.Copy (Entry.lua) loads
-  -- after this file. Skip that load-time pass; OnShow and opening the menu regenerate it.
   dropdown:SetupMenu(function(_, root)
-    if not copy() then return end
     local function add(label, value)
       root:CreateRadio(label, function() return Import.meta[field] == value end, function()
         Import.meta[field] = value
         Import:UpdateDetails()
       end)
     end
-    add(copy()[anyLabelKey], nil)
+    add(Copy[anyLabelKey], nil)
     for _, v in ipairs(values) do add(v, v) end
   end)
 end
@@ -186,14 +182,14 @@ Import.cancelButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(Import.cancelButton, "normal")
 Import.cancelButton:SetSize(BUTTON_W, BUTTON_H)
 Import.cancelButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD + 8)
-Import.cancelButton:SetText("Cancel")
+Import.cancelButton:SetText(Copy.cancelLabel)
 Import.cancelButton:SetScript("OnClick", function() frame:Hide() end)
 
 Import.saveButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(Import.saveButton, "primary")
 Import.saveButton:SetSize(BUTTON_W, BUTTON_H)
 Import.saveButton:SetPoint("RIGHT", Import.cancelButton, "LEFT", -8, 0)
-Import.saveButton:SetText("Save")
+Import.saveButton:SetText(Copy.saveLabel)
 Import.saveButton:SetEnabled(false)
 Import.saveButton:SetScript("OnClick", function() Import:Save() end)
 
@@ -202,13 +198,14 @@ Import.insertButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(Import.insertButton, "secondary")
 Import.insertButton:SetHeight(BUTTON_H)
 Import.insertButton:SetWidth(BUTTON_W)
+Import.insertButton:SetText(Copy.insertExampleLabel)
 Import.insertButton:SetPoint("RIGHT", Import.saveButton, "LEFT", -8, 0)
 Import.status:ClearAllPoints()
 Import.status:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
 Import.status:SetPoint("RIGHT", Import.insertButton, "LEFT", -8, 0)
 Import.insertButton:SetScript("OnClick", function()
   if trim(Import.box:GetText() or "") ~= "" then return end
-  Import.box:SetText(copy().importExample)
+  Import.box:SetText(Copy.importExample)
   local eb = Import.box:GetEditBox()
   if eb and eb.SetCursorPosition then eb:SetCursorPosition(0) end
   Import:Refresh()
@@ -222,7 +219,7 @@ Import.summaryBase = ""
 -- "%d error(s), %d warning(s)" with each "(s)" resolved against its own count.
 local function countsLine(errors, warnings)
   local counts, i = { errors, warnings }, 0
-  local line = copy().importSummary:format(errors, warnings)
+  local line = Copy.importSummary:format(errors, warnings)
   return (line:gsub("%(s%)", function()
     i = i + 1
     return counts[i] == 1 and "" or "s"
@@ -235,10 +232,10 @@ function Import:BuildPreview(result)
   local S = ns.Story
   local out = {}
   for _, e in ipairs(result.errors) do
-    if e.line == 0 then out[#out + 1] = { kind = "error", badge = "ERROR", text = S.Sanitize(e.msg), msgs = {} } end
+    if e.line == 0 then out[#out + 1] = { kind = "error", badge = Copy.badgeError, text = S.Sanitize(e.msg), msgs = {} } end
   end
   for _, w in ipairs(result.warnings) do
-    if w.line == 0 then out[#out + 1] = { kind = "warning", badge = "WARN", text = S.Sanitize(w.msg), msgs = {} } end
+    if w.line == 0 then out[#out + 1] = { kind = "warning", badge = Copy.badgeWarning, text = S.Sanitize(w.msg), msgs = {} } end
   end
   local byLine = {}
   for _, it in ipairs(result.items) do
@@ -272,7 +269,7 @@ function Import:BuildPreview(result)
         if el and el.kind ~= "error" then
           el.msgs[#el.msgs + 1] = { sev = sev, msg = S.Sanitize(m.msg) }
         elseif not el then
-          out[#out + 1] = { line = m.line, kind = sev, badge = sev == "error" and "ERROR" or "WARN",
+          out[#out + 1] = { line = m.line, kind = sev, badge = sev == "error" and Copy.badgeError or Copy.badgeWarning,
             text = S.Sanitize(m.msg), msgs = {} }
         end
       end
@@ -351,7 +348,6 @@ end)
 
 -- Why Save is disabled right now (nil when it can run). Shared by the summary and the tooltip.
 local function saveReason()
-  local Copy = copy()
   local res = Import.last
   if not res or trim(Import.box:GetText() or "") == "" then return Copy.importEmpty end
   local title = trim(Import.titleBox:GetText() or "")
@@ -380,18 +376,18 @@ function Import:UpdateSaveState()
   self.saveButton:SetEnabled(reason == nil)
 end
 
-ns.Style.Tooltip(Import.insertButton, function() return copy().tipInsertTitle end, function()
-  return Import.insertButton:IsEnabled() and copy().tipInsertBody or copy().tipInsertDisabled
+ns.Style.Tooltip(Import.insertButton, function() return Copy.tipInsertTitle end, function()
+  return Import.insertButton:IsEnabled() and Copy.tipInsertBody or Copy.tipInsertDisabled
 end)
-ns.Style.Tooltip(Import.saveButton, function() return copy().tipSaveTitle end, function()
-  return saveReason() or copy().tipSaveBody
+ns.Style.Tooltip(Import.saveButton, function() return Copy.tipSaveTitle end, function()
+  return saveReason() or Copy.tipSaveBody
 end)
-ns.Style.Tooltip(Import.cancelButton, function() return copy().tipCancelTitle end,
-  function() return copy().tipCancelBody end)
+ns.Style.Tooltip(Import.cancelButton, function() return Copy.tipCancelTitle end,
+  function() return Copy.tipCancelBody end)
 
 -- One "Zone: Westfall" line for each filled field.
 local function filledDetails()
-  local Copy, out = copy(), {}
+  local out = {}
   local function add(label, value)
     value = trim(value or "")
     if value:find("[^%s,]") then out[#out + 1] = label .. ": " .. ns.Story.Sanitize(value) end
@@ -405,20 +401,17 @@ local function filledDetails()
 end
 
 function Import:UpdateDetails()
-  local Copy = copy()
-  if not Copy then return end
   local n = #filledDetails()
   self.detailsButton:SetText(n > 0 and Copy.detailsCountFmt:format(n) or Copy.detailsLabel)
   ns.Style.FitButton(self.detailsButton, 80)
 end
 
-ns.Style.Tooltip(Import.detailsButton, function() return copy().detailsLabel end, function()
+ns.Style.Tooltip(Import.detailsButton, function() return Copy.detailsLabel end, function()
   local lines = filledDetails()
-  return #lines > 0 and table.concat(lines, "\n") or copy().tipDetailsEmpty
+  return #lines > 0 and table.concat(lines, "\n") or Copy.tipDetailsEmpty
 end)
 
 function Import:Refresh()
-  local Copy = copy()
   local source = self.box:GetText() or ""
   self.last = ns.Parse.Run(source)
   local res = self.last
@@ -433,7 +426,7 @@ function Import:Refresh()
   end
 
   local st = res.stats
-  self.summaryBase = ("%d lines: %d say, %d emote, %d anim, %d notes"):format(
+  self.summaryBase = Copy.importCountsFmt:format(
     st.say + st.emote + st.anim + st.note, st.say, st.emote, st.anim, st.note)
     .. "\n" .. countsLine(#res.errors, #res.warnings)
   self.preview:SetDataProvider(CreateDataProvider(self:BuildPreview(res)))
@@ -451,22 +444,17 @@ function Import:Schedule()
   end)
 end
 
--- Dialogs are built on first use: ns.Copy (Entry.lua) loads after this file. The text is
--- "%s" and the caller passes the finished sentence, so titles can never inject format codes.
-local function ensureDialog()
-  local Copy = copy()
-  if not StaticPopupDialogs["LMTYAS_TITLE_CLASH"] then
-    StaticPopupDialogs["LMTYAS_TITLE_CLASH"] = {
-      text = "%s",
-      button1 = Copy.replaceLabel,
-      button2 = Copy.cancelLabel,
-      button3 = Copy.saveAsNewLabel,
-      OnAccept = function(_, data) Import:Commit("replace", data) end,
-      OnAlt = function(_, data) Import:Commit("new", data) end,
-      timeout = 0, whileDead = true, hideOnEscape = true,
-    }
-  end
-end
+-- The text is "%s" and the caller passes the finished sentence, so titles can never inject
+-- format codes.
+StaticPopupDialogs["LMTYAS_TITLE_CLASH"] = {
+  text = "%s",
+  button1 = Copy.replaceLabel,
+  button2 = Copy.cancelLabel,
+  button3 = Copy.saveAsNewLabel,
+  OnAccept = function(_, data) Import:Commit("replace", data) end,
+  OnAlt = function(_, data) Import:Commit("new", data) end,
+  timeout = 0, whileDead = true, hideOnEscape = true,
+}
 
 local function splitList(text)
   local out = {}
@@ -573,7 +561,7 @@ function Import:Commit(mode, data)
     ok, result = ns.Own.Save(data.title, data.source, data.editingId, data.meta)
   end
   if not ok then
-    self.status:SetText(ns.Story.Sanitize(tostring(result[1] or "The story could not be saved.")))
+    self.status:SetText(ns.Story.Sanitize(tostring(result[1] or Copy.importSaveFailed)))
     return
   end
   local record = ns.Own.Get(result)
@@ -591,9 +579,9 @@ function Import:Commit(mode, data)
     self.editingId = nil
     applyFields(data.editingId ~= nil and self.newDraft or nil)
   end
-  print("lmtyas: " .. copy().importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
+  ns.Print(Copy.importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
   -- In chat, because the window has just closed (04.4 D-14).
-  if data.unknownSuits then print("lmtyas: " .. copy().importSuitsUnknown:format(data.unknownSuits)) end
+  if data.unknownSuits then ns.Print(Copy.importSuitsUnknown:format(data.unknownSuits)) end
   self:UpdateInsertState()
   if loaded ~= result then
     if ns.Player:IsMidStory() then
@@ -616,9 +604,8 @@ function Import:Save()
     editingId = self.editingId, fields = captureFields() }
   local other = ns.Own.FindByTitle(title)
   if other and other ~= self.editingId then
-    ensureDialog()
     data.otherId = other
-    StaticPopup_Show("LMTYAS_TITLE_CLASH", copy().titleClash:format(ns.Story.Sanitize(title)), nil, data)
+    StaticPopup_Show("LMTYAS_TITLE_CLASH", Copy.titleClash:format(ns.Story.Sanitize(title)), nil, data)
     return
   end
   self:Commit("direct", data)
@@ -641,13 +628,12 @@ function Import:Open(storyId, opts)
     self.editingId = nil
     applyFields(self.newDraft)
   end
-  local title = copy().importNew
-  if record then title = opts and opts.copy and copy().importCopy or copy().importEdit end
+  local title = Copy.importNew
+  if record then title = opts and opts.copy and Copy.importCopy or Copy.importEdit end
   frame.TitleText:SetText(title)
   if fold then self:SetDetailsOpen(false) end
   self:UpdateDetails()
   frame:Show()
-  self.insertButton:SetText(copy().insertExampleLabel)
   ns.Style.FitButton(self.insertButton, BUTTON_W)
   self:Refresh()
   self:UpdateInsertState()

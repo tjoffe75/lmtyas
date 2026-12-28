@@ -2,9 +2,9 @@ local _, ns = ...
 
 ns.Events:On("RESUME_NOTICE", function(notice, pos)
   if notice == "updated" then
-    print("lmtyas: " .. ns.Copy.resumeUpdated:format(pos))
+    ns.Print(ns.Copy.resumeUpdated:format(pos))
   else
-    print("lmtyas: " .. ns.Copy.resumeChanged)
+    ns.Print(ns.Copy.resumeChanged)
   end
 end)
 
@@ -18,7 +18,7 @@ end
 
 -- Feedback for a key press while the window is hidden.
 local function report(text)
-  if ns.Player.IsRehearsing() then printRehearsal(text) else print("lmtyas: " .. text) end
+  if ns.Player.IsRehearsing() then printRehearsal(text) else ns.Print(text) end
 end
 
 local function reportPosition()
@@ -45,7 +45,7 @@ end)
 
 -- A public line from just before the rehearsal turned out not to be heard.
 ns.Events:On("LIVE_SEND_PROBLEM", function(reason, pos)
-  print("lmtyas: " .. (reason == "failed" and ns.Copy.errorsFull.no_echo or ns.Copy.unconfirmedFull:format(pos)))
+  ns.Print((reason == "failed" and ns.Copy.errorsFull.no_echo or ns.Copy.unconfirmedFull:format(pos)))
 end)
 
 -- Hidden window: show the pending choice in chat so the teller can pick by number.
@@ -77,12 +77,12 @@ function LMTYAS_SendNext()
     elseif result.reason == "finished" then
       reportFinished()
     elseif result.reason == "no_story" then
-      print("lmtyas: " .. ns.Copy.errorsFull.no_story)
+      ns.Print(ns.Copy.errorsFull.no_story)
     elseif result.reason == "choice_pending" then
       report(ns.Copy.errorsFull.choice_pending)
       printChoice(ns.Player:State())
     else
-      print("lmtyas: " .. (ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error))
+      ns.Print((ns.Copy.errorsFull[result.reason] or ns.Copy.errorsFull.error))
     end
   end
   return result
@@ -140,7 +140,7 @@ StaticPopupDialogs["LMTYAS_RESET"] = {
   button2 = ns.Copy.cancelLabel,
   OnAccept = function()
     if InCombatLockdown() then
-      print("lmtyas: " .. ns.Copy.resetCombat)
+      ns.Print(ns.Copy.resetCombat)
       return
     end
     LMTYAS_DB = nil
@@ -180,8 +180,8 @@ end
 
 function LMTYAS_OnAddonCompartmentEnter(_, menuButtonFrame)
   GameTooltip:SetOwner(menuButtonFrame, "ANCHOR_LEFT")
-  GameTooltip:SetText("Let Me Tell You A Story")
-  GameTooltip:AddLine("Click to open or close the teleprompter.", 1, 1, 1)
+  GameTooltip:SetText(ns.Copy.title)
+  GameTooltip:AddLine(ns.Copy.tipCompartment, 1, 1, 1)
   GameTooltip:Show()
 end
 

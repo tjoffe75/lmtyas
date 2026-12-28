@@ -74,7 +74,7 @@ function Own.RegisterAll()
     end
   end
   if skipped > 0 then
-    print("lmtyas: " .. skipped .. " saved stories could not be read and were skipped.")
+    ns.Print(ns.Copy.storiesSkipped:format(skipped))
   end
   ns.Events:Fire("LIBRARY_CHANGED", nil)
 end

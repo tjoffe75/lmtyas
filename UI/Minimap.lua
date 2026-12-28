@@ -1,4 +1,5 @@
 local _, ns = ...
+local Copy = ns.Copy
 
 -- Native minimap button (no LibDBIcon/LibDataBroker). It only opens and closes the
 -- prompter, opens the options on right-click, and never sends anything.
@@ -7,8 +8,6 @@ local MB = ns.MinimapButton
 
 if not Minimap then return end
 
-local HIDDEN_MSG = "lmtyas: minimap button hidden. Type /lmtyas minimap to show it again."
-local SHOWN_MSG = "lmtyas: minimap button shown."
 local RADIUS_PAD = 5
 
 local button = CreateFrame("Button", "LMTYASMinimapButton", Minimap)
@@ -83,9 +82,9 @@ button:SetScript("OnClick", function(_, mouseButton)
 end)
 button:SetScript("OnEnter", function()
   GameTooltip:SetOwner(button, "ANCHOR_LEFT")
-  GameTooltip:SetText("Let Me Tell You A Story")
-  GameTooltip:AddLine("Left-click to open or close the teleprompter.")
-  GameTooltip:AddLine("Right-click to open the options. Drag to move.")
+  GameTooltip:SetText(Copy.title)
+  GameTooltip:AddLine(Copy.tipMinimapClick)
+  GameTooltip:AddLine(Copy.tipMinimapMore)
   GameTooltip:Show()
 end)
 button:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -101,5 +100,5 @@ ns.SlashHandlers.minimap = function()
   ns.DB.minimap.hide = hide
   MB:SetHidden(hide)
   if ns.SettingsUI and ns.SettingsUI.minimap then ns.SettingsUI.minimap:NotifyUpdate() end
-  print(hide and HIDDEN_MSG or SHOWN_MSG)
+  ns.Print(hide and Copy.minimapHidden or Copy.minimapShown)
 end

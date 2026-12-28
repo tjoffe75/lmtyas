@@ -1,4 +1,5 @@
 local _, ns = ...
+local Copy = ns.Copy
 
 -- Welcome window (04.3 D-05..D-07): three clear ways to begin, shown once per account on the first
 -- login (Core.lua) and again with /lmtyas welcome. Nothing here ever sends chat.
@@ -19,7 +20,7 @@ Welcome.frame = frame
 -- Same strata as the prompter and Blizzard's SettingsPanel, so Key Bindings can come in front.
 frame:SetFrameStrata("HIGH")
 frame:SetToplevel(true)
-ns.Style.Window(frame, "Welcome")
+ns.Style.Window(frame, Copy.welcomeTitle)
 frame:SetSize(Welcome.W, 340)
 frame:SetPoint("CENTER", 0, 120)
 frame:SetMovable(true)
@@ -83,12 +84,12 @@ end)
 Welcome.keyButton:SetScript("OnClick", function() ns.OpenKeybindings() end)
 
 ns.Style.Tooltip(Welcome.starterButton, nil, function()
-  if not Welcome.starterButton:IsEnabled() then return ns.Copy.tipWelcomeNoStarter end
+  if not Welcome.starterButton:IsEnabled() then return Copy.tipWelcomeNoStarter end
 end)
 
 function Welcome:UpdateKey()
   local key = GetBindingKey("LMTYAS_SEND_NEXT")
-  self.keyCaption:SetText(key and ns.Copy.welcomeKeyFmt:format(GetBindingText(key)) or ns.Copy.welcomeNoKey)
+  self.keyCaption:SetText(key and Copy.welcomeKeyFmt:format(GetBindingText(key)) or Copy.welcomeNoKey)
 end
 
 -- Fits the window to its texts, whose height depends on the client's font.
@@ -100,18 +101,17 @@ local function fitHeight()
   frame:SetHeight(math.ceil(h + BLOCK_GAP + Welcome.footer:GetStringHeight() + PAD))
 end
 
--- ns.Copy (Entry.lua) loads after this file, so the texts are set here.
+Welcome.lead:SetText(Copy.welcomeLead)
+Welcome.body:SetText(Copy.welcomeBody)
+Welcome.starterButton:SetText(Copy.welcomeStarter)
+Welcome.starterCaption:SetText(Copy.welcomeStarterCaption)
+Welcome.chooseButton:SetText(Copy.welcomeChoose)
+Welcome.chooseCaption:SetText(Copy.welcomeChooseCaption)
+Welcome.keyButton:SetText(Copy.welcomeKey)
+Welcome.footer:SetText(Copy.welcomeFooter)
+
 function Welcome:Show()
-  local Copy = ns.Copy
-  self.lead:SetText(Copy.welcomeLead)
-  self.body:SetText(Copy.welcomeBody)
-  self.starterButton:SetText(Copy.welcomeStarter)
-  self.starterCaption:SetText(Copy.welcomeStarterCaption)
   self.starterButton:SetEnabled(ns.Library[ns.DEFAULT_STORY_ID] ~= nil)
-  self.chooseButton:SetText(Copy.welcomeChoose)
-  self.chooseCaption:SetText(Copy.welcomeChooseCaption)
-  self.keyButton:SetText(Copy.welcomeKey)
-  self.footer:SetText(Copy.welcomeFooter)
   self:UpdateKey()
   frame:Show()
   fitHeight()

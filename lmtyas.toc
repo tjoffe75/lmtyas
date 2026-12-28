@@ -15,6 +15,7 @@
 ## X-Curse-Project-ID: 1910488
 
 Core\Core.lua
+Core\Copy.lua
 Core\DB.lua
 Core\Story.lua
 Core\Parse.lua
@@ -42,7 +43,6 @@ UI\Library.lua
 UI\Settings.lua
 UI\Welcome.lua
 UI\Minimap.lua
-Core\Copy.lua
 Core\Entry.lua
 
 #@do-not-package@

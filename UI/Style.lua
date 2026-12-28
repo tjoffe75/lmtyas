@@ -519,7 +519,8 @@ function Style.Input(eb)
 end
 
 -- A button that opens a menu beside itself: above it when `up`, else below. The menu closes on a
--- choice, Escape, a click elsewhere or a second click. generator(owner, root) runs at every opening.
+-- choice, Escape, a click elsewhere or a second click. generator(owner, root) runs once at load and
+-- at every opening; leave it out and call SetupMenu later when it needs code defined further down.
 function Style.MenuButton(parent, kind, up, generator)
   local btn = CreateFrame("DropdownButton", nil, parent)
   Style.Button(btn, kind)
@@ -528,10 +529,7 @@ function Style.MenuButton(parent, kind, up, generator)
   else
     btn:SetMenuAnchor(AnchorUtil.CreateAnchor("TOPLEFT", btn, "BOTTOMLEFT", 0, -2))
   end
-  -- The first pass can come at load time, before Entry.lua has defined ns.Copy.
-  btn:SetupMenu(function(owner, root)
-    if ns.Copy then generator(owner, root) end
-  end)
+  if generator then btn:SetupMenu(generator) end
   -- The button's own tooltip would cover the menu.
   btn:HookScript("OnMouseDown", function() GameTooltip:Hide() end)
   return btn

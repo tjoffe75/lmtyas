@@ -10,12 +10,6 @@ local DB = ns.DB
 DB.SCHEMA = 1
 DB.STEPS = { account = {}, char = {} }
 
-local MESSAGES = {
-  newer = "lmtyas: saved data is from a newer version of lmtyas. It is left unchanged, and changes you make now are not saved.",
-  newerChar = "lmtyas: this character's reading positions are from a newer version of lmtyas. They are left unchanged, and changes to them are not saved.",
-  failed = "lmtyas: saved data could not be updated. It is left unchanged, and changes you make now are not saved.",
-}
-
 local function deepCopy(v, seen)
   if type(v) ~= "table" then return v end
   if seen[v] then return seen[v] end
@@ -69,11 +63,11 @@ function DB:Init()
   self.sessionOnly = why ~= nil -- account data is a copy; nothing in it is saved
 
   if why == "newer" then
-    print(MESSAGES.newer)
+    ns.Print(ns.Copy.dataNewer)
   elseif charWhy == "newer" then
-    print(MESSAGES.newerChar)
+    ns.Print(ns.Copy.dataNewerChar)
   end
-  if why == "failed" or charWhy == "failed" then print(MESSAGES.failed) end
+  if why == "failed" or charWhy == "failed" then ns.Print(ns.Copy.dataFailed) end
 
   -- Reading position per story, per character (D-23, D-25).
   if type(charDb.positions) ~= "table" then charDb.positions = {} end

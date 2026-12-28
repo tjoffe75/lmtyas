@@ -1,4 +1,5 @@
 local _, ns = ...
+local Copy = ns.Copy
 
 ns.UI = {}
 local UI = ns.UI
@@ -49,7 +50,7 @@ UI.offersNext = false
 -- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
 frame:SetFrameStrata("HIGH")
 frame:SetToplevel(true)
-ns.Style.Window(frame, "Let Me Tell You A Story")
+ns.Style.Window(frame, Copy.title)
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
 frame:SetPoint("CENTER", 0, 120)
 frame:SetMovable(true)
@@ -58,9 +59,6 @@ frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 frame:SetClampedToScreen(true)
-if frame.TitleText then
-  frame.TitleText:SetText("Let Me Tell You A Story")
-end
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
 -- Header reads: title | Background | gear | Library | counter. UI_Sheet adds the Background button
@@ -94,15 +92,15 @@ ns.Style.Button(UI.libraryButton, "normal")
 UI.libraryButton:SetSize(UI.HEADER_LIBRARY_W, UI.HEADER_BUTTON_H)
 UI.CompactHeaderButton(UI.libraryButton)
 UI.libraryButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
-UI.libraryButton:SetText("Library")
+UI.libraryButton:SetText(Copy.libraryLabel)
 UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
-ns.Style.Tooltip(UI.libraryButton, function() return ns.Copy.tipLibraryTitle end,
-  function() return ns.Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
+ns.Style.Tooltip(UI.libraryButton, function() return Copy.tipLibraryTitle end,
+  function() return Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
 
 -- Gear: settings and key bindings, through the same openers as the slash commands (04.4 D-15).
 UI.gearButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
-  root:CreateButton(ns.Copy.menuSettings, function() ns.SlashHandlers.settings() end)
-  root:CreateButton(ns.Copy.menuKeys, function() ns.OpenKeybindings() end)
+  root:CreateButton(Copy.menuSettings, function() ns.SlashHandlers.settings() end)
+  root:CreateButton(Copy.menuKeys, function() ns.OpenKeybindings() end)
 end)
 UI.gearButton:SetSize(UI.HEADER_GEAR_W, UI.HEADER_BUTTON_H)
 UI.gearButton:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
@@ -110,8 +108,8 @@ UI.gearIcon = UI.gearButton:CreateTexture(nil, "ARTWORK")
 UI.gearIcon:SetSize(12, 12)
 UI.gearIcon:SetPoint("CENTER")
 ns.Style.SetIcon(UI.gearIcon, "questlog-icon-setting", "Interface\\Buttons\\UI-OptionsButton")
-ns.Style.Tooltip(UI.gearButton, function() return ns.Copy.tipGearTitle end,
-  function() return ns.Copy.tipGearBody end)
+ns.Style.Tooltip(UI.gearButton, function() return Copy.tipGearTitle end,
+  function() return Copy.tipGearBody end)
 
 UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 UI.titleText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
@@ -137,12 +135,12 @@ UI.counterHit = hitFrame(UI.counterText)
 ns.Style.Tooltip(UI.counterHit, function()
   local state = ns.Player:State()
   if not state or not state.storyId then return nil end
-  if state.choice then return ns.Copy.tipCounterChoiceTitle end
-  return ns.Copy.tipCounterTitle:format(state.pos, state.sendableTotal)
+  if state.choice then return Copy.tipCounterChoiceTitle end
+  return Copy.tipCounterTitle:format(state.pos, state.sendableTotal)
 end, function()
   local state = ns.Player:State()
   if not state or not state.storyId then return nil end
-  return state.choice and ns.Copy.tipCounterChoiceBody or ns.Copy.tipCounterBody
+  return state.choice and Copy.tipCounterChoiceBody or Copy.tipCounterBody
 end, "ANCHOR_BOTTOM")
 
 -- Status row at the bottom (text, then the Rehearse toggle), button bar above it, list in between.
@@ -151,12 +149,12 @@ ns.Style.Button(UI.rehearseButton, "secondary")
 UI.rehearseButton:SetSize(UI.REHEARSE_W, UI.HEADER_BUTTON_H)
 UI.CompactHeaderButton(UI.rehearseButton)
 UI.rehearseButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD)
-UI.rehearseButton:SetText("Rehearse")
+UI.rehearseButton:SetText(Copy.rehearseLabel)
 UI.rehearseButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
 ns.Style.Tooltip(UI.rehearseButton, function() return UI.rehearseButton:GetText() end, function()
   local state = ns.Player:State()
-  if not state or not state.storyId then return ns.Copy.tipRestartNoStory end
-  return state.rehearsing and ns.Copy.tipEndRehearsalBody or ns.Copy.tipRehearseBody
+  if not state or not state.storyId then return Copy.tipRestartNoStory end
+  return state.rehearsing and Copy.tipEndRehearsalBody or Copy.tipRehearseBody
 end)
 
 UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -186,25 +184,25 @@ UI.prevButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.prevButton, "normal")
 UI.prevButton:SetSize(UI.NAV_W, UI.BUTTON_H)
 UI.prevButton:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, BUTTON_Y)
-UI.prevButton:SetText("Back")
+UI.prevButton:SetText(Copy.backLabel)
 
 UI.sendButton = CreateFrame("Button", "LMTYASSendButton", frame)
 ns.Style.Button(UI.sendButton, "primary")
 UI.sendButton:SetHeight(UI.BUTTON_H)
 UI.sendButton:SetPoint("LEFT", UI.prevButton, "RIGHT", UI.BUTTON_GAP, 0)
-UI.sendButton:SetText("Send next line")
+UI.sendButton:SetText(Copy.sendLabel)
 UI.sendButton:RegisterForClicks("LeftButtonUp")
 
 UI.skipButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.skipButton, "normal")
 UI.skipButton:SetSize(UI.NAV_W, UI.BUTTON_H)
-UI.skipButton:SetText("Skip")
+UI.skipButton:SetText(Copy.skipLabel)
 
 UI.restartButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.restartButton, "secondary")
 UI.restartButton:SetSize(UI.RESTART_W, UI.BUTTON_H)
 UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
-UI.restartButton:SetText("Restart")
+UI.restartButton:SetText(Copy.restartLabel)
 UI.skipButton:SetPoint("RIGHT", UI.restartButton, "LEFT", -UI.BUTTON_GAP, 0)
 UI.sendButton:SetPoint("RIGHT", UI.skipButton, "LEFT", -UI.BUTTON_GAP, 0)
 
@@ -217,8 +215,6 @@ UI.sendKeyText:Hide()
 
 -- Shows the key when Send can be pressed and both texts fit; the label itself is never cut.
 function UI:UpdateSendKey()
-  local Copy = ns.Copy
-  if not Copy then return end -- Entry.lua loads after this file
   local button, keyText = self.sendButton, self.sendKeyText
   local label = button:GetFontString()
   local key = GetBindingKey("LMTYAS_SEND_NEXT")
@@ -234,51 +230,51 @@ end
 -- Tooltips on the bottom row. Bodies read Player state at hover time and explain disabled buttons.
 do
   local function noStory(state) return not state or not state.storyId end
-  ns.Style.Tooltip(UI.prevButton, function() return ns.Copy.tipPrevTitle end, function()
+  ns.Style.Tooltip(UI.prevButton, function() return Copy.tipPrevTitle end, function()
     local state = ns.Player:State()
-    if noStory(state) then return ns.Copy.tipRestartNoStory end
-    if ns.Player.PrevSendable(state.index) == nil then return ns.Copy.tipPrevAtStart end
-    return ns.Copy.tipPrevBody
+    if noStory(state) then return Copy.tipRestartNoStory end
+    if ns.Player.PrevSendable(state.index) == nil then return Copy.tipPrevAtStart end
+    return Copy.tipPrevBody
   end)
-  ns.Style.Tooltip(UI.skipButton, function() return ns.Copy.tipSkipTitle end, function()
+  ns.Style.Tooltip(UI.skipButton, function() return Copy.tipSkipTitle end, function()
     local state = ns.Player:State()
-    if noStory(state) then return ns.Copy.tipRestartNoStory end
-    if state.finished then return ns.Copy.tipSkipFinished end
-    return ns.Copy.tipSkipBody
+    if noStory(state) then return Copy.tipRestartNoStory end
+    if state.finished then return Copy.tipSkipFinished end
+    return Copy.tipSkipBody
   end)
   -- Send: state-specific text, plus the live bound key (never cached) in every state.
   local function keyLine()
     local k1 = GetBindingKey("LMTYAS_SEND_NEXT")
-    if k1 then return ns.Copy.keyFmt:format(GetBindingText(k1)) end
-    return ns.Copy.noKey
+    if k1 then return Copy.keyFmt:format(GetBindingText(k1)) end
+    return Copy.noKey
   end
   ns.Style.Tooltip(UI.sendButton, function()
     local state = ns.Player:State()
-    if noStory(state) then return ns.Copy.tipSendNoStoryTitle end
-    if state.choice then return ns.Copy.tipSendChoiceTitle end
-    if state.rehearsing then return state.finished and ns.Copy.rehearsalDoneLabel or ns.Copy.rehearseLineLabel end
-    if state.finished then return ns.Copy.nextStoryLabel end
-    return ns.Copy.tipSendTitle
+    if noStory(state) then return Copy.tipSendNoStoryTitle end
+    if state.choice then return Copy.tipSendChoiceTitle end
+    if state.rehearsing then return state.finished and Copy.rehearsalDoneLabel or Copy.rehearseLineLabel end
+    if state.finished then return Copy.nextStoryLabel end
+    return Copy.tipSendTitle
   end, function()
     local state = ns.Player:State()
     local body
     if noStory(state) then
-      body = ns.Copy.tipSendNoStoryBody
+      body = Copy.tipSendNoStoryBody
     elseif state.choice then
-      body = ns.Copy.tipSendChoiceBody
+      body = Copy.tipSendChoiceBody
     elseif state.rehearsing then
-      body = state.finished and ns.Copy.tipRehearsalDoneBody or ns.Copy.tipRehearseLineBody
+      body = state.finished and Copy.tipRehearsalDoneBody or Copy.tipRehearseLineBody
     elseif state.finished then
-      return ns.Copy.tipNextStoryBody -- no key line: the key does nothing here
+      return Copy.tipNextStoryBody -- no key line: the key does nothing here
     else
-      body = ns.Copy.tipSendBody
+      body = Copy.tipSendBody
     end
     return body .. "\n" .. keyLine()
   end)
-  ns.Style.Tooltip(UI.restartButton, function() return ns.Copy.tipRestartTitle end, function()
+  ns.Style.Tooltip(UI.restartButton, function() return Copy.tipRestartTitle end, function()
     local state = ns.Player:State()
-    if noStory(state) then return ns.Copy.tipRestartNoStory end
-    return state.rehearsing and ns.Copy.tipRestartRehearsalBody or ns.Copy.tipRestartBody
+    if noStory(state) then return Copy.tipRestartNoStory end
+    return state.rehearsing and Copy.tipRestartRehearsalBody or Copy.tipRestartBody
   end)
 end
 
@@ -299,8 +295,10 @@ do
   fill:SetColorTexture(0.141, 0.102, 0.063, 1)
   UI.bannerTitle = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   UI.bannerTitle:SetPoint("LEFT", banner, "LEFT", 8, 0)
+  UI.bannerTitle:SetText(Copy.bannerTitle)
   UI.bannerText = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   UI.bannerText:SetPoint("LEFT", UI.bannerTitle, "RIGHT", 8, 0)
+  UI.bannerText:SetText(Copy.bannerText)
   local c = ns.Style.MUTED_COLOR
   UI.bannerText:SetTextColor(c.r, c.g, c.b)
   banner:Hide()
@@ -357,7 +355,6 @@ end
 
 -- What a click on this row does, or nil when it does nothing (04.4 D-03).
 local function rowHint(row)
-  local Copy = ns.Copy
   if row.optionIndex then return Copy.hintPick:format(row.optionIndex) end
   if not row.dataIndex or row.dataIndex == UI.editingIndex then return nil end
   local target = ns.Player:JumpTarget(row.dataIndex)
@@ -391,12 +388,12 @@ UI.view:SetElementInitializer("Button", function(row, element)
     ns.Style.Button(row.EditButton, "normal")
     row.EditButton:SetSize(UI.EDIT_W, UI.EDIT_H)
     row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -2)
-    row.EditButton:SetText(ns.Copy.editLabel)
+    row.EditButton:SetText(Copy.editLabel)
     row.EditButton:SetScript("OnClick", function()
       if row.dataIndex then UI:BeginEdit(row.dataIndex) end
     end)
-    ns.Style.Tooltip(row.EditButton, function() return ns.Copy.tipEditTitle end,
-      function() return ns.Copy.tipEditBody end)
+    ns.Style.Tooltip(row.EditButton, function() return Copy.tipEditTitle end,
+      function() return Copy.tipEditBody end)
     row.Highlight = ns.Style.Glow(row)
     ns.Style.HoverWash(row)
     row:HookScript("OnEnter", function(self)
@@ -444,7 +441,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
   row.Badge:SetText(ns.Story.BadgeFor(r.kind))
   local override = ns.Player:GetOverride(element.index)
   local shown = ns.Story.DisplayText(r, UnitName("player"), override)
-  if override then shown = shown .. " " .. ns.Copy.editedTag end
+  if override then shown = shown .. " " .. Copy.editedTag end
   if r.kind == "choice" then shown = choiceText(r) end
   row.Text:SetText(shown)
 
@@ -491,12 +488,12 @@ UI.view:SetElementInitializer("Button", function(row, element)
   if rowStatus == "failed" then
     setColor(row.Text, RED_FONT_COLOR)
     setColor(row.Tag, RED_FONT_COLOR)
-    row.Tag:SetText(ns.Copy.tagNotSent)
+    row.Tag:SetText(Copy.tagNotSent)
   elseif rowStatus == "unconfirmed" then
     -- Echo never arrived but the teller moved on: the line's fate is unknown (D-17).
     setColor(row.Text, ORANGE_FONT_COLOR)
     setColor(row.Tag, ORANGE_FONT_COLOR)
-    row.Tag:SetText(ns.Copy.tagUnconfirmed)
+    row.Tag:SetText(Copy.tagUnconfirmed)
   else
     row.Tag:SetText("")
   end
@@ -538,7 +535,7 @@ UI.view:SetElementExtentCalculator(function(_, element)
   if isEditable(element.index, r) then w = w - (UI.EDIT_W + 2) end
   UI.measure:SetWidth(w)
   local shown = ns.Story.DisplayText(r, UnitName("player"), override)
-  if override then shown = shown .. " " .. ns.Copy.editedTag end
+  if override then shown = shown .. " " .. Copy.editedTag end
   UI.measure:SetText(shown)
   local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
   if ns.Story.ByteFlag(r, override) or ns.Player.RowStatus(element.index) then h = h + UI.FLAG_H end
@@ -624,11 +621,8 @@ function UI:ShowMode(rehearsing, offersNext, cause)
   elseif cause == "load" or cause == "resume" or cause == "restart" or cause == "jump" or cause == "prev" then
     self.swappedAt = nil -- the teller has chosen a line since
   end
-  local Copy = ns.Copy
   self.rehearseButton:SetText(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel)
   self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)
-  self.bannerTitle:SetText(Copy.bannerTitle)
-  self.bannerText:SetText(Copy.bannerText)
   if self.rehearsalBanner:IsShown() == rehearsing then return false end
   self.rehearsalBanner:SetShown(rehearsing)
   anchorList(rehearsing and LIST_TOP - UI.BANNER_H - 8 or LIST_TOP)
@@ -637,9 +631,6 @@ end
 
 -- Renders the prompter from Player state. Status copy is set only when cause is given.
 function UI:Refresh(state, result, cause)
-  local Copy = ns.Copy
-  -- UI/Prompter.lua loads before Entry.lua defines ns.Copy; the initial empty refresh has no copy yet.
-  if not Copy then return end
   if not state or not state.storyId then
     self.titleText:SetText(Copy.noStoryTitle)
     self.counterText:SetText("")
@@ -761,15 +752,15 @@ end
 -- The end was reached without sending the last line, or Send was pressed there again.
 function UI:ShowFinished()
   if ns.Player.IsRehearsing() then
-    setBaseStatus(ns.Copy.rehearsalFinished, "finished")
+    setBaseStatus(Copy.rehearsalFinished, "finished")
   else
-    setBaseStatus(ns.Copy.finishedSkipped, "finished", ns.Copy.finishedFull)
+    setBaseStatus(Copy.finishedSkipped, "finished", Copy.finishedFull)
   end
 end
 
 function UI:ShowNavRefusal(reason)
-  self:SetStatus(ns.Copy.errors[reason] or ns.Copy.errors.error, "error",
-    ns.Copy.errorsFull[reason] or ns.Copy.errorsFull.error)
+  self:SetStatus(Copy.errors[reason] or Copy.errors.error, "error",
+    Copy.errorsFull[reason] or Copy.errorsFull.error)
 end
 
 ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
@@ -787,17 +778,16 @@ ns.Events:On("CURSOR_CHANGED", function(state, result, cause)
     end
   end
   UI:Refresh(state, result, cause)
-  if discarded and state.storyId then UI:SetStatus(ns.Copy.editDiscarded, "warning", ns.Copy.editDiscardedFull) end
+  if discarded and state.storyId then UI:SetStatus(Copy.editDiscarded, "warning", Copy.editDiscardedFull) end
 end)
 
 ns.Events:On("SEND_FAILED", function(state, result)
   UI:Refresh(state, result, "failed")
-  local Copy = ns.Copy
   local copy = Copy.errors[result.reason] or Copy.errors.error
   local full = Copy.errorsFull[result.reason] or Copy.errorsFull.error
   setBaseStatus(copy, "error", full)
   -- An async failure (echo timeout) has no press to report it; tell the teller in chat too.
-  if result.async and not UI:IsShown() then print("lmtyas: " .. full) end
+  if result.async and not UI:IsShown() then ns.Print(full) end
 end)
 
 ns.Events:On("SEND_UNCONFIRMED", function(state, p)
@@ -806,10 +796,10 @@ ns.Events:On("SEND_UNCONFIRMED", function(state, p)
   for i = 1, math.min(p.idx, #state.rows) do
     if ns.Story.IsSendable(state.rows[i].kind) then pos = pos + 1 end
   end
-  local copy = ns.Copy.unconfirmed:format(pos)
-  local full = ns.Copy.unconfirmedFull:format(pos)
+  local copy = Copy.unconfirmed:format(pos)
+  local full = Copy.unconfirmedFull:format(pos)
   setBaseStatus(copy, "warning", full)
-  if not UI:IsShown() then print("lmtyas: " .. full) end
+  if not UI:IsShown() then ns.Print(full) end
 end)
 
 -- The button has two meanings: speak in public, or open the Library. A click right after it changed
@@ -890,14 +880,14 @@ local function commitEdit()
   if ok then
     UI:EndEdit()
     if ns.Player.IsRehearsing() then
-      setBaseStatus(ns.Copy.editKeptRehearsal, "neutral")
+      setBaseStatus(Copy.editKeptRehearsal, "neutral")
     else
-      setBaseStatus(ns.Copy.editKept, "neutral", ns.Copy.editKeptFull)
+      setBaseStatus(Copy.editKept, "neutral", Copy.editKeptFull)
     end
   elseif reason == "empty" then
     UI:EndEdit()
   elseif reason == "too_long" then
-    setBaseStatus(ns.Copy.editTooLong:format(#text), "error")
+    setBaseStatus(Copy.editTooLong:format(#text), "error")
   else
     UI:EndEdit()
   end

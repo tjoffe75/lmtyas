@@ -461,7 +461,7 @@ function Story.Register(story)
   end
   if not ok then
     recordFailure(id, errors)
-    print("lmtyas: story " .. id .. " was not loaded: " .. Story.Sanitize(tostring(errors[1])))
+    ns.Print(ns.Copy.storyNotLoaded:format(id, Story.Sanitize(tostring(errors[1]))))
     return false
   end
   for i = #Story.loadFailures, 1, -1 do

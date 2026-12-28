@@ -1,4 +1,5 @@
 local _, ns = ...
+local Copy = ns.Copy
 
 -- Background sheet (D-13..D-15): a side panel docked to the prompter, showing the story's
 -- optional background sections as read-only, selectable text. Local display only; nothing
@@ -10,7 +11,7 @@ Sheet.SHEET_W = 300
 Sheet.GAP = 10
 Sheet.BUTTON_W = 72
 Sheet.BUTTON_H = 18
-Sheet.EMPTY = "This story has no background sheet."
+Sheet.EMPTY = Copy.noBackground
 Sheet.renderedId = nil
 
 local SHEET_W = Sheet.SHEET_W
@@ -34,8 +35,7 @@ end
 local frame = CreateFrame("Frame", "LMTYASSheetFrame", parent)
 Sheet.frame = frame
 frame:SetWidth(SHEET_W)
-ns.Style.Window(frame, "Background")
-if frame.TitleText then frame.TitleText:SetText("Background") end
+ns.Style.Window(frame, Copy.backgroundLabel)
 frame:Hide()
 
 local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
@@ -97,7 +97,7 @@ ns.Style.Button(button, "normal")
 button:SetSize(Sheet.BUTTON_W, Sheet.BUTTON_H)
 ns.UI.CompactHeaderButton(button)
 button:SetPoint("RIGHT", ns.UI.gearButton, "LEFT", -4, 0)
-button:SetText("Background")
+button:SetText(Copy.backgroundLabel)
 button:SetScript("OnClick", function() Sheet:Toggle() end)
 ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -8, 0)
 

@@ -88,11 +88,12 @@ function Voice.SetTellAs(value)
 end
 
 function Voice.TellAsOptions()
-  local out = { { value = "auto", label = "Auto (my race)" } }
+  local race = ns.Story.Sanitize(tostring(Voice.Context().label or "?"))
+  local out = { { value = "auto", label = ns.Copy.tellAsAuto:format(race) } }
   for _, r in ipairs(Voice.RACES) do
     out[#out + 1] = { value = r, label = Voice.RACE_NAMES[r] }
   end
-  out[#out + 1] = { value = "neutral", label = "Neutral" }
+  out[#out + 1] = { value = "neutral", label = ns.Copy.tellAsNeutral }
   return out
 end
 

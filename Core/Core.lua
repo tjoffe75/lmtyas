@@ -48,6 +48,11 @@ function ns.Events:Fire(name, ...)
   end
 end
 
+-- A chat line that only the player sees, marked as ours.
+function ns.Print(text)
+  print(ns.Copy.prefix .. text)
+end
+
 -- Subcommand extension table consulted by /lmtyas.
 ns.SlashHandlers = {}
 
@@ -64,7 +69,7 @@ end)
 function ns.OpenKeybindings()
   local Copy = ns.Copy
   if InCombatLockdown() then
-    print("lmtyas: " .. Copy.keysCombat)
+    ns.Print(Copy.keysCombat)
     return false
   end
   local opened = false
@@ -87,7 +92,7 @@ ns.SlashHandlers.keys = function() ns.OpenKeybindings() end
 -- The only path that deletes data: always confirmed by LMTYAS_RESET, refused in combat.
 function ns.ResetAll()
   if InCombatLockdown() then
-    print("lmtyas: " .. ns.Copy.resetCombat)
+    ns.Print(ns.Copy.resetCombat)
     return
   end
   StaticPopup_Show("LMTYAS_RESET")
@@ -96,7 +101,7 @@ end
 ns.SlashHandlers.reset = function() ns.ResetAll() end
 
 ns.SlashHandlers.help = function()
-  for _, line in ipairs(ns.Copy.help) do print("lmtyas: " .. line) end
+  for _, line in ipairs(ns.Copy.help) do ns.Print(line) end
 end
 
 -- The welcome window opens once per account, on the first world entry (after the loading screen).
