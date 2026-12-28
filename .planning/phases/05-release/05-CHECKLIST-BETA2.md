@@ -68,7 +68,7 @@ proves: phases 4.3 and 4.4
 result:
 
 ### 7. Set up the restart test
-expected: Open `/lmtyas import`. Type the title `Åsa vid elden - UTF-8 test` in the Title field. Paste everything from `E:\Egna_appar\lmtyas\.planning\phases\05-release\05-TEST-STORY-NONASCII.txt`. The preview shows 0 errors and 3 warnings (lines 2, 3 and 5 are sent as 2 messages). Save. Then tell a bundled story to about the middle and note the line number, and change background opacity and text size.
+expected: Open `/lmtyas import`. Type the title `Zoë’s café - UTF-8 test` in the Title field. Paste everything from `E:\Egna_appar\lmtyas\.planning\phases\05-release\05-TEST-STORY-BETA2.txt`. The preview shows 0 errors and 3 warnings (lines 2, 3 and 5 are sent as 2 messages). Save. Then tell a bundled story to about the middle and note the line number, and change background opacity and text size.
 proves: D-15 setup
 result:
 
@@ -82,15 +82,15 @@ expected: Tell the imported story outdoors. It has 9 rows. Press Edit on a row t
 
 | Row | Text | Bytes |
 |-----|------|-------|
-| 1 | Så var det. Åsa satte sig ... | 247 |
-| 2, 3 | Åh, Över ängarna ... / för att följa ... | 252, 57 |
-| 4, 5 | “Vem där?” ... / — “då ska du ... | 253, 53 |
-| 6 | (emote) drar kåpan tätare ... | 184 |
-| 7, 8 | Ååäöåäö ... / åäöåäöåäö! | 254, 19 |
-| 9 | Slut. | 5 |
+| 1 | Zoë kept a small café ... | 244 |
+| 2, 3 | Over the façade ... / ééééééééééé, like a door ... | 235, 79 |
+| 4, 5 | “Who goes there?” ... / ———— for the dead ... | 244, 57 |
+| 6 | (emote) pulls the cloak tighter ... | 171 |
+| 7, 8 | Whooooôéèê ... / ôéèêôéèêô! | 254, 19 |
+| 9 | The end. | 8 |
 
 - The counters match the table, and split rows are marked part 1/2 and part 2/2.
-- All rows arrive in chat with å ä ö, — and “ ” intact, with no `?` or box characters. Look closely at the end of row 7 and the start of row 8.
+- All rows arrive in chat with é ë ô ç, — and “ ” intact, with no `?` or box characters. Look closely at the end of row 7 and the start of row 8.
 - Restart the story, edit row 1 and type until the counter passes 255. It turns red, and Enter is refused with a "Too long" message.
 proves: REL-03, D-17
 result:
