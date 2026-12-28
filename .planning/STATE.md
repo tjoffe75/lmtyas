@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "04.5"
 current_phase_name: solid-foundation
-status: Phase 04.5 complete (Phase 05 on hold at 05-05)
-stopped_at: Phase 04.5 complete, phase 05 on hold at 05-05
-last_updated: "2026-12-28T01:29:55.239Z"
+status: v1.0.0-beta2 published; the owner's 10 checklist tests remain (v1.0.0 not approved)
+stopped_at: 05-05 task 2, owner tests in 05-CHECKLIST-BETA2.md
+last_updated: "2026-12-28T01:41:44.697Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.5 approved in-game by the owner
-state_head: c754e2d0fcdcbb0958b525f225d5146646e3efd1
+last_activity_desc: Published v1.0.0-beta2 on CurseForge and GitHub
+state_head: 97bbef12cef147b9105f5279449e11184fb5dde1
 progress:
   total_phases: 10
   completed_phases: 9
@@ -30,8 +30,8 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 Phase: 04.5 (solid-foundation) - COMPLETE
 Plan: 5 of 5
-Status: Phase 04.5 complete (Phase 05 on hold at 05-05)
-Last activity: 2026-12-28 - Phase 04.5 approved in-game by the owner
+Status: v1.0.0-beta2 published; the owner's 10 checklist tests remain (v1.0.0 not approved)
+Last activity: 2026-12-28 - Published v1.0.0-beta2 on CurseForge and GitHub
 
 Progress: [██████████] 98%
 
@@ -127,5 +127,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27T23:57:28.736Z
-Stopped at: Phase 04.5 complete, phase 05 on hold at 05-05
+Stopped at: 05-05 task 2, owner tests in 05-CHECKLIST-BETA2.md
 Resume file: None
