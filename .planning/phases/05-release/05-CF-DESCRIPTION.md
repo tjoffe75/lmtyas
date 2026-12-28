@@ -87,6 +87,22 @@ Found a bug, or have an idea? Tell us on [GitHub](https://github.com/tjoffe75/lm
 
 The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trademarks of Blizzard Entertainment. These are original fan retellings.
 
+## Coming in the next version
+
+Not on the page yet, and not in `v1.0.0-beta2`. Add this only when a file with phase 4.6 is published.
+
+Under "What you can do":
+
+- **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
+- **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
+- **Find a story for the place.** Stories set in the zone you are in come first, and you can star your favourites.
+- **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
+
+Under "Good to know", replace the line about timers, since the addon now uses timers for what it shows:
+
+- Nothing is sent by itself. No timer and no automation ever sends a line: one press is at most one chat message.
+- Replies from nearby players are shown for 30 seconds and never saved. You can turn them off in Settings.
+
 ## Screenshot shot list
 
 1. **Prompter mid-story at a campfire.** Stand at a campfire, open a bundled story (for example "Hogger of the Riverpaw") a few lines in, with the current line highlighted. Caption: "Tell it line by line, in your own rhythm."

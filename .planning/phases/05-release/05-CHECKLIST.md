@@ -91,17 +91,20 @@ result: pass (owner, v1.0.0-beta1)
 
 ## Changes for the next run
 
-The results above belong to `v1.0.0-beta1`. Phases 4.3, 4.4 and 4.5 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta2` or later) and a new run of every test on that file, with these differences:
+The results above belong to `v1.0.0-beta1`. Phases 4.3 to 4.6 changed the addon, so `v1.0.0` needs a new beta (`v1.0.0-beta3` or later: beta2 has no phase 4.6) and a new run of every test on that file, with these differences:
 
 - Test 1: the version line shows the new beta, and the zip contains the folders `Core`, `UI` and `Stories`, with `UI\Welcome.lua`, and no `.lua` file directly in `lmtyas`.
 - Test 2: the first login shows the welcome window instead of a chat line. It does not come back after `/reload`, and `/lmtyas welcome` opens it. `/lmtyas help` also lists welcome.
 - Test 3: the buttons are named Back, Skip and Restart, and Send shows its key. The key binding names are unchanged.
 - New test, rehearsal: press Rehearse outdoors and go through a story with a choice. The lines appear only in your own chat, marked `[Rehearsal]`, with no chat bubble and no animation. End rehearsal returns to the line you were on, and the next Send is public.
 - Test 3, after the last line: Send becomes Choose next story and opens the Library. The Send key then sends nothing and opens no window.
+- Test 3, with an untold story in Tonight: Send becomes Next: and its title. A click opens that story and sends nothing, also on a fast double click.
 - Test 4: Edit text, Duplicate and Delete are under More... in the Library. Zone, tone, faction, suits and tags are folded under Details in Import.
 - New test, gear: it replaces the Keys button and opens Settings and Key bindings.
 - New test, update from beta1: with `v1.0.0-beta1` installed, save an own story, stop in the middle of a story and set the text size and a key. Quit the client, delete the old `lmtyas` folder in `Interface\AddOns` (never `WTF`), unzip the new beta and start. No Lua errors, and the story, the line, the text size and the key are as before. The files moved to folders, so a `/reload` is not enough.
 - New test, row hints: pointing at a line shows in the status line what a click does, and the click does that.
+- New test, audience: another player's `/say`, `/e` and emote show above the buttons and go away after 30 seconds. Your own lines do not. The reading line above Send fills and never sends. Both can be turned off in Settings.
+- New test, Library: Here in and the zone's name comes first and follows you to another zone. Favourites are shared by your characters, Tonight is not, and both are there after a cold restart.
 
 ## Gate
 

@@ -29,7 +29,13 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 - You can edit a line before sending it, or improvise.
 - Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
 - Your place in a story is remembered, so you can resume later.
-- After the last line the Send button becomes Choose next story, which opens the Library. Your Send key sends nothing more until you go back, restart or load a story.
+- After the last line the Send button becomes Next: and the title of the next story on your Tonight list. Without one it says Choose next story and opens the Library. Your Send key sends nothing more until you go back, restart or load a story.
+
+### Your audience
+
+- What nearby players answer with `/say`, `/e` or an emote shows above the buttons for 30 seconds, at most three lines. A line with your name stands out in gold. Nothing is saved.
+- A thin line above Send fills while your listeners read the last line. It is only a hint: press whenever you like.
+- Both can be turned off in Settings.
 
 ### Rehearse first
 
@@ -39,6 +45,9 @@ Press Rehearse to practise a story from line 1. Each line appears only in your o
 
 - A short starter story plus 8 original retellings of Azeroth lore.
 - The Library has filters and a "pick for me" button.
+- Stories set in the zone you are in come first, under Here in and the zone's name.
+- Click the star on a story to make it a favourite. Filter has Only favourites. Your characters share favourites.
+- Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
 - More... holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change.
 - Each story has a background sheet that cites its sources.
 
@@ -88,6 +97,7 @@ Open them with the gear in the window or `/lmtyas settings`.
 - **Text size.**
 - **Tell as:** which race or faction the stories are told as. Auto uses your character.
 - **Minimap button:** show or hide it.
+- **Show replies from nearby players** and **Show reading time:** on from the start.
 - **Reset all lmtyas data:** deletes everything after asking you first.
 
 ## Commands and key bindings
@@ -108,7 +118,7 @@ Key bindings: Show / hide window, Send next line, Previous line, Skip line, Rest
 
 ## Fair play
 
-Nothing is sent without a press. There are no timers and no automation. One press sends at most one chat message, as Blizzard's hardware-event rule requires.
+Nothing is sent without a press. No timer and no automation ever sends a line. One press sends at most one chat message, as Blizzard's hardware-event rule requires.
 
 ## License
 
