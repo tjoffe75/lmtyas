@@ -1,5 +1,19 @@
 # Let Me Tell You A Story
 
+## 1.0.0-beta3
+
+Changes since beta2. Your stories, settings and keys are kept.
+
+- **Replies from the audience:** what nearby players say or do shows above the buttons for 30 seconds, and a line with your name stands out. Nothing is saved.
+- **Reading time:** a thin line above Send fills while your listeners read. It is a hint and never sends anything.
+- **Stories for the place:** stories set in the zone you are in come first in the Library, and you can star your favourites.
+- **Tonight:** put stories in a list for the evening. When one ends, the next is a click away.
+- **At the fire:** sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and never in combat.
+- **Share and back up:** copy one of your own stories, or all of them, as text. Paste the text into Import to get them back. Nothing is overwritten.
+- **Fixed:** character names with a surname, and text boxes now start at the left.
+
+The replies, the reading time and the box at the fire can be turned off in Settings.
+
 ## 1.0.0-beta2
 
 Changes since beta1. Quit the game before you update: the files have moved, so a `/reload` is not enough. Your stories, settings and keys are kept.
