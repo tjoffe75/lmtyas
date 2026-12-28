@@ -2,12 +2,24 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-Updated for phases 4.3 and 4.4 on 2026-12-28. The published page still has the beta1 text: paste this version when the next beta is out, not before.
+Rewritten on 2026-12-28 for v1.0.0-beta2, following CurseForge's own advice.
+
+## Why it is written this way
+
+- The first sentence says what the player gets. The summary is one sentence and does not repeat the description (CurseForge policy).
+- It says the most important things early: the audience needs no addon, and nine stories are included.
+- Show before explaining: two real lines from the starter story come before the feature list.
+- Features are short lines with the benefit in bold, not button names. No walls of text.
+- A first story in three steps, then limits stated openly under "Good to know".
+- Links and license come last (CurseForge policy: outside links at the bottom).
+- Screenshots go in the project's Images tab, best one first.
+
+Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https://blog.curseforge.com/how-to-pass-moderation-review-on-curseforge-2/, https://support.curseforge.com/en/support/solutions/articles/9000197279.
 
 ## Project settings
 
 - **Name:** Let Me Tell You A Story
-- **Summary:** Teleprompter for roleplay storytellers - send your story line by line.
+- **Summary:** A teleprompter for roleplayers: tell campfire stories line by line, in character, one press at a time.
 - **Game:** World of Warcraft
 - **Flavor:** WoW: Forever
 - **Category:** Roleplay
@@ -16,33 +28,38 @@ Updated for phases 4.3 and 4.4 on 2026-12-28. The published page still has the b
 
 ## Description (paste into CurseForge, Markdown)
 
-**Let Me Tell You A Story** is a teleprompter for campfire storytellers on WoW: Forever. Open a story, press one button or key, and the next line is sent in character as `/say`, an `/e` emote or an animation, at your own pace.
+**Tell a story at the campfire without typing a word.** Let Me Tell You A Story is a teleprompter for roleplayers: the whole story is in front of you, and each press of a button or key says the next line in character. You set the pace. Your audience needs no addon.
 
-### Features
+This is what the people around the fire see:
 
-- One press sends one line. Nothing is automated, no timers.
-- Original, lore-grounded stories: a starter story plus 8 retellings of Azeroth lore, each with a background sheet citing its sources.
-- Library with filters and "pick for me". Under More... you can duplicate a bundled story and make it your own.
-- Write or import your own stories with a simple text markup. Branching stories let the audience choose the path.
-- Rehearse a story in private: the lines appear only in your own chat and nothing is sent.
-- Edit or improvise lines live. Go back, skip or restart at any time. Your place is remembered.
-- Point at any line to see what a click does. A click never sends anything.
+> *Aldren leans closer to the flames and warms both hands.*
+> **Aldren says:** Come in close, friends. The night is long and the fire is kind.
 
-### Getting started
+## What you can do
 
-1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
-2. Bind keys in Key Bindings -> AddOns -> Let Me Tell You A Story (the gear in the window or `/lmtyas keys` opens it). No default keys are set.
-3. Pick a story in the Library (`/lmtyas library`) and press Send next line.
+- **Tell line by line.** One press sends one line as `/say`, an emote or an animation such as `/bow`. You can hide the window and tell the whole story with a key.
+- **Stay in control.** Go back, skip, or change a line just before you say it. Your place in every story is remembered.
+- **Rehearse in private.** Practise a story from start to end. Only you see the lines.
+- **Let the audience choose.** Stories can branch, so your listeners decide what happens next.
+- **Start right away.** Nine stories are included: a short starter story and eight original retellings of Azeroth lore, from Hogger to Karazhan. Each has a background sheet with names, places and sources, for when someone asks.
+- **Write your own.** Type or paste a story, or duplicate an included one and change it.
 
-A welcome window helps you begin the first time you log in. `/lmtyas welcome` opens it again.
+## Your first story
 
-### Write your own
+1. Type `/lmtyas`, or click the minimap button. The first time you log in, a welcome window helps you begin.
+2. Press **Library**, choose a story and press **Tell**.
+3. Press **Send next line**. That is all.
 
-Open `/lmtyas import`. One text line is one story line. Plain text is said, `*text*` is an emote, `/bow` alone on a line is an animation, `#` is a teller note that is never sent. Sections start with `@name`, and `-> Option text @name` lines make a choice:
+To use a key instead, open the gear in the window and choose **Key bindings**. No keys are set from the start.
+
+## Write your own story
+
+One line of text is one line of the story. Open `/lmtyas import` and write:
 
 ```
 Come close, friends.
 *pokes the fire*
+# A note to yourself. It is never sent.
 ? Which tale do they want?
 -> The drowned bell @bell
 -> The red fox @fox
@@ -54,17 +71,21 @@ They say a bell still rings under the lake...
 A fox once outwitted a whole village...
 ```
 
-Zone, tone, faction, suits and tags are optional and sit under Details. The Insert example button fills the box with a longer example. Errors block Save, warnings do not, and long lines are split at 255 bytes.
+Plain text is said, `*text*` is an emote, and `->` gives the audience a choice. A preview shows mistakes before you save, and long lines are split for you. **Insert example** fills in a longer story that explains the rest.
 
-### Settings and commands
+## Good to know
 
-The gear in the window or `/lmtyas settings`: background opacity, text size, Tell as (race or faction), minimap button, reset. Other commands: `/lmtyas library`, `/lmtyas import`, `/lmtyas minimap`, `/lmtyas keys`, `/lmtyas welcome`, `/lmtyas reset`, `/lmtyas help`.
+- Made for WoW: Forever only.
+- Nothing is sent by itself. There are no timers and no automation: one press is at most one chat message.
+- Bundled stories and all menus are in English. Your own stories can be in any language your chat can show.
+- Quit the game before you install or update. A `/reload` is not enough.
+- `/lmtyas help` lists all commands.
 
-### License
+## Feedback and license
 
-Code is MIT. Story text is CC BY-NC 4.0.
+Found a bug, or have an idea? Tell us on [GitHub](https://github.com/tjoffe75/lmtyas/issues).
 
-Warcraft and its lore are trademarks of Blizzard Entertainment; these are original fan retellings, sources cited in each story's background sheet.
+The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trademarks of Blizzard Entertainment. These are original fan retellings.
 
 ## Screenshot shot list
 
