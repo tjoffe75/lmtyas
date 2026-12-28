@@ -756,7 +756,7 @@ local function selectionInfo()
   return id, registered, own, broken
 end
 
--- The More menu: marks first, then the three that change the story. Each item says why when it is grey. It acts on the story it was opened for.
+-- The More menu: marks first, then what works on the story or the whole collection. Each item says why when it is grey. It acts on the story it was opened for.
 function L:FillMore(root)
   local id, registered, own, broken = selectionInfo()
   local bundled = registered and not own
@@ -785,6 +785,10 @@ function L:FillMore(root)
   end
   add(Copy.tipEditLibTitle, own, ownReason or (own and Copy.tipEditTextBody or Copy.tipEditBundled), L.Edit)
   add(Copy.tipDuplicateTitle, bundled and not broken, ownReason or duplicateBody, L.Duplicate)
+  add(Copy.copyAsText, own, ownReason or (own and Copy.tipCopyAsText or Copy.tipCopyBundled),
+    function() ns.CopyText:ShowStory(id) end)
+  local any = ns.DB.stories ~= nil and #ns.Own.List() > 0 -- the menu is also built once at load
+  add(Copy.copyAll, any, any and Copy.tipCopyAll or Copy.tipCopyNone, function() ns.CopyText:ShowAll() end)
   add(Copy.tipDeleteTitle, own, ownReason or (own and Copy.tipDeleteBody or Copy.tipDeleteBundled), L.Delete)
 end
 

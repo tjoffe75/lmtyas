@@ -21,6 +21,16 @@ function Util.CutBytes(s, max)
   return s:sub(1, cut)
 end
 
+-- "a, b ,, c" -> { "a", "b", "c" }
+function Util.SplitList(text)
+  local out = {}
+  for word in (text or ""):gmatch("[^,]+") do
+    word = Util.Trim(word)
+    if word ~= "" then out[#out + 1] = word end
+  end
+  return out
+end
+
 function Util.Capitalise(s)
   return (s:sub(1, 1):upper() .. s:sub(2))
 end

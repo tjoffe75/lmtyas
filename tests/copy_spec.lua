@@ -90,7 +90,7 @@ WowStub.Fire("ADDON_LOADED", "lmtyas")
 local zones = WowStub.OpenMenu(L.zoneDropdown)
 T.ok(#zones > 4, "the Zone menu lists zones")
 T.ok(zones[1].text == C.anyZone and zones[#zones].text == C.unspecified, "between Any zone and Unspecified")
-T.eq(#WowStub.OpenMenu(L.moreButton), 5, "More has five items")
+T.eq(#WowStub.OpenMenu(L.moreButton), 7, "More has seven items")
 T.eq(#WowStub.OpenMenu(UI.gearButton), 2, "the gear has two items")
 T.eq(#WowStub.OpenMenu(L.groupDropdown), 4, "Group by has four items")
 

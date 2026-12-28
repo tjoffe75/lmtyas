@@ -32,6 +32,7 @@ Stories\Hakkar.lua
 Stories\MushaAnshe.lua
 Stories\GromCenarius.lua
 Core\Own.lua
+Core\Share.lua
 Core\Sender.lua
 Core\Lists.lua
 Core\Player.lua
@@ -46,6 +47,7 @@ UI\Pace.lua
 UI\Sheet.lua
 UI\Window.lua
 UI\Import.lua
+UI\CopyText.lua
 UI\Library.lua
 UI\Offer.lua
 UI\Settings.lua

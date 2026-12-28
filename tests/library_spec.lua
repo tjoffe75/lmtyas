@@ -701,19 +701,23 @@ do
   Lib.selectedId = nil
   Lib:Refresh()
   T.eq(Lib.moreButton:IsEnabled(), true, "More is always enabled")
-  expect("nothing selected", "Edit text- " .. C.tipSelectAny, "Duplicate- " .. C.tipSelectAny, "Delete- " .. C.tipSelectAny)
+  expect("nothing selected", "Edit text- " .. C.tipSelectAny, "Duplicate- " .. C.tipSelectAny,
+    "Copy as text- " .. C.tipSelectAny, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipSelectAny)
   Lib.selectedId = "b:starter"
   Lib:Refresh()
-  expect("bundled", "Edit text- " .. C.tipEditBundled, "Duplicate+ " .. C.tipDuplicateBody, "Delete- " .. C.tipDeleteBundled)
+  expect("bundled", "Edit text- " .. C.tipEditBundled, "Duplicate+ " .. C.tipDuplicateBody,
+    "Copy as text- " .. C.tipCopyBundled, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipDeleteBundled)
   local real = Lib.filteredEntries
   Lib.filteredEntries = { { id = "b:starter", broken = "x" } }
-  expect("broken bundled", "Edit text- " .. C.tipEditBundled, "Duplicate- " .. C.tipDuplicateBroken, "Delete- " .. C.tipDeleteBundled)
+  expect("broken bundled", "Edit text- " .. C.tipEditBundled, "Duplicate- " .. C.tipDuplicateBroken,
+    "Copy as text- " .. C.tipCopyBundled, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipDeleteBundled)
   Lib.filteredEntries = real
   local _, one = ns.Own.Save("More One", "a")
   local _, two = ns.Own.Save("More Two", "b")
   Lib.selectedId = one
   Lib:Refresh()
-  local ownMenu = { "Edit text+ " .. C.tipEditTextBody, "Duplicate- " .. C.tipDuplicateOwn, "Delete+ " .. C.tipDeleteBody }
+  local ownMenu = { "Edit text+ " .. C.tipEditTextBody, "Duplicate- " .. C.tipDuplicateOwn,
+    "Copy as text+ " .. C.tipCopyAsText, "Copy all my stories+ " .. C.tipCopyAll, "Delete+ " .. C.tipDeleteBody }
   expect("own", unpack(ownMenu))
 
   -- a grey item does nothing; the menu keeps the story it was opened for; Delete asks first
