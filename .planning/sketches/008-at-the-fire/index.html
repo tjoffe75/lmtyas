@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 008 - At the fire</title>
+<style>
+/* Self-contained: tokens copied from sketch 007 (Ember Glow + Forever metal corners). Sizes are WoW UI px. */
+:root {
+  --gold:#ffd100; --muted:#c8bfae; --note:#b9ab8c; --edge:#5a4428; --edge-hi:#8a6a3a; --ember:255,122,32;
+  --wow:"Friz Quadrata TT","Friz Quadrata","Palatino Linotype",Georgia,serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:#0b1020; color:#ddd; font:13px system-ui,sans-serif; }
+.bar { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:10px 16px; background:#111; border-bottom:1px solid #333; }
+.bar b { color:var(--gold); }
+.bar label { display:flex; gap:6px; align-items:center; }
+.bar select,.bar button { background:#222; color:#eee; border:1px solid #555; border-radius:4px; padding:4px 8px; font:inherit; cursor:pointer; }
+.bar button[aria-pressed=true] { border-color:var(--gold); color:var(--gold); }
+.scene { min-height:calc(100vh - 50px); padding:24px 16px; display:flex; flex-wrap:wrap; gap:28px; justify-content:center; align-items:flex-start;
+  background:radial-gradient(ellipse 45% 25% at 50% 96%,rgba(255,140,40,.45),transparent 70%),linear-gradient(#0b1020,#121a2c 50%,#2a1c10); }
+.game { zoom:var(--z,1.3); position:relative; }
+.win { position:relative; background:rgba(12,10,8,.95); border:1px solid var(--edge); color:#fff; font-family:var(--wow); font-size:12px;
+  box-shadow:0 0 0 1px #000,0 0 0 3px #1a120a,0 0 0 4px #4a3620,0 8px 24px rgba(0,0,0,.7); }
+.win::after { content:""; position:absolute; inset:-4px; pointer-events:none; --c:#d0a850;
+  background:linear-gradient(var(--c),var(--c)) top left/14px 2px,linear-gradient(var(--c),var(--c)) top left/2px 14px,
+  linear-gradient(var(--c),var(--c)) top right/14px 2px,linear-gradient(var(--c),var(--c)) top right/2px 14px,
+  linear-gradient(var(--c),var(--c)) bottom left/14px 2px,linear-gradient(var(--c),var(--c)) bottom left/2px 14px,
+  linear-gradient(var(--c),var(--c)) bottom right/14px 2px,linear-gradient(var(--c),var(--c)) bottom right/2px 14px; background-repeat:no-repeat; }
+.title { height:28px; display:flex; align-items:center; justify-content:center; background:linear-gradient(#24190e,#0e0a06); border-bottom:1px solid var(--edge-hi); position:relative; }
+.title span { color:var(--gold); font-size:16px; line-height:18px; padding:1px 18px; border:1px solid #6a5030; background:linear-gradient(#3a2814,#1a1008); text-shadow:1px 1px 0 #000; white-space:nowrap; }
+.x { position:absolute; right:4px; top:4px; width:20px; height:20px; padding:0; border:1px solid #c8a040; border-radius:3px; color:#fff; background:linear-gradient(#b02010,#6a0c06); cursor:pointer; z-index:1; }
+.btn { height:28px; padding:0; font:12px var(--wow); color:var(--gold); background:linear-gradient(#1e1710,#0c0906); border:1px solid var(--edge-hi); cursor:pointer; white-space:nowrap; flex:none; }
+.btn:hover:not(:disabled):not([aria-disabled=true]) { color:#fff; border-color:var(--gold); }
+.btn:focus-visible,.x:focus-visible,.menu button:focus-visible { outline:2px solid #fff; outline-offset:1px; }
+.btn:disabled,.btn[aria-disabled=true] { color:#7f7f7f; border-color:#59544d; cursor:default; box-shadow:none; }
+.btn.sec { color:var(--muted); border-color:var(--edge); background:linear-gradient(#15100b,#080604); }
+.btn.pri { border-color:#c89440; box-shadow:inset 0 -8px 12px rgba(var(--ember),.22); }
+.btn.sm { height:18px; font-size:10px; }
+.btn.mid { height:24px; }
+
+.prompter { width:var(--w,420px); height:380px; display:flex; flex-direction:column; }
+.head { display:flex; gap:4px; align-items:center; padding:16px 16px 0; height:36px; }
+.story { flex:1; min-width:0; color:var(--gold); font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:4px; }
+.count { font-size:10px; margin-left:4px; }
+.gear { width:18px; display:grid; place-items:center; } .gear svg { width:12px; height:12px; fill:currentColor; display:block; }
+.list { flex:1; min-height:0; overflow:auto; margin:8px 16px 0; scrollbar-width:thin; scrollbar-color:#8a6a3a #0a0806; }
+.row { display:flex; gap:8px; padding:4px 4px 4px 0; line-height:1.45; cursor:pointer; }
+.row:hover { background-color:rgba(255,255,255,.06); }
+.row .b { width:48px; flex:none; font-size:10px; padding-top:2px; }
+.row.emote .b { color:#ff8040; } .row.anim .b { color:#e0b060; } .row.note .b { color:#808080; } .row.note { color:var(--note); }
+.row.choice { color:#808080; } .row.choice .b,.row.opt .b { color:var(--gold); }
+.row.sent { opacity:.45; }
+.row.cur { color:var(--gold); cursor:default; } .row.cur,.row.opt { background-image:linear-gradient(90deg,rgba(var(--ember),.28),transparent); }
+.acts { display:flex; gap:4px; padding:8px 16px 0; }
+.nav { width:48px; } .re { width:64px; }
+.send { flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; }
+.key { font-size:10px; color:var(--muted); }
+.foot { display:flex; gap:8px; align-items:center; padding:8px 16px 12px; height:38px; }
+.status { flex:1; min-width:0; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.status.hint { color:var(--muted); }
+.foot .btn { width:80px; }
+
+.library { width:480px; height:420px; display:flex; flex-direction:column; padding:0 0 12px; }
+.lrow { display:flex; gap:6px; align-items:center; padding:6px 12px 0; }
+.inp { height:20px; background:#050403; border:1px solid var(--edge); color:#fff; font:12px var(--wow); padding:0 6px; min-width:0; }
+.lib { flex:1; min-height:0; overflow:auto; margin:8px 12px 0; }
+.lib h3 { margin:4px 6px; font:12px var(--wow); color:var(--gold); }
+.s { display:block; width:100%; height:36px; padding:4px 6px; text-align:left; font:12px var(--wow); color:#fff; background:none; border:0; cursor:pointer; }
+.s:hover { background-color:rgba(255,255,255,.06); } .s small { color:var(--muted); font-size:10px; }
+.s.on { background-image:linear-gradient(90deg,rgba(var(--ember),.28),transparent); }
+.detail { padding:6px 16px 0; height:58px; font-size:10px; line-height:1.4; } .detail b { display:block; font-weight:normal; font-size:12px; color:var(--gold); }
+.lacts { display:flex; gap:6px; padding:6px 12px 0; } .lacts .sp { flex:1; } .lacts .btn { width:80px; }
+
+.import { width:var(--iw,640px); height:420px; display:flex; flex-direction:column; padding-bottom:12px; }
+.irow { display:flex; gap:8px; align-items:center; padding:8px 12px 0; height:28px; }
+.irow > span { color:var(--gold); width:42px; flex:none; } .irow .inp { width:160px; }
+.irow .dd { width:112px; height:20px; font:12px var(--wow); background:#0c0906; color:var(--gold); border:1px solid var(--edge-hi); }
+.cols { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:10px 12px 0; }
+.cols textarea { resize:none; background:#050403; border:1px solid var(--edge); color:#fff; font:12px/1.45 var(--wow); padding:6px; }
+.pv { overflow:auto; } .pv p { margin:0 0 6px; } .pv .row { cursor:default; } .pv .b { width:44px; }
+.ifoot { display:flex; gap:8px; justify-content:flex-end; align-items:center; padding:12px 12px 0; } .ifoot .btn { width:100px; } .ifoot .status { flex:1; }
+
+.menu { position:absolute; z-index:5; min-width:124px; padding:6px 0; background:#0c0a08; border:1px solid var(--edge-hi); box-shadow:0 4px 12px #000; font-family:var(--wow); }
+.menu button { display:block; width:100%; padding:4px 14px; text-align:left; font:12px var(--wow); color:#fff; background:none; border:0; cursor:pointer; }
+.menu button:hover:not([aria-disabled=true]) { background:rgba(var(--ember),.22); } .menu button[aria-disabled=true] { color:#7f7f7f; cursor:default; }
+#tip { position:fixed; z-index:10; max-width:260px; padding:8px 10px; background:#0a0a14; border:1px solid #888; border-radius:3px; font:12px/1.4 var(--wow); color:#fff; pointer-events:none; white-space:pre-line; }
+#tip b { display:block; color:var(--gold); font-weight:normal; }
+.side { width:300px; background:rgba(0,0,0,.55); padding:12px; line-height:1.5; }
+.side h2 { margin:0 0 6px; font-size:13px; color:#fff; } .side ul { margin:0 0 12px; padding-left:18px; }
+.side #chat { font-family:Arial,sans-serif; } .side .em { color:#ff8040; } .side .own { color:var(--note); }
+[hidden] { display:none !important; }
+/* ---------- new in 007 ---------- */
+.prompter { height:var(--h,380px); }
+.strip { margin:6px 16px 0; padding:3px 0 0; border-top:1px solid #3a2c1c; font-size:10px; flex:none; }
+.strip div { height:15px; line-height:15px; padding-left:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-left:2px solid transparent; }
+.strip .who { color:var(--muted); } .strip .em { color:#ff8040; }
+.strip .me { color:var(--gold); border-left-color:var(--gold); } .strip .me .who { color:var(--gold); }
+.sendbox { flex:1 1 0; min-width:0; position:relative; display:flex; }
+.read { position:absolute; left:0; right:0; top:-5px; height:2px; background:#3a2c1c; } .read i { display:block; height:100%; width:0; background:#a08048; } .read.full i { background:#f0d090; }
+.send span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .send { padding:0 8px; }
+.banner { height:20px; margin:8px 16px 0; padding:0 8px; display:flex; gap:8px; align-items:center; font-size:10px; background:#241a10; border:1px solid var(--edge-hi); } .banner b { color:var(--gold); font-weight:normal; } .banner span { color:var(--muted); }
+.s { position:relative; } .s .n { color:var(--muted); } .s.told { opacity:.6; } .s.told.on { opacity:1; }
+.lib h3 { display:flex; justify-content:space-between; align-items:center; }
+.link { font:10px var(--wow); color:var(--muted); background:none; border:0; cursor:pointer; padding:2px 4px; } .link:hover { color:#fff; }
+.ra { position:absolute; right:4px; top:9px; display:flex; gap:3px; }
+.ra button { width:18px; height:18px; padding:0; font:11px/16px system-ui; color:var(--muted); background:#15100b; border:1px solid var(--edge); cursor:pointer; opacity:0; }
+.ra button:disabled { color:#554; cursor:default; } .s:hover .ra button,.s.on .ra button,.ra button:focus-visible,.ra .fav { opacity:1; } .ra button:hover:not(:disabled) { color:#fff; border-color:var(--gold); }
+.ra .star { border-color:transparent; background:none; font-size:14px; } .ra .fav { color:var(--gold); }
+.farea { padding:8px 12px 0; font-size:10px; } .farea .fr { display:flex; gap:4px; } .farea .dd { width:86px; height:20px; font:11px var(--wow); background:#0c0906; color:var(--gold); border:1px solid var(--edge-hi); }
+.farea label,.settings label { display:inline-flex; gap:5px; align-items:center; margin:7px 14px 0 0; cursor:pointer; }
+.settings { width:420px; padding-bottom:16px; } .settings label { display:flex; padding:0 16px; margin:14px 0 0; font-size:12px; } .settings p { margin:2px 16px 0 37px; font-size:10px; color:var(--muted); }
+/* ---------- new in 008 ---------- */
+.row .nm { color:#f0d090; } .row.cur .nm { color:#fff; }
+.world { width:440px; height:380px; position:relative; border:1px solid #333; background:radial-gradient(ellipse 40% 34% at 50% 88%,rgba(255,140,40,.6),transparent 70%),linear-gradient(#0b1020,#16203a 50%,#2a1c10); }
+.world .who { position:absolute; bottom:46px; left:0; right:0; text-align:center; color:#fff; font:12px var(--wow); text-shadow:0 0 4px #000; }
+.offer { position:absolute; left:50%; top:40px; margin-left:-140px; width:280px; padding:12px 16px 14px; }
+.offer p { margin:0 0 4px; color:var(--gold); font-size:12px; line-height:1.45; } .offer small { display:block; font-size:10px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.offer .oa { display:flex; gap:8px; margin-top:12px; } .offer .oa .btn { flex:1; height:24px; }
+.copy { width:520px; height:380px; display:flex; flex-direction:column; padding-bottom:12px; }
+.copy p { margin:0; padding:10px 16px 8px; font-size:12px; line-height:1.45; } .copy textarea { flex:1; margin:0 16px; resize:none; background:#050403; border:1px solid var(--edge); color:#fff; font:12px/1.45 var(--wow); padding:6px; }
+.copy textarea::selection { background:#7a5a28; }
+.pv .st { display:flex; gap:8px; padding:5px 4px; border-bottom:1px solid #1e1710; } .pv .st span:first-child { flex:1; min-width:0; } .pv .st small { display:block; color:var(--muted); font-size:10px; } .pv .st .res { font-size:10px; color:var(--muted); text-align:right; width:118px; flex:none; padding-top:2px; } .pv .st .bad { color:#ff8040; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Sketch 008: At the fire</b>
+  <button data-win="world">The fire</button><button data-win="prompter">Prompter</button><button data-win="library">Library</button><button data-win="import">Import</button><button data-win="settings">Settings</button>
+  <label>Prompter <select id="w"><option value="360">360 wide (minimum)</option><option value="420" selected>420 wide (default)</option></select></label>
+  <label>Height <select id="h"><option value="240">240 (minimum)</option><option value="380" selected>380 (default)</option></select></label>
+</div>
+<div class="bar">
+  <b>The fire</b><button id="rest">Rest at the fire</button><button id="walk">Walk to another fire</button><button id="fight">A fight starts</button>
+  <b>Your target</b><button data-tg="Mira Dawnfield">Mira</button><button data-tg="Torvald Ironbrook">Torvald</button><button data-tg="wolf">A wolf</button><button data-tg="">Clear target</button>
+</div>
+<div class="scene">
+  <div class="game" id="game">
+    <div class="world" id="world">
+      <div class="win offer" id="offer" hidden>
+        <p>The fire is warm. Will you tell a story?</p><small id="onext"></small>
+        <div class="oa"><button class="btn" id="oyes" data-tip="Choose a story|Opens the Story Library. Nothing is sent.">Choose a story</button><button class="btn sec" id="ono" data-tip="Not now|Asks again at another fire. You can turn this off in Settings.">Not now</button></div>
+      </div>
+      <div class="who" id="wtext"></div>
+    </div>
+
+    <div class="win prompter" id="prompter" hidden>
+      <div class="title"><span>Let Me Tell You A Story</span><button class="x" data-close aria-label="Close">x</button></div>
+      <div class="head"><div class="story" id="ptitle"></div><button class="btn sm" style="width:72px" disabled>Background</button><button class="btn sm sec gear" id="gear" aria-label="Settings">&#9881;</button><button class="btn sm" style="width:52px" id="libb">Library</button><span class="count" id="count"></span></div>
+      <div class="list" id="list"></div>
+      <div class="acts" style="padding-top:12px"><button class="btn nav" id="back">Back</button><div class="sendbox"><button class="btn send" id="send"></button></div><button class="btn nav" id="skip">Skip</button><button class="btn sec re" id="restart">Restart</button></div>
+      <div class="foot"><div class="status" id="status"></div><button class="btn sm sec">Rehearse</button></div>
+    </div>
+
+    <div class="win library" id="library" hidden style="height:460px">
+      <div class="title"><span>Story Library</span><button class="x" data-close aria-label="Close">x</button></div>
+      <div class="lrow"><input class="inp" style="flex:1" placeholder="Search" aria-label="Search"><button class="btn mid" style="width:90px" id="limport">Import...</button></div>
+      <div class="lib" id="stories"></div><div class="detail" id="detail"></div>
+      <div class="lacts"><button class="btn mid" id="more">More...</button><span class="sp"></span><button class="btn mid" disabled>Background</button><button class="btn mid pri" id="tell">Tell</button></div>
+    </div>
+
+    <div class="win copy" id="copy" hidden>
+      <div class="title"><span id="ctitle"></span><button class="x" data-close aria-label="Close">x</button></div>
+      <p id="chelp"></p><textarea id="ctext" readonly spellcheck="false" aria-label="Story as text"></textarea>
+      <div class="ifoot"><div class="status" id="cstat"></div><button class="btn mid" id="csel" data-tip="Select all|Selects the whole text again.">Select all</button><button class="btn mid" data-close>Close</button></div>
+    </div>
+
+    <div class="win import" id="import" hidden>
+      <div class="title"><span id="ititle">New story</span><button class="x" data-close aria-label="Close">x</button></div>
+      <div class="irow" id="irow"><span>Title</span><input class="inp" id="t" style="width:280px" aria-label="Title"><button class="btn sec" id="det" style="height:20px;padding:0 10px"></button></div>
+      <div class="cols"><textarea id="src" aria-label="Story text" spellcheck="false"></textarea><div class="pv" id="pv"></div></div>
+      <div class="ifoot"><div class="status" id="istat"></div><button class="btn mid" id="ins">Insert example</button><button class="btn mid pri" id="save">Save</button><button class="btn mid" data-close>Cancel</button></div>
+    </div>
+
+    <div class="win settings" id="settings" hidden>
+      <div class="title"><span>lmtyas settings</span><button class="x" data-close aria-label="Close">x</button></div>
+      <label><input type="checkbox" checked>Show replies from nearby players</label><p>As today.</p>
+      <label><input type="checkbox" checked>Show reading time</label><p>As today.</p>
+      <label><input type="checkbox" id="o3" checked>Offer a story at a campfire</label><p>Shows a small box when you rest at a fire, at most once per fire and never in combat. It never sends anything.</p>
+    </div>
+    <div class="menu" id="menu" role="menu" hidden></div>
+  </div>
+  <div class="side"><h2>Try this</h2><ul id="try"></ul>
+    <div id="pastebox"><h2>Paste into Import</h2><p style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn mid" style="padding:0 8px" id="p1">Paste one copied story</button><button class="btn mid" style="padding:0 8px" id="p2">Paste a backup</button></p></div>
+    <h2>Chat frame</h2><div id="chat"></div></div>
+</div>
+<div id="tip" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const ME = "Aldren";
+function chat(c, t) { $("chat").append(el("div", c, t)); while ($("chat").children.length > 9) $("chat").firstChild.remove(); }
+
+/* stories: own ones hold their text, as in the addon */
+let lib = [
+ { t:"A Toast for a Stranger", own:true, d:{ Zone:"Elwynn Forest", Tone:"Calm", Tags:"welcome" }, src:"Well met, {listener:traveler}. Sit, and share our fire.\n*raises a cup to {listener:everyone here}*\nI knew a wanderer once, with the dust of every road on their boots.\nThey never told us their name, only where they were going.\nSo tell me, {listener}: which road brought you here?" },
+ { t:"The Miller's Lantern", own:true, d:{ Zone:"Westfall", Tone:"Dark" }, src:"The mill had stood empty for nine winters.\n*lowers their voice*\nAnd still, each night, somebody lit the lantern." },
+ { t:"Hogger of the Riverpaw", d:{ Zone:"Elwynn Forest", Tone:"Dark" }, src:"This is a bundled story.\nIt is not changed in this phase." },
+ { t:"Embers and Roads", d:{ Tone:"Calm" }, src:"Come in close, friends. The night is long and the fire is kind.\n*draws a slow line through the air with one finger*" }];
+const parse = src => src.split("\n").map(x => x.trim()).filter(Boolean).map(x => x[0] === "#" ? ["note", x.slice(1).trim()] : /^\*.*\*$/.test(x) ? ["emote", x.slice(1, -1)] : ["say", x.replace(/^say:\s*/i, "")]);
+const RX = /\{listener(?::([^{}]*))?\}/gi;
+const fill = (text, name) => text.replace(RX, (_, w) => name || (w || "").trim() || "friend");
+function rich(node, text, name) { let at = 0; text.replace(RX, (m, w, i) => { node.append(text.slice(at, i), el("span", "nm", name || (w || "").trim() || "friend")); at = i + m.length; }); node.append(text.slice(at)); }
+
+/* prompter. A sent line keeps the name it was sent with. */
+let cur = lib[0], L = parse(cur.src), idx = 0, listener = null, said = [], msg = "Ready. Press Send for line 1.";
+const uses = () => /\{listener/i.test(cur.src), fin = () => idx >= L.length;
+function draw() {
+  $("prompter").style.setProperty("--w", $("w").value + "px"); $("prompter").style.setProperty("--h", $("h").value + "px");
+  $("ptitle").textContent = cur.t; const B = $("list"); B.innerHTML = "";
+  L.forEach((r, i) => { const d = el("div", "row " + r[0] + (i < idx ? " sent" : i === idx ? " cur" : "")), x = el("span"); if (r[0] === "note") x.textContent = r[1]; else rich(x, r[1], i < idx && i in said ? said[i] : listener); d.append(el("span", "b", r[0].toUpperCase()), x);
+    const has = r[1].search(RX) >= 0; d.onmouseenter = () => { const h = i < idx ? "Click to move to line " + (i + 1) + ". Nothing is sent." : has ? (listener ? "Speaking to " + listener + ". Target another player to change it." : "No listener yet. Target a player to use their name.") : i > idx ? "Click to move to line " + (i + 1) + ". Nothing is sent." : ""; if (h) { $("status").textContent = h; $("status").className = "status hint"; } };
+    d.onmouseleave = () => { $("status").textContent = msg; $("status").className = "status"; };
+    d.onclick = () => { if (i !== idx) { idx = i; msg = "Now at line " + (i + 1) + ". Nothing sent."; draw(); } }; B.append(d); });
+  const c = B.querySelector(".cur"); B.scrollTop = c ? c.offsetTop - B.offsetTop - B.clientHeight / 3 : 99999;
+  $("count").textContent = Math.min(idx + 1, L.length) + " / " + L.length; const S = $("send"); S.innerHTML = ""; S.append(el("span", "", fin() ? "Choose next story" : "Send next line")); if (!fin()) S.append(el("span", "key", "[F]")); S.className = "btn send" + (fin() ? "" : " pri");
+  $("back").disabled = idx === 0; $("skip").disabled = fin(); $("status").textContent = msg; $("status").className = "status"; }
+$("send").onclick = () => { if (fin()) return show("library"); const r = L[idx]; said[idx] = listener; chat(r[0] === "emote" ? "em" : "", ME + (r[0] === "say" ? " says: " : " ") + fill(r[1], listener)); idx++; msg = fin() ? "Last line sent. The story is finished." : "Sent line " + idx + " as " + r[0].toUpperCase() + "."; draw(); };
+$("back").onclick = () => { idx--; msg = "Back to line " + (idx + 1) + "."; draw(); }; $("skip").onclick = () => { delete said[idx]; idx++; msg = fin() ? "The story is finished." : "Skipped to line " + (idx + 1) + ". Nothing sent."; draw(); };
+$("restart").onclick = () => { idx = 0; said = []; msg = "Story restarted at line 1."; draw(); };
+function load(s) { cur = s; L = parse(s.src); idx = 0; said = []; listener = null; msg = "Ready. Press Send for line 1."; pick(target); show("prompter"); draw(); }
+$("w").onchange = $("h").onchange = draw;
+
+/* target: only another player changes the name */
+let target = "";
+function pick(t) { if (t && t !== "wolf") { const n = t.split(" ")[0]; if (n !== listener) { listener = n; if (uses()) msg = "Now speaking to " + n + "."; } } }
+document.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { target = b.dataset.tg; document.querySelectorAll("[data-tg]").forEach(x => x.setAttribute("aria-pressed", x === b && !!target)); pick(target); draw(); });
+
+/* the offer: once per fire, 20 seconds, waits while pointed at */
+let fire = 1, asked = 0, left = 0, hover = false;
+const where = t => { $("wtext").textContent = t; };
+function hideOffer() { $("offer").hidden = true; left = 0; }
+$("rest").onclick = () => { show("world"); if (!$("o3").checked) return where("Offers are turned off in Settings, so nothing shows."); if (asked === fire) return where("Already asked at this fire. Walk to another one."); asked = fire; $("onext").textContent = "Next on your Tonight list: " + lib[1].t; $("offer").hidden = false; left = 20; where("You rest at the fire."); };
+$("walk").onclick = () => { show("world"); fire++; hideOffer(); where("You walk to another fire."); };
+$("fight").onclick = () => { show("world"); hideOffer(); where("In combat. The box goes away at once and never shows."); };
+$("offer").onmouseenter = () => hover = true; $("offer").onmouseleave = () => hover = false;
+setInterval(() => { if (left > 0 && !hover && --left === 0) { hideOffer(); where("The box went away by itself."); } }, 1000);
+$("ono").onclick = () => { hideOffer(); where("You stay by the fire. No more questions here."); }; $("oyes").onclick = () => { hideOffer(); sel = lib[1]; drawLib(); show("library"); };
+
+/* library */
+let sel = null;
+function drawLib() { const B = $("stories"); B.innerHTML = ""; [["Your stories", lib.filter(s => s.own)], ["Bundled", lib.filter(s => !s.own)]].forEach(([h, list]) => { B.append(el("h3", "", h)); list.forEach(s => { const b = el("button", "s" + (s === sel ? " on" : "")); b.append(s.t + "  " + parse(s.src).length + " lines", el("br"), el("small", "", [s.d.Zone, s.d.Tone].filter(Boolean).join(" \u00b7 "))); b.onclick = () => { sel = s; drawLib(); }; b.ondblclick = () => load(s); B.append(b); }); });
+  $("detail").innerHTML = ""; if (sel) $("detail").append(el("b", "", sel.t), el("div", "", Object.values(sel.d).join(" \u00b7 "))); else $("detail").textContent = "Select a story to see its details."; $("tell").disabled = !sel; }
+$("tell").onclick = () => load(sel); $("libb").onclick = () => show("library");
+
+/* copy as text */
+const asText = s => ["[Story] " + s.t, ...Object.entries(s.d).map(([k, v]) => "[" + k + "] " + v), s.src].join("\n") + "\n";
+function openCopy(list, all) { $("ctitle").textContent = all ? "Copy all my stories" : "Copy as text"; $("chelp").textContent = all ? "Press Ctrl+C, then save the text in a file outside the game. Paste it into Import to get your stories back." : "Press Ctrl+C to copy. Paste the text into Import to get the story back, or send it to a friend.";
+  $("cstat").textContent = all ? list.length + " stories" : ""; $("ctext").value = list.map(asText).join("\n"); show("copy"); $("ctext").focus(); $("ctext").select(); $("ctext").scrollTop = 0; }
+$("csel").onclick = () => { $("ctext").focus(); $("ctext").select(); };
+
+/* import */
+let det = {}, found = null;
+const KEYS = ["Zone", "Tone", "Faction", "Suits", "Tags"];
+function read(text) { const out = []; let s = null, head = false; text.split("\n").forEach(l => { const m = l.match(/^\[(\w+)\]\s*(.*)$/); if (m && m[1] === "Story") { s = { t:m[2], d:{}, src:[], own:true }; out.push(s); head = true; } else if (s && head && m && KEYS.includes(m[1])) s.d[m[1]] = m[2]; else if (s) { head = false; s.src.push(l); } }); out.forEach(x => x.src = x.src.join("\n").trim()); return out; }
+const same = (a, b) => asText(a) === asText(b);
+function state(s, taken) { if (lib.some(x => x.own && same(x, s))) return ["Already here, skipped", 0]; if (!s.src) return ["Needs fixing, skipped", 0, 1]; let t = s.t, n = 2; while (taken.has(t.toLowerCase())) t = s.t + " (" + n++ + ")"; taken.add(t.toLowerCase()); return [t === s.t ? "New" : "Saved as \"" + t + "\"", 1, 0, t]; }
+function drawImport() { const src = $("src").value, r = /^\s*\[Story\]/.test(src) ? read(src) : []; found = null;
+  if (r.length === 1) { $("t").value = r[0].t; det = r[0].d; $("src").value = r[0].src; }
+  const P = $("pv"); P.innerHTML = ""; $("irow").style.visibility = ""; $("save").textContent = "Save"; $("ititle").textContent = "New story"; $("istat").textContent = "";
+  const n = Object.keys(det).length; $("det").textContent = n ? "Details (" + n + ")" : "Details"; $("det").dataset.tip = "Details|" + (n ? Object.entries(det).map(e => e.join(": ")).join("\n") : "Optional: zone, tone, faction, suits and tags.");
+  if (r.length > 1) { const taken = new Set(lib.filter(x => x.own).map(x => x.t.toLowerCase())); found = r.map(s => [s, state(s, taken)]); const k = found.filter(f => f[1][1]).length; $("irow").style.visibility = "hidden"; $("ititle").textContent = "Import stories";
+    P.append(el("p", "", r.length + " stories in this text. " + (k ? k + " will be saved." : "There is nothing new to save."))); found.forEach(([s, st]) => { const d = el("div", "st"), a = el("span", "", s.t); a.append(el("small", "", parse(s.src).length + " lines" + (Object.keys(s.d).length ? " \u00b7 " + Object.values(s.d).join(" \u00b7 ") : ""))); d.append(a, el("span", "res" + (st[2] ? " bad" : ""), st[0])); P.append(d); });
+    $("save").textContent = !k ? "Save" : k === 1 ? "Save 1 story" : "Save " + k + " stories"; $("save").disabled = !k; $("ins").disabled = true; return; }
+  const rows = parse($("src").value); $("save").disabled = !rows.length || !$("t").value.trim(); $("ins").disabled = !!$("src").value.trim();
+  if (!rows.length) { P.append(el("p", "", "Paste your story on the left, or press Insert example.")); return; }
+  P.append(el("p", "", rows.length + " lines" + (RX.test($("src").value) ? ". The listener's name shows as the word used without one." : ""))); RX.lastIndex = 0;
+  rows.forEach(x => { const d = el("div", "row " + x[0]), y = el("span"); if (x[0] === "note") y.textContent = x[1]; else rich(y, x[1], null); d.append(el("span", "b", x[0].toUpperCase()), y); P.append(d); }); }
+$("src").oninput = $("t").oninput = drawImport;
+const reset = () => { $("src").value = $("t").value = ""; det = {}; };
+$("ins").onclick = () => { $("src").value = "# {listener} is the name of the player you target. Without one, the word after : is said, or friend.\nsay: And you, {listener:traveler}, have you heard this one before?\n*looks around the circle of faces*"; drawImport(); };
+$("save").onclick = () => { if (found) { const add = found.filter(f => f[1][1]); add.forEach(([s, st]) => lib.unshift({ ...s, t:st[3] })); const k = found.length - add.length; chat("own", "lmtyas: Saved " + add.length + (add.length === 1 ? " story." : " stories.") + (k ? " Skipped " + k + "." : "")); } else { lib.unshift({ t:$("t").value.trim(), own:true, d:det, src:$("src").value }); sel = lib[0]; chat("own", "lmtyas: Saved \"" + lib[0].t + "\"."); } reset(); drawLib(); show("library"); };
+$("limport").onclick = () => show("import");
+const SHARED = { t:"The Bell Under the Lake", d:{ Zone:"Loch Modan", Tone:"Eerie", Tags:"ghosts, water" }, src:"On still nights, {listener:friend}, you can hear it ring.\n*tilts their head and listens*\nNo one has ever found the rope." };
+$("p1").onclick = () => { reset(); $("src").value = asText(SHARED); show("import"); };
+$("p2").onclick = () => { reset(); const a = lib.find(s => s.t === "A Toast for a Stranger"); $("src").value = [a, { t:"The Miller's Lantern", d:{ Zone:"Westfall" }, src:"An older version of the same story.\n*looks at the mill*" }, SHARED, { t:"Half a Tale", d:{}, src:"" }].map(asText).join("\n"); show("import"); };
+
+/* menus and shell */
+function menu(a, items, up) { const M = $("menu"); if (!M.hidden && M.owner === a) { M.hidden = true; return; } M.innerHTML = ""; M.owner = a;
+  items.forEach(([x, fn, why, tip]) => { const b = el("button", "", x); if (why) b.setAttribute("aria-disabled", "true"); if (why || tip) b.dataset.tip = x + "|" + (why || tip); b.onclick = () => { if (why) return; M.hidden = true; fn(); }; M.append(b); });
+  M.hidden = false; const z = 1.3, g = $("game").getBoundingClientRect(), r = a.getBoundingClientRect(); M.style.left = (r.left - g.left) / z + "px"; M.style.top = (up ? (r.top - g.top) / z - M.offsetHeight - 2 : (r.bottom - g.top) / z + 2) + "px"; }
+$("gear").onclick = e => { e.stopPropagation(); menu($("gear"), [["Settings", () => show("settings")], ["Key bindings", () => {}]]); };
+$("more").onclick = e => { e.stopPropagation(); const s = sel, none = !s && "Select a story first.", old = () => chat("own", "(Unchanged from today)"), mine = lib.filter(x => x.own);
+  menu($("more"), [["Add to Tonight", old, none], ["Mark as favourite", old, none], ["Edit text", old, none || !s.own && "Bundled stories can't be edited. Use Duplicate to make your own copy."], ["Duplicate", old, none || s.own && "This is already your own story. Use Edit text to change it."],
+    ["Copy as text", () => openCopy([s], false), none || !s.own && "Only your own stories can be copied as text. Use Duplicate first.", "Shows the story as text, to share or keep."],
+    ["Copy all my stories", () => openCopy(mine, true), !mine.length && "You have no stories of your own yet.", "Shows all your stories as one text, as a backup."], ["Delete", old, none || !s.own && "Bundled stories can't be deleted. Only your own stories can."]], true); };
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").hidden = true; }); document.addEventListener("keydown", e => { if (e.key === "Escape") $("menu").hidden = true; });
+const TRY = { world:["Press \"Rest at the fire\". The box goes away by itself after 20 seconds, but waits while you point at it.", "Press \"Not now\", then rest again: it does not ask twice at the same fire.", "Press \"Choose a story\": the next story from Tonight is selected in the Library."],
+  prompter:["Look at the first line with no target: the word \"traveler\" is used.", "Target Mira, then Torvald. The line changes before you send it.", "Send a line, then change target: the sent line keeps the name it was sent with.", "Target the wolf or clear the target: the name stays."],
+  library:["Select one of your stories and open More.", "Try \"Copy as text\" and \"Copy all my stories\"."], copy:["The text is already selected. Press Ctrl+C.", "Close it and open Import to paste it back."],
+  import:["Paste one copied story: title and details fill in by themselves.", "Paste a backup: see what happens to each story before you save."], settings:["Turn the offer off, then rest at the fire."] };
+let from = "world";
+function show(id) { ["world", "prompter", "library", "copy", "import", "settings"].forEach(x => $(x).hidden = x !== id); $("menu").hidden = $("tip").hidden = true; $("pastebox").hidden = id !== "import"; $("game").style.setProperty("--z", id === "import" ? 1.15 : 1.3); document.querySelectorAll("[data-win]").forEach(b => b.setAttribute("aria-pressed", b.dataset.win === id)); $("try").innerHTML = ""; TRY[id].forEach(t => $("try").append(el("li", "", t))); if (id === "prompter") draw(); if (id === "import") drawImport(); }
+document.querySelectorAll("[data-win]").forEach(b => b.onclick = () => show(b.dataset.win));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => show({ copy:"library", import:"library", library:"prompter" }[b.closest(".win").id] || "world"));
+document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { $("tip").hidden = true; return; } const [h, b] = t.dataset.tip.split("|"), T = $("tip"); T.innerHTML = ""; T.append(el("b", "", h), document.createTextNode(b)); T.hidden = false;
+  const r = t.getBoundingClientRect(); T.style.left = Math.max(8, Math.min(r.right + 8, innerWidth - T.offsetWidth - 8)) + "px"; T.style.top = Math.max(8, Math.min(r.top, innerHeight - T.offsetHeight - 8)) + "px"; });
+drawLib(); draw(); show("world"); where("You are walking in the woods.");
+</script>
+</body>
+</html>

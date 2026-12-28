@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "04.7"
 current_phase_name: at-the-fire
-status: "Phase 04.7 context gathered; next is its design. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open"
-stopped_at: Phase 04.7 context gathered
-last_updated: "2026-12-28T07:24:45.000Z"
+status: "Phase 04.7 design waits for the owner. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open"
+stopped_at: Phase 04.7 UI-SPEC drafted
+last_updated: "2026-12-28T07:28:33.000Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.7 context gathered
+last_activity_desc: Phase 04.7 sketch and UI contract drafted
 state_head: d7bc70544e18c6d7eb55df509deb638a7cdcdcfe
 progress:
   total_phases: 12
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 ## Current Position
 
-Phase: 04.7 (at-the-fire) - CONTEXT GATHERED
+Phase: 04.7 (at-the-fire) - DESIGN DRAFTED
 Plan: not planned yet
-Status: Phase 04.7 context gathered; next is its design. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open
-Last activity: 2026-12-28 - Phase 04.7 context gathered
+Status: Phase 04.7 design waits for the owner. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open
+Last activity: 2026-12-28 - Phase 04.7 sketch and UI contract drafted
 
 Progress: [██████████] 98%
 
@@ -129,5 +129,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27T23:57:28.736Z
-Stopped at: Phase 04.7 context gathered
-Resume file: .planning/phases/04.7-at-the-fire/04.7-CONTEXT.md
+Stopped at: Phase 04.7 UI-SPEC drafted
+Resume file: .planning/phases/04.7-at-the-fire/04.7-UI-SPEC.md
