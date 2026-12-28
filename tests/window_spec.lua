@@ -166,4 +166,9 @@ T.eq(WowStub.printed[2], "lmtyas: minimap button shown.", "show message")
 
 T.eq(#WowStub.calls, 0, "no chat calls (minimap)")
 
+-- lmtyas saves these positions itself; the client's own copy per character is switched off (SC-4)
+for _, name in ipairs({ "UI", "LibraryUI", "Import" }) do
+  T.eq(ns[name].frame._dontSavePosition, true, name .. " opts out of the client's position saving")
+end
+
 return T.failures()

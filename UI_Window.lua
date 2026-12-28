@@ -15,6 +15,9 @@ local POS_LIMIT = 10000
 local frame = ns.UI.frame
 local loggingOut = false
 
+-- Positions are saved here, per account. The client would also save them, per character, and the
+-- two could disagree.
+frame:SetDontSavePosition(true)
 frame:SetResizable(true)
 frame:SetResizeBounds(ns.UI.MIN_W, ns.UI.MIN_H)
 
@@ -98,6 +101,7 @@ function Window.Setup(f, getStore, opts)
     w = opts.defaultW, h = opts.defaultH, minW = opts.minW, minH = opts.minH,
   }
   f:SetMovable(true)
+  f:SetDontSavePosition(true)
   f:SetResizable(true)
   f:SetResizeBounds(d.minW, d.minH)
   f:EnableMouse(true)

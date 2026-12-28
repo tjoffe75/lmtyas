@@ -100,13 +100,12 @@ ns.SlashHandlers.help = function()
 end
 
 -- The welcome window opens once per account, on the first world entry (after the loading screen).
--- The flag is set only once it was shown, and never for newer-schema data.
+-- The flag is set only once it was shown. Without a place to save it the window stays closed.
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
-  if type(LMTYAS_DB) ~= "table" then return end
-  if type(LMTYAS_DB.schema) ~= "number" or LMTYAS_DB.schema > 1 then return end
-  if LMTYAS_DB.seenWelcome == true then return end
+  local db = ns.DB.db
+  if not db or ns.DB.sessionOnly or db.seenWelcome == true then return end
   ns.Welcome:Show()
-  LMTYAS_DB.seenWelcome = true
+  db.seenWelcome = true
 end)
 
 SLASH_LMTYAS1 = "/lmtyas"

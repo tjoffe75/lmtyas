@@ -56,6 +56,7 @@ function frameMT.GetPoint(self, i)
   if not p then return nil end
   return p[1], p[2], p[3], p[4], p[5]
 end
+function frameMT.SetDontSavePosition(self, v) self._dontSavePosition = v end
 function frameMT.StartSizing(self, corner) self._sizing = corner end
 function frameMT.SetResizeBounds(self, minW, minH, maxW, maxH) self._bounds = { minW, minH, maxW, maxH } end
 function frameMT.GetEffectiveScale() return 1 end
