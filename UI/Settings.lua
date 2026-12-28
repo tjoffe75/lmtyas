@@ -24,7 +24,7 @@ local function register()
     Copy.opacityHelp)
 
   -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets opacity, text size
-  -- and the audience's replies; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
+  -- and the two about the audience; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
   local textSize = Settings.RegisterAddOnSetting(S.category, "LMTYAS_TEXTSIZE", "textSize", ns.DB.ui,
     Settings.VarType.String, Copy.textSizeLabel, "normal")
   textSize:SetValueChangedCallback(function(_, value) ns.Style.SetTextSize(value) end)
@@ -65,6 +65,7 @@ local function register()
     Settings.CreateCheckbox(S.category, setting, help)
   end
   audienceCheck("LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
+  audienceCheck("LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
 
   -- Reset all data: the stock button row; always goes through the confirmation popup.
   if S.layout and CreateSettingsButtonInitializer then

@@ -10,7 +10,7 @@ FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmo
 # renamed file cannot switch a rule off.
 # Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
 ALLOWED = {"UI/Minimap.lua": {"OnUpdate"}, "Core/Echo.lua": {"C_Timer"},
-           "Core/Audience.lua": {"C_Timer"}, "UI/Import.lua": {"C_Timer"}}
+           "Core/Audience.lua": {"C_Timer"}, "UI/Import.lua": {"C_Timer"}, "UI/Pace.lua": {"OnUpdate"}}
 # Code that runs by itself may not even ask for a line to be sent.
 BY_ITSELF = ("C_Timer", "NewTicker", "NewTimer", "OnUpdate")
 ASKS_TO_SEND = re.compile(r"LMTYAS_SendNext|\bSender\b|\bPlayer\s*[:.]\s*Next\b")

@@ -206,7 +206,7 @@ R.rows[1].Text.IsTruncated = function() return true end
 WowStub.Enter(R.rows[1])
 T.eq(GameTooltip.lines[1], "Anna: a long one", "cut off: all of it in the tooltip")
 R.rows[1].Text.IsTruncated = function() return false end
-GameTooltip.lines = {}
+GameTooltip:SetOwner(UI.frame)
 WowStub.Enter(R.rows[1])
 T.eq(#GameTooltip.lines, 0, "not cut off: no tooltip")
 T.eq(R.rows[1]:GetScript("OnClick"), nil, "a click does nothing")

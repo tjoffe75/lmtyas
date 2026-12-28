@@ -426,6 +426,7 @@ function Player.Next()
   local result = ns.Sender.Send({ kind = row.kind, text = override or row.text, token = row.token })
   result.index = acted
   result.pos = pos
+  result.text = override or row.text
   if result.ok then
     overrides[acted] = nil
     rowStatus[acted] = nil

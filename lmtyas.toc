@@ -40,6 +40,7 @@ UI\Style.lua
 UI\Prompter.lua
 UI\LineEditor.lua
 UI\Replies.lua
+UI\Pace.lua
 UI\Sheet.lua
 UI\Window.lua
 UI\Import.lua
