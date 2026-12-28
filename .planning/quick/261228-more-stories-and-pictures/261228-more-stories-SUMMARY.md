@@ -31,7 +31,7 @@ The owner approved all six stories on 2026-12-28, with no changes asked for.
 
 The owner tested `lmtyas-v1.0.0-beta3-6-g03c4fd2-dirty-dev.zip` in the game on 2026-12-28: everything worked.
 
-Not done: publishing beta4.
+Published as v1.0.0-beta4 on 2026-12-28 (CI run 52388720455). The published zip matches the tag.
 
 ## Deviation
 Done inline, without a separate plan, gsd-planner or gsd-executor.
