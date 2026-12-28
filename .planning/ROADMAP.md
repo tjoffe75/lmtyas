@@ -369,7 +369,7 @@ Plans:
   - Each move is its own commit, apart from any behaviour change.
 
 **Approach**: `/gsd-discuss-phase 4.5` → plan → execute → in-game owner UAT (restart the client, because files move)
-**Plans:** 2/5 plans executed
+**Plans:** 3/5 plans executed
 Plans:
 **Wave 1**
 
@@ -381,7 +381,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04.5-03-PLAN.md — All texts in Core/Copy.lua, shared helpers in Core/Util.lua (SC-5, SC-6)
+- [x] 04.5-03-PLAN.md — All texts in Core/Copy.lua, shared helpers in Core/Util.lua (SC-5, SC-6)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -441,5 +441,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
-| 4.5 Solid Foundation (INSERTED) | 2/5 | In progress | - |
+| 4.5 Solid Foundation (INSERTED) | 3/5 | In progress | - |
 | 5. Release | 4/5 | In Progress|  |
