@@ -119,6 +119,7 @@ None yet.
 | 261121-mye | Fix overlapping prompter header buttons (Background vs Library) | 2026-11-21 | 574bb42 | [261121-mye-fix-overlapping-prompter-header-buttons-](./quick/261121-mye-fix-overlapping-prompter-header-buttons-/) |
 | 261124-f6a | Minimap right-click opens settings | 2026-11-24 | 8c18a81 | [261124-f6a-minimap-right-click-opens-settings](./quick/261124-f6a-minimap-right-click-opens-settings/) |
 | 261227-vpg | Ignore CRLF/LF differences in check_package parity gate | 2026-12-27 | 393b5be | [261227-vpg-ignore-crlf-lf-differences-in-check-pack](./quick/261227-vpg-ignore-crlf-lf-differences-in-check-pack/) |
+| 261228-sim | Run the addon in wow-ui-sim before every test build | 2026-12-28 | see git log | [261228-sim-run-the-addon-in-wow-ui-sim](./quick/261228-sim-run-the-addon-in-wow-ui-sim/) |
 
 ## Deferred Items
 
