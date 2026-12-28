@@ -463,7 +463,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 04.7-01-PLAN.md — The offer at the fire, with a setting (SC-1)
+- [x] 04.7-01-PLAN.md — The offer at the fire, with a setting (SC-1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -529,5 +529,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.6 Closer to the Audience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.7 At the Fire (INSERTED) | 0/4 | Planned |  |
+| 4.7 At the Fire (INSERTED) | 1/4 | In Progress |  |
 | 5. Release | 4/5 | In Progress|  |

@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "04.7"
 current_phase_name: at-the-fire
-status: "Phase 04.7 planned (4 plans), ready to build. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open"
-stopped_at: Phase 04.7 planned
-last_updated: "2026-12-28T07:45:38.000Z"
+status: "Phase 04.7: plan 1 of 4 built. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open"
+stopped_at: Completed 04.7-01-PLAN.md
+last_updated: "2026-12-28T07:50:44.000Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.7 planned (4 plans)
+last_activity_desc: Phase 04.7 plan 01 built
 state_head: d7bc70544e18c6d7eb55df509deb638a7cdcdcfe
 progress:
   total_phases: 12
   completed_phases: 10
   total_plans: 70
-  completed_plans: 65
+  completed_plans: 66
 milestone_name: milestone
 ---
 
@@ -28,12 +28,12 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 ## Current Position
 
-Phase: 04.7 (at-the-fire) - PLANNED
-Plan: 0 of 4
-Status: Phase 04.7 planned (4 plans), ready to build. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open
-Last activity: 2026-12-28 - Phase 04.7 planned (4 plans)
+Phase: 04.7 (at-the-fire) - EXECUTING
+Plan: 1 of 4 done
+Status: Phase 04.7: plan 1 of 4 built. v1.0.0 is on hold and the v1.0.0-beta2 checklist is still open
+Last activity: 2026-12-28 - Phase 04.7 plan 01 built
 
-Progress: [██████████] 98%
+Progress: [█████████░] 94%
 
 ## Performance Metrics
 
@@ -129,5 +129,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27T23:57:28.736Z
-Stopped at: Phase 04.7 planned
-Resume file: .planning/phases/04.7-at-the-fire/04.7-01-PLAN.md
+Stopped at: Completed 04.7-01-PLAN.md
+Resume file: .planning/phases/04.7-at-the-fire/04.7-02-PLAN.md
