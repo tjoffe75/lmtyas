@@ -330,12 +330,26 @@ function Player.PositionOf(_, id)
   return { pos = pos, finished = finished }
 end
 
--- Restores the saved position (D-18).
+-- True for a story that is there, also when it could not be read this session: an own story with
+-- a saved record, or a shipped story that failed to register.
+local function storyExists(id)
+  if type(id) ~= "string" then return false end
+  if ns.Library[id] then return true end
+  if ns.DB.stories and ns.DB.stories[id] ~= nil then return true end
+  for _, f in ipairs(ns.Story.loadFailures) do
+    if f.id == id then return true end
+  end
+  return false
+end
+
+-- Restores the saved position (D-18). An unreadable story keeps its record: the default story
+-- takes its place on screen, but is not saved until the teller moves in it.
 function Player.Resume(_)
   endRehearsalQuietly()
   local cdb = ns.DB and ns.DB.charDb
   local r = cdb and cdb.resume
   local notice = "none"
+  local unreadable = type(r) == "table" and storyExists(r.storyId) and not ns.Library[r.storyId]
   if validRecord(r) then
     notice = restore(r)
   else
@@ -349,7 +363,7 @@ function Player.Resume(_)
     end
     loadStory(def)
   end
-  saveResume()
+  if not unreadable then saveResume() end
   local st = Player.State()
   ns.Events:Fire("CURSOR_CHANGED", st, { notice = notice, pos = st.pos }, "resume")
   if notice == "updated" or notice == "changed" then
@@ -714,7 +728,7 @@ ns.Events:On("DB_READY", function()
   local cdb = ns.DB.charDb
   if cdb and type(cdb.positions) == "table" then
     for k in pairs(cdb.positions) do
-      if type(k) ~= "string" or not ns.Library[k] then cdb.positions[k] = nil end
+      if not storyExists(k) then cdb.positions[k] = nil end
     end
   end
   Player:Resume()

@@ -149,3 +149,96 @@ T.eq(cdb.positions["nodate"], nil, "entry without a time evicted first")
 T.ok(cdb.positions["b:starter"] ~= nil, "newest kept")
 T.eq(cdb.positions["old1"], nil, "then the oldest dated entry")
 T.ok(cdb.positions["old3"] ~= nil, "newer dated entries kept")
+
+-- ===== A story that cannot be read keeps its place (SC-2) =====
+do
+  local GOOD, BROKEN = "l1\nl2\nl3\nl4\nl5\nl6\nl7", "/dance"
+  LMTYAS_DB, LMTYAS_CharDB = nil, nil
+  ns.DB:Init()
+  local _, id = ns.Own.Save("Long Road", GOOD)
+  local function breakStory() LMTYAS_DB.stories[id].source = BROKEN end
+  local function tellToFive()
+    P:Load(id)
+    for _ = 1, 4 do P.Next() end
+    T.eq(st().line.text, "l5", "on line 5")
+  end
+
+  tellToFive()
+  breakStory()
+  for login = 1, 2 do
+    ns.DB:Init()
+    T.ok(ns.Own.broken[id] ~= nil, "unreadable at login " .. login)
+    T.eq(st().storyId, "b:starter", "starter in its place, login " .. login)
+    T.eq(st().pos, 1, "starter from its first line, login " .. login)
+    T.ok(pos()[id] ~= nil and pos()[id].text == "l5", "position kept, login " .. login)
+    T.eq(LMTYAS_CharDB.resume.storyId, id, "resume record kept, login " .. login)
+  end
+
+  -- repaired in the file: the next login continues
+  LMTYAS_DB.stories[id].source = GOOD
+  ns.DB:Init()
+  T.eq(st().storyId, id, "resumed after a repair by hand")
+  T.eq(st().line.text, "l5", "on the same line after a repair by hand")
+
+  -- repaired in the Import window: Tell continues
+  breakStory()
+  ns.DB:Init()
+  T.ok(ns.Own.Save("Long Road", GOOD, id), "repaired in the addon")
+  T.eq(st().storyId, "b:starter", "the repair does not switch story")
+  P:Load(id, { resume = true })
+  T.eq(st().line.text, "l5", "Tell continues on the same line")
+
+  -- repaired with other text: starts over, never an error
+  breakStory()
+  ns.DB:Init()
+  T.ok(ns.Own.Save("Long Road", "x1\nx2", id), "repaired with other text")
+  notices = {}
+  T.ok(P:Load(id, { resume = true }), "loads")
+  T.eq(notices[#notices], "load:changed", "changed notice")
+  T.eq(st().line.text, "x1", "from the first line")
+
+  -- telling something else makes that the resume record; the broken story still keeps its place
+  T.ok(ns.Own.Save("Long Road", GOOD, id), "good text again")
+  tellToFive()
+  breakStory()
+  ns.DB:Init()
+  P.Next()
+  T.eq(LMTYAS_CharDB.resume.storyId, "b:starter", "the told story is resumed next time")
+  ns.DB:Init()
+  T.eq(st().storyId, "b:starter", "starter resumed")
+  T.eq(st().pos, 2, "starter on its second line")
+  T.ok(pos()[id] ~= nil, "broken story keeps its place all the same")
+
+  -- a record with a wrong shape is skipped by Own but is still there
+  LMTYAS_DB.stories[id].title = 5
+  ns.DB:Init()
+  T.ok(pos()[id] ~= nil, "position kept for a skipped record")
+  LMTYAS_DB.stories[id].title = "Long Road"
+  ns.DB:Init()
+
+  -- deleting it removes the position, also while it is broken
+  T.ok(ns.Own.broken[id] ~= nil, "still broken")
+  T.ok(ns.Own.Delete(id), "deleted while broken")
+  T.eq(pos()[id], nil, "position gone with the story")
+
+  -- deleted outside the game: removed at login
+  local _, id2 = ns.Own.Save("Short Road", GOOD)
+  P:Load(id2)
+  P.Next()
+  LMTYAS_DB.stories[id2] = nil
+  ns.DB:Init()
+  T.eq(pos()[id2], nil, "position of a story that is gone is pruned")
+  T.eq(LMTYAS_CharDB.resume.storyId, "b:starter", "resume record replaced when the story is gone")
+
+  -- a shipped story that failed to register
+  local failures = ns.Story.loadFailures
+  ns.Story.loadFailures = { { id = "b:tale", errors = { "x" } } }
+  pos()["b:tale"] = { storyId = "b:tale", fp = 1, index = 2, t = 1 }
+  LMTYAS_CharDB.resume = { storyId = "b:tale", fp = 1, index = 2 }
+  ns.DB:Init()
+  T.ok(pos()["b:tale"] ~= nil, "position of a shipped story kept")
+  T.eq(LMTYAS_CharDB.resume.storyId, "b:tale", "resume record of a shipped story kept")
+  ns.Story.loadFailures = failures
+  ns.DB:Init()
+  T.eq(pos()["b:tale"], nil, "pruned when the story is unknown")
+end
