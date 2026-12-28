@@ -108,6 +108,7 @@ The results above belong to `v1.0.0-beta1`. Phases 4.3 to 4.7 changed the addon,
 - Test 4: More... in the Library also has Copy as text and Copy all my stories.
 - New test, campfire: sit down at a fire with all lmtyas windows closed. The box shows after a few seconds, once per fire, never in combat or with an lmtyas window open, and it sends nothing. The setting turns it off.
 - New test, copy and paste: a story copied as text and pasted into Import has the same title, details and text. A backup of all own stories lists the right result for each before Save, and overwrites nothing.
+- New test, text boxes: the text in Import, Copy as text, Background and a line being edited starts at the left. A story title too long for the prompter ends with "...", and pointing at it shows all of it.
 
 ## Gate
 
