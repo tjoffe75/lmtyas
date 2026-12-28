@@ -75,7 +75,6 @@
 - [x] **LIB-05**: Teller can mark favourite stories and keep an ordered list for the evening (Tonight)
 - [x] **POLISH-01**: Reading-time hint after each line (a sign only; it never sends). Opening/closing flourishes are POLISH-02
 - [ ] **CAMP-01**: Optional offer to tell a story when the teller rests at a campfire
-- [ ] **VOICE-04**: A story can use the targeted listener's name, with a neutral fallback
 - [ ] **SHARE-01**: Export/import a story as copyable text, and copy all own stories as a backup
 
 ## v2 Requirements
@@ -102,6 +101,7 @@
 | Fetching content from the internet in-game | WoW addons have no network access |
 | Verbatim Blizzard or wiki text | Copyright / CC BY-SA obligations for a public release |
 | Unreviewed AI-generated stories | RP community is sensitive to AI content; every story is human-edited |
+| Listener's name in stories (was VOICE-04) | Owner decision 2026-12-28; a name can be typed with Edit |
 | Audience voting UI | Teller picks branches manually; works for listeners without the addon |
 | Multi-actor theatre cueing | lmtyas is a solo-teller tool |
 | Sending to public channels | Spam risk; storytelling is local (/say, /e) |
@@ -150,17 +150,16 @@
 | LIB-05 | Phase 4.6 | Complete |
 | POLISH-01 | Phase 4.6 | Complete |
 | CAMP-01 | Phase 4.7 | Pending |
-| VOICE-04 | Phase 4.7 | Pending |
 | SHARE-01 | Phase 4.7 | Pending |
 | REL-01 | Phase 5 | Pending |
 | REL-02 | Phase 5 | Pending |
 | REL-03 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 43 total
-- Mapped to phases: 43
+- v1 requirements: 42 total
+- Mapped to phases: 42
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-19*
-*Last updated: 2026-12-28 after adding phases 4.6 and 4.7*
+*Last updated: 2026-12-28 after removing VOICE-04*

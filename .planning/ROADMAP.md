@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
 - [x] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
 - [x] **Phase 4.6: Closer to the Audience** (INSERTED) - Audience replies in the prompter, stories for the zone, favourites and Tonight, reading-time hint
-- [ ] **Phase 4.7: At the Fire** (INSERTED) - Offer a story at the campfire, the listener's name in stories, export as text
+- [ ] **Phase 4.7: At the Fire** (INSERTED) - Offer a story at the campfire, export stories as text
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -443,44 +443,39 @@ Plans:
 
 ### Phase 4.7: At the Fire (INSERTED)
 
-**Goal**: lmtyas fits the moment at the campfire: it can offer a story when the teller sits down, use the listener's name, and let stories be backed up and shared
+**Goal**: lmtyas fits the moment at the campfire: it can offer a story when the teller sits down, and let stories be backed up and shared
 **Mode:** mvp
 **Depends on**: Phase 4.6
-**Requirements**: CAMP-01, VOICE-04, SHARE-01. Owner decision 2026-12-28: include
+**Requirements**: CAMP-01, SHARE-01. Owner decision 2026-12-28: include (the listener's name was removed again by the owner the same day)
 **Success Criteria** (what must be TRUE):
 
   1. **A quiet offer at the fire:** when the teller rests at a campfire, lmtyas can ask whether they want to tell a story. It asks at most once per fire, never in combat and never while a story is being told, goes away by itself, and can be turned off. It never opens the prompter or sends anything without a press.
-  2. **The listener's name in a story:** a story can hold a placeholder for the listener's name, filled from the player the teller has targeted. Without a usable target, a neutral wording is used. The teller sees the finished line before it is sent, and the 255-byte limit counts the finished line.
-  3. **Export as text:** the teller can copy one of their own stories, with its details, as text and paste it into Import to get the same story back. All own stories can be copied at once as a backup.
+  2. **Export as text:** the teller can copy one of their own stories, with its details, as text and paste it into Import to get the same story back. All own stories can be copied at once as a backup.
 
   The work must also hold to these rules:
   - One press is still at most one chat message, and nothing is sent by itself.
   - Imported text is treated as data: no code in stories, and errors are shown before saving.
   - No libraries.
 
-**Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire"), and is the target's name readable
+**Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire")
 **Approach**: `/gsd-discuss-phase 4.7` → `/gsd-ui-phase 4.7` → plan → execute → owner in-game UAT
-**Plans:** 5 plans
+**Plans:** 4 plans
 Plans:
 **Wave 1**
 
-- [ ] 04.7-01-PLAN.md — The listener's name in a story (SC-2)
+- [ ] 04.7-01-PLAN.md — The offer at the fire, with a setting (SC-1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04.7-02-PLAN.md — The offer at the fire, with a setting (SC-1)
+- [ ] 04.7-02-PLAN.md — Copy as text: the text form and the window (SC-2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 04.7-03-PLAN.md — Copy as text: the text form and the window (SC-3)
+- [ ] 04.7-03-PLAN.md — The way back: one copied story, or a whole backup, in Import (SC-2)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 04.7-04-PLAN.md — The way back: one copied story, or a whole backup, in Import (SC-3)
-
-**Wave 5** *(blocked on Wave 4 completion)*
-
-- [ ] 04.7-05-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-3)
+- [ ] 04.7-04-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1, SC-2)
 
 **UI hint**: yes
 
@@ -534,5 +529,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.6 Closer to the Audience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.7 At the Fire (INSERTED) | 0/5 | Planned |  |
+| 4.7 At the Fire (INSERTED) | 0/4 | Planned |  |
 | 5. Release | 4/5 | In Progress|  |
