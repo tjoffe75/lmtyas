@@ -42,6 +42,7 @@ UI\Library.lua
 UI\Settings.lua
 UI\Welcome.lua
 UI\Minimap.lua
+Core\Copy.lua
 Core\Entry.lua
 
 #@do-not-package@
