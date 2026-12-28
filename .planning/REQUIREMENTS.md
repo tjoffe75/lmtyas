@@ -74,8 +74,8 @@
 - [x] **ZONE-01**: Suggest stories tagged for the zone the teller is in (never auto-open)
 - [x] **LIB-05**: Teller can mark favourite stories and keep an ordered list for the evening (Tonight)
 - [x] **POLISH-01**: Reading-time hint after each line (a sign only; it never sends). Opening/closing flourishes are POLISH-02
-- [ ] **CAMP-01**: Optional offer to tell a story when the teller rests at a campfire
-- [ ] **SHARE-01**: Export/import a story as copyable text, and copy all own stories as a backup
+- [x] **CAMP-01**: Optional offer to tell a story when the teller rests at a campfire
+- [x] **SHARE-01**: Export/import a story as copyable text, and copy all own stories as a backup
 
 ## v2 Requirements
 
@@ -149,8 +149,8 @@
 | ZONE-01 | Phase 4.6 | Complete |
 | LIB-05 | Phase 4.6 | Complete |
 | POLISH-01 | Phase 4.6 | Complete |
-| CAMP-01 | Phase 4.7 | Pending |
-| SHARE-01 | Phase 4.7 | Pending |
+| CAMP-01 | Phase 4.7 | Complete |
+| SHARE-01 | Phase 4.7 | Complete |
 | REL-01 | Phase 5 | Pending |
 | REL-02 | Phase 5 | Pending |
 | REL-03 | Phase 5 | Pending |

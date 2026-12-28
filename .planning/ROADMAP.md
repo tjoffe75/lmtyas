@@ -25,7 +25,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
 - [x] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
 - [x] **Phase 4.6: Closer to the Audience** (INSERTED) - Audience replies in the prompter, stories for the zone, favourites and Tonight, reading-time hint
-- [ ] **Phase 4.7: At the Fire** (INSERTED) - Offer a story at the campfire, export stories as text
+- [x] **Phase 4.7: At the Fire** (INSERTED) - Offer a story at the campfire, export stories as text
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -459,7 +459,7 @@ Plans:
 
 **Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire")
 **Approach**: `/gsd-discuss-phase 4.7` → `/gsd-ui-phase 4.7` → plan → execute → owner in-game UAT
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 Plans:
 **Wave 1**
 
@@ -475,7 +475,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 04.7-04-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1, SC-2)
+- [x] 04.7-04-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1, SC-2)
 
 **UI hint**: yes
 
@@ -529,5 +529,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.6 Closer to the Audience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.7 At the Fire (INSERTED) | 3/4 | In Progress |  |
+| 4.7 At the Fire (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 5. Release | 4/5 | In Progress|  |
