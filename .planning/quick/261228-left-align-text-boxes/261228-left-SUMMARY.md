@@ -4,7 +4,7 @@ status: complete
 
 # Quick 261228-left: Left-align the text in every text box
 
-An edit box takes its alignment from its font, and `GameFontHighlight` is centred. All of them now use the client's own `GameFontHighlightLeft`: Import (story, title, details), Copy as text, the Library search and the line being edited. The font of the background sheets is set to left. Commit 93e24a6.
+An edit box takes its alignment from its font, and `GameFontHighlight` is centred. All of them now use the client's own `GameFontHighlightLeft`: Import (story, title, details), Copy as text, the Library search and the line being edited. The font of the background sheets is set to left. Commit 39f8cb0.
 
 ## Not changed
 A long title in the prompter was cut without "..." in the simulator. A bare text with only a width, no addon code involved, is cut the same way there, so this is the simulator and not the addon.

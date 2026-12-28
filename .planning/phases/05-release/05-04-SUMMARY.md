@@ -25,7 +25,7 @@ metrics:
 
 # Phase 5 Plan 04: First publish Summary
 
-`v1.0.0-beta1` is published as a beta on CurseForge and as a GitHub prerelease, from commit 8251210, which passed every CI gate.
+`v1.0.0-beta1` is published as a beta on CurseForge and as a GitHub prerelease, from commit 4965eb1, which passed every CI gate.
 
 ## Links
 
@@ -38,7 +38,7 @@ metrics:
 ## Commits
 
 - 393b5be (hash before the history rewrite): ignore CRLF/LF differences in the parity check
-- 8251210: add CurseForge project id
+- 4965eb1: add CurseForge project id
 
 ## Verification
 
