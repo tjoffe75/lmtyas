@@ -1,5 +1,5 @@
 ---
-status: approved_not_tested_in_game
+status: complete
 ---
 
 # Quick 261228-more: Six more stories, and pictures for CurseForge
@@ -29,7 +29,9 @@ luatest 44 specs 0 failures (dev and --release), luacheck 0/0 (92 files), check_
 
 The owner approved all six stories on 2026-12-28, with no changes asked for.
 
-Not done: a test in the game, a new beta.
+The owner tested `lmtyas-v1.0.0-beta3-6-g03c4fd2-dirty-dev.zip` in the game on 2026-12-28: everything worked.
+
+Not done: publishing beta4.
 
 ## Deviation
 Done inline, without a separate plan, gsd-planner or gsd-executor.

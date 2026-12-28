@@ -2,12 +2,12 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-Rewritten on 2026-12-28 for v1.0.0-beta2, following CurseForge's own advice.
+For v1.0.0-beta4. Rewritten on 2026-12-28, following CurseForge's own advice.
 
 ## Why it is written this way
 
 - The first sentence says what the player gets. The summary is one sentence and does not repeat the description (CurseForge policy).
-- It says the most important things early: the audience needs no addon, and nine stories are included.
+- It says the most important things early: the audience needs no addon, and fifteen stories are included.
 - Show before explaining: two real lines from the starter story come before the feature list.
 - Features are short lines with the benefit in bold, not button names. No walls of text.
 - A first story in three steps, then limits stated openly under "Good to know".
@@ -41,8 +41,14 @@ This is what the people around the fire see:
 - **Stay in control.** Go back, skip, or change a line just before you say it. Your place in every story is remembered.
 - **Rehearse in private.** Practise a story from start to end. Only you see the lines.
 - **Let the audience choose.** Stories can branch, so your listeners decide what happens next.
-- **Start right away.** Nine stories are included: a short starter story and eight original retellings of Azeroth lore, from Hogger to Karazhan. Each has a background sheet with names, places and sources, for when someone asks.
+- **Start right away.** Fifteen stories are included: a short starter story and fourteen original retellings of Azeroth lore, from Hogger to the Plaguelands. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
 - **Write your own.** Type or paste a story, or duplicate an included one and change it.
+- **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
+- **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
+- **Find a story for the place.** Stories set in the zone you are in come first, and you can star your favourites.
+- **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
+- **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
+- **Share and back up.** Copy one of your own stories, or all of them, as text. Paste it into Import to get everything back. Nothing is overwritten.
 
 ## Your first story
 
@@ -76,7 +82,8 @@ Plain text is said, `*text*` is an emote, and `->` gives the audience a choice. 
 ## Good to know
 
 - Made for WoW: Forever only.
-- Nothing is sent by itself. There are no timers and no automation: one press is at most one chat message.
+- Nothing is sent by itself. No timer and no automation ever sends a line: one press is at most one chat message.
+- Replies from nearby players are shown for 30 seconds and never saved. You can turn them off in Settings.
 - Bundled stories and all menus are in English. Your own stories can be in any language your chat can show.
 - Quit the game before you install or update. A `/reload` is not enough.
 - `/lmtyas help` lists all commands.
@@ -87,33 +94,9 @@ Found a bug, or have an idea? Tell us on [GitHub](https://github.com/tjoffe75/lm
 
 The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trademarks of Blizzard Entertainment. These are original fan retellings.
 
-## Coming in the next version
-
-Not on the page yet, and not in `v1.0.0-beta2`. Add this only when a file with phases 4.6 and 4.7 is published.
-
-Under "What you can do":
-
-- **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
-- **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
-- **Find a story for the place.** Stories set in the zone you are in come first, and you can star your favourites.
-- **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
-- **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
-- **Share and back up.** Copy one story, or all of them, as text. Paste it into Import to get everything back. Nothing is overwritten.
-
-Under "Good to know", replace the line about timers, since the addon now uses timers for what it shows:
-
-- Nothing is sent by itself. No timer and no automation ever sends a line: one press is at most one chat message.
-- Replies from nearby players are shown for 30 seconds and never saved. You can turn them off in Settings.
-
-## When the file with fifteen stories is published
-
-Replace the **Start right away** line with:
-
-- **Start right away.** Fifteen stories are included: a short starter story and fourteen original retellings of Azeroth lore, from Hogger to the Plaguelands. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
-
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order, once the file with fifteen stories is published, since they show the new stories:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order, once beta4 is published, since they show its new stories:
 
 | File | Title | Description |
 |------|-------|-------------|

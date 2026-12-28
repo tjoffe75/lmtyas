@@ -1,6 +1,8 @@
 # Let Me Tell You A Story
 
-## Next version
+## 1.0.0-beta4
+
+Changes since beta3. Your stories, settings and keys are kept. Quit the game before you update, since there are new files.
 
 - **Six new stories:** fifteen in all. The Question at the Crossroads (Mankrik), The Chieftain Who Saw the Ships (Sen'jin), Three Hammers, One Mountain (the dwarf clans), The Arithmetic of Gnomeregan, The Doll of Darrowshire, and The Great Race on the Salt, where your listeners bet on the winner.
 
