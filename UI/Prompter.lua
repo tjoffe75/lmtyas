@@ -868,7 +868,8 @@ UI.restartButton:SetScript("OnClick", function() LMTYAS_Restart() end)
 UI.sendButton:SetScript("OnSizeChanged", function() UI:UpdateSendKey() end)
 ns.RegisterEvent("UPDATE_BINDINGS", function() UI:UpdateSendKey() end)
 -- OnShow refreshes the key too, through Refresh.
-UI.frame:SetScript("OnShow", function()
+-- A hook, because SetScript would remove the one from Style.Window.
+UI.frame:HookScript("OnShow", function()
   UI:Refresh(ns.Player:State(), nil, nil)
   UI:Relayout()
 end)

@@ -15,7 +15,8 @@ frameMT.__index = function(_, k)
   return function() end
 end
 
-function frameMT.SetScript(self, name, fn) self._scripts[name] = fn end
+-- As in the client, SetScript removes the hooks that were there.
+function frameMT.SetScript(self, name, fn) self._scripts[name] = fn; self._hooks[name] = nil end
 function frameMT.GetScript(self, name) return self._scripts[name] end
 function frameMT.HookScript(self, name, fn)
   self._hooks[name] = self._hooks[name] or {}
@@ -62,6 +63,11 @@ function frameMT.SetResizeBounds(self, minW, minH, maxW, maxH) self._bounds = { 
 function frameMT.GetEffectiveScale() return 1 end
 function frameMT.GetCenter() return 100, 100 end
 function frameMT.IsShown(self) return self._shown end
+function frameMT.IsVisible(self)
+  local parent = rawget(self, "_parent")
+  return self._shown and (parent == nil or parent:IsVisible())
+end
+function frameMT.RegisterUnitEvent(self, e, unit) self._events[e] = unit end
 function frameMT.RegisterEvent(self, e) self._events[e] = true end
 function frameMT.UnregisterEvent(self, e) self._events[e] = nil end
 function frameMT.SetText(self, s)
@@ -157,8 +163,9 @@ C_Texture = { GetAtlasInfo = function(name) return not WowStub.state.noAtlas and
 function frameMT.SetAtlas(self, a) self._atlas = a end
 function frameMT.SetTexture(self, t) self._texture = t end
 
-function CreateFrame(kind, name, _, template)
+function CreateFrame(kind, name, parent, template)
   local f = newFrame()
+  f._parent = parent
   if kind == "DropdownButton" then
     -- The client generates at once when the button is shown, also at load time.
     f.SetupMenu = function(self, fn) self._menu = fn; fn(self, menuRoot({})) end
@@ -240,7 +247,8 @@ SlashCmdList = {}
 
 function WowStub.Fire(event, ...)
   for _, f in ipairs(WowStub.frames) do
-    if f._events[event] and f._scripts.OnEvent then
+    local wants = f._events[event] -- true, or the one unit it hears
+    if wants and (wants == true or wants == ...) and f._scripts.OnEvent then
       f._scripts.OnEvent(f, event, ...)
     end
   end
@@ -404,6 +412,21 @@ function InCombatLockdown() return WowStub.state.inCombat end
 function IsInInstance() return WowStub.state.inInstance end
 function IsInGroup() return WowStub.state.inGroup end
 function GetBuildInfo() return "1.60.1", "70959", "Nov 2026", 16001 end
+-- Effects on the player: state.auras = { [spellId] = name }. state.pos = { x, y, z, map }.
+C_UnitAuras = {
+  GetPlayerAuraBySpellID = function(id)
+    local name = (WowStub.state.auras or {})[id]
+    return name and { name = name, spellId = id } or nil
+  end,
+  GetAuraDataByIndex = function(_, i)
+    local ids = {}
+    for id in pairs(WowStub.state.auras or {}) do ids[#ids + 1] = id end
+    table.sort(ids)
+    return C_UnitAuras.GetPlayerAuraBySpellID(ids[i])
+  end,
+}
+function UnitPosition() return unpack(WowStub.state.pos or {}) end
+function IsPlayerMoving() return WowStub.state.moving == true end
 function GetTime() return WowStub.now or 0 end
 time = os.time
 date = os.date

@@ -230,9 +230,8 @@ function Style.FitTitle(frame)
   if max > 0 and w > max then text:SetWidth(max) end
 end
 
-function Style.Window(frame, title)
-  if frame.lmtyasStyled then return end
-
+-- Fill, metal edge and corner caps, without a title bar.
+function Style.Panel(frame)
   frame.Bg = frame:CreateTexture(nil, "BACKGROUND")
   frame.Bg:SetAllPoints(frame)
   frame.Bg:SetColorTexture(C.fill[1], C.fill[2], C.fill[3], Style.opacity)
@@ -254,6 +253,22 @@ function Style.Window(frame, title)
     v:SetSize(2, 14)
     v:SetPoint(corner, frame, corner, dx, dy)
   end
+end
+
+-- Every lmtyas window is made here. WINDOW_SHOWN fires when one opens.
+local windows = {}
+function Style.AnyWindowVisible()
+  for _, frame in ipairs(windows) do
+    if frame:IsVisible() then return true end
+  end
+  return false
+end
+
+function Style.Window(frame, title)
+  if frame.lmtyasStyled then return end
+  Style.Panel(frame)
+  windows[#windows + 1] = frame
+  frame:HookScript("OnShow", function() ns.Events:Fire("WINDOW_SHOWN") end)
 
   -- Title bar.
   local bar = frame:CreateTexture(nil, "BACKGROUND", nil, 1)

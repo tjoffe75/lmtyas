@@ -37,6 +37,7 @@ Core\Lists.lua
 Core\Player.lua
 Core\Echo.lua
 Core\Audience.lua
+Core\Campfire.lua
 UI\Style.lua
 UI\Prompter.lua
 UI\LineEditor.lua
@@ -46,6 +47,7 @@ UI\Sheet.lua
 UI\Window.lua
 UI\Import.lua
 UI\Library.lua
+UI\Offer.lua
 UI\Settings.lua
 UI\Welcome.lua
 UI\Minimap.lua

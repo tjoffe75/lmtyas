@@ -24,7 +24,7 @@ local function register()
     Copy.opacityHelp)
 
   -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets opacity, text size
-  -- and the two about the audience; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
+  -- and the three checkboxes at the end; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
   local textSize = Settings.RegisterAddOnSetting(S.category, "LMTYAS_TEXTSIZE", "textSize", ns.DB.ui,
     Settings.VarType.String, Copy.textSizeLabel, "normal")
   textSize:SetValueChangedCallback(function(_, value) ns.Style.SetTextSize(value) end)
@@ -57,15 +57,16 @@ local function register()
     end)
   Settings.CreateCheckbox(S.category, S.minimap, Copy.minimapHelp)
 
-  -- What the prompter shows about the audience: account-wide in LMTYAS_DB.ui, on from the start.
-  local function audienceCheck(variable, key, label, help, apply)
+  -- What lmtyas shows by itself: account-wide in LMTYAS_DB.ui, on from the start.
+  local function showCheck(variable, key, label, help, apply)
     local setting = Settings.RegisterAddOnSetting(S.category, variable, key, ns.DB.ui,
       Settings.VarType.Boolean, label, true)
     setting:SetValueChangedCallback(apply)
     Settings.CreateCheckbox(S.category, setting, help)
   end
-  audienceCheck("LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
-  audienceCheck("LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
+  showCheck("LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
+  showCheck("LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
+  showCheck("LMTYAS_OFFER", "showOffer", Copy.offerLabel, Copy.offerHelp, ns.Offer.Apply)
 
   -- Reset all data: the stock button row; always goes through the confirmation popup.
   if S.layout and CreateSettingsButtonInitializer then

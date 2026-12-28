@@ -49,6 +49,7 @@ globals = {
 read_globals = {
   "CreateFrame", "UIParent", "GameTooltip",
   "C_ChatInfo", "C_Timer", "C_SocialRestrictions", "C_RestrictedActions",
+  "C_UnitAuras", "UnitPosition", "IsPlayerMoving",
   "GetTime", "GetBuildInfo", "GetZoneText", "GetSubZoneText",
   "UnitName", "UnitGUID", "UnitRace", "UnitFactionGroup", "UnitExists", "InCombatLockdown",
   "IsInInstance", "IsInGroup", "IsIndoors", "IsResting", "issecretvalue",
@@ -65,5 +66,5 @@ read_globals = {
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "issecretvalue", "GetZoneText", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame", "LMTYASWelcomeFrame" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "issecretvalue", "GetZoneText", "C_UnitAuras", "UnitPosition", "IsPlayerMoving", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame", "LMTYASWelcomeFrame" },
 }

@@ -559,7 +559,27 @@ end
 -- Slash: /lmtyas probe ...
 ---------------------------------------------------------------------------
 
-local HELP = "lmtyas probe: /lmtyas probe [dump | clear | tag <label> | run <case> | armcompartment say|emote|anim]"
+local HELP = "lmtyas probe: /lmtyas probe [dump | clear | auras | tag <label> | run <case> | armcompartment say|emote|anim]"
+
+-- Every effect on the character that addon code may read (04.7 D-25).
+function Probe.Auras()
+  local shown, hidden = 0, 0
+  for i = 1, 255 do
+    local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
+    if not ok then hidden = hidden + 1 break end
+    if issecretvalue(aura) then
+      hidden = hidden + 1
+    elseif not aura then
+      break
+    elseif issecretvalue(aura.name) or issecretvalue(aura.spellId) then
+      hidden = hidden + 1
+    else
+      shown = shown + 1
+      print(("lmtyas probe: %s = %s"):format(tostring(aura.name), tostring(aura.spellId)))
+    end
+  end
+  print(("lmtyas probe: %d effects, %d hidden by the client."):format(shown, hidden))
+end
 
 ns.SlashHandlers.probe = function(rest)
   local sub, arg = (rest or ""):match("^(%S*)%s*(.*)$")
@@ -570,6 +590,8 @@ ns.SlashHandlers.probe = function(rest)
   elseif sub == "clear" then
     Probe.Clear()
     print("lmtyas probe: log cleared.")
+  elseif sub == "auras" then
+    Probe.Auras()
   elseif sub == "tag" and arg ~= "" then
     Probe:SetTag(arg)
     print("lmtyas probe: tag is now " .. Probe.tag)

@@ -194,8 +194,19 @@ T.eq(#LMTYAS_DB.probe.log, 0, "slash clear")
 WowStub.printed = {}
 slash("probe bogus")
 T.eq(WowStub.printed[1],
-  "lmtyas probe: /lmtyas probe [dump | clear | tag <label> | run <case> | armcompartment say|emote|anim]",
+  "lmtyas probe: /lmtyas probe [dump | clear | auras | tag <label> | run <case> | armcompartment say|emote|anim]",
   "probe help line")
+
+-- effects on the character (04.7)
+WowStub.printed = {}
+WowStub.state.auras = { [1229739] = "Welcoming Campfire" }
+slash("probe auras")
+T.eq(WowStub.printed[1], "lmtyas probe: Welcoming Campfire = 1229739", "one effect")
+T.eq(WowStub.printed[2], "lmtyas probe: 1 effects, 0 hidden by the client.", "count")
+WowStub.printed = {}
+C_UnitAuras.GetAuraDataByIndex = function() error("restricted") end
+slash("probe auras")
+T.eq(WowStub.printed[1], "lmtyas probe: 0 effects, 1 hidden by the client.", "a refused read is told")
 
 -- panel button
 reset()

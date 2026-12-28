@@ -297,18 +297,22 @@ function L:ClearFilters()
   self:Refresh(true)
 end
 
-function L:PickForMe()
-  local id = ns.Catalog.Pick(self.filteredEntries or {}, self.lastPickId)
-  if not id then return end
-  self.selectedId = id
-  self.lastPickId = id
-  self:Refresh()
+function L:ScrollToStory(id)
   for i, e in ipairs(self.elements) do
     if e.id == id then
       if self.list.ScrollToElementDataIndex then self.list:ScrollToElementDataIndex(i) end
       break
     end
   end
+end
+
+function L:PickForMe()
+  local id = ns.Catalog.Pick(self.filteredEntries or {}, self.lastPickId)
+  if not id then return end
+  self.selectedId = id
+  self.lastPickId = id
+  self:Refresh()
+  self:ScrollToStory(id)
 end
 
 -- Filtered catalog flattened into header / hint / story elements (D-14, D-15).
@@ -632,10 +636,16 @@ function L:Refresh(fromTop)
   self:UpdateButtons()
 end
 
-function L:Open()
+-- id: a story to select and bring into view. Filters that could hide it are cleared.
+function L:Open(id)
   frame:Show()
   self:SetFiltersOpen(ns.DB and ns.DB.ui and ns.DB.ui.libraryFiltersOpen, true)
+  if id then
+    if filterActive() then self:ClearFilters() end
+    self.selectedId = id
+  end
   self:Refresh(true)
+  if id then self:ScrollToStory(id) end
 end
 
 function L:Toggle()
