@@ -35,7 +35,7 @@ T.eq(I.frame:IsShown(), false, "hidden at creation")
 local inSpecial = false
 for _, n in ipairs(UISpecialFrames) do if n == "LMTYASImportFrame" then inSpecial = true end end
 T.eq(inSpecial, false, "not in UISpecialFrames")
-T.eq(I.box:GetEditBox()._maxBytes, ns.Story.MAX_SOURCE_BYTES + 4096, "paste box byte cap")
+T.eq(I.box:GetEditBox()._maxBytes, 70000, "paste box byte cap")
 T.eq(I.titleBox._maxBytes, ns.Story.TITLE_MAX + 1, "title box byte cap")
 
 -- Slash opens an empty window with Save disabled
@@ -679,6 +679,149 @@ do
   T.eq(status(), "no room", "the failure stays in the window")
   T.eq(I.frame:IsShown(), true, "window stays open")
   WowStub.Click(I.cancelButton)
+end
+
+-- Copied stories and backups (04.7 plan 03) ------------------------------------------------
+do
+  local C, Own, Share = ns.Copy, ns.Own, ns.Share
+  if I.frame:IsShown() then I.frame:Hide() end
+  for id in pairs(LMTYAS_DB.stories) do Own.Delete(id) end
+  I.newDraft, I.editDrafts = nil, {}
+  local eb = I.box:GetEditBox()
+  local cursor
+  eb.GetCursorPosition = function() return cursor or #I.box:GetText() end
+  eb.SetCursorPosition = function(_, p) cursor = p end
+  local function fields()
+    return table.concat({ I.titleBox:GetText(), I.zoneBox:GetText(), tostring(I.meta.tone), tostring(I.meta.faction),
+      I.suitsBox:GetText(), I.tagsBox:GetText() }, "|")
+  end
+  local function paste(text)
+    cursor = nil
+    typeSource(text)
+    WowStub.RunTimers()
+  end
+
+  -- one copied story
+  I:Open()
+  paste("")
+  typeTitle("Left over")
+  I.tagsBox:SetText("old")
+  local fox = "[Story] The Fox\n[Zone] Westfall\n[Tone] eerie\n[Faction] horde\n[Suits] Orc, Murloc\n\nHello\n/bow"
+  paste(fox)
+  T.eq(fields(), "The Fox|Westfall|eerie|Horde|Orc, Murloc|", "title and details are filled, the rest is emptied")
+  T.eq(I.box:GetText(), "Hello\n/bow", "only the story stays in the box")
+  T.eq(cursor, #"Hello\n/bow", "the cursor stays at the end")
+  T.eq(I.titleBox:IsShown(), true, "one story: the title is shown")
+  T.eq(I.saveButton:IsEnabled(), true, "Save is on")
+  T.eq(Own.Count(), 0, "nothing saved before Save")
+  local printed = #WowStub.printed
+  WowStub.Click(I.saveButton)
+  local id = Own.FindByTitle("The Fox")
+  T.eq(Share.Text(Own.Get(id)), "[Story] The Fox\n[Zone] Westfall\n[Tone] eerie\n[Faction] Horde\n[Suits] Orc\n\nHello\n/bow", "saved with its details")
+  T.ok(table.concat(WowStub.printed, "\n", printed + 1):find("Murloc", 1, true), "an unknown suit is told")
+
+  -- typed by hand: nothing moves before there is a story
+  I:Open()
+  for _, text in ipairs({ "[Story] X", "[Story] X\n[Zone] Y", "[Story] X\n[Zone] Y\n\n" }) do
+    paste(text)
+    T.eq(I.box:GetText(), text, "left alone while it is typed")
+  end
+  paste("[Story] X\n[Zone] Y\n\nO")
+  T.eq(I.box:GetText() .. "|" .. I.titleBox:GetText(), "O|X", "moved when the story starts")
+
+  -- a story that itself starts with [Story]
+  paste("[Story] Odd\n\n\\[Story] of old\n\nbody")
+  T.eq(I.titleBox:GetText() .. "|" .. I.box:GetText(), "Odd|[Story] of old\n\nbody", "the inner line is text")
+  I:Refresh()
+  T.eq(I.titleBox:GetText(), "Odd", "also at the next look")
+  WowStub.Click(I.saveButton)
+  local odd = Own.FindByTitle("Odd")
+  I:Open(odd)
+  T.eq(I.box:GetText(), "[Story] of old\n\nbody", "and when it is edited")
+  paste("[Story] of old\n\nbody more")
+  T.eq(I.titleBox:GetText(), "Odd", "typing further down changes nothing else")
+
+  -- during an edit: the fields change, the saved story does not until Save
+  paste(fox)
+  T.eq(I.titleBox:GetText(), "The Fox", "a copied story fills the fields")
+  T.eq(Own.Get(odd).title, "Odd", "the edited story is untouched")
+  I.frame:Hide()
+
+  -- a backup
+  I:Open()
+  paste("draft of mine")
+  I:SetDetailsOpen(true)
+  local text = "[Story] The Fox\n\nanother fox\n\n[Story] New one\n[Tags] a\n\nx\n\n[Story] Bad\n\n-> @no\n\n[Story] Odd\n\n\\[Story] of old\n\nbody"
+  I:Open(odd)
+  I:SetDetailsOpen(true)
+  paste(text)
+  T.eq(I.frame.TitleText:GetText(), C.importMany, "window title")
+  T.eq(summary(), "4 stories in this text. 2 will be saved.", "summary")
+  T.eq(I.saveButton:GetText(), "Save 2 stories", "the button says how many")
+  for name, w in pairs({ title = I.titleBox, details = I.detailsButton, zone = I.zoneBox, example = I.insertButton }) do
+    T.eq(w:IsShown(), false, name .. " is away")
+  end
+  local shown = {}
+  for i, row in ipairs(WowStub.InitRows(I.preview)) do
+    shown[i] = row.Num:GetText() .. " " .. row.Badge:GetText() .. " " .. row.Text:GetText() .. " / " .. row.Msg:GetText()
+  end
+  T.eq(table.concat(shown, "\n"), '1 STORY The Fox / Saved as "The Fox (2)"\n2 STORY New one / New\n3 STORY Bad / Needs fixing, skipped\n'
+    .. "4 STORY Odd / Already here, skipped", "every story with its result")
+  T.eq(I.preview._dp.elements[3].msgColor, ORANGE_FONT_COLOR, "orange for the one that needs fixing")
+  WowStub.Enter(I.saveButton)
+  T.eq(GameTooltip.lines[2], C.tipSaveMany, "tooltip")
+
+  -- opening Import again keeps the title of what is shown
+  I:Open(odd)
+  T.eq(I.frame.TitleText:GetText(), C.importMany, "still a backup")
+
+  -- emptied: everything is back
+  paste("")
+  T.eq(I.frame.TitleText:GetText(), C.importEdit, "the title is back")
+  T.eq(I.saveButton:GetText(), C.saveLabel, "Save is back")
+  T.ok(I.titleBox:IsShown() and I.zoneBox:IsShown() and I.insertButton:IsShown(), "the fields are back, details still open")
+
+  -- a text pasted just before the press is shown first
+  rawType(text)
+  WowStub.Click(I.saveButton)
+  T.eq(Own.Count(), 2, "nothing is saved unseen")
+  -- the library changes between paste and press
+  Own.Save("New one", "taken")
+  local sent, lines = #WowStub.calls, #WowStub.printed
+  WowStub.Click(I.saveButton)
+  T.eq(Own.Count(), 5, "two saved")
+  T.ok(Own.FindByTitle("New one (2)") ~= nil, "the plan was made again")
+  T.eq(Own.Get(Own.FindByTitle("New one")).source, "taken", "nothing is replaced")
+  T.eq(Own.Get(odd).source, "[Story] of old\n\nbody", "not the edited story either")
+  T.eq(WowStub.printed[lines + 1], C.prefix .. "Saved 2 stories. Skipped 2.", "chat says how it went")
+  T.eq(#WowStub.calls, sent, "nothing is sent")
+  T.eq(I.frame:IsShown(), false, "Import closes")
+  T.eq(ns.LibraryUI.frame:IsShown(), true, "the Library is open")
+  T.eq(ns.LibraryUI.selectedId, Own.FindByTitle("The Fox (2)"), "with the first saved story selected")
+
+  -- once more: nothing new
+  I:Open()
+  T.eq(I.box:GetText(), "draft of mine", "the draft of a new story is still there")
+  paste(text)
+  T.eq(I.saveButton:IsEnabled(), false, "nothing to save")
+  T.eq(summary(), "4 stories in this text. There is nothing new to save.", "and it says so")
+  WowStub.Click(I.saveButton)
+  T.eq(Own.Count(), 5, "a press saves nothing")
+  paste("[Story] P\n\n1\n\n[Story] The Fox\n\nanother fox")
+  T.eq(I.saveButton:GetText(), "Save 1 story", "one story")
+  lines = #WowStub.printed
+  WowStub.Click(I.saveButton)
+  T.eq(WowStub.printed[lines + 1], C.prefix .. "Saved 1 story. Skipped 1.", "one saved")
+  I:Open()
+  T.eq(I.box:GetText() .. I.frame.TitleText:GetText() .. I.saveButton:GetText(), "New storySave", "an empty window afterwards")
+
+  -- more than the box takes
+  paste("[Story] R\n\n1\n\n[Story] S\n\n" .. ("words\n"):rep(5000) .. "\n[Story] U\n\n" .. ("words\n"):rep(5000) .. "\n[Story] V\n\n" .. ("w\n"):rep(4980))
+  T.ok(#I.box:GetText() >= 69996, "the box is full")
+  T.ok(summary():find(C.importManyCut, 1, true), "it says that the text is cut")
+  T.eq(I.preview._dp.elements[4].msgs[1].msg, C.planBroken, "and does not save half a story")
+  paste("")
+  I.frame:Hide()
 end
 
 return T.failures()

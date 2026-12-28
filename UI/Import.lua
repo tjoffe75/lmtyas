@@ -16,6 +16,7 @@ local SCROLLBAR_W = 20
 local GRAY, RED, ORANGE = GRAY_FONT_COLOR, RED_FONT_COLOR, ORANGE_FONT_COLOR
 
 Import.DEBOUNCE = 0.3
+Import.BOX_BYTES = 70000 -- room for one part of a backup (Share.PART_BYTES)
 
 local trim = ns.Util.Trim
 
@@ -112,7 +113,7 @@ radioMenu(Import.factionDropdown, "faction", "anyFaction", ns.Story.FACTIONS)
 -- Paste box (left half) with its scroll bar.
 Import.box = CreateFrame("Frame", nil, frame, "ScrollingEditBoxTemplate")
 local editBox = Import.box:GetEditBox()
-if editBox then editBox:SetMaxBytes(ns.Story.MAX_SOURCE_BYTES + 4096) end
+if editBox then editBox:SetMaxBytes(Import.BOX_BYTES) end
 Import.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 ns.Style.InputFill(Import.box)
 ns.Style.ScrollThumb(Import.scrollBar)
@@ -140,11 +141,13 @@ Import.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 2)
 ScrollUtil.InitScrollBoxListWithScrollBar(Import.preview, Import.previewBar, Import.view)
 ns.Style.ScrollThumb(Import.previewBar)
 
--- Only shows, hides and moves: the fields keep their values and are saved either way (D-13).
-function Import:SetDetailsOpen(open)
-  self.detailsOpen = open
+-- Title and details belong to one story; while a backup is shown (self.plan) they are away.
+function Import:Layout()
+  local one = self.plan == nil
+  local open = one and self.detailsOpen
+  for _, w in ipairs({ titleLabel, self.titleBox, self.detailsButton }) do w:SetShown(one) end
   for _, w in ipairs(detailWidgets) do w:SetShown(open) end
-  local top = TOP - 34 - (open and DETAILS_H or 0)
+  local top = one and TOP - 34 - (open and DETAILS_H or 0) or TOP
   self.box:ClearAllPoints()
   self.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
   self.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
@@ -154,6 +157,12 @@ function Import:SetDetailsOpen(open)
   self.preview:ClearAllPoints()
   self.preview:SetPoint("TOPLEFT", frame, "TOP", 8, top - 50)
   self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
+end
+
+-- Only shows, hides and moves: the fields keep their values and are saved either way (D-13).
+function Import:SetDetailsOpen(open)
+  self.detailsOpen = open and true or false
+  self:Layout()
 end
 Import:SetDetailsOpen(false)
 
@@ -330,7 +339,7 @@ Import.view:SetElementInitializer("Button", function(row, el)
     if m.sev == "error" then worst = "error" elseif not worst then worst = "warning" end
   end
   row.Msg:SetText(table.concat(lines, "\n"))
-  setColor(row.Msg, worst == "error" and RED or ORANGE)
+  setColor(row.Msg, el.msgColor or worst == "error" and RED or ORANGE)
 end)
 
 Import.view:SetElementExtentCalculator(function(_, el)
@@ -344,6 +353,7 @@ end)
 
 -- Why Save is disabled right now (nil when it can run). Shared by the summary and the tooltip.
 local function saveReason()
+  if Import.plan then return Import.planCount == 0 and Import.summaryBase or nil end
   local res = Import.last
   if not res or trim(Import.box:GetText() or "") == "" then return Copy.importEmpty end
   local title = trim(Import.titleBox:GetText() or "")
@@ -362,6 +372,7 @@ function Import:UpdateInsertState()
 end
 
 function Import:UpdateSaveState()
+  if self.plan then return end
   local res = self.last
   if not res or trim(self.box:GetText() or "") == "" then
     self.saveButton:SetEnabled(false)
@@ -376,7 +387,7 @@ ns.Style.Tooltip(Import.insertButton, function() return Copy.tipInsertTitle end,
   return Import.insertButton:IsEnabled() and Copy.tipInsertBody or Copy.tipInsertDisabled
 end)
 ns.Style.Tooltip(Import.saveButton, function() return Copy.tipSaveTitle end, function()
-  return saveReason() or Copy.tipSaveBody
+  return saveReason() or (Import.plan and Copy.tipSaveMany or Copy.tipSaveBody)
 end)
 ns.Style.Tooltip(Import.cancelButton, function() return Copy.tipCancelTitle end,
   function() return Copy.tipCancelBody end)
@@ -407,8 +418,75 @@ ns.Style.Tooltip(Import.detailsButton, function() return Copy.detailsLabel end, 
   return #lines > 0 and table.concat(lines, "\n") or Copy.tipDetailsEmpty
 end)
 
+local PLAN_TEXT = { new = "planNew", renamed = "planRenamedFmt", here = "planHere", broken = "planBroken", full = "planFull" }
+
+-- One preview row for each story in a backup, with what Save will do with it.
+function Import:PlanRows(plan)
+  local rows = {}
+  for i, item in ipairs(plan) do
+    rows[i] = {
+      line = i, kind = "story", badge = Copy.badgeStory, text = item.title,
+      msgs = { { msg = Copy[PLAN_TEXT[item.result]]:format(item.saveAs) } },
+      msgColor = item.result == "broken" and ORANGE or item.saveAs and HIGHLIGHT_FONT_COLOR or GRAY,
+    }
+  end
+  return rows
+end
+
+-- plan: the stories of a backup, or nil for one story.
+function Import:SetPlan(plan, cut)
+  local was = self.plan ~= nil
+  self.plan = plan
+  if plan then
+    local n = 0
+    for _, item in ipairs(plan) do if item.saveAs then n = n + 1 end end
+    self.planCount = n
+    self.summaryBase = (n > 0 and Copy.importManyFmt or Copy.importManyNone):format(#plan, n)
+      .. (cut and "\n" .. Copy.importManyCut or "")
+    self.summary:SetText(self.summaryBase)
+    self.preview:SetDataProvider(CreateDataProvider(self:PlanRows(plan)))
+    self.saveButton:SetText(n == 1 and Copy.saveOneStory or Copy.saveManyFmt:format(n))
+    self.saveButton:SetEnabled(n > 0)
+    ns.Style.FitButton(self.saveButton, BUTTON_W)
+  end
+  if was == (plan ~= nil) then return end
+  if not plan then
+    self.saveButton:SetText(Copy.saveLabel)
+    self.saveButton:SetWidth(BUTTON_W)
+  end
+  frame.TitleText:SetText(plan and Copy.importMany or self.title or Copy.importNew)
+  self.insertButton:SetShown(not plan)
+  self:Layout()
+end
+
+-- One copied story: its title and details go to their fields and leave the text. A field that the
+-- text does not name becomes empty, so nothing from the story before is left.
+function Import:TakeStory(story)
+  local eb = self.box:GetEditBox()
+  local after = #(self.box:GetText() or "") - (eb:GetCursorPosition() or 0)
+  local f = story.fields
+  f.title, f.source, f.literal = story.title, story.source, ns.Share.FirstLine(story.source)
+  self.applyFields(f)
+  eb:SetCursorPosition(math.max(0, #story.source - after)) -- the box puts it at the top
+end
+
 function Import:Refresh()
   local source = self.box:GetText() or ""
+  -- A saved story may itself start with [Story]: that line is text, not the start of a copy.
+  local stories = ns.Share.FirstLine(source) ~= self.literal and ns.Share.Read(source) or nil
+  if stories and #stories > 1 then
+    self.last = nil
+    self.status:SetText("")
+    self.planSource = source
+    local cut = #source >= Import.BOX_BYTES - 4
+    self:SetPlan(ns.Share.Plan(stories, cut), cut)
+    return
+  end
+  self:SetPlan(nil)
+  if stories and stories[1].ready then
+    self:TakeStory(stories[1])
+    source = self.box:GetText() or ""
+  end
   self.last = ns.Parse.Run(source)
   local res = self.last
   self.status:SetText("")
@@ -452,25 +530,12 @@ StaticPopupDialogs["LMTYAS_TITLE_CLASH"] = {
   timeout = 0, whileDead = true, hideOnEscape = true,
 }
 
-local function splitList(text)
-  local out = {}
-  for word in (text or ""):gmatch("[^,]+") do
-    word = trim(word)
-    if word ~= "" then out[#out + 1] = word end
-  end
-  return out
-end
-
 -- Also returns the suits that are no race or faction, or nil when all are known.
 function Import:CollectMeta()
-  local suits, unknown = ns.Voice.ParseSuits(self.suitsBox:GetText() or "")
-  return {
-    zones = splitList(self.zoneBox:GetText()),
-    tone = self.meta.tone,
-    faction = self.meta.faction,
-    suits = suits,
-    tags = splitList(self.tagsBox:GetText()),
-  }, #unknown > 0 and ns.Story.Sanitize(table.concat(unknown, ", ")) or nil
+  return ns.Share.Meta({
+    zone = self.zoneBox:GetText(), tone = self.meta.tone, faction = self.meta.faction,
+    suits = self.suitsBox:GetText(), tags = self.tagsBox:GetText(),
+  })
 end
 
 -- Drafts (04.3 D-03, D-04), kept for the session only. The window has one set of fields, so the
@@ -479,9 +544,10 @@ Import.newDraft = nil
 Import.editDrafts = {} -- own story id -> fields
 local FIELDS = { "title", "source", "zone", "tags", "suits", "tone", "faction" }
 
--- The raw box texts, so half-typed values survive too.
+-- The raw box texts, so half-typed values survive too. literal is no field: it goes with source.
 local function captureFields()
   return {
+    literal = Import.literal,
     title = Import.titleBox:GetText() or "",
     source = Import.box:GetText() or "",
     zone = Import.zoneBox:GetText() or "",
@@ -493,16 +559,9 @@ local function captureFields()
 end
 
 local function recordFields(record)
-  local meta = type(record.meta) == "table" and record.meta or {}
-  return {
-    title = record.title,
-    source = record.source,
-    zone = table.concat(meta.zones or {}, ", "),
-    tags = table.concat(meta.tags or {}, ", "),
-    suits = ns.Voice.FormatSuits(meta.suits),
-    tone = meta.tone,
-    faction = meta.faction,
-  }
+  local fields = ns.Share.Fields(record.meta)
+  fields.title, fields.source, fields.literal = record.title, record.source, ns.Share.FirstLine(record.source)
+  return fields
 end
 
 local function sameFields(a, b)
@@ -516,6 +575,7 @@ end
 -- nil empties every field.
 local function applyFields(f)
   f = f or {}
+  Import.literal = f.literal
   Import.titleBox:SetText(f.title or "")
   Import.box:SetText(f.source or "")
   Import.zoneBox:SetText(f.zone or "")
@@ -527,6 +587,7 @@ local function applyFields(f)
   if Import.factionDropdown.GenerateMenu then Import.factionDropdown:GenerateMenu() end
   Import:UpdateDetails()
 end
+Import.applyFields = applyFields
 
 -- Sets aside what the window holds before another story takes its place. A hidden window holds
 -- a cancelled edit, which is not kept.
@@ -589,8 +650,37 @@ function Import:Commit(mode, data)
   end
 end
 
+-- Saves every story of the backup that can be saved. The plan was made again just now, because the
+-- Library may have changed since it was shown. No id is passed, so nothing is ever replaced.
+function Import:SaveAll()
+  local first, saved, total = nil, 0, #self.plan
+  for _, item in ipairs(self.plan) do
+    if item.saveAs then
+      local ok, id = ns.Own.Save(item.saveAs, item.source, nil, item.meta)
+      if ok then
+        first = first or id
+        saved = saved + 1
+      end
+    end
+  end
+  if saved == 0 then return self:Refresh() end
+  frame:Hide()
+  if self.editingId == nil then self.newDraft = nil end
+  self.editingId = nil
+  applyFields(self.newDraft)
+  self:SetPlan(nil)
+  ns.Print(saved == 1 and Copy.importManySavedOne:format(total - 1) or Copy.importManySaved:format(saved, total - saved))
+  ns.LibraryUI:Open(first)
+end
+
 function Import:Save()
+  local shown = self.plan and self.planSource
   self:Refresh()
+  if self.plan then
+    -- A text that was pasted a moment ago is shown first.
+    if shown == self.planSource then self:SaveAll() end
+    return
+  end
   local res = self.last
   local title = trim(self.titleBox:GetText() or "")
   local source = self.box:GetText() or ""
@@ -626,12 +716,13 @@ function Import:Open(storyId, opts)
   end
   local title = Copy.importNew
   if record then title = opts and opts.copy and Copy.importCopy or Copy.importEdit end
-  frame.TitleText:SetText(title)
+  self.title = title
   if fold then self:SetDetailsOpen(false) end
   self:UpdateDetails()
   frame:Show()
   ns.Style.FitButton(self.insertButton, BUTTON_W)
   self:Refresh()
+  frame.TitleText:SetText(self.plan and Copy.importMany or title)
   self:UpdateInsertState()
   self.box:SetFocus()
 end

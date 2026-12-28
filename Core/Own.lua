@@ -98,9 +98,11 @@ function Own.List()
   return out
 end
 
-local function key(title)
+-- Titles are the same when they differ only in case or in space around them.
+function Own.TitleKey(title)
   return trim(tostring(title)):lower()
 end
+local key = Own.TitleKey
 
 function Own.FindByTitle(title)
   local want = key(title)
@@ -111,16 +113,28 @@ function Own.FindByTitle(title)
   return nil
 end
 
-function Own.UniqueTitle(title)
+-- taken: a set of title keys to look in instead of the saved stories.
+function Own.UniqueTitle(title, taken)
+  local function used(t)
+    if taken then return taken[key(t)] end
+    return Own.FindByTitle(t)
+  end
   local base = trim(ns.Story.Sanitize(title))
-  if not Own.FindByTitle(base) then return base end
+  if not used(base) then return base end
   local n = 2
   while true do
     local suffix = " (" .. n .. ")"
     local candidate = ns.Util.CutBytes(base, ns.Story.TITLE_MAX - #suffix) .. suffix
-    if not Own.FindByTitle(candidate) then return candidate end
+    if not used(candidate) then return candidate end
     n = n + 1
   end
+end
+
+-- How many saved stories count towards the limit; damaged ones do too.
+function Own.Count()
+  local count = 0
+  for _ in pairs(ns.DB.stories) do count = count + 1 end
+  return count
 end
 
 -- Returns true, id on success; false, { message... } when nothing was stored.
@@ -141,9 +155,7 @@ function Own.Save(title, source, replaceId, meta)
   local old = Own.IsOwnId(replaceId) and type(stories[replaceId]) == "table" and stories[replaceId] or nil
   local id = old and replaceId or nil
   if not id then
-    local count = 0
-    for _ in pairs(stories) do count = count + 1 end
-    if count >= Own.MAX_STORIES then
+    if Own.Count() >= Own.MAX_STORIES then
       return false, { "You have " .. Own.MAX_STORIES .. " stories; delete one first." }
     end
     local db = ns.DB.db

@@ -195,4 +195,72 @@ item(C.copyAll).pick()
 T.eq(W.box:GetText(), first, "Copy all my stories copies all")
 W.frame:Hide()
 
+-- The plan for a backup ------------------------------------------------------------------
+local function empty()
+  for _, e in ipairs(Own.List()) do Own.Delete(e.id) end
+  for id in pairs(LMTYAS_DB.stories) do LMTYAS_DB.stories[id] = nil end
+end
+local function results(text, cut)
+  local out = {}
+  for i, p in ipairs(Share.Plan(Share.Read(text), cut)) do
+    out[i] = p.result .. (p.saveAs and p.saveAs ~= p.title and ":" .. p.saveAs or "")
+  end
+  return table.concat(out, " ")
+end
+local function restore(text)
+  for _, p in ipairs(Share.Plan(Share.Read(text))) do
+    if p.saveAs then T.ok(Own.Save(p.saveAs, p.source, nil, p.meta), "saved " .. p.saveAs) end
+  end
+end
+local function backup()
+  local records = {}
+  for _, e in ipairs(Own.List()) do records[#records + 1] = Own.Get(e.id) end
+  return table.concat(Share.Parts(records), "\n\n")
+end
+
+empty()
+local two = "[Story] A\n[Zone] Westfall\n\none\n\n[Story] B\n\ntwo"
+T.eq(results(two), "new new", "all new")
+T.eq(Own.Count(), 0, "a plan saves nothing")
+restore(two)
+T.eq(results(two), "here here", "the same again")
+T.eq(results("[Story] a\n[Zone] Westfall\n\none\n\n[Story] B\n\nother"), "here renamed:B (2)", "same but for case, and another text")
+T.eq(results("[Story] A\n\none"), "renamed:A (2)", "other details are another story")
+T.eq(results("[Story] C\n\nx\n\n[Story] C\n\nx\n\n[Story] C\n\ny"), "new here renamed:C (2)", "equal stories in one text once")
+T.eq(results("[Story] C\n\n-> @nowhere\n\n[Story]\n\nx\n\n[Story] " .. ("t"):rep(61) .. "\n\nx\n\n[Story] D\n"), "broken broken broken broken", "needs fixing")
+T.eq(results("[Story] C\n\nx\n\n[Story] D\n\ny", true), "new broken", "a cut text: not the last one")
+
+-- Saved with a number before: the same backup saves nothing more
+local other = "[Story] A\n\nchanged\n\n[Story] B\n\nchanged too"
+T.eq(results(other), "renamed:A (2) renamed:B (2)", "both renamed")
+restore(other)
+T.eq(results(other), "here here", "and found again under the new title")
+T.eq(results("[Story] A\n\nchanged\n\n[Story] A (2)\n\nchanged"), "renamed:A (3) here", "a numbered story in the text itself stands for itself")
+local long = ("\195\165"):rep(30)
+Own.Save(long, "first")
+T.ok(results("[Story] " .. long .. "\n\nsecond"):find("^renamed:"), "a long title is cut for its number")
+restore("[Story] " .. long .. "\n\nsecond")
+T.eq(results("[Story] " .. long .. "\n\nsecond"), "here", "and found again")
+
+-- No room
+empty()
+for i = 1, 99 do Own.Save("N" .. i, "x" .. i) end
+T.eq(results("[Story] N1\n\nx1\n\n[Story] P\n\n1\n\n[Story] Q\n\n2\n\n[Story] Q\n\n-> @no"), "here new full broken", "room for one")
+
+-- 100 stories out and in again
+empty()
+local before = {}
+for i = 1, 100 do
+  local _, id = Own.Save("Tale " .. i, "line " .. i .. "\n[Story] inside\n/bow\n", nil, { zones = { "Westfall" }, tone = "eerie", tags = { "t" .. i } })
+  before["Tale " .. i] = Share.Text(Own.Get(id))
+end
+local all = backup()
+empty()
+restore(all)
+local equal = 0
+for _, e in ipairs(Own.List()) do if before[e.title] == Share.Text(Own.Get(e.id)) then equal = equal + 1 end end
+T.eq(equal, 100, "100 equal stories")
+T.ok(not results(all):find("new") and not results(all):find("renamed"), "nothing new in it")
+empty()
+
 return T.failures()
