@@ -29,6 +29,27 @@
     ],
     "b:grom_cenarius": [
       "https://warcraft.wiki.gg/wiki/Thrall"
+    ],
+    "b:mankrik": [
+      "https://warcraft.wiki.gg/wiki/Bristleback",
+      "https://warcraft.wiki.gg/wiki/Consumed_by_Hatred"
+    ],
+    "b:senjin": [
+      "https://warcraft.wiki.gg/wiki/Vol'jin",
+      "https://warcraft.wiki.gg/wiki/Zalazane"
+    ],
+    "b:three_hammers": [
+      "https://warcraft.wiki.gg/wiki/Grim_Batol"
+    ],
+    "b:gnomeregan": [
+      "https://warcraft.wiki.gg/wiki/Leper_gnome"
+    ],
+    "b:darrowshire": [
+      "https://warcraft.wiki.gg/wiki/Marlene_Redpath",
+      "https://warcraft.wiki.gg/wiki/Annals_of_Darrowshire"
+    ],
+    "b:mirage_raceway": [
+      "https://warcraft.wiki.gg/wiki/Thousand_Needles"
     ]
   },
   "allow": []

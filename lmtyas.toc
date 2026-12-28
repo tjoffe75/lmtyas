@@ -31,6 +31,12 @@ Stories\Naralex.lua
 Stories\Hakkar.lua
 Stories\MushaAnshe.lua
 Stories\GromCenarius.lua
+Stories\Mankrik.lua
+Stories\Senjin.lua
+Stories\ThreeHammers.lua
+Stories\Gnomeregan.lua
+Stories\Darrowshire.lua
+Stories\MirageRaceway.lua
 Core\Own.lua
 Core\Share.lua
 Core\Sender.lua

@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Sen'jin and the Darkspear (Durotar). Original wording; facts from the
+-- cited warcraft.wiki.gg pages. Draft for owner review.
+ns.Story.Register({
+  id = "b:senjin",
+  schema = 1,
+  rev = 1,
+  title = "The Chieftain Who Saw the Ships",
+  start = "main",
+  meta = {
+    author = "tjoffe75",
+    lang = "en",
+    summary = "An old witch doctor dreams of a stranger who will lead his people off a doomed island. The dream leaves one thing out.",
+    zones = { "Durotar", "Stranglethorn Vale" },
+    faction = "Horde",
+    tone = "heroic",
+    tags = { "troll", "darkspear", "vision", "sea", "thrall" },
+    suits = { "Troll", "Orc", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Sen'jin, chieftain and witch doctor of the Darkspear.\nVol'jin, his son, who led the tribe after him.\nThrall, who led the orcs over the sea.\nZar'jira, the Sea Witch.\nZalazane, a witch doctor who later turned on his own tribe." },
+    { heading = "Places", text = "Stranglethorn Vale, the Darkspear's old home.\nThe Darkspear Islands, out by the Maelstrom, now sunk.\nSen'jin Village, on the coast of Durotar.\nThe Echo Isles, just off that coast." },
+    { heading = "Facts", text = "Stronger tribes drove the Darkspear out of Stranglethorn.\nOn their islands they were pressed by humans from Kul Tiras and by murlocs who served the Sea Witch.\nSen'jin had a vision of a young orc seer who would lead his people away.\nA storm drove Thrall's ships to the islands.\nMurlocs captured trolls, orcs and humans alike. Thrall broke free, but Sen'jin was given to the Sea Witch.\nHe asked Thrall to take the tribe to safety.\nThe islands sank. The Darkspear joined the Horde." },
+    { heading = "If asked...", text = "Did he know he would die? \"He sent his son into the jungle and looked at him for a long time. You decide.\"\nWhat happened to the humans on the island? \"They were not so lucky.\"\nWho holds the Echo Isles? \"Zalazane, last I heard. That is another fire and another night.\"\nIs the Sea Witch dead? \"Nobody has shown me a body.\"" },
+    { heading = "Sources", text = "Sen'jin - https://warcraft.wiki.gg/wiki/Sen'jin\nDarkspear tribe - https://warcraft.wiki.gg/wiki/Darkspear_tribe\nSea Witch - https://warcraft.wiki.gg/wiki/Sea_Witch\nEcho Isles - https://warcraft.wiki.gg/wiki/Echo_Isles\nRetold in original words for lmtyas by tjoffe75." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Start slowly, like a tide. Speed up when the storm comes." },
+        { kind = "emote", text = "scoops up a handful of dirt and lets it run out between their fingers." },
+        { kind = "say", text = "Tonight I will tell you how a whole people came to live on a beach that is named after one old troll." },
+        { kind = "say", text = "I heard it in Sen'jin Village, from a fisherman who never once looked away from the water.", variants = {
+          Troll = "Every Darkspear child gets this one before they get a spear. I had it from my grandmother, with fish.",
+          Orc = "Orcs tell this one too, and we stand up when we do. We owe that old troll more than most orcs know.",
+          Alliance = "I heard it from a sailor out of Ratchet, who had it from a troll, who had it from the sea.",
+        } },
+        { kind = "say", text = "The Darkspear were never the biggest tribe, or the cruellest. In Stranglethorn, that was enough to lose everything." },
+        { kind = "say", text = "The stronger tribes pushed them out of the jungle, and then off the shore, until only the sea was left." },
+        { kind = "say", text = "So they took to their boats, and they found some islands that nobody else wanted. That should have been a warning." },
+        { kind = "anim", token = "POINT" },
+        { kind = "say", text = "Their chieftain was Sen'jin. Other chiefs dreamed of empires. He dreamed of a place where his people could sleep at night." },
+        { kind = "say", text = "But the murlocs there were getting bold, and they were not hunting for food. They were collecting. For her." },
+        { kind = "emote", text = "glances over one shoulder and speaks more quietly." },
+        { kind = "say", text = "The Sea Witch. Something down in the deep that liked to be fed." },
+        { kind = "say", text = "One night Sen'jin had a vision. In it was an orc, hardly grown, with the gift of a seer, who would lead the tribe away over the water." },
+        { kind = "say", text = "He had probably never met an orc he liked. He believed it anyway." },
+        { kind = "say", text = "He sent his son Vol'jin into the jungle, to stand before the spirits and be judged. And he looked at the boy a little too long." },
+        { kind = "note", text = "Now faster. Let the storm in." },
+        { kind = "say", text = "Then came the storm, and out of the storm came ships, half broken and full of orcs. And at the front stood Thrall." },
+        { kind = "say", text = "Sen'jin walked down to the beach and greeted him as if he were late for supper." },
+        { kind = "anim", token = "WAVE" },
+        { kind = "say", text = "They fought side by side, and they fought well. But the murlocs came up from below and took them all in the dark." },
+        { kind = "say", text = "Trolls, orcs, even the humans they had been fighting. Down there, she did not care what you were." },
+        { kind = "say", text = "Thrall broke out of his cage. He opened every other cage he could find. He ran for the last one, the deepest one." },
+        { kind = "emote", text = "opens one hand slowly. It is empty." },
+        { kind = "say", text = "He was too late by a few breaths. Sen'jin was dying, and he used what he had left to ask for one thing." },
+        { kind = "say", text = "Not revenge. He asked a stranger to get the tribe somewhere safe." },
+        { kind = "say", text = "I think he had known from the start. The vision showed him who would lead them away, and it was never him." },
+        { kind = "say", text = "The island was already coming apart when the ships left. Orcs and trolls were hauling on the same ropes." },
+        { kind = "say", text = "And Thrall kept his word. They landed in Durotar, and the Darkspear have stood with the Horde ever since.", variants = {
+          Horde = "And Thrall kept his word. They landed in Durotar, and the Darkspear have stood beside us ever since.",
+          Troll = "And Thrall kept his word. They landed in Durotar, and we have stood with the Horde ever since.",
+        } },
+        { kind = "say", text = "It has not been easy for them there either. But they have a village by the sea, and it carries his name." },
+        { kind = "say", text = "So if you know someone who plans for a day they will not see themselves, drink with them tonight. They are rare." },
+        { kind = "anim", token = "BOW" },
+      },
+    },
+  },
+})

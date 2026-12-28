@@ -1,8 +1,9 @@
 Bundled story text in this folder
 
-Scope: the starter story and the 8 lore retellings (Starter.lua, Stalvan.lua,
+Scope: the starter story and the 14 lore retellings (Starter.lua, Stalvan.lua,
 Hogger.lua, Defias.lua, Karazhan.lua, Naralex.lua, Hakkar.lua, MushaAnshe.lua,
-GromCenarius.lua).
+GromCenarius.lua, Mankrik.lua, Senjin.lua, ThreeHammers.lua, Gnomeregan.lua,
+Darrowshire.lua, MirageRaceway.lua).
 
 The story text in these files is licensed under the Creative Commons
 Attribution-NonCommercial 4.0 International license (CC BY-NC 4.0).

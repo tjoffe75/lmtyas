@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the War of the Three Hammers (Ironforge and Blackrock Mountain).
+-- Original wording; facts from the cited warcraft.wiki.gg pages. Draft for owner review.
+ns.Story.Register({
+  id = "b:three_hammers",
+  schema = 1,
+  rev = 1,
+  title = "Three Hammers, One Mountain",
+  start = "main",
+  meta = {
+    author = "tjoffe75",
+    lang = "en",
+    summary = "Three dwarf clans, one empty throne, and a thane so angry that something in the fire heard him.",
+    zones = { "Dun Morogh", "Ironforge", "Searing Gorge", "Burning Steppes" },
+    faction = "Alliance",
+    tone = "heroic",
+    tags = { "dwarf", "war", "clan", "ragnaros", "blackrock" },
+    suits = { "Dwarf", "Gnome", "Alliance" },
+  },
+  background = {
+    { heading = "Names", text = "Modimus Anvilmar, the High King who belonged to no clan.\nMadoran Bronzebeard, thane of the Bronzebeards.\nKhardros Wildhammer, thane of the Wildhammers.\nThaurissan, sorcerer-thane of the Dark Irons.\nModgud, his wife, a sorceress.\nRagnaros, the Firelord." },
+    { heading = "Places", text = "Ironforge, the mountain city in Dun Morogh.\nGrim Batol, the Wildhammers' second home, now cursed.\nBlackrock Mountain, with the Searing Gorge to its north and the Burning Steppes to its south.\nAerie Peak, in the Hinterlands, where the Wildhammers live now.\nThe Thandol Span, the great bridge north of the Wetlands." },
+    { heading = "Facts", text = "The war broke out when the old king died, more than two centuries before the orcs came.\nThe Bronzebeards were the largest clan and kept Ironforge.\nThe Wildhammers built Grim Batol. The Dark Irons went south.\nYears later Thaurissan attacked Ironforge while Modgud attacked Grim Batol.\nKhardros killed Modgud, and her dying curse ruined the city.\nThaurissan tried a great spell and called up Ragnaros by mistake.\nThe blast killed him and made Blackrock Mountain. Ragnaros enslaved the clan." },
+    { heading = "If asked...", text = "Who started it? \"The Dark Irons, says Ironforge. Ask in Blackrock and you get another answer.\"\nWhy did the king's son not take over? \"The fighting began before he could be crowned.\"\nAre the clans friends now? \"Bronzebeard and Wildhammer, yes. They even built a bridge.\"\nIs Ragnaros still down there? \"Put a hand on the mountain. It is warm.\"" },
+    { heading = "Sources", text = "War of the Three Hammers - https://warcraft.wiki.gg/wiki/War_of_the_Three_Hammers\nModgud - https://warcraft.wiki.gg/wiki/Modgud\nMadoran Bronzebeard - https://warcraft.wiki.gg/wiki/Madoran_Bronzebeard\nKhardros Wildhammer - https://warcraft.wiki.gg/wiki/Khardros_Wildhammer\nBlackrock Mountain - https://warcraft.wiki.gg/wiki/Blackrock_Mountain\nRetold in original words for lmtyas by tjoffe75." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "A story for a loud voice and a full mug. Go quiet only for the mistake near the end." },
+        { kind = "emote", text = "places three stones in a row beside the fire." },
+        { kind = "say", text = "Three stones. Three clans. Remember which is which, because I will be moving them." },
+        { kind = "say", text = "An old brewer in Ironforge told me this, and he banged the table every time somebody died.", variants = {
+          Dwarf = "My grandfather told me this, and he banged the table every time somebody died. We went through a lot of tables.",
+          Gnome = "Our dwarf neighbours in Ironforge tell this one every winter. The number of golems grows each time. I keep notes.",
+          Horde = "A dwarf prisoner told me this, and he was so proud of it that he forgot to be afraid.",
+        } },
+        { kind = "say", text = "The first stone is Bronzebeard. Soldiers and merchants, the biggest clan, and they never let you forget it." },
+        { kind = "say", text = "The second is Wildhammer. They lived out on the cold slopes, and thought a roof was for people who could not climb." },
+        { kind = "say", text = "The third is Dark Iron. They lived deepest, they owned the best gems, and they did magic behind closed doors." },
+        { kind = "say", text = "One old king kept them from each other's throats. Modimus Anvilmar. He belonged to no clan, and he was fair to all three." },
+        { kind = "say", text = "And then he did the one thing a fair king should never do. He died." },
+        { kind = "emote", text = "bangs a fist on the ground." },
+        { kind = "say", text = "They did not even get the crown onto his son's head. There was fighting in the halls before the candles burned down." },
+        { kind = "say", text = "It went on for years, dwarf against dwarf, inside one mountain. When it ended, the Bronzebeards held the gate." },
+        { kind = "emote", text = "pushes two of the stones away from the fire, in different directions." },
+        { kind = "say", text = "The Wildhammers went east and built Grim Batol, and it was splendid, and they let the old grudge go." },
+        { kind = "say", text = "The Dark Irons went south and built a fine city too. But their thane, Thaurissan, let nothing go. He counted it, every night." },
+        { kind = "say", text = "So one day he marched on both his cousins at once. He took Ironforge for himself. He gave Grim Batol to his wife." },
+        { kind = "say", text = "Her name was Modgud, and she made the shadows in that city get up and walk." },
+        { kind = "say", text = "Khardros Wildhammer went straight through those shadows with a hammer in his hands, and he ended her." },
+        { kind = "say", text = "But she cursed the stones with her last breath, and no Wildhammer has slept in Grim Batol since." },
+        { kind = "say", text = "In Ironforge, the Bronzebeards were pushed back, hall by hall, almost to the forges. And there they stopped being pushed.", variants = {
+          Dwarf = "In Ironforge, we were pushed back, hall by hall, almost to the forges. And there we stopped being pushed.",
+        } },
+        { kind = "anim", token = "APPLAUD" },
+        { kind = "say", text = "Now the two clans came south together, and Thaurissan had no army left. He had only his magic, and his temper." },
+        { kind = "note", text = "Quiet now." },
+        { kind = "say", text = "He reached down into the fire under the world, looking for a weapon. And he was thinking of his wife." },
+        { kind = "say", text = "He called with all that anger. And something down there was angrier than he was, and it answered." },
+        { kind = "emote", text = "looks into the flames, and leans back from them a little." },
+        { kind = "say", text = "Ragnaros. The mountains burst. Thaurissan was gone before he knew what he had done, and his people woke up as slaves." },
+        { kind = "say", text = "The place is still smoking. You know it as Blackrock Mountain." },
+        { kind = "say", text = "The other two clans saw it from far away, and they turned round and walked home. They built a bridge between them, later on." },
+        { kind = "emote", text = "moves two of the stones together, and leaves the third one by the coals." },
+        { kind = "say", text = "So be careful what you say when you are angry, friends. Especially when you are this close to a fire." },
+        { kind = "anim", token = "BOW" },
+      },
+    },
+  },
+})

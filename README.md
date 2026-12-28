@@ -47,7 +47,7 @@ Press Rehearse to practise a story from line 1. Each line appears only in your o
 
 ## Bundled stories
 
-- A short starter story plus 8 original retellings of Azeroth lore.
+- A short starter story plus 14 original retellings of Azeroth lore, from the Barrens to the Plaguelands.
 - The Library has filters and a "pick for me" button.
 - Stories set in the zone you are in come first, under Here in and the zone's name.
 - Click the star on a story to make it a favourite. Filter has Only favourites. Your characters share favourites.
