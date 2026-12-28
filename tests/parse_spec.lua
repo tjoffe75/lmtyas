@@ -181,6 +181,13 @@ do
   T.ok(has(run("# only a note\n@x\n# n").errors, "no sendable line"), "no sendable line from Validate")
 end
 
+-- background heading limit, the same in the parser as in the validator
+do
+  local function errs(n) return run("Hi\n@background\n## " .. ("h"):rep(n) .. "\nx").errors end
+  T.eq(#errs(S.BG_HEADING_MAX), 0, "heading at the limit")
+  T.ok(has(errs(S.BG_HEADING_MAX + 1), "heading is over 64 bytes"), "heading over the limit names the limit")
+end
+
 -- stats
 do
   local r = run("Hi\n*waves*\n# n\n/bow\n? Q?\n-> A @a\n-> B @a\n@a\nx")
