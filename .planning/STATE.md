@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "04.6"
 current_phase_name: closer-to-the-audience
-status: Phase 4.6 context gathered; v1.0.0-beta2 is published and its 10 owner tests remain
-stopped_at: Phase 4.6 context gathered
+status: Phase 4.6 planned (5 plans), ready to build; v1.0.0-beta2 is published and its 10 owner tests remain
+stopped_at: Phase 4.6 planned (5 plans), ready to build
 last_updated: "2026-12-28T01:41:44.697Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 4.6 context gathered
+last_activity_desc: Phase 4.6 planned (5 plans), ready to build
 state_head: 97bbef12cef147b9105f5279449e11184fb5dde1
 progress:
   total_phases: 12
   completed_phases: 9
-  total_plans: 61
+  total_plans: 66
   completed_plans: 60
 milestone_name: milestone
 ---
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 ## Current Position
 
-Phase: 04.6 (closer-to-the-audience) - CONTEXT GATHERED
-Plan: not planned yet
-Status: Phase 4.6 context gathered; v1.0.0-beta2 is published and its 10 owner tests remain
-Last activity: 2026-12-28 - Phase 4.6 context gathered
+Phase: 04.6 (closer-to-the-audience) - PLANNED
+Plan: 0 of 5
+Status: Phase 4.6 planned (5 plans), ready to build; v1.0.0-beta2 is published and its 10 owner tests remain
+Last activity: 2026-12-28 - Phase 4.6 planned (5 plans), ready to build
 
 Progress: [██████████] 98%
 
@@ -129,5 +129,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27T23:57:28.736Z
-Stopped at: Phase 4.6 context gathered
+Stopped at: Phase 4.6 planned (5 plans), ready to build
 Resume file: .planning/phases/04.6-closer-to-the-audience/04.6-CONTEXT.md

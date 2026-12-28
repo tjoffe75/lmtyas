@@ -18,7 +18,7 @@
 | 004 | library-import-coherence | Do Library, sheet viewer and Import read as one family with the prompter? | **A: Uniform (ember everywhere)** | library, import, coherence |
 | 005 | first-time-experience | How do the welcome window, rehearsal, visible key and Back/Skip fit at 360 px? | **Approved as drawn** | welcome, rehearsal, prompter |
 | 006 | everyday-clarity | How do row hints, the end of a story, the More menu, folded Details and the gear fit at minimum width? | **Approved as drawn** | prompter, library, import |
-| 007 | closer-to-the-audience | How do replies, the reading line, Tonight, favourites and the zone group fit at minimum size? | Awaiting owner review | prompter, library, settings |
+| 007 | closer-to-the-audience | How do replies, the reading line, Tonight, favourites and the zone group fit at minimum size? | Approved 2026-12-28 | prompter, library, settings |
 
 ## Overall Direction (after 001-004)
 - **Palette (001-A Ember Glow):** fill rgb(12,10,8), warm-brown edges (#3a2c1c, #5a4428, #8a6a3a), ember rgb(255,122,32). Gold current text uses NORMAL_FONT_COLOR. Badge colours follow chat: SAY white, EMOTE (1, 0.5, 0.25), ANIM pale gold, CHOICE gold. Notes are #b9ab8c and sent lines are at alpha 0.45.

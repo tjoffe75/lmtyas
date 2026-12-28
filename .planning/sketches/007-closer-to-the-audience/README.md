@@ -2,7 +2,7 @@
 sketch: 007
 name: closer-to-the-audience
 question: "How do audience replies, the reading-time line, Tonight, favourites and the zone group fit the existing look, also at minimum size?"
-winner: "Awaiting owner review"
+winner: "Approved by owner 2026-12-28"
 tags: [prompter, library, settings, phase-04.6]
 ---
 

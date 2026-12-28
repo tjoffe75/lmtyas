@@ -417,7 +417,27 @@ Plans:
 
 **Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code read nearby `/say` and `/e` text and sender names outdoors on Forever, and which zone ids does the client report for the tagged zones
 **Approach**: `/gsd-discuss-phase 4.6` → `/gsd-ui-phase 4.6` → plan → execute → owner in-game UAT
-**Plans:** 0 plans
+**Plans:** 5 plans
+Plans:
+**Wave 1**
+
+- [ ] 04.6-01-PLAN.md — Audience replies in the prompter, with a setting (SC-1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04.6-02-PLAN.md — Reading-time line above Send, with a setting (SC-4)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04.6-03-PLAN.md — Here in your zone; favourites (SC-2, SC-3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04.6-04-PLAN.md — Tonight and the Next button (SC-3)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 04.6-05-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-4)
 
 **UI hint**: yes
 
@@ -493,6 +513,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.6 Closer to the Audience (INSERTED) | 0/0 | Not started |  |
+| 4.6 Closer to the Audience (INSERTED) | 0/5 | Planned |  |
 | 4.7 At the Fire (INSERTED) | 0/0 | Not started |  |
 | 5. Release | 4/5 | In Progress|  |
