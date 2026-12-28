@@ -221,3 +221,61 @@ for _, x in ipairs(list) do
   if x.id == "u:90" then brokenEntry = x end
 end
 T.ok(brokenEntry ~= nil and brokenEntry.broken ~= nil and brokenEntry.stats == nil, "broken own entry has no stats")
+
+-- ===== Figures are computed once per story (SC-7) =====
+do
+  local S, Own = ns.Story, ns.Own
+  local real = { PathRange = S.PathRange, Stats = S.Stats }
+  local calls = { PathRange = {}, Stats = {} }
+  for name, fn in pairs(real) do
+    S[name] = function(story)
+      table.insert(calls[name], story.id)
+      return fn(story)
+    end
+  end
+  local function reset() calls.PathRange, calls.Stats = {}, {} end
+  local function entry(id)
+    for _, x in ipairs(C.Entries({})) do
+      if x.id == id then return x end
+    end
+  end
+
+  local _, id = Own.Save("Counted", "one\ntwo")
+  local _, other = Own.Save("Other", "one")
+  C.Entries({})
+  reset()
+  local before = entry(id)
+  C.Entries({})
+  T.eq(#calls.PathRange + #calls.Stats, 0, "nothing is computed again")
+  T.ok(before.min == 2 and before.max == 2 and before.stats.sendable == 2, "figures from the cache are right")
+
+  T.ok(Own.Save("Counted", "one\ntwo\nthree\n? Q\n-> A @a\n-> B @b\n@a\nx\n@b\nx\ny", id), "story edited")
+  local after = entry(id)
+  C.Entries({})
+  T.ok(after.min == 4 and after.max == 5 and after.branching == true, "the new length shows at once")
+  T.eq(table.concat(calls.PathRange, ","), id, "only the edited story is computed, once")
+
+  -- Progress is the teller's place, not a figure of the story.
+  local realPos = ns.Player.PositionOf
+  local pos = { pos = 1 }
+  ns.Player.PositionOf = function() return pos end
+  T.eq(entry(id).position, pos, "position")
+  pos = { pos = 2 }
+  T.eq(entry(id).position, pos, "a new position without a new story")
+  ns.Player.PositionOf = realPos
+
+  local e1 = entry(id)
+  e1.min, e1.max, e1.sources, e1.branching, e1.title = 99, 99, 99, false, "x"
+  local e2 = entry(id)
+  T.ok(e2.min == 4 and e2.max == 5 and e2.sources == 0 and e2.branching and e2.title == "Counted",
+    "an entry changed by a caller does not change the next one")
+
+  local held = setmetatable({ ns.Library[other] }, { __mode = "v" })
+  T.ok(held[1] ~= nil, "story is there")
+  Own.Delete(other)
+  collectgarbage()
+  collectgarbage()
+  T.eq(held[1], nil, "a deleted story is not kept in memory")
+  Own.Delete(id)
+  S.PathRange, S.Stats = real.PathRange, real.Stats
+end

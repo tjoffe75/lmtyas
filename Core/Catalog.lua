@@ -45,7 +45,23 @@ local function sourcesCount(story)
   return n
 end
 
+-- Figures that follow from the story alone. Walking every path is slow, and the Library builds its
+-- entries at each key press, so they are kept per story table. Saving a story makes a new table, and
+-- the weak keys let the old one go. Shared by all entries of a story: read stats, never change it.
+local figures = setmetatable({}, { __mode = "k" })
+
+local function figuresOf(story)
+  local f = figures[story]
+  if not f then
+    f = { stats = ns.Story.Stats(story), sources = sourcesCount(story) }
+    f.min, f.max = ns.Story.PathRange(story)
+    figures[story] = f
+  end
+  return f
+end
+
 function Catalog.Entry(id, story, _)
+  local f = figuresOf(story)
   local m = type(story.meta) == "table" and story.meta or {}
   local zones = cleanList(m.zones)
   local suits = cleanList(m.suits)
@@ -62,11 +78,12 @@ function Catalog.Entry(id, story, _)
     explicitSuits = #suits > 0,
     author = type(m.author) == "string" and m.author ~= "" and clean(m.author) or nil,
     summary = type(m.summary) == "string" and m.summary ~= "" and clean(m.summary) or nil,
-    sources = sourcesCount(story),
+    sources = f.sources,
+    stats = f.stats,
+    min = f.min,
+    max = f.max,
+    branching = f.stats.branching,
   }
-  e.stats = ns.Story.Stats(story)
-  e.min, e.max = ns.Story.PathRange(story)
-  e.branching = e.stats.branching
   e.position = ns.Player and ns.Player:PositionOf(id) or nil
   return e
 end
