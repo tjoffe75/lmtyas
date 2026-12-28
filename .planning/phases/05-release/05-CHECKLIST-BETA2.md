@@ -15,6 +15,18 @@ Never test a zip from the local `dist` folder: this checklist is about the file 
 
 Game folder on this machine: `D:\Blizzard\World of Warcraft\_forever_`. Test keybinds use NUMPAD1..NUMPAD9.
 
+The file work can be done by a script. Quit the game before each step:
+
+| Test | Command |
+|------|---------|
+| 1 | `powershell -ExecutionPolicy Bypass -File tools\beta_test.ps1 check` |
+| 2, first half | `powershell -ExecutionPolicy Bypass -File tools\beta_test.ps1 beta1` |
+| 2, second half | `powershell -ExecutionPolicy Bypass -File tools\beta_test.ps1 beta2` |
+| 3 | `powershell -ExecutionPolicy Bypass -File tools\beta_test.ps1 fresh` |
+| 10 | `powershell -ExecutionPolicy Bypass -File tools\beta_test.ps1 restore` |
+
+It uses the GitHub files. For the file from CurseForge, add `-Beta2Zip <path>` to check and beta2. Backups go to `E:\Egna_appar\lmtyas-beta-test` and are never deleted.
+
 ## Current Test
 
 number: 1
