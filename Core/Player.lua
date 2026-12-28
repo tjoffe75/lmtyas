@@ -446,6 +446,7 @@ function Player.Next()
     saveResume()
     ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
     if p then ns.Events:Fire("SEND_PENDING", p) end
+    if index > #rows then ns.Events:Fire("STORY_TOLD", story.id, true) end
   else
     rowStatus[acted] = "failed"
     ns.Events:Fire("SEND_FAILED", Player.State(), result)
@@ -617,7 +618,8 @@ end
 -- Echo bookkeeping belongs to the live telling, also when it arrives during a rehearsal: a line
 -- the client dropped just before must still be marked. withLive swaps the live telling in, runs fn
 -- (which may save), and puts the rehearsal back. The prompter shows the rehearsal, so the usual
--- events are held; a problem is reported as LIVE_SEND_PROBLEM instead.
+-- events are held; a problem is reported as LIVE_SEND_PROBLEM instead. STORY_TOLD (id, told) says
+-- whether the last line was heard, so it is passed on once the rehearsal is back.
 local held
 
 local function fire(name, ...)
@@ -630,6 +632,8 @@ local function fire(name, ...)
     held[#held + 1] = { reason = "failed", pos = r.pos }
   elseif name == "SEND_UNCONFIRMED" then
     held[#held + 1] = { reason = "unconfirmed", pos = ordinalOf(r.idx) }
+  elseif name == "STORY_TOLD" then
+    held[#held + 1] = { id = (...), told = r }
   end
 end
 
@@ -648,7 +652,13 @@ local function withLive(fn)
     geterrorhandler()(ret)
     return false
   end
-  for _, p in ipairs(problems) do ns.Events:Fire("LIVE_SEND_PROBLEM", p.reason, p.pos) end
+  for _, p in ipairs(problems) do
+    if p.id then
+      ns.Events:Fire("STORY_TOLD", p.id, p.told)
+    else
+      ns.Events:Fire("LIVE_SEND_PROBLEM", p.reason, p.pos)
+    end
+  end
   return ret
 end
 
@@ -664,6 +674,7 @@ local function confirmEcho(kind, text)
     index = Player.NextSendable(p.idx)
     saveResume()
     fire("CURSOR_CHANGED", Player.State(), nil, "late")
+    if index > #rows then fire("STORY_TOLD", story.id, true) end
   else
     rowStatus[p.idx] = nil
     fire("CURSOR_CHANGED", Player.State(), nil, "lateclear")
@@ -686,6 +697,7 @@ local function echoTimeout(seq)
   end
   if not p or p.state ~= "waiting" or not story then return end
   if index == Player.NextSendable(p.idx) and p.navGen == navGen then
+    local wasLast = index > #rows
     index = p.idx
     if p.override then overrides[p.idx] = p.override end
     rowStatus[p.idx] = "failed"
@@ -693,6 +705,7 @@ local function echoTimeout(seq)
     saveResume()
     fire("SEND_FAILED", Player.State(),
       { ok = false, sent = false, kind = p.kind, reason = "no_echo", index = p.idx, pos = ordinalOf(p.idx), async = true })
+    if wasLast then fire("STORY_TOLD", story.id, false) end
   else
     p.state = "unconfirmed"
     if rowStatus[p.idx] ~= "failed" then rowStatus[p.idx] = "unconfirmed" end

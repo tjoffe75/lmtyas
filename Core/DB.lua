@@ -64,6 +64,8 @@ function DB:Init()
 
   -- Reading position per story, per character (D-23, D-25).
   if type(charDb.positions) ~= "table" then charDb.positions = {} end
+  -- Tonight: this character's list of stories for the evening, { { id, told }, ... } (04.6).
+  if type(charDb.tonight) ~= "table" then charDb.tonight = {} end
   -- "Tell as" voice: auto, neutral or a race token (validated by Voice, D-05).
   if type(charDb.tellAs) ~= "string" then charDb.tellAs = "auto" end
   if db.seenWelcome ~= true then db.seenWelcome = false end

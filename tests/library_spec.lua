@@ -687,7 +687,7 @@ do
     local out = {}
     -- The marks above these three are covered in lists_spec.
     for i, item in ipairs(WowStub.OpenMenu(Lib.moreButton)) do
-      if i > 1 then out[#out + 1] = item.text .. (item.enabled and "+" or "-") .. " " .. item.tip()[2] end
+      if i > 2 then out[#out + 1] = item.text .. (item.enabled and "+" or "-") .. " " .. item.tip()[2] end
     end
     return table.concat(out, "\n")
   end

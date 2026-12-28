@@ -329,7 +329,7 @@ function L:BuildElements()
   local elements = {}
   for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, ctx)) do
     if #g.items > 0 or (not active and (g.hint or g.key == "bundled")) then
-      elements[#elements + 1] = { header = g.header }
+      elements[#elements + 1] = { header = g.header, key = g.key }
       if #g.items == 0 and g.hint then elements[#elements + 1] = { hint = g.hint } end
       for _, e in ipairs(g.items) do elements[#elements + 1] = e end
     end
@@ -448,7 +448,19 @@ local function buildControls(row)
   row.Star:SetScript("OnClick", function() ns.Lists.ToggleFavourite(row.storyId) end)
   ns.Style.Tooltip(row.Star, function() return row.Star.on and Copy.isFavourite or Copy.markFavourite end,
     function() return row.Star.on and Copy.tipIsFavourite or Copy.tipMarkFavourite end)
-  row.controls = { row.Star } -- from the right
+  local function add(key, kind, fits, title, body, run)
+    local b = ns.Style.GlyphButton(row, kind)
+    b.fits = fits
+    b:SetScript("OnClick", function() run(row.storyId) end)
+    ns.Style.Tooltip(b, title, body)
+    row[key] = b
+  end
+  local function listed(e) return e.tonight ~= nil end
+  add("Add", "plus", function(e) return e.tonight == nil end, Copy.addTonight, Copy.tipAddTonight, ns.Lists.AddTonight)
+  add("Remove", "minus", listed, Copy.removeTonight, Copy.tipRemoveTonight, ns.Lists.RemoveTonight)
+  add("Down", "down", listed, Copy.moveDown, nil, function(id) ns.Lists.MoveTonight(id, 1) end)
+  add("Up", "up", listed, Copy.moveUp, nil, function(id) ns.Lists.MoveTonight(id, -1) end)
+  row.controls = { row.Star, row.Add, row.Remove, row.Down, row.Up } -- from the right
 end
 
 local function placeControls(row)
@@ -466,6 +478,40 @@ local function placeControls(row)
   end
   row.Text:SetPoint("RIGHT", row, "RIGHT", x, 0)
   row.Line2:SetPoint("RIGHT", row, "RIGHT", x, 0)
+end
+
+-- Tonight's own marks: the number or a tick before the title, and Clear list on its header.
+local NUMBER_W = 22
+
+local function buildTonight(row)
+  row.Number = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  row.Number:SetPoint("LEFT", row, "LEFT", 6, 0)
+  row.Tick = CreateFrame("Frame", nil, row)
+  row.Tick:SetSize(ns.Style.GLYPH, ns.Style.GLYPH)
+  row.Tick:SetPoint("LEFT", row, "LEFT", 2, 0)
+  ns.Style.Glyph(row.Tick, "tick")
+  row.Clear = CreateFrame("Button", nil, row)
+  ns.Style.Button(row.Clear, "secondary")
+  ns.UI.CompactHeaderButton(row.Clear)
+  row.Clear:SetHeight(ns.Style.GLYPH)
+  row.Clear:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+  row.Clear:SetText(Copy.clearList)
+  ns.Style.FitButton(row.Clear, 60)
+  row.Clear:SetScript("OnClick", function() ns.Lists.ClearTonight() end)
+  ns.Style.Tooltip(row.Clear, Copy.clearList, Copy.tipClearList)
+end
+
+local function placeTonight(row, e)
+  local told = e.told == true
+  row.Clear:SetShown(e.key == "tonight")
+  row.Tick:SetShown(told)
+  row.Number:SetText(e.tonight and not told and e.tonight .. "." or "")
+  row.Text:ClearAllPoints()
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", e.tonight and 6 + NUMBER_W or 6, -4)
+  row.Text:SetAlpha(told and 0.5 or 1)
+  row.Line2:SetAlpha(told and 0.5 or 1)
+  row.Up:SetEnabled((e.tonight or 1) > 1)
+  row.Down:SetEnabled((e.tonight or 0) < #ns.Lists.Tonight())
 end
 
 -- The pointer on a button of the row is still on the row.
@@ -514,6 +560,7 @@ L.view:SetElementInitializer("Button", function(row, e)
       if self.storyId and not self.isHeaderOrHint then L:Tell(self.storyId) end
     end)
     buildControls(row)
+    buildTonight(row)
     watchPointer(row)
   end
   row.entry = e
@@ -521,6 +568,7 @@ L.view:SetElementInitializer("Button", function(row, e)
   row.isHeaderOrHint = (e.header or e.hint) and true or false
   row.over = row:IsMouseOver() == true
   row.Star:SetOn(e.favourite == true)
+  placeTonight(row, e)
   placeControls(row)
   row.Line2:SetText("")
   if e.header then
@@ -709,6 +757,10 @@ function L:FillMore(root)
       tooltip:AddLine(body, 1, 1, 1, true)
     end)
   end
+  local listed = id ~= nil and ns.Lists.PlaceInTonight(id) ~= nil
+  add(listed and Copy.removeTonight or Copy.addTonight, id ~= nil,
+    ownReason or (listed and Copy.tipRemoveTonight or Copy.tipAddTonight),
+    function() (listed and ns.Lists.RemoveTonight or ns.Lists.AddTonight)(id) end)
   local favourite = id ~= nil and ns.Lists.IsFavourite(id)
   add(favourite and Copy.removeFavourite or Copy.markFavourite, id ~= nil,
     ownReason or (favourite and Copy.tipIsFavourite or Copy.tipMarkFavourite),

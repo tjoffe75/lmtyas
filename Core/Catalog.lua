@@ -118,7 +118,11 @@ function Catalog.Entries(ctx)
       }
     end
   end
-  for _, e in ipairs(out) do e.favourite = ns.Lists.IsFavourite(e.id) end
+  for _, e in ipairs(out) do
+    e.favourite = ns.Lists.IsFavourite(e.id)
+    local place, item = ns.Lists.PlaceInTonight(e.id)
+    e.tonight, e.told = place, item ~= nil and item.told == true
+  end
   return out
 end
 
@@ -272,7 +276,7 @@ function Catalog.InZone(entry, zone)
   return false
 end
 
--- Groups filtered entries: first the stories for the zone the teller is in (ctx.zone), then the
+-- Groups filtered entries: first Tonight in the teller's order, then the stories for the zone the teller is in (ctx.zone), then the
 -- For-you group (explicit suits match), then the rest. A story in one group is not repeated in a
 -- later one, so every entry appears exactly once (D-15, D-16).
 function Catalog.Group(entries, groupBy, ctx)
@@ -280,6 +284,12 @@ function Catalog.Group(entries, groupBy, ctx)
   ctx = ctx or {}
   local groups = {}
   local rest = entries
+  local tonight
+  tonight, rest = split(rest, function(e) return e.tonight ~= nil end)
+  if #tonight > 0 then
+    table.sort(tonight, function(a, b) return a.tonight < b.tonight end)
+    groups[1] = { header = Copy.tonight, key = "tonight", items = tonight }
+  end
   local here
   here, rest = split(rest, function(e) return Catalog.InZone(e, ctx.zone) end)
   if #here > 0 then

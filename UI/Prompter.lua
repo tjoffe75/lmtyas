@@ -192,6 +192,7 @@ UI.sendButton:SetHeight(UI.BUTTON_H)
 UI.sendButton:SetPoint("LEFT", UI.prevButton, "RIGHT", UI.BUTTON_GAP, 0)
 UI.sendButton:SetText(Copy.sendLabel)
 UI.sendButton:RegisterForClicks("LeftButtonUp")
+UI.sendButton:GetFontString():SetWordWrap(false)
 
 UI.skipButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.skipButton, "normal")
@@ -222,6 +223,10 @@ function UI:UpdateSendKey()
   local extra = UI.KEY_GAP + keyText:GetStringWidth()
   local show = button:IsEnabled() and not self.offersNext and label:GetStringWidth() + extra <= button:GetWidth() - UI.SEND_INSET
   keyText:SetShown(show)
+  -- Only a story title may be cut off; its tooltip shows all of it.
+  label:SetWidth(0)
+  local room = button:GetWidth() - self.SEND_INSET
+  if self.nextId and label:GetStringWidth() > room then label:SetWidth(room) end
   -- Centre label and key as a pair.
   label:ClearAllPoints()
   label:SetPoint("CENTER", button, "CENTER", show and -extra / 2 or 0, 0)
@@ -253,7 +258,7 @@ do
     if noStory(state) then return Copy.tipSendNoStoryTitle end
     if state.choice then return Copy.tipSendChoiceTitle end
     if state.rehearsing then return state.finished and Copy.rehearsalDoneLabel or Copy.rehearseLineLabel end
-    if state.finished then return Copy.nextStoryLabel end
+    if state.finished then return UI:EndLabel() end
     return Copy.tipSendTitle
   end, function()
     local state = ns.Player:State()
@@ -265,7 +270,7 @@ do
     elseif state.rehearsing then
       body = state.finished and Copy.tipRehearsalDoneBody or Copy.tipRehearseLineBody
     elseif state.finished then
-      return Copy.tipNextStoryBody -- no key line: the key does nothing here
+      return UI.nextId and Copy.tipNextTonightBody or Copy.tipNextStoryBody -- no key line: the key does nothing here
     else
       body = Copy.tipSendBody
     end
@@ -631,9 +636,15 @@ function UI:SetStripHeight(h)
   end
 end
 
+-- What the button offers when the story is finished: the next one in Tonight, or the Library.
+function UI:EndLabel()
+  local story = self.nextId and ns.Library[self.nextId]
+  return story and Copy.nextTonightFmt:format(ns.Story.Sanitize(story.title)) or Copy.nextStoryLabel
+end
+
 -- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
 -- leave it wrong. Returns true when the list was moved.
--- offersNext: the live story is finished and the Send button opens the Library (04.4 D-04).
+-- offersNext: the live story is finished and the Send button leads to the next one (04.4 D-04).
 function UI:ShowMode(rehearsing, offersNext, cause)
   if offersNext ~= self.offersNext then
     self.offersNext = offersNext
@@ -645,6 +656,7 @@ function UI:ShowMode(rehearsing, offersNext, cause)
   end
   self.rehearseButton:SetText(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel)
   self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)
+  self.nextId = offersNext and ns.Lists.NextTonight(ns.Player:State().storyId) or nil
   if self.rehearsalBanner:IsShown() == rehearsing then return false end
   self.rehearsalBanner:SetShown(rehearsing)
   listTop = rehearsing and LIST_TOP - UI.BANNER_H - 8 or LIST_TOP
@@ -696,7 +708,7 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetText(Copy.pickLabel)
     self.sendButton:SetEnabled(false)
   elseif state.finished then
-    self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or Copy.nextStoryLabel)
+    self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or self:EndLabel())
     self.sendButton:SetEnabled(not rehearsing)
   else
     self.sendButton:SetText(rehearsing and Copy.rehearseLineLabel or Copy.sendLabel)
@@ -825,12 +837,29 @@ ns.Events:On("SEND_UNCONFIRMED", function(state, p)
   if not UI:IsShown() then ns.Print(full) end
 end)
 
--- The button has two meanings: speak in public, or open the Library. A click right after it changed
--- was meant for the other one, so it is ignored. The key only ever sends.
+-- Tonight, or a title in it, changed while the button offers the next story.
+local function updateNext()
+  if not UI.offersNext then return end
+  UI.nextId = ns.Lists.NextTonight(ns.Player:State().storyId)
+  UI.sendButton:SetText(UI:EndLabel())
+  UI:UpdateSendKey()
+end
+ns.Events:On("LISTS_CHANGED", updateNext)
+ns.Events:On("LIBRARY_CHANGED", updateNext)
+
+-- The button has two meanings: speak in public, or go to the next story. A click right after it
+-- changed was meant for the other one, so it is ignored. The key only ever sends.
 UI.SWAP_GUARD = 0.6
 UI.sendButton:SetScript("OnClick", function()
   if UI.swappedAt and GetTime() - UI.swappedAt < UI.SWAP_GUARD then return end
-  if UI.offersNext then ns.LibraryUI:Open() else LMTYAS_SendNext() end
+  if not UI.offersNext then
+    LMTYAS_SendNext()
+  elseif UI.nextId then
+    ns.LibraryUI:Tell(UI.nextId)
+    UI.swappedAt = GetTime() -- the button is Send now: a double click must not speak the first line
+  else
+    ns.LibraryUI:Open()
+  end
 end)
 UI.prevButton:SetScript("OnClick", function() LMTYAS_Prev() end)
 UI.skipButton:SetScript("OnClick", function() LMTYAS_Skip() end)
