@@ -369,10 +369,27 @@ Plans:
   - Each move is its own commit, apart from any behaviour change.
 
 **Approach**: `/gsd-discuss-phase 4.5` → plan → execute → in-game owner UAT (restart the client, because files move)
-**Plans:** 0 plans
+**Plans:** 0/5 plans executed
 Plans:
+**Wave 1**
 
-- [ ] TBD (run /gsd-plan-phase 4.5 to break down)
+- [ ] 04.5-01-PLAN.md — The four defects: voice check, kept reading places, newer saved data, window positions (SC-1..SC-4)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04.5-02-PLAN.md — A static gate that follows the TOC, then the move to Core and UI folders (SC-8)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04.5-03-PLAN.md — All texts in Core/Copy.lua, shared helpers in Core/Util.lua (SC-5, SC-6)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04.5-04-PLAN.md — Figures computed once per story; the line editor in its own file (SC-7, SC-9)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 04.5-05-PLAN.md — All checks, dev zip and owner in-game UAT (SC-1..SC-9)
 
 **UI hint**: no
 
@@ -424,5 +441,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
-| 4.5 Solid Foundation (INSERTED) | 0/TBD | Not started | - |
+| 4.5 Solid Foundation (INSERTED) | 0/5 | Planned | - |
 | 5. Release | 4/5 | In Progress|  |
