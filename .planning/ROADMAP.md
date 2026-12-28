@@ -23,6 +23,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.2: UX Polish** (INSERTED) - Fixes all 14 usability findings from the pre-release UI review (keybind discoverability, tooltips, import help, consistent switching, a calmer Library, text cues next to colors) (completed 2026-11-24)
 - [x] **Phase 4.3: First-Time Experience** (INSERTED) - The first telling works without help: visible Send after Tell, safe drafts, a welcome window, rehearsal mode, the key on the Send button, Back/Skip in words
 - [x] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
+- [ ] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -340,11 +341,46 @@ Plans:
 - [x] 04.4-04-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-5)
 
 **UI hint**: yes
+
+### Phase 4.5: Solid Foundation (INSERTED)
+
+**Goal**: The defects found in the project review are fixed and the code is easier to maintain, while a teller notices no change in how lmtyas looks or behaves
+**Mode:** mvp
+**Depends on**: Phase 4.4
+**Requirements**: none new. Source: project review 2026-12-28, items 1-9 (owner decision: include all nine)
+**Success Criteria** (what must be TRUE):
+
+  Defects first:
+  1. **Voice variants are always checked:** the row-count check in `Story.lua` (line 190) runs for every base text. Its pattern holds broken control bytes, so today any base text with a capital "W" skips the check. A spec covers this case.
+  2. **A broken own story keeps its place:** when a saved own story cannot be read at login, its reading position (and the resume record, when it was the current story) is kept and works again once the story is repaired. Positions of deleted stories are still removed.
+  3. **Saved data from a newer version is handled honestly:** lmtyas either leaves such data unchanged or does not claim that it did. Account and character data have a schema number and one tested upgrade path.
+  4. **Window positions are predictable:** two characters on one account are checked in-game. If the client's own layout cache overrides the saved position, the prompter, Library and Import opt out of it, as the welcome window does. This is a suspicion, not a confirmed defect.
+
+  Then the tidy-up:
+  5. **All texts live in one early file:** `ns.Copy` moves from `Entry.lua` to its own file, loaded before the UI. The load-order guards and the duplicated button labels in the UI files are gone.
+  6. **Shared helpers exist once:** `trim`, `finite`, `capitalise`, `setColor` and the muted colour have one definition each.
+  7. **The Library stays quick with many own stories:** length and path figures are computed once per story version, not on every search keystroke. Baseline outside the game: 53 ms with 10 heavily branching own stories, 560 ms with 100.
+  8. **Files are grouped in folders:** for example `Core`, `UI` and `Stories`. The TOC, tests, tools and package checks follow, and git history is kept with renames.
+  9. **The inline line editor has its own file**, split out of `UI.lua` (933 lines).
+
+  The work must also hold to these rules:
+  - No new features, no libraries and no split into several addons. `Player.lua` changes only for SC-2 and shared helpers. `Sender.lua` and `Echo.lua` keep their behaviour (moving them is allowed).
+  - Existing saved data, key bindings and story ids keep working. All existing specs and luacheck stay green after every step.
+  - Each move is its own commit, apart from any behaviour change.
+
+**Approach**: `/gsd-discuss-phase 4.5` → plan → execute → in-game owner UAT (restart the client, because files move)
+**Plans:** 0 plans
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 4.5 to break down)
+
+**UI hint**: no
+
 ### Phase 5: Release
 
 **Goal**: Forever roleplayers can install lmtyas from CurseForge, and it works the first time
 **Mode:** mvp
-**Depends on**: Phase 4.4 (4.2-4.4 must land before release; the README, the CurseForge description and the 05-05 checklist must reflect them, and v1.0.0 needs a new beta and a new checklist run)
+**Depends on**: Phase 4.5 (4.2-4.5 must land before release; the README, the CurseForge description and the 05-05 checklist must reflect them, and v1.0.0 needs a new beta and a new checklist run)
 **Requirements**: REL-01, REL-02, REL-03
 **Success Criteria** (what must be TRUE):
 
@@ -376,7 +412,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 5 (Phase 4 content writing may run alongside Phases 2–3)
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 4.5 → 5 (Phase 4 content writing may run alongside Phases 2–3)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -388,4 +424,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
+| 4.5 Solid Foundation (INSERTED) | 0/TBD | Not started | - |
 | 5. Release | 4/5 | In Progress|  |

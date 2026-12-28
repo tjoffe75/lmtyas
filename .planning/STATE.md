@@ -1,16 +1,16 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: "04.4"
-current_phase_name: everyday-clarity
-status: Phase 04.4 complete (Phase 05 on hold at 05-05)
-stopped_at: Phase 04.4 complete, phase 05 on hold at 05-05
-last_updated: "2026-12-27T23:57:30.030Z"
+current_phase: "04.5"
+current_phase_name: solid-foundation
+status: Phase 04.5 not planned yet (Phase 05 on hold at 05-05)
+stopped_at: Phase 04.5 added to the roadmap, next is planning; phase 05 on hold at 05-05
+last_updated: "2026-12-28T00:22:05.797Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 04.4 approved in-game by the owner
-state_head: 0ac8c818db129579b6c60bd0d54a9f93d46440bb
+last_activity_desc: Phase 04.5 added from the project review
+state_head: 8db1c61e2b0e5d31f8893cc500527a5ab95841d5
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 8
   total_plans: 56
   completed_plans: 55
@@ -24,14 +24,14 @@ milestone_name: milestone
 See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** At the campfire, the storyteller can deliver a story smoothly, line by line, in their own rhythm — full text in front of them and one press to send the next line in character.
-**Current focus:** Phase 04.4 — everyday-clarity
+**Current focus:** Phase 04.5 - solid-foundation
 
 ## Current Position
 
-Phase: 04.4 (everyday-clarity) — COMPLETE
-Plan: 4 of 4
-Status: Phase 04.4 complete (Phase 05 on hold at 05-05)
-Last activity: 2026-12-28 - Phase 04.4 approved in-game by the owner
+Phase: 04.5 (solid-foundation) - NOT PLANNED
+Plan: 0 of TBD
+Status: Phase 04.5 not planned yet (Phase 05 on hold at 05-05)
+Last activity: 2026-12-28 - Phase 04.5 added from the project review
 
 Progress: [█████████░] 87%
 
@@ -78,6 +78,7 @@ Progress: [█████████░] 87%
 - Phase 4.2 inserted after Phase 4.1: UX Polish: fix all 14 usability findings from the pre-release UI review before release (owner decision 2026-11-23) (URGENT)
 - Phase 04.3 inserted after Phase 4.2: First-Time Experience: findings 1-6 from the player-experience investigation 2026-12-27 (owner decision: all 11 before v1.0.0)
 - Phase 04.4 inserted after Phase 4.3: Everyday Clarity: findings 7-11 from the player-experience investigation 2026-12-27
+- Phase 04.5 inserted after Phase 4.4: Solid Foundation: items 1-9 from the project review 2026-12-28 (owner decision: all nine before v1.0.0)
 
 ### Decisions
 
@@ -126,5 +127,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-12-27T23:57:28.736Z
-Stopped at: Phase 04.4 complete, phase 05 on hold at 05-05
+Stopped at: Phase 04.5 added to the roadmap, next is planning; phase 05 on hold at 05-05
 Resume file: None
