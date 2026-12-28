@@ -70,10 +70,10 @@
 
 ### Audience and campfire (added 2026-12-28)
 
-- [ ] **AUD-01**: Teller sees recent nearby `/say` and `/e` replies in the prompter, with lines that name their character marked
-- [ ] **ZONE-01**: Suggest stories tagged for the zone the teller is in (never auto-open)
-- [ ] **LIB-05**: Teller can mark favourite stories and keep an ordered list for the evening (Tonight)
-- [ ] **POLISH-01**: Reading-time hint after each line (a sign only; it never sends). Opening/closing flourishes are POLISH-02
+- [x] **AUD-01**: Teller sees recent nearby `/say` and `/e` replies in the prompter, with lines that name their character marked
+- [x] **ZONE-01**: Suggest stories tagged for the zone the teller is in (never auto-open)
+- [x] **LIB-05**: Teller can mark favourite stories and keep an ordered list for the evening (Tonight)
+- [x] **POLISH-01**: Reading-time hint after each line (a sign only; it never sends). Opening/closing flourishes are POLISH-02
 - [ ] **CAMP-01**: Optional offer to tell a story when the teller rests at a campfire
 - [ ] **VOICE-04**: A story can use the targeted listener's name, with a neutral fallback
 - [ ] **SHARE-01**: Export/import a story as copyable text, and copy all own stories as a backup
@@ -145,10 +145,10 @@
 | CONT-02 | Phase 4 | Complete |
 | CONT-03 | Phase 4 | Complete |
 | CONT-04 | Phase 4 | Complete |
-| AUD-01 | Phase 4.6 | Pending |
-| ZONE-01 | Phase 4.6 | Pending |
-| LIB-05 | Phase 4.6 | Pending |
-| POLISH-01 | Phase 4.6 | Pending |
+| AUD-01 | Phase 4.6 | Complete |
+| ZONE-01 | Phase 4.6 | Complete |
+| LIB-05 | Phase 4.6 | Complete |
+| POLISH-01 | Phase 4.6 | Complete |
 | CAMP-01 | Phase 4.7 | Pending |
 | VOICE-04 | Phase 4.7 | Pending |
 | SHARE-01 | Phase 4.7 | Pending |

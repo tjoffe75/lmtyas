@@ -24,7 +24,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.3: First-Time Experience** (INSERTED) - The first telling works without help: visible Send after Tell, safe drafts, a welcome window, rehearsal mode, the key on the Send button, Back/Skip in words
 - [x] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
 - [x] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
-- [ ] **Phase 4.6: Closer to the Audience** (INSERTED) - Audience replies in the prompter, stories for the zone, favourites and Tonight, reading-time hint
+- [x] **Phase 4.6: Closer to the Audience** (INSERTED) - Audience replies in the prompter, stories for the zone, favourites and Tonight, reading-time hint
 - [ ] **Phase 4.7: At the Fire** (INSERTED) - Offer a story at the campfire, the listener's name in stories, export as text
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
@@ -417,7 +417,7 @@ Plans:
 
 **Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code read nearby `/say` and `/e` text and sender names outdoors on Forever, and which zone ids does the client report for the tagged zones
 **Approach**: `/gsd-discuss-phase 4.6` → `/gsd-ui-phase 4.6` → plan → execute → owner in-game UAT
-**Plans:** 5 plans
+**Plans:** 5/5 plans complete
 Plans:
 **Wave 1**
 
@@ -437,7 +437,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 04.6-05-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-4)
+- [x] 04.6-05-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-4)
 
 **UI hint**: yes
 
@@ -513,6 +513,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.6 Closer to the Audience (INSERTED) | 4/5 | In progress |  |
+| 4.6 Closer to the Audience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.7 At the Fire (INSERTED) | 0/0 | Not started |  |
 | 5. Release | 4/5 | In Progress|  |
