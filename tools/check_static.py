@@ -1,4 +1,5 @@
 """Static checks: TOC sanity, Bindings XML, forbidden-API scan (stdlib only)."""
+import argparse
 import pathlib
 import re
 import sys
@@ -9,6 +10,8 @@ FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmo
 # Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
 ALLOWED = {"Minimap.lua": {"OnUpdate"}, "Echo.lua": {"C_Timer"}, "UI_Import.lua": {"C_Timer"}}
 NO_SEND_FILES = {"Minimap.lua", "Echo.lua", "Parse.lua", "Own.lua", "UI_Import.lua", "UI_Library.lua", "Voice.lua", "Catalog.lua", "UI_Style.lua", "UI_Settings.lua", "UI_Welcome.lua"}
+# Raw control bytes in a Lua file are always an escape sequence that was expanded by mistake.
+CONTROL = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 SKIP_DIRS = {"Dev", "tests", "tools", ".venv", "dist", ".git", ".planning"}
 
 
@@ -17,9 +20,12 @@ def strip_comments(src):
     return re.sub(r"--[^\n]*", "", src)
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--root", type=pathlib.Path, default=ROOT)
+    root = ap.parse_args(argv).root.resolve()
     errs = []
-    toc = ROOT / "lmtyas.toc"
+    toc = root / "lmtyas.toc"
     if not toc.exists():
         errs.append("lmtyas.toc is missing")
     else:
@@ -39,35 +45,38 @@ def main():
             if not line or line.startswith("#"):
                 continue
             f = line.replace("\\", "/")
-            if not (ROOT / f).exists():
+            if not (root / f).exists():
                 errs.append(f"lmtyas.toc lists missing file {f}")
             if f.lower() == "bindings.xml":
                 errs.append("lmtyas.toc must not list Bindings.xml (auto-loaded)")
-    b = ROOT / "Bindings.xml"
+    b = root / "Bindings.xml"
     if b.exists():
         try:
             xml.dom.minidom.parse(str(b))
         except Exception as e:  # noqa: BLE001
             errs.append(f"Bindings.xml is malformed: {e}")
-    files = list(ROOT.glob("*.lua"))
-    stories = ROOT / "Stories"
+    files = list(root.glob("*.lua"))
+    stories = root / "Stories"
     if stories.is_dir():
         files += list(stories.rglob("*.lua"))
     for p in files:
-        if any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts[:-1]):
+        if any(part in SKIP_DIRS for part in p.relative_to(root).parts[:-1]):
             continue
+        for n, raw in enumerate(p.read_bytes().split(b"\n"), 1):
+            if CONTROL.search(raw):
+                errs.append(f"{p.relative_to(root)}:{n}: control byte")
         code = strip_comments(p.read_text(encoding="utf-8"))
         if p.name in NO_SEND_FILES:
             for tok in ("SendChatMessage", "PerformEmote"):
                 if tok in code:
-                    errs.append(f"{p.relative_to(ROOT)}: must not use {tok}")
+                    errs.append(f"{p.relative_to(root)}: must not use {tok}")
         for tok in FORBIDDEN:
             if tok in ALLOWED.get(p.name, set()):
                 continue
             if tok in code:
-                errs.append(f"{p.relative_to(ROOT)}: forbidden token {tok}")
+                errs.append(f"{p.relative_to(root)}: forbidden token {tok}")
         if re.search(r"(?<![\w.])SendChatMessage\(", code):
-            errs.append(f"{p.relative_to(ROOT)}: bare SendChatMessage(")
+            errs.append(f"{p.relative_to(root)}: bare SendChatMessage(")
     for e in errs:
         print(e)
     return 1 if errs else 0

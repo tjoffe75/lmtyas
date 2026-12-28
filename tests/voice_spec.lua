@@ -188,3 +188,28 @@ do
   T.ok(ok == false, "short variant of an oversized base rejected")
   T.ok(errs[1] and errs[1]:find("different number of rows", 1, true), "row count error reported")
 end
+
+-- The check runs for every base text, whatever it starts with (SC-1).
+do
+  local function rowErrors(body)
+    local _, errs = S.Validate({ id = "b:rowcount", schema = 1, rev = 1, title = "Row count", start = "main", nodes = { main = {
+      lines = { { kind = "say", text = body, variants = { Dwarf = "Short variant." } } } } } })
+    local n = 0
+    for _, e in ipairs(errs or {}) do
+      if e:find("different number of rows", 1, true) then n = n + 1 end
+    end
+    return n, errs
+  end
+  local missed = {}
+  for b = 32, 126 do
+    local ch = string.char(b)
+    if ch ~= "|" and rowErrors(ch .. ("word "):rep(70)) ~= 1 then missed[#missed + 1] = ch end
+  end
+  T.eq(table.concat(missed), "", "row count checked for every first character")
+  T.eq(rowErrors(("Wolves "):rep(50)), 1, "row count checked for a text full of capital W")
+  for _, badByte in ipairs({ "|", "\1", "\31", "\127" }) do
+    local n, errs = rowErrors(badByte .. ("word "):rep(70))
+    T.eq(n, 0, "no row count error on top of a bad byte")
+    T.eq(#errs, 1, "one error for a bad byte")
+  end
+end

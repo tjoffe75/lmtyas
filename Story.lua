@@ -143,8 +143,10 @@ function Story.SortedNodeNames(story)
   return names
 end
 
+local BAD_BYTES = "[|%z\1-\31\127]"
+
 local function badText(s, max)
-  return type(s) ~= "string" or s == "" or #s > max or s:find("[|%z\1-\31\127]") ~= nil
+  return type(s) ~= "string" or s == "" or #s > max or s:find(BAD_BYTES) ~= nil
 end
 
 local function validateLines(lines, errors, warnings, prefix)
@@ -187,7 +189,7 @@ local function validateLines(lines, errors, warnings, prefix)
         end
         -- Every voice must resolve to the same number of chat rows as the base text, or a
         -- saved row index would land on a different line after a voice change (CR-01).
-        if type(line.text) == "string" and line.text ~= "" and not line.text:find("[|%z-W]") then
+        if type(line.text) == "string" and line.text ~= "" and not line.text:find(BAD_BYTES) then
           local base = #Story.Split(line.text, Story.MAX_BYTES)
           for key, v in pairs(line.variants) do
             if type(key) == "string" and ns.Voice and ns.Voice.IsVariantKey(key) and not badText(v, Story.MAX_BYTES)
