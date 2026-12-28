@@ -80,6 +80,8 @@ function frameMT.Enable(self) self._enabled = true end
 function frameMT.Disable(self) self._enabled = false end
 function frameMT.SetDataProvider(self, dp) self._dp = dp end
 function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
+-- Which rows are on screen is not laid out here: a spec says so with list._inView.
+function frameMT.FindFrameByPredicate(self) if rawget(self, "_inView") ~= false then return self end end
 function frameMT.GetStringHeight() return 14 end
 -- 7 px per character is on the wide side for the 12 px button font.
 function frameMT.GetStringWidth(self) return #tostring(rawget(self, "_text") or "") * 7 end
@@ -197,7 +199,7 @@ ScrollUtil = {
   InitScrollBoxListWithScrollBar = function(box, _, view) box._view = view end,
   RegisterScrollBoxWithScrollBar = function(scrollBox, bar) scrollBox._bar = bar end,
 }
-ScrollBoxConstants = { UpdateImmediately = true, NoScrollInterpolation = true }
+ScrollBoxConstants = { UpdateImmediately = true, NoScrollInterpolation = true, RetainScrollPosition = true, AlignNearest = -1 }
 
 -- Creates one fake row frame per element and runs the initializer on it.
 function WowStub.InitRows(box)

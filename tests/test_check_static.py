@@ -56,6 +56,16 @@ class CheckStaticTest(unittest.TestCase):
             errs, _ = self.check({"UI/Window.lua": b"C_ChatInfo." + tok + b"(m)\n"})
             self.assertEqual(errs, ["UI/Window.lua: must not use " + tok.decode()])
 
+    def test_code_that_runs_by_itself_may_not_ask_for_a_send(self):
+        for ask in (b"LMTYAS_SendNext()", b"ns.Sender.Send(x)", b"ns.Player:Next()", b"Player.Next()"):
+            for tok in ("C_Timer", "OnUpdate"):
+                code = tok.encode() + b" = 1\n" + ask + b"\n"
+                errs, _ = self.check({"UI/Window.lua": code}, allowed={"UI/Window.lua": {tok}})
+                self.assertEqual(errs, ["UI/Window.lua: runs by itself, so it must not ask for a line to be sent"])
+            self.assertEqual(self.check({"UI/Window.lua": ask + b"\n"})[0], [])
+        code = b"C_Timer.After(1, f)\nPlayer.NextSendable(1)\n"
+        self.assertEqual(self.check({"UI/Window.lua": code}, allowed={"UI/Window.lua": {"C_Timer"}})[0], [])
+
     def test_file_missing_from_the_toc_is_reported_and_still_scanned(self):
         errs, files = self.check({"UI/New.lua": b"DoEmote()\n"})
         self.assertEqual(errs, ["UI/New.lua: not listed in lmtyas.toc", "UI/New.lua: forbidden token DoEmote"])

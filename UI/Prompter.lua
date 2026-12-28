@@ -39,6 +39,7 @@ local TOP = -28 - 16 -- below the 28 px title bar plus padding
 local HEADER_H = 20
 local BUTTON_Y = PAD + UI.STATUS_ROW_H + 8
 local LIST_BOTTOM = BUTTON_Y + UI.BUTTON_H + 8
+UI.LIST_BOTTOM = LIST_BOTTOM
 
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
 UI.frame = frame
@@ -304,12 +305,13 @@ do
 end
 
 UI.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
-local function anchorList(top)
+local listTop, stripH = LIST_TOP, 0 -- the banner takes from the top, the audience's replies from the bottom
+local function anchorList()
   UI.list:ClearAllPoints()
-  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
-  UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM)
+  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, listTop)
+  UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM + stripH)
 end
-anchorList(LIST_TOP)
+anchorList()
 UI.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 UI.scrollBar:SetPoint("TOPLEFT", UI.list, "TOPRIGHT", 4, 0)
 UI.scrollBar:SetPoint("BOTTOMLEFT", UI.list, "BOTTOMRIGHT", 4, 0)
@@ -606,6 +608,29 @@ function UI:Relayout()
   self:ScrollToCurrent(ns.Player:State())
 end
 
+-- Height of the list when nothing stands under it.
+function UI:ListRoom()
+  return frame:GetHeight() + listTop - LIST_BOTTOM
+end
+
+-- Gives h px under the list to the audience's replies. The current row stays in view, but a teller
+-- who has scrolled away from it is not pulled back (04.6 D-10).
+function UI:SetStripHeight(h)
+  if h == stripH then return end
+  local state = ns.Player:State()
+  local at = math.min(state.index, state.total)
+  local inView = self.list:FindFrameByPredicate(function(_, element) return element.index == at end) ~= nil
+  stripH = h
+  anchorList()
+  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  if not inView then return end
+  if state.choice then
+    self:ScrollToCurrent(state)
+  else
+    self.list:ScrollToElementDataIndex(at, ScrollBoxConstants.AlignNearest, 0, ScrollBoxConstants.NoScrollInterpolation)
+  end
+end
+
 -- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
 -- leave it wrong. Returns true when the list was moved.
 -- offersNext: the live story is finished and the Send button opens the Library (04.4 D-04).
@@ -622,7 +647,8 @@ function UI:ShowMode(rehearsing, offersNext, cause)
   self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)
   if self.rehearsalBanner:IsShown() == rehearsing then return false end
   self.rehearsalBanner:SetShown(rehearsing)
-  anchorList(rehearsing and LIST_TOP - UI.BANNER_H - 8 or LIST_TOP)
+  listTop = rehearsing and LIST_TOP - UI.BANNER_H - 8 or LIST_TOP
+  anchorList()
   return true
 end
 

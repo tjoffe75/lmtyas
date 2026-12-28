@@ -22,15 +22,7 @@ local function onChat(event, text, playerName, _, _, _, _, _, _, _, _, _, guid)
   -- Secret values (chat lockdown) cannot be compared; ignore the message.
   if issecretvalue and (issecretvalue(text) or issecretvalue(playerName) or issecretvalue(guid)) then return end
   if type(text) ~= "string" then return end
-  local mine
-  if guid ~= nil and guid ~= "" then
-    mine = guid == UnitGUID("player")
-  else
-    local me = UnitName("player")
-    mine = type(playerName) == "string" and me ~= nil
-      and (playerName == me or playerName:sub(1, #me + 1) == me .. "-")
-  end
-  if not mine then return end
+  if not ns.Util.IsOwnLine(playerName, guid) then return end
   ns.Player:ConfirmEcho(event == "CHAT_MSG_SAY" and "say" or "emote", text)
 end
 

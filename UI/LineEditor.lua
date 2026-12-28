@@ -52,6 +52,7 @@ function UI:EndEdit()
   self.editCounter:Hide()
   self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
   self.list:ReinitializeFrames()
+  ns.Events:Fire("EDIT_ENDED")
 end
 
 -- Enter commits (never sends; only the Send button does). Esc cancels.

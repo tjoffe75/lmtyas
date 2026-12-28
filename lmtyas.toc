@@ -35,9 +35,11 @@ Core\Own.lua
 Core\Sender.lua
 Core\Player.lua
 Core\Echo.lua
+Core\Audience.lua
 UI\Style.lua
 UI\Prompter.lua
 UI\LineEditor.lua
+UI\Replies.lua
 UI\Sheet.lua
 UI\Window.lua
 UI\Import.lua

@@ -52,7 +52,7 @@ read_globals = {
   "GetTime", "GetBuildInfo", "GetZoneText", "GetSubZoneText",
   "UnitName", "UnitGUID", "UnitRace", "UnitFactionGroup", "UnitExists", "InCombatLockdown",
   "IsInInstance", "IsInGroup", "IsIndoors", "IsResting", "issecretvalue",
-  "strtrim", "tinsert", "date", "time",
+  "newproxy", "strtrim", "tinsert", "date", "time",
   "NORMAL_FONT_COLOR", "HIGHLIGHT_FONT_COLOR", "RED_FONT_COLOR", "GRAY_FONT_COLOR",
   "CreateScrollBoxListLinearView", "CreateDataProvider", "ScrollUtil", "ScrollBoxConstants",
   "ORANGE_FONT_COLOR", "StaticPopup_Show", "YES", "NO",
@@ -65,5 +65,5 @@ read_globals = {
 
 files["tests/**"] = {
   read_globals = { "WowStub", "T" },
-  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame", "LMTYASWelcomeFrame" },
+  globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "issecretvalue", "GetZoneText", "LMTYASSheetFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame", "LMTYASWelcomeFrame" },
 }

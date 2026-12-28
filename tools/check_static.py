@@ -9,7 +9,11 @@ FORBIDDEN = ["C_Timer", "NewTicker", "NewTimer", "OnUpdate", "coroutine", "DoEmo
 # Paths from the repository root. A path that does not exist is an error, so that a moved or
 # renamed file cannot switch a rule off.
 # Tokens allowed per file: the minimap drag OnUpdate only repositions the button.
-ALLOWED = {"UI/Minimap.lua": {"OnUpdate"}, "Core/Echo.lua": {"C_Timer"}, "UI/Import.lua": {"C_Timer"}}
+ALLOWED = {"UI/Minimap.lua": {"OnUpdate"}, "Core/Echo.lua": {"C_Timer"},
+           "Core/Audience.lua": {"C_Timer"}, "UI/Import.lua": {"C_Timer"}}
+# Code that runs by itself may not even ask for a line to be sent.
+BY_ITSELF = ("C_Timer", "NewTicker", "NewTimer", "OnUpdate")
+ASKS_TO_SEND = re.compile(r"LMTYAS_SendNext|\bSender\b|\bPlayer\s*[:.]\s*Next\b")
 # The only files that may send chat.
 SEND_FILES = {"Core/Sender.lua"}
 # Raw control bytes in a Lua file are always an escape sequence that was expanded by mistake.
@@ -86,6 +90,8 @@ def check(root, allowed, send_files):
         for tok in FORBIDDEN:
             if tok in code and tok not in allowed.get(f, set()):
                 errs.append(f"{f}: forbidden token {tok}")
+        if any(tok in code for tok in BY_ITSELF) and ASKS_TO_SEND.search(code):
+            errs.append(f"{f}: runs by itself, so it must not ask for a line to be sent")
         if re.search(r"(?<![\w.])SendChatMessage\(", code):
             errs.append(f"{f}: bare SendChatMessage(")
     return errs, files

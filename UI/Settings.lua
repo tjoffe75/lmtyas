@@ -1,5 +1,4 @@
--- Native Esc > Options > AddOns category: background opacity and text size.
--- Both route through ns.Style, which validates and applies live. Never sends chat.
+-- Native Esc > Options > AddOns category. Every setting applies at once. Never sends chat.
 local _, ns = ...
 local Copy = ns.Copy
 
@@ -24,8 +23,8 @@ local function register()
   Settings.CreateSlider(S.category, opacity, sliderOptions,
     Copy.opacityHelp)
 
-  -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets opacity and text size only;
-  -- Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
+  -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets opacity, text size
+  -- and the audience's replies; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
   local textSize = Settings.RegisterAddOnSetting(S.category, "LMTYAS_TEXTSIZE", "textSize", ns.DB.ui,
     Settings.VarType.String, Copy.textSizeLabel, "normal")
   textSize:SetValueChangedCallback(function(_, value) ns.Style.SetTextSize(value) end)
@@ -57,6 +56,15 @@ local function register()
       if ns.MinimapButton and ns.MinimapButton.SetHidden then ns.MinimapButton:SetHidden(not shown) end
     end)
   Settings.CreateCheckbox(S.category, S.minimap, Copy.minimapHelp)
+
+  -- What the prompter shows about the audience: account-wide in LMTYAS_DB.ui, on from the start.
+  local function audienceCheck(variable, key, label, help, apply)
+    local setting = Settings.RegisterAddOnSetting(S.category, variable, key, ns.DB.ui,
+      Settings.VarType.Boolean, label, true)
+    setting:SetValueChangedCallback(apply)
+    Settings.CreateCheckbox(S.category, setting, help)
+  end
+  audienceCheck("LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
 
   -- Reset all data: the stock button row; always goes through the confirmation popup.
   if S.layout and CreateSettingsButtonInitializer then
