@@ -369,7 +369,7 @@ Plans:
   - Each move is its own commit, apart from any behaviour change.
 
 **Approach**: `/gsd-discuss-phase 4.5` → plan → execute → in-game owner UAT (restart the client, because files move)
-**Plans:** 3/5 plans executed
+**Plans:** 4/5 plans executed
 Plans:
 **Wave 1**
 
@@ -385,7 +385,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 04.5-04-PLAN.md — Figures computed once per story; the line editor in its own file (SC-7, SC-9)
+- [x] 04.5-04-PLAN.md — Figures computed once per story; the line editor in its own file (SC-7, SC-9)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -441,5 +441,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.2 UX Polish (INSERTED) | 9/9 | Complete   | 2026-11-24 |
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
-| 4.5 Solid Foundation (INSERTED) | 3/5 | In progress | - |
+| 4.5 Solid Foundation (INSERTED) | 4/5 | In progress | - |
 | 5. Release | 4/5 | In Progress|  |
