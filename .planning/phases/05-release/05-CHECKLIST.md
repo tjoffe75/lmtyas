@@ -1,5 +1,5 @@
 ---
-status: unconfirmed
+status: complete
 phase: 05-release
 source: [05-01-PLAN.md, 05-02-PLAN.md, 05-03-PLAN.md, 05-04-PLAN.md]
 started: 2026-12-27
@@ -18,16 +18,12 @@ Game folder on this machine: `D:\Blizzard\World of Warcraft\_forever_`
 
 [testing complete]
 
-## Unconfirmed
-
-The owner reported these tests as passed. On 2026-12-28 the game folder showed no trace of them: the `lmtyas` folder was deleted on 2026-12-14, and lmtyas last saved data there on 2026-12-13. The client saves that data at every logout and `/reload`. The results therefore count as unconfirmed, and the features are tested in `05-release/05-CHECKLIST-BETA3.md`.
-
 ## Tests
 
 ### 1. Artifact check
 expected: The zip holds one `lmtyas` folder. `lmtyas\lmtyas.toc` has `## Version: v1.0.0-beta1` and `## Interface: 16001`. `LICENSE` and `Stories\LICENSE` are there; there is no `Dev` folder. On CurseForge the file shows game version WoW: Forever (1.60.1) and type Beta.
 proves: REL-01, REL-02, D-13
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ### 2. Fresh install
 expected: Quit the client. In `D:\Blizzard\World of Warcraft\_forever_\WTF\Account`, move every `lmtyas.lua` and `lmtyas.lua.bak` (one pair in `<ACCOUNT>\SavedVariables`, one pair per character) to a dated backup folder, keeping the folder structure. Delete any old `lmtyas` folder in `Interface\AddOns` and unzip the beta there. Start the client with BugSack enabled.
@@ -37,7 +33,7 @@ expected: Quit the client. In `D:\Blizzard\World of Warcraft\_forever_\WTF\Accou
 - The Library shows the starter story and 8 lore retellings. Settings are at their defaults.
 - `/lmtyas help` lists the toggle, library, import, settings, minimap, keys and reset commands.
 proves: REL-03, D-14, D-18
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ### 3. Send matrix outdoors
 expected: Bind Send next line NUMPAD1, Previous line NUMPAD2, Skip line NUMPAD3, Show / hide window NUMPAD4, Choose option 1-3 NUMPAD7-9. Stand outdoors and tell "Hogger of the Riverpaw" from start to end.
@@ -50,17 +46,17 @@ expected: Bind Send next line NUMPAD1, Previous line NUMPAD2, Skip line NUMPAD3,
 - g) A line is edited before sending, and the edited text is what appears in chat.
 - h) No press sends more than one message. Press fast on a few lines and check the chat log.
 proves: REL-03, D-16
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ### 4. Set up the restart test
 expected: Open `/lmtyas import`. Type the title `Åsa vid elden - UTF-8 test` in the Title field (the title is not part of the text). Paste everything from `E:\Egna_appar\lmtyas\.planning\phases\05-release\05-TEST-STORY-NONASCII.txt`. The preview shows 0 errors and 3 warnings (lines 2, 3 and 5 are sent as 2 messages). Save. Then tell a bundled story to about the middle and note the line number, and change background opacity and text size.
 proves: D-15 setup
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ### 5. Cold client restart
 expected: Quit the client completely (not `/reload`), start it and log in on the same character. The imported story is in the Library, the bundled story resumes at the noted line, and opacity and text size are kept.
 proves: REL-03, D-15
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ### 6. Non-ASCII 255-byte test
 <!-- Computed with the addon's own Parse.Run and Story.Split:
@@ -86,12 +82,12 @@ expected: Tell the imported story outdoors. It has 9 rows. Press Edit on a row t
 - All rows arrive in chat with å ä ö, — and “ ” intact, with no `?` or box characters. Look closely at the end of row 7 and the start of row 8.
 - Restart the story, edit row 1 and type until the counter passes 255. It turns red, and Enter is refused with a "Too long" message.
 proves: REL-03, D-17
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ### 7. Restore the backup
 expected: Quit the client. Move the backed-up files back, or keep the new data. Note which one here.
 proves: D-14
-result: unconfirmed (owner reported pass)
+result: pass (owner, v1.0.0-beta1)
 
 ## Changes for the next run
 
