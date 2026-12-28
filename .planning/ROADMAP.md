@@ -460,7 +460,27 @@ Plans:
 
 **Open questions (checked in the owner UAT; the owner chose to skip a separate probe)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire"), and is the target's name readable
 **Approach**: `/gsd-discuss-phase 4.7` → `/gsd-ui-phase 4.7` → plan → execute → owner in-game UAT
-**Plans:** 0 plans
+**Plans:** 5 plans
+Plans:
+**Wave 1**
+
+- [ ] 04.7-01-PLAN.md — The listener's name in a story (SC-2)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 04.7-02-PLAN.md — The offer at the fire, with a setting (SC-1)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 04.7-03-PLAN.md — Copy as text: the text form and the window (SC-3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 04.7-04-PLAN.md — The way back: one copied story, or a whole backup, in Import (SC-3)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 04.7-05-PLAN.md — Public texts, all checks, dev zip and owner in-game UAT (SC-1..SC-3)
 
 **UI hint**: yes
 
@@ -514,5 +534,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.6 Closer to the Audience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
-| 4.7 At the Fire (INSERTED) | 0/0 | Not started |  |
+| 4.7 At the Fire (INSERTED) | 0/5 | Planned |  |
 | 5. Release | 4/5 | In Progress|  |

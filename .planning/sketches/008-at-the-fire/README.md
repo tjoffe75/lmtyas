@@ -2,7 +2,7 @@
 sketch: 008
 name: at-the-fire
 question: "How do the offer at the fire, the listener's name, copy as text and the way back through Import fit the existing look?"
-winner: "Waiting for the owner"
+winner: "Approved by owner 2026-12-28"
 tags: [offer, prompter, library, import, settings, phase-04.7]
 ---
 
