@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Library catalog: pure entry building, search, filters, grouping, suits and Pick for me (D-12, D-14..D-17).
--- No frames, no SavedVariables and no chat: UI_Library.lua renders what this returns.
+-- No frames, no SavedVariables and no chat: UI/Library.lua renders what this returns.
 local Catalog = {}
 ns.Catalog = Catalog
 

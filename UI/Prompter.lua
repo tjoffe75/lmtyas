@@ -72,7 +72,7 @@ function UI.CompactHeaderButton(btn)
     if not headerSecondaryFont then
       headerSecondaryFont = CreateFont("LMTYASHeaderSecondaryFont")
       if _G.GameFontNormalSmall then headerSecondaryFont:CopyFontObject(_G.GameFontNormalSmall) end
-      -- Same muted label colour as Style.fonts.secondary (UI_Style.lua).
+      -- Same muted label colour as Style.fonts.secondary (UI/Style.lua).
       headerSecondaryFont:SetTextColor(0.784, 0.749, 0.682)
     end
     btn:SetNormalFontObject(headerSecondaryFont)
@@ -638,7 +638,7 @@ end
 -- Renders the prompter from Player state. Status copy is set only when cause is given.
 function UI:Refresh(state, result, cause)
   local Copy = ns.Copy
-  -- UI.lua loads before Entry.lua defines ns.Copy; the initial empty refresh has no copy yet.
+  -- UI/Prompter.lua loads before Entry.lua defines ns.Copy; the initial empty refresh has no copy yet.
   if not Copy then return end
   if not state or not state.storyId then
     self.titleText:SetText(Copy.noStoryTitle)

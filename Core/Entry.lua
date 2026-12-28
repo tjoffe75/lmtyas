@@ -10,7 +10,7 @@ for i = 1, 9 do
   _G["BINDING_NAME_LMTYAS_CHOOSE_" .. i] = "Choose option " .. i
 end
 
--- Canonical UI copy (UI-SPEC). UI.lua reads this at render time.
+-- Canonical UI copy (UI-SPEC). UI/Prompter.lua reads this at render time.
 ns.Copy = {
   ready = "Ready. Press Send for line 1.",
   readyFull = "Ready. Press the button or your keybind to send line 1.",

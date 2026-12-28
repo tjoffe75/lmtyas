@@ -17,7 +17,7 @@ Help text sits under each setting:
 
 The panel can also hold a "Reset to defaults" action.
 
-Both settings are account-wide and validated on load. SavedVariables can be edited by users, so clamp the opacity to its range and map an unknown size to Normal, following the same rule as `UI_Window.lua`.
+Both settings are account-wide and validated on load. SavedVariables can be edited by users, so clamp the opacity to its range and map an unknown size to Normal, following the same rule as `UI/Window.lua`.
 
 **Text size reflow:**
 - The badge column scales with the row size (width ≈ 4 × size, so 48 px at Normal) and so does the badge font (size − 2).

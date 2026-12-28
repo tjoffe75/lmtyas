@@ -16,7 +16,7 @@
 | note text | #b9ab8c | 0.725, 0.671, 0.549 | NOTE rows (no italics, 02 D-07) |
 | muted | #c8bfae | 0.784, 0.749, 0.682 | Meta text (line counts, "by ..."), ANIM token text |
 | sent alpha | 0.45 | `UI.PASSED_ALPHA = 0.45` (unchanged) | Already-sent rows |
-| status | white / `RED_FONT_COLOR` / `ORANGE_FONT_COLOR` / `GRAY_FONT_COLOR` | unchanged `COLORS` in UI.lua | Status line kinds |
+| status | white / `RED_FONT_COLOR` / `ORANGE_FONT_COLOR` / `GRAY_FONT_COLOR` | unchanged `COLORS` in UI/Prompter.lua | Status line kinds |
 
 **Badge colours follow the chat colours**, so a badge looks like what the players will see:
 - SAY → white (`ChatTypeInfo.SAY`, 1,1,1)
@@ -49,7 +49,7 @@ Group headers ("Your stories", "Bundled", zone names), the detail-panel title an
 ```
 
 **Lua translation (no texture files, D-08):**
-- The glow is a BACKGROUND-layer texture on the row. Use `SetColorTexture(1, 0.478, 0.125, 1)` with a horizontal gradient: `tex:SetGradient("HORIZONTAL", CreateColor(1,0.478,0.125,0.28), CreateColor(1,0.478,0.125,0))`. This replaces today's flat `row.Highlight:SetColorTexture(1, 0.82, 0, 0.12)` in UI.lua and `(1, 0.82, 0, 0.18)` in UI_Library.lua.
+- The glow is a BACKGROUND-layer texture on the row. Use `SetColorTexture(1, 0.478, 0.125, 1)` with a horizontal gradient: `tex:SetGradient("HORIZONTAL", CreateColor(1,0.478,0.125,0.28), CreateColor(1,0.478,0.125,0))`. This replaces today's flat `row.Highlight:SetColorTexture(1, 0.82, 0, 0.12)` in UI/Prompter.lua and `(1, 0.82, 0, 0.18)` in UI/Library.lua.
 - A radial falloff is not available from `SetColorTexture`. If a softer look is wanted, add a second, shorter gradient texture, or a Blizzard glow atlas whose existence is verified in wow-ui-source `forever`.
 - The text glow (text-shadow) has no direct equivalent. Use `SetShadowColor(0,0,0,1)` plus `SetShadowOffset(1,-1)`. The gold colour carries the emphasis.
 
