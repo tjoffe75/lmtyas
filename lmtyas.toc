@@ -37,6 +37,7 @@ Core\Player.lua
 Core\Echo.lua
 UI\Style.lua
 UI\Prompter.lua
+UI\LineEditor.lua
 UI\Sheet.lua
 UI\Window.lua
 UI\Import.lua
