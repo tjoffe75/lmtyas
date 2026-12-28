@@ -24,6 +24,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4.3: First-Time Experience** (INSERTED) - The first telling works without help: visible Send after Tell, safe drafts, a welcome window, rehearsal mode, the key on the Send button, Back/Skip in words
 - [x] **Phase 4.4: Everyday Clarity** (INSERTED) - Less to figure out afterwards: row-click hints, a next step at the end of a story, a calmer Library action row, clearer Import modes, Settings from the prompter
 - [x] **Phase 4.5: Solid Foundation** (INSERTED) - Fix the defects and tidy the structure found in the project review, with no visible change for players
+- [ ] **Phase 4.6: Closer to the Audience** (INSERTED) - Audience replies in the prompter, stories for the zone, favourites and Tonight, reading-time hint
+- [ ] **Phase 4.7: At the Fire** (INSERTED) - Offer a story at the campfire, the listener's name in stories, export as text
 - [ ] **Phase 5: Release** - Automated packaging, licenses, policy compliance and a passed release checklist on CurseForge for WoW: Forever
 
 ## Phase Details
@@ -393,11 +395,60 @@ Plans:
 
 **UI hint**: no
 
+### Phase 4.6: Closer to the Audience (INSERTED)
+
+**Goal**: The teller sees how the audience reacts without looking away from the prompter, and finds the right story for the place and the evening faster
+**Mode:** mvp
+**Depends on**: Phase 4.5
+**Requirements**: AUD-01, ZONE-01, LIB-05, POLISH-01. Owner decision 2026-12-28: include
+**Success Criteria** (what must be TRUE):
+
+  1. **Audience replies in the prompter:** the latest `/say` and `/e` lines from nearby players show in the prompter. A line that names the teller's character stands out. The teller can turn the area off. The teller's own lines are not shown there.
+  2. **"Here in your zone":** the Library lists stories tagged for the teller's current zone first, and follows along when the teller travels. When no story fits, the group is not shown. Nothing opens by itself.
+  3. **Favourites and Tonight:** the teller can mark stories as favourites and filter on them, and can put stories in an ordered list for the evening. Both are kept after a cold client restart. At the end of a story, the next one in Tonight is offered.
+  4. **Reading-time hint:** a discreet sign shows when the audience has had time to read the last line. It can be turned off. It never sends, moves or blocks anything.
+
+  The work must also hold to these rules:
+  - One press is still at most one chat message, and nothing is sent by itself.
+  - Chat text that the client hides from addons (secret values, for example in instances) is never read or compared. The reply area then stays empty, without errors.
+  - Replies are never saved to disk.
+  - No libraries.
+  - Stories from older saved data keep working. All specs and luacheck stay green.
+
+**Open questions (test in-game first)**: can addon code read nearby `/say` and `/e` text and sender names outdoors on Forever, and which zone ids does the client report for the tagged zones
+**Approach**: `/gsd-discuss-phase 4.6` → in-game probe → `/gsd-ui-phase 4.6` → plan → execute → owner in-game UAT
+**Plans:** 0 plans
+
+**UI hint**: yes
+
+### Phase 4.7: At the Fire (INSERTED)
+
+**Goal**: lmtyas fits the moment at the campfire: it can offer a story when the teller sits down, use the listener's name, and let stories be backed up and shared
+**Mode:** mvp
+**Depends on**: Phase 4.6
+**Requirements**: CAMP-01, VOICE-04, SHARE-01. Owner decision 2026-12-28: include
+**Success Criteria** (what must be TRUE):
+
+  1. **A quiet offer at the fire:** when the teller rests at a campfire, lmtyas can ask whether they want to tell a story. It asks at most once per fire, never in combat and never while a story is being told, goes away by itself, and can be turned off. It never opens the prompter or sends anything without a press.
+  2. **The listener's name in a story:** a story can hold a placeholder for the listener's name, filled from the player the teller has targeted. Without a usable target, a neutral wording is used. The teller sees the finished line before it is sent, and the 255-byte limit counts the finished line.
+  3. **Export as text:** the teller can copy one of their own stories, with its details, as text and paste it into Import to get the same story back. All own stories can be copied at once as a backup.
+
+  The work must also hold to these rules:
+  - One press is still at most one chat message, and nothing is sent by itself.
+  - Imported text is treated as data: no code in stories, and errors are shown before saving.
+  - No libraries.
+
+**Open questions (test in-game first)**: can addon code see the campfire effects outdoors ("Welcoming Campfire" and "Cozy Fire"), and is the target's name readable
+**Approach**: `/gsd-discuss-phase 4.7` → in-game probe → `/gsd-ui-phase 4.7` → plan → execute → owner in-game UAT
+**Plans:** 0 plans
+
+**UI hint**: yes
+
 ### Phase 5: Release
 
 **Goal**: Forever roleplayers can install lmtyas from CurseForge, and it works the first time
 **Mode:** mvp
-**Depends on**: Phase 4.5 (4.2-4.5 must land before release; the README, the CurseForge description and the 05-05 checklist must reflect them, and v1.0.0 needs a new beta and a new checklist run)
+**Depends on**: Phase 4.7 (4.2-4.7 must land before release; the README, the CurseForge description and the 05-05 checklist must reflect them, and v1.0.0 needs a new beta and a new checklist run)
 **Requirements**: REL-01, REL-02, REL-03
 **Success Criteria** (what must be TRUE):
 
@@ -423,13 +474,13 @@ Plans:
 
 ## Future Milestones (not in v1)
 
-- **v1.x**: ZONE-01 (zone-aware story suggestions, never auto-open), EDIT-01 / EDIT-02 (in-game story and metadata editor)
-- **Later**: VOICE-03, TRP-01, SHARE-01/02, POLISH-01, CAMP-01, L10N-01 (see REQUIREMENTS.md v2)
+- **v1.x**: EDIT-01 / EDIT-02 (in-game story and metadata editor)
+- **Later**: VOICE-03, TRP-01, SHARE-02, POLISH-02, L10N-01 (see REQUIREMENTS.md v2)
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 4.5 → 5 (Phase 4 content writing may run alongside Phases 2–3)
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 → 4.4 → 4.5 → 4.6 → 4.7 → 5 (Phase 4 content writing may run alongside Phases 2–3)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -442,4 +493,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 4.1 → 4.2 → 4.3 →
 | 4.3 First-Time Experience (INSERTED) | 5/5 | Complete   | 2026-12-28 |
 | 4.4 Everyday Clarity (INSERTED) | 4/4 | Complete   | 2026-12-28 |
 | 4.5 Solid Foundation (INSERTED) | 5/5 | Complete   | 2026-12-28 |
+| 4.6 Closer to the Audience (INSERTED) | 0/0 | Not started |  |
+| 4.7 At the Fire (INSERTED) | 0/0 | Not started |  |
 | 5. Release | 4/5 | In Progress|  |

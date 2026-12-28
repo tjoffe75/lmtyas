@@ -10,7 +10,7 @@ last_activity: 2026-12-28
 last_activity_desc: Published v1.0.0-beta2 on CurseForge and GitHub
 state_head: 97bbef12cef147b9105f5279449e11184fb5dde1
 progress:
-  total_phases: 10
+  total_phases: 12
   completed_phases: 9
   total_plans: 61
   completed_plans: 60
@@ -79,6 +79,8 @@ Progress: [██████████] 98%
 - Phase 04.3 inserted after Phase 4.2: First-Time Experience: findings 1-6 from the player-experience investigation 2026-12-27 (owner decision: all 11 before v1.0.0)
 - Phase 04.4 inserted after Phase 4.3: Everyday Clarity: findings 7-11 from the player-experience investigation 2026-12-27
 - Phase 04.5 inserted after Phase 4.4: Solid Foundation: items 1-9 from the project review 2026-12-28 (owner decision: all nine before v1.0.0)
+- Phase 04.6 inserted after Phase 4.5: Closer to the Audience
+- Phase 04.7 inserted after Phase 4.6: At the Fire
 
 ### Decisions
 

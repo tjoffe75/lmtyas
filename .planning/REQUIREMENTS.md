@@ -68,11 +68,20 @@
 - [ ] **REL-02**: Code license and separate story-content license are included; addon complies with Blizzard's UI Add-On Development Policy
 - [ ] **REL-03**: Release checklist passes: outdoor send test matrix, non-ASCII 255-byte test, fresh install, cold client restart keeps saved data
 
+### Audience and campfire (added 2026-12-28)
+
+- [ ] **AUD-01**: Teller sees recent nearby `/say` and `/e` replies in the prompter, with lines that name their character marked
+- [ ] **ZONE-01**: Suggest stories tagged for the zone the teller is in (never auto-open)
+- [ ] **LIB-05**: Teller can mark favourite stories and keep an ordered list for the evening (Tonight)
+- [ ] **POLISH-01**: Reading-time hint after each line (a sign only; it never sends). Opening/closing flourishes are POLISH-02
+- [ ] **CAMP-01**: Optional offer to tell a story when the teller rests at a campfire
+- [ ] **VOICE-04**: A story can use the targeted listener's name, with a neutral fallback
+- [ ] **SHARE-01**: Export/import a story as copyable text, and copy all own stories as a backup
+
 ## v2 Requirements
 
 ### v1.x (early follow-ups)
 
-- **ZONE-01**: Suggest stories tagged for the zone the teller is in (never auto-open)
 - **EDIT-01**: In-game editor to create, edit, reorder and delete lines and choices of own stories
 - **EDIT-02**: Edit story metadata (title, zones, tone, notes, background sheet) in-game
 
@@ -80,10 +89,8 @@
 
 - **VOICE-03**: NPC-speech lines via Total RP 3 format with graceful fallback for players without TRP3
 - **TRP-01**: Optional Total RP 3 integration (RP name tokens, OOC warning)
-- **SHARE-01**: Export/import a story as a copyable string
 - **SHARE-02**: Send a story to another lmtyas user via addon messages with preview + accept
-- **POLISH-01**: Pacing hint (glow after a configurable pause), opening/closing flourishes
-- **CAMP-01**: Awareness of Forever's camping/campfire system (needs API research)
+- **POLISH-02**: Opening/closing flourishes
 - **L10N-01**: UI localization beyond English
 
 ## Out of Scope
@@ -138,15 +145,22 @@
 | CONT-02 | Phase 4 | Complete |
 | CONT-03 | Phase 4 | Complete |
 | CONT-04 | Phase 4 | Complete |
+| AUD-01 | Phase 4.6 | Pending |
+| ZONE-01 | Phase 4.6 | Pending |
+| LIB-05 | Phase 4.6 | Pending |
+| POLISH-01 | Phase 4.6 | Pending |
+| CAMP-01 | Phase 4.7 | Pending |
+| VOICE-04 | Phase 4.7 | Pending |
+| SHARE-01 | Phase 4.7 | Pending |
 | REL-01 | Phase 5 | Pending |
 | REL-02 | Phase 5 | Pending |
 | REL-03 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 36 total
-- Mapped to phases: 36
+- v1 requirements: 43 total
+- Mapped to phases: 43
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-19*
-*Last updated: 2026-11-19 after roadmap creation*
+*Last updated: 2026-12-28 after adding phases 4.6 and 4.7*
