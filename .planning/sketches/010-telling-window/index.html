@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>010 The telling window</title>
+<style>
+:root{--gold:#ffd100;--text:#efe9dd;--mut:#b3a792;--dim:#8f8370;--line:#33281b;--fill:#0f0c0a;--ember:#ff7a20;--edge:#5a4428;--emote:#ff8040;--anim:#e0c890;--note:#8f9c86}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#0b1020,#1b1a17 60%,#3a1c0c) fixed;color:var(--text);font:12px/1.35 "Friz Quadrata TT","Palatino Linotype",Georgia,serif;padding:16px 20px}
+nav{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap;align-items:center;font:13px sans-serif;color:#cfc6b8}nav span{min-width:52px}
+nav button{font:13px sans-serif;padding:7px 12px;background:#1c1712;color:#ddd;border:1px solid #443525;cursor:pointer;border-radius:4px}nav button.on{background:#7a3510;color:#fff;border-color:#c06a30}
+#about{font:14px/1.5 sans-serif;color:#cfc6b8;max-width:760px;margin:4px 0 14px;min-height:42px}
+#zoom{zoom:1.4}
+.win{background:var(--fill);border:1px solid var(--edge);box-shadow:0 0 0 1px #000,0 10px 30px #000a;display:flex;flex-direction:column;position:relative}
+button{font-family:inherit}
+.top{display:flex;align-items:center;height:34px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);flex:none}
+.top h1{font-size:14px;font-weight:400;color:var(--gold);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q{background:none;border:0;color:var(--mut);font-size:12px;padding:5px 7px;cursor:pointer;white-space:nowrap}.q:hover,.q.on{color:var(--gold)}.q:disabled{opacity:.35;cursor:default}
+.x{font-size:16px;padding:2px 6px}
+.bar{height:2px;background:var(--line);flex:none}.bar i{display:block;height:2px;background:var(--ember);transition:width .25s}.reh .bar i{background:var(--edge)}
+.banner{display:none;padding:5px 14px;color:var(--gold);background:#2a1c0c;font-size:11px;flex:none}.reh .banner{display:block}.banner span{color:var(--mut)}
+.menu{position:absolute;right:26px;top:32px;background:#16110d;border:1px solid var(--edge);z-index:9;display:none;padding:4px 0;min-width:130px;box-shadow:0 6px 18px #000}.menu.on{display:block}.menu button{display:block;width:100%;text-align:left;padding:6px 14px}
+.list{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#8a6a3a transparent;position:relative}
+.go{display:flex;align-items:center;gap:4px;padding:8px 10px 4px;flex:none}
+.send{flex:1;position:relative;overflow:hidden;background:linear-gradient(#a34a16,#77300c);border:1px solid #c87838;color:var(--gold);font-size:13px;padding:8px;cursor:pointer}.send:hover{filter:brightness(1.15)}.send:disabled{background:#17130f;border-color:var(--line);color:var(--dim);cursor:default;filter:none}.send small{color:#d9b48c;margin-left:6px;font-size:11px}
+.send::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:#ffd10099;transform-origin:left;transform:scaleX(0)}.send.read::before{animation:rd 4s linear}@keyframes rd{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.st{display:flex;padding:2px 14px 9px;color:var(--dim);font-size:11px;flex:none;gap:10px}.st b{font-weight:400;flex:1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep{border-top:1px solid var(--line);padding:5px 14px;font-size:12px;line-height:1.45;flex:none;display:none}.replies .rep{display:block}.rep b{font-weight:400;color:var(--mut)}.rep .e{color:var(--emote)}
+.ed{margin-left:8px;border:1px solid var(--edge);background:none;color:var(--gold);font-size:10px;padding:1px 7px;cursor:pointer;vertical-align:1px}
+.kind{font-size:10px;letter-spacing:.06em;color:var(--dim)}
+.emote .tx{color:var(--emote)}.anim .tx{color:var(--anim)}.note .tx{color:var(--note)}
+/* A: the line in focus */
+.A .stage{padding:14px 16px 16px;background:linear-gradient(90deg,#ff7a2026,#ff7a2006 80%,transparent);border-left:3px solid var(--ember);flex:none;min-height:106px}
+.A .stage .tx{font-size:18px;line-height:1.42;color:var(--gold);margin-top:5px}
+.A .was{padding:8px 16px 7px 19px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;flex:none;min-height:32px}
+.A .nx{padding:9px 16px 4px 19px;flex:none}
+.A .l{padding:7px 16px 7px 19px;font-size:12px;line-height:1.45;cursor:pointer;display:flex;gap:10px}.A .l+.l{border-top:1px solid #241c13}.A .l:hover{background:#ffffff08}.A .l i{font-style:normal;color:var(--dim);width:16px;text-align:right;flex:none}
+/* B: the script */
+.B .l{display:flex;gap:12px;padding:9px 16px 9px 9px;font-size:13px;line-height:1.36;border-left:3px solid transparent;border-bottom:1px solid #2a2117;cursor:pointer}.B .l:hover{background:#ffffff08}
+.B .l i{font-style:normal;color:var(--dim);width:20px;text-align:right;flex:none;font-size:11px;padding-top:1px}
+.B .l.sent{opacity:.42}.B .l.cur{border-left-color:var(--ember);background:linear-gradient(90deg,#ff7a2030,#ff7a2006 80%,transparent);font-size:15px;padding-top:11px;padding-bottom:11px}.B .cur .tx{color:var(--gold)}
+/* C: bubbles */
+.C .list{padding:8px 14px}
+.C .l{margin:0 0 7px;cursor:pointer;font-size:13px;line-height:1.38;max-width:92%}
+.C .say,.C .opt{background:#1d1712;border:1px solid #33281b;border-radius:9px;padding:7px 11px;width:fit-content}
+.C .emote,.C .anim,.C .note{text-align:center;max-width:100%;padding:3px 20px;font-size:12px}.C .note{border:1px dashed #3c4436;border-radius:6px;padding:5px 14px}
+.C .l.sent{opacity:.42}.C .cur{outline:1px solid var(--ember);outline-offset:1px;background:#3a1c0b!important;border-radius:9px}.C .cur .tx{color:var(--gold)}.C .cur.say{font-size:15px}
+.opt{cursor:pointer}.opt:hover{filter:brightness(1.3)}.opt .n{color:var(--gold);margin-right:8px}
+.old .l{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:4px 16px 16px 10px;font-size:12px;line-height:20px;border-left:2px solid transparent}.old .l i{font-style:normal;font-size:10px;color:var(--mut)}.old .l.emote i{color:var(--emote)}.old .l .tx{color:var(--text)}.old .l.sent{opacity:.45}.old .l.cur{border-color:var(--ember);background:linear-gradient(90deg,#ff7a2050,transparent)}.old .cur .tx{color:var(--gold)}
+</style></head><body>
+<nav id="nv"><span>Idea</span></nav><nav id="ns"><span>Show</span></nav><nav id="nw"><span>Width</span></nav>
+<div id="about"></div><div id="zoom"></div>
+<script>
+const T="The Great Race on the Salt",L=[
+["note","Fast and loud. Take bets around the fire before the choice, and use small coins if you like."],
+["emote","Aldren draws a long oval in the dirt with a stick."],
+["say","Who here has a coin to lose? Good. Keep it ready. There is going to be a race."],
+["say","I lost eleven silver on this one, so I know every detail."],
+["say","At the far end of Thousand Needles there used to be a lake. Now it is salt, flat as a plate, and just as good for growing things."],
+["say","There is even a ship lying out there. Nobody told it that the water was leaving."],
+["anim","Aldren laughs."],
+["say","A gnome named Fizzle Brassbolts looked at all that nothing, and he thought: a person could go very fast here."],
+["say","A goblin named Pozzik looked at the same nothing and thought: a person could sell tickets."],
+["say","They have argued ever since about whose people build the better machine. So they built a track, to settle it once and for all."],
+["say","That was a good many races ago. They settle it every day."],
+["emote","Aldren raises the stick like a starting flag."],
+["say","Now then. Coins out! Before I drop this flag, who is your money on?"]],
+O=["The gnomes!","The goblins!","The turtle!"],
+V={A:["A · The line in focus","The line you are about to say is large and alone at the top. What comes next is a quiet, numbered list with a rule between the lines. You always know where to look, but you see less of the story at once."],
+B:["B · The script","The whole story as a numbered script. Every line has its own number and a rule under it, so a line that wraps can never look like two. The current line is larger. Closest to today."],
+C:["C · Speech bubbles","Every line you say is a bubble, as your listeners see it over your head. What you do stands without a bubble in the colour of the chat. Lines can never run together, but the bubbles take more room."],
+old:["Today","For comparison: the space inside a line is almost as large as the space between two."]},
+S={tell:"Telling",choice:"A choice",reh:"Rehearsal",replies:"Replies",end:"The end"};
+let v="B",s="tell",w=440,cur=4,menu=0,status="Sent line 3 as SAY.",read=0;
+const send=i=>L[i]&&L[i][0]!="note",num=i=>L.slice(0,i+1).filter(x=>x[0]!="note").length,total=num(L.length-1);
+function nav(id,o,get,set){const n=document.getElementById(id);n.querySelectorAll("button").forEach(b=>b.remove());for(const k in o){const b=document.createElement("button");b.textContent=Array.isArray(o[k])?o[k][0]:o[k];b.className=String(get())==k?"on":"";b.onclick=()=>{set(k);draw()};n.append(b)}}
+function setS(k){s=k;menu=0;read=0;if(k=="choice"){cur=L.length;status="Choose how the story goes on."}else if(k=="end"){cur=L.length;status="The end. Nothing more is sent."}else{cur=4;status=k=="reh"?"Rehearsal at line 4. Nothing is sent.":"Sent line 3 as SAY."}}
+const cls=i=>L[i][0]+(i==cur?" cur":i<cur?" sent":""),ed=i=>i==cur&&L[i][0]!="anim"?'<button class="ed">Edit</button>':"",tag={say:"SAY",emote:"EMOTE",anim:"ANIM",note:"NOTE"};
+function lines(){let h="",from=0;
+ if(v=="A"){const at=L[cur];let p=cur-1;while(p>=0&&!send(p))p--;
+  h='<div class="was" data-j="'+p+'">'+(p>=0?L[p][1]:"")+'</div>';
+  if(at)h+='<div class="stage '+at[0]+'"><span class="kind">'+({say:"YOU SAY",emote:"YOU DO",anim:"YOUR CHARACTER MOVES"})[at[0]]+" · "+num(cur)+" OF "+total+"</span>"+ed(cur)+'<div class="tx">'+at[1]+"</div></div>";
+  else if(s=="choice")h+='<div class="stage"><span class="kind">ASK YOUR LISTENERS</span><div class="tx">Who wins the great race?</div></div>';
+  else h+='<div class="stage"><span class="kind">THE END</span><div class="tx">The story is told.</div></div>';
+  if(s=="choice"&&!at)return h+'<div class="list">'+O.map((o,i)=>'<div class="l opt"><i style="color:var(--gold)">'+(i+1)+'</i><span class="tx" style="font-size:14px">'+o+"</span></div>").join("")+"</div>";
+  if(!at)return h+'<div class="list"></div>';
+  h+='<div class="nx kind">NEXT</div><div class="list">';for(let i=cur+1;i<L.length;i++)h+='<div class="l '+L[i][0]+'" data-j="'+i+'"><i>'+(send(i)?num(i):"")+'</i><span class="tx">'+L[i][1]+"</span></div>";
+  return h+"</div>"}
+ h='<div class="list">';
+ for(let i=0;i<L.length;i++){const t='<span class="tx">'+L[i][1]+"</span>"+ed(i);
+  h+='<div class="l '+cls(i)+'" data-j="'+i+'">'+(v=="B"?"<i>"+(send(i)?num(i):"")+"</i><div>"+(L[i][0]=="note"?'<span class="kind">NOTE&nbsp; </span>':"")+t+"</div>":v=="old"?"<i>"+tag[L[i][0]]+"</i><div>"+t+"</div>":t)+"</div>"}
+ if(s=="choice"&&cur==L.length){h+='<div style="padding:10px '+(v=="C"?0:16)+'px 6px;color:var(--mut)">Who wins the great race?</div>'+O.map((o,i)=>'<div class="l opt cur"><i style="color:var(--gold)">'+(v=="C"?"":i+1)+"</i>"+(v=="C"?'<span class="n">'+(i+1)+"</span>":"")+'<span class="tx">'+o+"</span></div>").join("")}
+ if(s=="end")h+='<div style="padding:14px 16px;text-align:center;color:var(--dim)">The end</div>';
+ return h+"</div>"}
+function draw(){
+ nav("nv",V,()=>v,k=>v=k);nav("ns",S,()=>s,setS);nav("nw",{360:"Least (360)",440:"Normal (440)",540:"Wide (540)"},()=>w,k=>w=+k);
+ about.textContent=V[v][1];const off=cur>=L.length,ch=s=="choice"&&off,old=v=="old";
+ zoom.innerHTML='<div class="win '+v+(s=="reh"?" reh":"")+(s=="replies"?" replies":"")+'" style="width:'+w+'px;height:430px"><div class="top"><h1>'+T+'</h1><button class="q">Background</button><button class="q">Library</button>'+(old?'<button class="q">&#9881;</button>':'<button class="q" id="m" title="More">&#8226;&#8226;&#8226;</button>')+'<button class="q x">&times;</button></div><div class="bar"><i style="width:'+(off?100:(num(cur)-1)/total*100)+'%"></i></div><div class="menu'+(menu?" on":"")+'">'+[s=="reh"?"End rehearsal":"Rehearse","Restart","Settings","Key bindings"].map(x=>'<button class="q">'+x+"</button>").join("")+'</div><div class="banner">Rehearsal &nbsp;<span>Only you see these lines.</span></div>'+lines()+
+ '<div class="rep"><b>Listener:</b> My money is on the goblin!<br><span class="e">Listener leans closer.</span></div><div class="go"><button class="q" id="bk">Back</button><button class="send'+(read?" read":"")+'" id="sd"'+(ch?" disabled":"")+">"+(ch?"Pick an answer":off?"Next: Blood in Ashenvale":s=="reh"?"Rehearse line":"Send next line")+(off?"":"<small>NUMPAD1</small>")+'</button><button class="q" id="sk"'+(off?" disabled":"")+'>Skip</button></div><div class="st"><b>'+status+"</b><span>"+(off?total:num(cur))+" / "+total+"</span>"+(old?'<span>Rehearse</span><span>Restart</span>':"")+"</div></div>";
+ const q=x=>document.getElementById(x),list=zoom.querySelector(".list"),c=list&&list.querySelector(".cur");if(c)list.scrollTop=c.offsetTop-list.clientHeight*.3;
+ const move=d=>{let i=cur+d;while(i>=0&&i<L.length&&!send(i))i+=d;if(i<1)i=1;cur=Math.min(i,L.length);if(cur==L.length&&s!="end")s="choice"};
+ if(q("m"))q("m").onclick=()=>{menu=!menu;draw()};
+ q("sd").onclick=()=>{if(off)return;const n=num(cur),k=tag[L[cur][0]];move(1);read=1;status=cur==L.length?"Choose how the story goes on.":s=="reh"?"Rehearsal at line "+num(cur)+". Nothing is sent.":"Sent line "+n+" as "+k+".";draw()};
+ q("bk").onclick=()=>{read=0;move(-1);if(cur<L.length&&(s=="choice"||s=="end"))s="tell";status="Moved back. Nothing is sent.";draw()};q("sk").onclick=()=>{read=0;move(1);status="Skipped. Nothing is sent.";draw()};
+ zoom.querySelectorAll("[data-j]").forEach(e=>{const j=+e.dataset.j;if(j<0||!send(j))return;e.onclick=()=>{cur=j;read=0;if(s=="choice"||s=="end")s="tell";status="At line "+num(j)+". Nothing is sent.";draw()}});
+}
+const h=location.hash.slice(1).split(",");if(V[h[0]])v=h[0];if(S[h[1]])setS(h[1]);if(+h[2])w=+h[2];draw();
+</script></body></html>
