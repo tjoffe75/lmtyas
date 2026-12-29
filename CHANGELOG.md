@@ -4,8 +4,8 @@
 
 Changes since beta4. Your stories, settings and keys are kept.
 
-- **A calmer look:** thinner lines, fewer frames and one filled button in each window.
-- **A clearer Library:** the list is on the left and the chosen story on the right. Tabs lead to all stories, those set nearby, Tonight, your favourites and your own. The filters are in one menu.
+- **Story Library rewritten for a cleaner look:** the list is on the left and the chosen story on the right. Tabs lead to all stories, those set nearby, Tonight, your favourites and your own. The filters are in one menu.
+- **A calmer look everywhere:** thinner lines, fewer frames and one main button that stands out.
 - **A roomier prompter:** the story's title is at the top, and a thin line under it shows how far you have come. Restart is now in the bottom row.
 
 ## 1.0.0-beta4
