@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta8. Not on the page yet: the text there is the one for beta7. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta8. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
