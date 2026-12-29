@@ -31,8 +31,8 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 4
-name: Send matrix outdoors
+number: 7
+name: Set up the restart test
 awaiting: owner
 
 ## Tests
@@ -72,19 +72,19 @@ expected: Bind Send next line NUMPAD1, Previous line NUMPAD2, Skip line NUMPAD3,
 - i) After the last line, with nothing in Tonight, Send becomes Choose next story and opens the Library. The Send key then sends nothing and opens no window.
 proves: REL-03, D-16
 tried without the game: Hogger from start to end with window shown and hidden, one message at most per press, choice, edited line, end of story. Keys and server answers were pretended
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 5. Rehearsal
 expected: Press Rehearse outdoors and go through a story with a choice. The lines appear only in your own chat, marked `[Rehearsal]`, with no chat bubble and no animation. End rehearsal returns to the line you were on, and the next Send is public.
 proves: rehearsal sends nothing
 tried without the game: a whole rehearsal sent nothing, came back to the same line, and the next press was public
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 6. Gear, row hints and menus
 expected: The gear opens Settings and Key bindings. Pointing at a line shows in the status line what a click does, and the click does that without sending. More in the Library holds Edit text, Duplicate, Delete, Copy as text and Copy all my stories. Details in Import folds out zone, tone, faction, suits and tags.
 proves: phases 4.3 and 4.4
 tried without the game: menus in luatest
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 7. Set up the restart test
 expected: Open `/lmtyas import`. Type the title `Zoë’s café - UTF-8 test` in the Title field. Paste everything from `E:\Egna_appar\lmtyas\.planning\phases\05-release\05-TEST-STORY-BETA2.txt`. The preview shows 0 errors and 3 warnings (lines 2, 3 and 5 are sent as 2 messages). Save. Then tell a bundled story to about the middle and note the line number, and change background opacity and text size.
