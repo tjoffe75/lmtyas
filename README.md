@@ -87,8 +87,9 @@ Original work.
 ```
 
 - Plain text is said. Use `say:` to say a line that starts with a special character.
-- `*text*`, `/e` and `/me` send emotes.
-- A line with a single animation command such as `/bow`, `/talk` or `/kneel` plays that animation.
+- `*text*`, `/e` and `/me` send emotes. `/yell` and `/y` yell.
+- `[Dwarf] text` right under a line is told instead of it when you are a dwarf. Any race, `Alliance` or `Horde` works, and more than one: `[Orc, Troll]`. It follows Tell as in the settings.
+- A line with a single animation command such as `/bow`, `/cheer` or `/kneel` plays that animation. Help shows all of them.
 - `#` starts a teller note.
 - `@name` starts a section; `->` lines offer choices.
 - `@background` with `##` headings adds a background sheet.

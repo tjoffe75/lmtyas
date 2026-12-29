@@ -89,10 +89,49 @@ do
   T.eq(main(run("/bow"))[1].token, "BOW", "anim bow")
   T.eq(main(run("/BOW"))[1].token, "BOW", "anim upper")
   T.eq(main(run("  /kneel  "))[1].token, "KNEEL", "anim kneel trimmed")
-  T.ok(has(run("/dance").errors, "/dance is not a storyteller animation"), "/dance error")
-  T.ok(#run("/y Hello").errors > 0, "/y error")
-  T.eq(#main(run("/y Hello")), 0, "slash never becomes say")
-  T.eq(#main(run("/dance")), 0, "unknown anim not stored")
+  T.ok(has(run("/moonwalk").errors, "/moonwalk is not a storyteller animation"), "/moonwalk error")
+  T.eq(main(run("/bow"))[1].token, "BOW", "bow")
+  T.eq(main(run("/excited\n/TalkQ"))[1].token, "TALKEX", "a friendlier word")
+  T.eq(main(run("/excited\n/TalkQ"))[2].token, "TALKQ", "and the client's own")
+  T.ok(#run("/w Hello").errors > 0, "/w error")
+  T.eq(#main(run("/w Hello")), 0, "slash never becomes say")
+  T.eq(#main(run("/moonwalk")), 0, "unknown anim not stored")
+end
+
+-- yell
+do
+  local r = run("/yell To arms!\n/Y Now!\n/yell")
+  T.eq(main(r)[1].kind .. main(r)[1].text, "yellTo arms!", "/yell")
+  T.eq(main(r)[2].kind .. main(r)[2].text, "yellNow!", "/y")
+  T.eq(r.stats.yell, 2, "counted")
+  T.ok(has(r.errors, "/yell needs text"), "/yell alone")
+end
+
+-- a line for one race
+do
+  local r = run("Hi.\n[Dwarf, night elf] Ho.\n\n[horde] *Zug.*\n[Horde] Zug.\n[Murloc] Mrgl.\n*waves*\n[Undead] *waves a bony hand*\n[Orc] nods")
+  local l = main(r)
+  T.eq(#l, 3, "they are no lines of their own")
+  T.eq(l[1].variants.Dwarf, "Ho.", "race")
+  T.eq(l[1].variants.NightElf, "Ho.", "two at once")
+  T.eq(l[1].variants.Horde, "Zug.", "faction")
+  T.ok(has(r.errors, "the line above is spoken"), "an emote cannot stand in for speech")
+  T.eq(#r.errors, 1, "that is the only mistake")
+  T.eq(l[2].text, "[Murloc] Mrgl.", "no race: said as it is")
+  T.ok(has(r.warnings, "brackets and all"), "with a warning")
+  T.eq(l[3].variants.Scourge, "waves a bony hand", "Undead, and the stars are optional")
+  T.eq(l[3].variants.Orc, "nods", "same kind as the line above")
+  T.ok(has(run("[Dwarf] Ho.").errors, "right under the line"), "nothing above")
+  T.ok(has(run("Hi.\n# note\n[Dwarf] Ho.").errors, "right under the line"), "a note is no line")
+  T.ok(has(run("Hi.\n[Dwarf, Murloc] Ho.").errors, "no race called Murloc"), "half known")
+  T.ok(has(run("Hi.\n[Dwarf] Ho.\n[Dwarf] Hu.").errors, "already a line for Dwarf"), "twice")
+  T.ok(has(run("Hi.\n[Dwarf]").errors, "told instead after"), "empty")
+  T.ok(has(run("Hi.\n[Dwarf] " .. string.rep("a ", 200)).errors, "a line for one race can have 255"), "too long")
+  T.ok(has(run(string.rep("a ", 200) .. "\n[Dwarf] Ho.").errors, "Make two lines"), "line above too long")
+  T.eq(main(run("say: [Dwarf] Ho."))[1].text, "[Dwarf] Ho.", "say: keeps it as speech")
+  local story = ns.Parse.ToStory({ id = "u:1", title = "T", source = "Hi.\n[Dwarf] Ho.", modified = 1 })
+  T.eq(ns.Story.BuildPlaylist(story, { race = "Dwarf" })[1].text, "Ho.", "told by a dwarf")
+  T.eq(ns.Story.BuildPlaylist(story, { race = "Gnome" })[1].text, "Hi.", "and by a gnome")
 end
 
 -- unclosed star
@@ -152,7 +191,7 @@ do
   local r = run("\239\187\191Hello\r\n\r\n\tWorld\rThere")
   T.eq(#main(r), 3, "CRLF/CR/BOM normalised")
   T.eq(main(r)[2].text, "World", "tab normalised")
-  local e = run("Hi\n\n\n/dance")
+  local e = run("Hi\n\n\n/moonwalk")
   T.eq(e.errors[1].line, 4, "physical line number counts blanks")
 end
 

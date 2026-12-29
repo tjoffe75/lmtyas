@@ -59,7 +59,7 @@ for _, entry in ipairs(Copy.writeHelp) do
         local b = CreateFrame("Button", nil, row)
         Style.Button(b, "normal")
         b:SetHeight(20)
-        b:SetText("/" .. token:lower())
+        b:SetText("/" .. ns.Story.AnimWord(token))
         b:SetScript("OnClick", function() Import:Write("anim", token) end)
         Help.anims[token] = b
       end

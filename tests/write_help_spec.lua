@@ -49,7 +49,7 @@ local no, why = at("Hi.\n-> @ending\n\n@ending\nBye.|", "jump")
 T.ok(no == nil and why == "isEnding", "the ending cannot jump to itself")
 no, why = at("Hi.|\n@Background\n## A\nb", "background")
 T.ok(no == nil and why == "hasBackground", "one background is enough")
-for _, key in ipairs({ "ended", "isEnding", "hasBackground" }) do T.ok(C.writeRefused[key] ~= nil, "a text for " .. key) end
+for _, key in ipairs({ "ended", "isEnding", "hasBackground", "needsLine", "hasAll" }) do T.ok(C.writeRefused[key] ~= nil, "a text for " .. key) end
 
 -- A question comes last in its part, with a section for each answer
 text, _, _, marked = at("Hi.|\nMore.", "question")
@@ -68,13 +68,27 @@ T.ok(text:find("@answer2", 1, true) < text:find("@background", 1, true), "sectio
 T.eq(errorsOf(text), "", "with a sheet")
 T.eq(at("@background\n## Names\nAldren.|", "speech"):sub(1, #T1.speech), T1.speech, "a text that is only a sheet")
 
+-- A line for one race goes under the line it belongs to, and stays with it
+text, _, _, marked = at("Hi.|\nMore.", "race")
+T.eq(text, "Hi.\n[Dwarf] " .. T1.race .. "\nMore.", "under the line")
+T.eq(marked, T1.race, "the words are marked")
+T.eq(at("Hi.\n[Dwarf] Ho.|\nMore.", "race"), "Hi.\n[Dwarf] Ho.\n[Horde] " .. T1.race .. "\nMore.", "the next one is for another")
+T.eq(at("Hi.|\n[Dwarf] Ho.", "speech"), "Hi.\n[Dwarf] Ho.\n" .. T1.speech, "nothing comes between them")
+no, why = at("# note|", "race")
+T.ok(no == nil and why == "needsLine", "a note is not told")
+text = "Hi."
+for _ = 1, 11 do text = W.Apply(text, 0, "race") end
+T.eq(errorsOf(text), "", "one for each race and faction")
+no, why = W.Apply(text, 0, "race")
+T.ok(no == nil and why == "hasAll", "and then no more")
+
 -- Jump makes the ending when there is none
 text, _, _, marked = at("Hi.|", "jump")
 T.eq(text, "Hi.\n-> @ending\n\n@ending\n" .. T1.ending, "with an ending")
 T.eq(marked, "ending", "the name is marked")
 
 -- Any order of clicks, from any place: never an error once something is said
-local all = { "speech", "emote", "note", "exact", "question", "section", "jump", "background", "anim" }
+local all = { "yell", "race", "speech", "emote", "note", "exact", "question", "section", "jump", "background", "anim" }
 local seed = 7
 local function random(n) seed = (seed * 1103515245 + 12345) % 2147483648 return math.floor(seed / 65536) % n + 1 end
 local bad
@@ -95,13 +109,14 @@ end
 T.eq(bad, nil, "300 random stories without a mistake")
 
 -- Every line of the help is true: what it shows is what the parser reads
-local KIND = { speech = "say", emote = "emote", anim = "anim", note = "note", exact = "say", question = "choice", section = "section", jump = "goto", background = "section" }
+local KIND = { yell = "yell", speech = "say", emote = "emote", anim = "anim", note = "note", exact = "say", question = "choice", section = "section", jump = "goto", background = "section" }
 local lines = 0
 for _, entry in ipairs(C.writeHelp) do
   if entry.what then
     lines = lines + 1
-    local item = ns.Parse.Run(entry.code).items[1]
-    T.eq(item and item.kind, KIND[entry.what], entry.code)
+    local race = entry.what == "race"
+    local item = ns.Parse.Run((race and "Hi.\n" or "") .. entry.code).items[race and 2 or 1]
+    T.eq(item and item.kind, race and "variant" or KIND[entry.what], entry.code)
     T.ok(H.rows[entry.what] ~= nil, "a row for " .. entry.what)
     T.ok((at("Hi.|", entry.what, "BOW")) ~= nil, entry.what .. " can be put in")
   end
@@ -109,7 +124,7 @@ end
 T.eq(lines, #all, "the help has everything")
 
 -- Mistakes say what to do, on their own line
-T.ok(errorsOf("Hi\n/dance"):find("line 2: /dance is not a storyteller animation. Use /talk /bow", 1, true), "what works instead")
+T.ok(errorsOf("Hi\n/jump"):find("line 2: /jump is not a storyteller animation. Help shows those that work", 1, true), "what works instead")
 T.ok(errorsOf("Hi\n? Q?\n-> A @a\n-> B @bb\n@a\nx\n@b\ny"):find("line 4: there is no section @bb. You have @a, @b.", 1, true), "the sections there are")
 T.ok(errorsOf("Hi\n-> @end"):find("line 2: there is no section @end. Start one", 1, true), "or none")
 T.ok(warningsOf("Hi\n\n@lost\nx"):find("3: nothing leads to @lost yet", 1, true), "a section nobody reaches")

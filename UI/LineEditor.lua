@@ -34,7 +34,7 @@ end
 function UI:BeginEdit(i)
   local state = ns.Player:State()
   local row = state.rows[i]
-  if not row or (row.kind ~= "say" and row.kind ~= "emote") then return end
+  if not row or not ns.Story.IsSpoken(row.kind) then return end
   self.editingIndex = i
   self.editSeed = ns.Player:GetOverride(i) or row.text
   self.editBox:SetText(self.editSeed)

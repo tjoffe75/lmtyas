@@ -20,12 +20,11 @@ T.eq(kinds.option, 2, "two options")
 T.eq(kinds.section, 4, "three sections and the background")
 T.eq(kinds["goto"], 2, "two gotos")
 
--- It promises everything in the help, and shows every animation.
+-- It promises everything in the help.
 T.ok(r.background and #r.background == 2, "a background sheet")
 T.ok(src:find("\nsay: ", 1, true) ~= nil, "exact speech")
-for _, token in ipairs(ns.Story.ANIM_TOKENS) do
-  T.ok(src:find("/" .. token:lower(), 1, true) ~= nil, "names /" .. token:lower())
-end
+T.ok(r.stats.yell == 1 and r.stats.anim == 1, "a yell and an animation")
+T.eq(kinds.variant, 2, "two lines for one race or faction")
 
 local over = 0
 for line in (src .. "\n"):gmatch("(.-)\n") do

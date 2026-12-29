@@ -8,7 +8,13 @@ ns.DEFAULT_STORY_ID = "b:starter"
 
 Story.SCHEMA = 1
 Story.MAX_BYTES = 255
-Story.KINDS = { say = true, emote = true, anim = true, note = true }
+Story.KINDS = { say = true, yell = true, emote = true, anim = true, note = true }
+
+-- Lines with text that the audience reads: they can be edited, split and told by race.
+local SPOKEN = { say = true, yell = true, emote = true }
+function Story.IsSpoken(kind)
+  return SPOKEN[kind] == true
+end
 
 -- Branching graph limits (Phase 3). Choice rows are playlist rows only, never authored kinds.
 Story.MAX_OPTIONS = 9
@@ -23,13 +29,22 @@ Story.MAX_SOURCE_BYTES = 32768
 Story.MAX_PICKS = 100
 
 -- Whitelisted animation tokens (D-07) with friendly display names (D-08).
-Story.ANIM_TOKENS = { "TALK", "BOW", "WAVE", "LAUGH", "POINT", "SIT", "STAND", "KNEEL", "CRY", "SHY", "SALUTE", "APPLAUD" }
+Story.ANIM_TOKENS = {
+  "TALK", "TALKEX", "TALKQ", "NOD", "NO", "SHRUG", "POINT", "WAVE", "BOW", "SALUTE",
+  "LAUGH", "CRY", "SHY", "GASP", "COWER", "PONDER", "APPLAUD", "CHEER", "ROAR", "DANCE",
+  "SING", "SIT", "STAND", "KNEEL", "PRAY", "BEG", "SLEEP", "EAT", "DRINK", "READ",
+}
 Story.ANIM_NAMES = {
   TALK = "Talk", BOW = "Bow", WAVE = "Wave", LAUGH = "Laugh", POINT = "Point", SIT = "Sit",
   STAND = "Stand", KNEEL = "Kneel", CRY = "Cry", SHY = "Shy", SALUTE = "Salute", APPLAUD = "Applaud",
+  TALKEX = "Talk excitedly", TALKQ = "Ask", NOD = "Nod", NO = "Shake head", SHRUG = "Shrug", GASP = "Gasp",
+  COWER = "Cower", PONDER = "Ponder", CHEER = "Cheer", ROAR = "Roar", DANCE = "Dance", SING = "Sing",
+  PRAY = "Pray", BEG = "Beg", SLEEP = "Sleep", EAT = "Eat", DRINK = "Drink", READ = "Read",
 }
+-- The word a story uses, where the client's own token says little.
+local ANIM_WORDS = { TALKEX = "excited", TALKQ = "question" }
 
-local BADGES = { say = "SAY", emote = "EMOTE", anim = "ANIM", note = "NOTE", choice = "CHOICE" }
+local BADGES = { say = "SAY", yell = "YELL", emote = "EMOTE", anim = "ANIM", note = "NOTE", choice = "CHOICE" }
 
 local function isToken(token)
   for _, t in ipairs(Story.ANIM_TOKENS) do
@@ -38,6 +53,19 @@ local function isToken(token)
   return false
 end
 Story.IsAnimToken = isToken
+
+function Story.AnimWord(token)
+  return ANIM_WORDS[token] or token:lower()
+end
+
+-- "bow", "Excited" or "talkex" -> the token, or nil.
+function Story.AnimToken(word)
+  word = word:lower()
+  for _, token in ipairs(Story.ANIM_TOKENS) do
+    if Story.AnimWord(token) == word or token:lower() == word then return token end
+  end
+  return nil
+end
 
 -- Removes "|" (FontString escape introducer) and control bytes.
 function Story.Sanitize(text)
@@ -91,7 +119,7 @@ local function validateBackground(bg, errors)
   end
 end
 
-local SENDABLE = { say = true, emote = true, anim = true }
+local SENDABLE = { say = true, yell = true, emote = true, anim = true }
 function Story.IsSendable(kind)
   return SENDABLE[kind] == true
 end
@@ -172,8 +200,8 @@ local function validateLines(lines, errors, warnings, prefix)
       end
     end
     if type(line) == "table" and line.variants ~= nil then
-      if line.kind ~= "say" and line.kind ~= "emote" then
-        errors[#errors + 1] = where .. "variants only allowed on say/emote lines"
+      if not Story.IsSpoken(line.kind) then
+        errors[#errors + 1] = where .. "variants only allowed on say/yell/emote lines"
       elseif type(line.variants) ~= "table" then
         errors[#errors + 1] = where .. "variants must be a table"
       else
@@ -655,7 +683,7 @@ end
 
 -- Byte counter level for a row: nil | "warn" | "split" | "over" plus a plain ASCII label (D-08).
 function Story.ByteFlag(row, text)
-  if row.kind ~= "say" and row.kind ~= "emote" then return nil end
+  if not Story.IsSpoken(row.kind) then return nil end
   text = text or row.text or ""
   local n = #text
   if row.split then

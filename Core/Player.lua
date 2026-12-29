@@ -431,9 +431,9 @@ function Player.Next()
     overrides[acted] = nil
     rowStatus[acted] = nil
     index = Player.NextSendable(index)
-    -- Anim lines give no echo signal (probe), so only say/emote get a pending record.
+    -- Anim lines give no echo signal (probe), so only lines with text get a pending record.
     local p
-    if row.kind == "say" or row.kind == "emote" then
+    if ns.Story.IsSpoken(row.kind) then
       seqCounter = seqCounter + 1
       p = {
         seq = seqCounter, idx = acted, kind = row.kind,
@@ -471,7 +471,7 @@ end
 function Player.SetOverride(_, i, text)
   if not story then return false, "no_story" end
   local row = rows[i]
-  if not row or (row.kind ~= "say" and row.kind ~= "emote") then return false, "not_editable" end
+  if not row or not ns.Story.IsSpoken(row.kind) then return false, "not_editable" end
   text = strtrim(ns.Story.Sanitize(text or ""))
   if text == "" then return false, "empty" end
   if #text > ns.Story.MAX_BYTES then return false, "too_long" end

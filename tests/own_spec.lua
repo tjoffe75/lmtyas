@@ -67,10 +67,10 @@ O.Delete(pid)
 
 -- Parse errors store nothing
 local before = LMTYAS_DB.storySeq
-local f2, e2 = O.Save("Bad", "/dance")
+local f2, e2 = O.Save("Bad", "/moonwalk")
 T.eq(f2, false, "parse error refused")
 T.ok(type(e2) == "table" and #e2 > 0, "errors list returned")
-T.ok(has(e2, "/dance"), "error mentions the problem")
+T.ok(has(e2, "/moonwalk"), "error mentions the problem")
 T.eq(LMTYAS_DB.storySeq, before, "failed save does not consume an id")
 
 -- Delete
@@ -135,7 +135,7 @@ do
     ["u:8"] = { id = "u:8", title = "NumSource", source = 42, created = 1, modified = 1 },
     ["u:9"] = { id = "u:9", title = "Huge", source = string.rep("a", S.MAX_SOURCE_BYTES + 1), created = 1, modified = 1 },
     ["foo"] = { id = "foo", title = "BadKey", source = "Hi", created = 1, modified = 1 },
-    ["u:10"] = { id = "u:10", title = "Broken", source = "/dance", created = 1, modified = 2 },
+    ["u:10"] = { id = "u:10", title = "Broken", source = "/moonwalk", created = 1, modified = 2 },
     ["u:11"] = { id = "u:11", title = "Fine", source = "Hello\n/bow", created = 1, modified = 3 },
   }
   LMTYAS_DB.storySeq = "nope"

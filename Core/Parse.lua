@@ -34,10 +34,36 @@ function Parse.FormatErrors(result)
   return out
 end
 
--- What works in the place of an animation that does not.
-local animNames = {}
-for i, token in ipairs(ns.Story.ANIM_TOKENS) do animNames[i] = "/" .. token:lower() end
-Parse.ANIM_HELP = "Use " .. table.concat(animNames, " ") .. ", or write it as an emote between two *."
+local ANIM_HELP = "Help shows those that work, such as /bow /wave /cheer. Or write it as an emote between two *."
+
+local KIND_WORDS = { say = "spoken", yell = "yelled", emote = "an emote" }
+
+-- The ways to say how a line is told, but for plain text: the kind and the text, or nil.
+local function told(line)
+  local text = line:match("^[Ss][Aa][Yy]:%s*(.*)$") or line:match("^/[Ss]%s+(.*)$")
+  if text then return "say", text end
+  text = line:match("^/[Yy]%s+(.+)$") or line:match("^/[Yy][Ee][Ll][Ll]%s+(.+)$")
+  if text then return "yell", text end
+  text = line:match("^/[Ee]%s+(.+)$") or line:match("^/[Mm][Ee]%s+(.+)$")
+  if not text and #line > 2 and line:sub(1, 1) == "*" and line:sub(-1) == "*" then text = line:sub(2, -2) end
+  if text then return "emote", text end
+  return nil
+end
+
+-- "[Dwarf, Gnome] By my beard!": told instead of the line above by these. Returns the keys, the
+-- text and the names that are no race or faction; nil for a line that names none at all.
+function Parse.Variant(line)
+  local names, text = line:match("^%s*%[([^%[%]]+)%]%s*(.-)%s*$")
+  if not names then return nil end
+  local keys, unknown = {}, {}
+  for name in names:gmatch("[^,]+") do
+    name = trim(name)
+    local key = ns.Voice.canonical(name)
+    if key then keys[#keys + 1] = key elseif name ~= "" then unknown[#unknown + 1] = name end
+  end
+  if #keys == 0 then return nil end
+  return keys, text, unknown
+end
 
 local MAX_NAMED = 6
 
@@ -72,7 +98,7 @@ function Parse.Run(text)
   local S = ns.Story
   local result = {
     nodes = {}, start = "main", background = nil, items = {}, errors = {}, warnings = {},
-    stats = { say = 0, emote = 0, note = 0, anim = 0, sections = 0, choices = 0 },
+    stats = { say = 0, yell = 0, emote = 0, note = 0, anim = 0, sections = 0, choices = 0 },
   }
   local nodes, items, stats = result.nodes, result.items, result.stats
   if type(text) ~= "string" then text = "" end
@@ -114,6 +140,7 @@ function Parse.Run(text)
   local inBg, bgSeen, bgCur = false, false, nil
   local bgLines = {}
   local refs = {} -- every place that points at a section
+  local base -- the line with text just above, which a [Race] line can stand in for
 
   local function closeChoice()
     if choiceNode then
@@ -131,8 +158,9 @@ function Parse.Run(text)
       err(n, kind == "say" and "say: needs text" or "an emote needs text")
       return
     end
-    node.lines[#node.lines + 1] = { kind = kind, text = t }
     local parts = #S.Split(t, S.MAX_BYTES)
+    base = { kind = kind, text = t }
+    node.lines[#node.lines + 1] = base
     if parts > 1 then
       warn(n, ("%d bytes: will be sent as %d messages (%d max each)"):format(#t, parts, S.MAX_BYTES))
     end
@@ -140,7 +168,38 @@ function Parse.Run(text)
     add(n, kind, { text = t, parts = math.max(parts, 1) })
   end
 
+  local function variant(n, over, keys, raw, unknown)
+    if #unknown > 0 then
+      return err(n, "there is no race called " .. S.Sanitize(unknown[1]):sub(1, 30) .. ". Use " .. ns.Voice.FormatSuits(ns.Voice.RACES) .. ", Alliance or Horde.")
+    elseif not over then
+      return err(n, "put this right under the line it is told instead of")
+    end
+    base = over -- more can follow, also after a mistake
+    local kind, inner = told(raw)
+    if kind and kind ~= over.kind then
+      return err(n, "the line above is " .. KIND_WORDS[over.kind] .. ", so this one must be too")
+    end
+    local t = clean(n, inner or raw)
+    if t == "" then
+      return err(n, "write what is told instead after the ]")
+    elseif #t > S.MAX_BYTES then
+      return err(n, ("%d bytes: a line for one race can have %d"):format(#t, S.MAX_BYTES))
+    elseif #S.Split(over.text, S.MAX_BYTES) > 1 then
+      return err(n, "the line above is too long to be told in another way. Make two lines of it.")
+    end
+    over.variants = over.variants or {}
+    for _, key in ipairs(keys) do
+      if over.variants[key] then
+        return err(n, "there is already a line for " .. ns.Voice.FormatSuits({ key }) .. " here")
+      end
+      over.variants[key] = t
+    end
+    add(n, "variant", { text = ns.Voice.FormatSuits(keys) .. ": " .. t, bytes = #t })
+  end
+
   local function handle(n, line)
+    local over = base
+    base = nil
     -- (a) section headers
     if line:sub(1, 1) == "@" then
       closeChoice()
@@ -242,21 +301,21 @@ function Parse.Run(text)
       return
     end
 
-    -- (d) say
-    local sayText = line:match("^[Ss][Aa][Yy]:%s*(.*)$") or line:match("^/[Ss]%s+(.*)$")
-    if sayText then return speech(n, "say", sayText) end
+    -- (d) a line for one race or faction, told instead of the one above
+    local keys, forText, unknown = Parse.Variant(line)
+    if keys then return variant(n, over, keys, forText, unknown) end
+    if line:find("^%[[^%]]+%]") then
+      warn(n, "said out loud, brackets and all. For one race only, write a name in them, such as [Dwarf] or [Horde].")
+    end
+
+    -- (e) say, yell and emote
+    local kind, words = told(line)
+    if kind then return speech(n, kind, words) end
     local low = line:lower()
-    if low == "/s" or low == "/e" or low == "/me" then
+    if low == "/s" or low == "/y" or low == "/yell" or low == "/e" or low == "/me" then
       err(n, line .. " needs text after it")
       return
     end
-
-    -- (e) emote
-    local emoteText = line:match("^/[Ee]%s+(.+)$") or line:match("^/[Mm][Ee]%s+(.+)$")
-    if not emoteText and #line > 2 and line:sub(1, 1) == "*" and line:sub(-1) == "*" then
-      emoteText = line:sub(2, -2)
-    end
-    if emoteText then return speech(n, "emote", emoteText) end
 
     -- (f) note
     local noteText = line:match("^#%s*(.*)$")
@@ -307,12 +366,13 @@ function Parse.Run(text)
     -- (i) animations and other slash lines
     if line:sub(1, 1) == "/" then
       local word = line:match("^/(%a+)$")
-      if word and S.IsAnimToken(word:upper()) then
-        node.lines[#node.lines + 1] = { kind = "anim", token = word:upper() }
+      local token = word and S.AnimToken(word)
+      if token then
+        node.lines[#node.lines + 1] = { kind = "anim", token = token }
         stats.anim = stats.anim + 1
-        add(n, "anim", { token = word:upper() })
+        add(n, "anim", { token = token })
       elseif word then
-        err(n, "/" .. S.Sanitize(word):sub(1, 30) .. " is not a storyteller animation. " .. Parse.ANIM_HELP)
+        err(n, "/" .. S.Sanitize(word):sub(1, 30) .. " is not a storyteller animation. " .. ANIM_HELP)
       else
         local w = S.Sanitize(line:match("^/(%S*)") or ""):sub(1, 30)
         err(n, "/" .. w .. " does not work here. Write the words alone to say them, or *stars around them* for an emote.")
@@ -400,7 +460,7 @@ end
 
 -- Say lines that would be read as something else by Parse.Run get an explicit "say: ".
 local function sayLine(text)
-  if text:find("^[/%*#@%?%-]") or text:find("^[Ss][Aa][Yy]:") then
+  if text:find("^[/%*#@%?%-%[]") or text:find("^[Ss][Aa][Yy]:") then
     return "say: " .. text
   end
   return text
@@ -410,12 +470,14 @@ local function serializeNode(out, node, ctx)
   for _, line in ipairs(node.lines or {}) do
     if line.kind == "say" then
       out[#out + 1] = sayLine(ns.Voice.Resolve(line, ctx))
+    elseif line.kind == "yell" then
+      out[#out + 1] = "/yell " .. ns.Voice.Resolve(line, ctx)
     elseif line.kind == "emote" then
       out[#out + 1] = "/e " .. ns.Voice.Resolve(line, ctx)
     elseif line.kind == "note" then
       out[#out + 1] = "# " .. line.text
     elseif line.kind == "anim" then
-      out[#out + 1] = "/" .. tostring(line.token):lower()
+      out[#out + 1] = "/" .. ns.Story.AnimWord(line.token)
     end
   end
   if node.choice then

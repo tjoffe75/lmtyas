@@ -332,10 +332,9 @@ end
 
 local setColor = ns.Util.SetColor
 
--- Only the current say/emote row can be edited (D-09, D-11).
+-- Only the current row with text can be edited (D-09, D-11).
 local function isEditable(i, r)
-  if not r or r.kind == "choice" then return false end
-  return (r.kind == "say" or r.kind == "emote") and ns.Player.RowPhase(i) == "current"
+  return r ~= nil and ns.Story.IsSpoken(r.kind) and ns.Player.RowPhase(i) == "current"
 end
 
 -- Text shown for a choice row (prompt, plus the picked label once resolved) or an option element.
@@ -347,8 +346,9 @@ local function choiceText(r)
   return text
 end
 
--- The colour says what a line is: white is spoken, orange is an emote, pale gold is an animation.
+-- The colour says what a line is: white is spoken, red is yelled, orange is an emote, pale gold is an animation.
 local KIND_COLORS = {
+  yell = ns.Style.BADGE_COLORS.yell,
   emote = ns.Style.BADGE_COLORS.emote,
   anim = ns.Style.BADGE_COLORS.anim,
   note = ns.Style.NOTE_COLOR,

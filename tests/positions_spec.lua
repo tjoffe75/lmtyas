@@ -152,7 +152,7 @@ T.ok(cdb.positions["old3"] ~= nil, "newer dated entries kept")
 
 -- ===== A story that cannot be read keeps its place (SC-2) =====
 do
-  local GOOD, BROKEN = "l1\nl2\nl3\nl4\nl5\nl6\nl7", "/dance"
+  local GOOD, BROKEN = "l1\nl2\nl3\nl4\nl5\nl6\nl7", "/moonwalk"
   LMTYAS_DB, LMTYAS_CharDB = nil, nil
   ns.DB:Init()
   local _, id = ns.Own.Save("Long Road", GOOD)

@@ -255,7 +255,8 @@ function Import:BuildPreview(result)
   local byLine = {}
   for _, it in ipairs(result.items) do
     if it.line ~= 0 then
-      local el = { line = it.line, kind = it.kind, badge = tostring(it.kind or "body"):upper(), msgs = {}, parts = it.parts }
+      local badge = it.kind == "variant" and Copy.badgeVariant or tostring(it.kind or "body"):upper()
+      local el = { line = it.line, kind = it.kind, badge = badge, msgs = {}, parts = it.parts }
       local text = it.text or ""
       if it.kind == "section" then
         text = "@" .. tostring(it.label or it.text or "")
@@ -267,7 +268,7 @@ function Import:BuildPreview(result)
         text = S.ANIM_NAMES[it.token] or tostring(it.token or "")
       end
       el.text = S.Sanitize(text)
-      if it.kind == "say" or it.kind == "emote" then
+      if S.IsSpoken(it.kind) then
         local level, label = S.ByteFlag({
           kind = it.kind, split = (it.parts or 1) > 1, part = 1, parts = it.parts or 1,
         }, el.text)
@@ -333,6 +334,8 @@ Import.view:SetElementInitializer("Button", function(row, el)
     c = ORANGE
   elseif el.kind == "note" then
     c = ns.Style.NOTE_COLOR
+  elseif el.kind == "variant" then
+    c = ns.Style.MUTED_COLOR
   elseif el.kind == "section" or el.kind == "choice" then
     c = GRAY
   end
@@ -534,7 +537,8 @@ function Import:Refresh()
 
   local st = res.stats
   self.summaryBase = Copy.importCountsFmt:format(
-    st.say + st.emote + st.anim + st.note, st.say, st.emote, st.anim, st.note)
+    st.say + st.yell + st.emote + st.anim + st.note, st.say,
+    st.yell > 0 and Copy.importYellFmt:format(st.yell) or "", st.emote, st.anim, st.note)
     .. "\n" .. countsLine(#res.errors, #res.warnings)
   self.preview:SetDataProvider(CreateDataProvider(self:BuildPreview(res)))
   self:UpdateSaveState()

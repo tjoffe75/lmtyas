@@ -100,11 +100,24 @@ local function offset(lines, i)
   return before
 end
 
+-- The last of the [Race] lines that belong to the line at i, or nil when it has none.
+local function lastVariant(lines, i)
+  local last
+  i = i + 1
+  while lines[i] and (blank(lines[i]) or ns.Parse.Variant(lines[i])) do
+    if not blank(lines[i]) then last = i end
+    i = i + 1
+  end
+  return last
+end
+
 local function addLine(lines, cursor, new, mark)
   local p = part(lines, cursor)
   local i = p.at + 1
   if p.ending and i > p.ending then
     i = p.ending
+  elseif lastVariant(lines, p.at) then
+    i = lastVariant(lines, p.at) + 1
   elseif blank(lines[p.at]) then
     i = p.at
     if not header(lines[i + 1]) then table.remove(lines, i) end -- an empty line above a part stays
@@ -122,12 +135,33 @@ local DO = {}
 
 function DO.speech(lines, cursor, T) return addLine(lines, cursor, T.speech) end
 function DO.emote(lines, cursor, T) return addLine(lines, cursor, "*" .. T.emote .. "*", T.emote) end
+function DO.yell(lines, cursor, T) return addLine(lines, cursor, "/yell " .. T.yell, T.yell) end
 function DO.note(lines, cursor, T) return addLine(lines, cursor, "# " .. T.note, T.note) end
 function DO.exact(lines, cursor, T) return addLine(lines, cursor, "say: " .. T.exact, T.exact) end
 
 function DO.anim(lines, cursor, _, token)
-  local text, _, e = addLine(lines, cursor, "/" .. token:lower())
+  local text, _, e = addLine(lines, cursor, "/" .. ns.Story.AnimWord(token))
   return text, e, e -- nothing to type over
+end
+
+-- Under the line at the cursor, for a race that has none there yet.
+function DO.race(lines, cursor, T)
+  local p = part(lines, cursor)
+  local i = p.at
+  if p.ending and i >= p.ending then i = p.ending - 1 end
+  while i >= p.first and (blank(lines[i]) or ns.Parse.Variant(lines[i])) do i = i - 1 end
+  local item = i >= p.first and ns.Parse.Run(lines[i]).items[1]
+  if not item or not ns.Story.IsSpoken(item.kind) or item.parts > 1 then return nil, "needsLine" end
+  local last, used = lastVariant(lines, i) or i, {}
+  for k = i + 1, last do
+    for _, key in ipairs(ns.Parse.Variant(lines[k]) or {}) do used[key] = true end
+  end
+  for _, key in ipairs({ "Dwarf", "Horde", "Alliance", unpack(ns.Voice.RACES) }) do
+    if not used[key] then
+      return put(lines, last + 1, { "[" .. ns.Voice.FormatSuits({ key }) .. "] " .. T.race }, T.race)
+    end
+  end
+  return nil, "hasAll"
 end
 
 function DO.question(lines, cursor, T)

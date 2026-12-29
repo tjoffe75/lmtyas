@@ -3,9 +3,12 @@
 ## Unreleased
 
 - **Help while you write:** Import has a Help panel beside the window with everything a story can hold. Click a line to put it in your text, where it works.
+- **Yell:** `/yell To arms!` in a story is shouted when you send it. It is red in the prompter.
+- **Your own stories can sound like the one who tells them:** put `[Dwarf]`, `[Horde]` or any other race under a line, and that version is told instead when it fits you.
+- **18 new animations,** such as `/cheer`, `/dance`, `/sing`, `/pray` and `/nod`.
 - **Clearer mistakes:** a line that does not work now says what to write instead, and an answer or a jump that leads nowhere is marked on its own line.
 - **Windows no longer show through each other:** the window you open or click comes to the front and hides what is behind it. Background opacity now changes the prompter and its Background sheet only.
-- Insert example now shows every animation, exact speech and the background sheet.
+- Insert example now shows yelling, a line for one race, exact speech and the background sheet.
 
 ## 1.0.0-beta7
 

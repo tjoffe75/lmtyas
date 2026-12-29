@@ -56,7 +56,7 @@ typeTitle("Drowned Bell")
 T.eq(I.saveButton:IsEnabled(), true, "Save enabled with title")
 
 -- Parse error
-typeSource("Hi\n\n/dance")
+typeSource("Hi\n\n/moonwalk")
 T.ok(summary():find("1 error", 1, true) ~= nil, "summary 1 error")
 T.eq(I.preview._dp.elements[#I.preview._dp.elements].line, 3, "error shown on its line in the preview")
 T.eq(I.saveButton:IsEnabled(), false, "Save disabled with errors")
@@ -161,10 +161,10 @@ T.eq(table.concat(badges, ","), "SAY,EMOTE,CHOICE,OPTION,OPTION,SECTION,SAY,GOTO
 els = I:BuildPreview(ns.Parse.Run("say: " .. string.rep("a", 300)))
 T.eq(els[1].parts, 2, "long line has two parts")
 T.ok(els[1].flag ~= nil and els[1].flag:find("part 1/2", 1, true) ~= nil, "byte flag label")
-els = I:BuildPreview(ns.Parse.Run("Hi\n/dance"))
+els = I:BuildPreview(ns.Parse.Run("Hi\n/moonwalk"))
 T.eq(els[2].badge, "ERROR", "error badge")
 T.eq(els[2].kind, "error", "error kind")
-T.ok(els[2].text:find("/dance is not a storyteller animation", 1, true) ~= nil, "error message")
+T.ok(els[2].text:find("/moonwalk is not a storyteller animation", 1, true) ~= nil, "error message")
 els = I:BuildPreview(ns.Parse.Run("Hi |cffff0000there|r\n/bow"))
 local warned = false
 for _, e in ipairs(els) do
@@ -178,7 +178,7 @@ T.eq(els[1].line, nil, "story-level element has no line")
 
 -- Preview rows render coloured problems
 SlashCmdList.LMTYAS("import")
-typeSource("Hi\n/dance")
+typeSource("Hi\n/moonwalk")
 local rows = WowStub.InitRows(I.preview)
 T.eq(#rows, 2, "one row per element")
 T.eq(rows[2].Text._color.r, RED_FONT_COLOR.r, "error row is red")
@@ -200,7 +200,7 @@ ns.Parse.Run = origRun
 T.eq(parses, 1, "three changes parse once")
 T.ok(summary():find("0 errors, 0 warnings", 1, true) ~= nil, "summary counts after the timer")
 T.eq(#I.preview._dp.elements, 4, "preview has one row per line")
-typeSource("Hi\n/dance")
+typeSource("Hi\n/moonwalk")
 T.ok(summary():find("1 error, 0 warnings", 1, true) ~= nil, "singular error")
 
 -- Save forces a fresh parse
@@ -344,7 +344,7 @@ do
   T.eq(I.insertButton:IsEnabled(), false, "disabled immediately on typing")
   I.insertButton._scripts.OnClick(I.insertButton)
   T.eq(I.box:GetText(), "My own text\n/bow", "click on non-empty box changes nothing")
-  typeSource("Hi\n/dance")
+  typeSource("Hi\n/moonwalk")
   T.eq(tip(I.saveButton)[2], ns.Copy.importFixErrors, "Save tooltip: errors")
   rawType("")
   T.eq(I.insertButton:IsEnabled(), true, "Insert enabled again after clearing")

@@ -107,6 +107,9 @@ local function canonicalSuit(word)
   return nil
 end
 
+-- The races and factions a line can be written for, as they are written: "Night Elf" -> "NightElf".
+Voice.canonical = canonicalSuit
+
 -- "Human, horde, Murloc" -> { "Human", "Horde" }, { "Murloc" }
 function Voice.ParseSuits(text)
   local list, unknown, seen = {}, {}, {}

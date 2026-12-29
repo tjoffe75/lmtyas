@@ -127,6 +127,7 @@ None yet.
 | 261229-door | The addon always opens the Library; Continue goes back to a story in progress (approved and tested in the game) | 2026-12-29 | see git log | [261229-front-door](./quick/261229-front-door/) |
 | 261229-help | Help beside the writing window, and clearer mistakes (tested in the game) | 2026-12-29 | see git log | [261229-write-help](./quick/261229-write-help/) |
 | 261229-solid | Windows are solid and the last one opened or clicked is in front (tested in the game) | 2026-12-29 | see git log | [261229-solid-windows](./quick/261229-solid-windows/) |
+| 261229-language | Own stories: yell, 18 more animations and lines by race; not yet tested in the game | 2026-12-29 | see git log | [261229-story-language](./quick/261229-story-language/) |
 
 ## Deferred Items
 

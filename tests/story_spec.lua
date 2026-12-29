@@ -38,7 +38,11 @@ end
 -- Constants
 T.eq(S.SCHEMA, 1, "schema const")
 T.eq(S.MAX_BYTES, 255, "max bytes")
-T.eq(#S.ANIM_TOKENS, 12, "12 anim tokens")
+T.eq(#S.ANIM_TOKENS, 30, "30 anim tokens")
+for _, token in ipairs(S.ANIM_TOKENS) do
+  T.ok(S.ANIM_NAMES[token] ~= nil, "a name for " .. token)
+  T.eq(S.AnimToken(S.AnimWord(token)), token, "its word leads back to " .. token)
+end
 T.eq(S.ANIM_NAMES.BOW, "Bow", "anim name")
 
 -- Validate negatives
@@ -48,7 +52,7 @@ local function bad(story, needle, label)
   T.ok(has(errs, needle), label .. " error mentions " .. needle)
 end
 bad({ id = "a", schema = 1, title = "T", start = "main", nodes = {} }, "start", "missing start node")
-bad(mk({ { kind = "yell", text = "x" } }), "kind", "unknown kind")
+bad(mk({ { kind = "whisper", text = "x" } }), "kind", "unknown kind")
 bad(mk({ { kind = "say" } }), "text", "say no text")
 bad(mk({ { kind = "say", text = "" } }), "text", "say empty text")
 bad(mk({ { kind = "emote", text = "waves |cffff0000red|r" } }), "|", "emote escape")
@@ -71,7 +75,7 @@ T.eq(#w2, 0, "255 bytes no warning")
 
 -- Register
 local before = #WowStub.printed
-local bs = mk({ { kind = "yell", text = "x" } }); bs.id = "t:bad"
+local bs = mk({ { kind = "whisper", text = "x" } }); bs.id = "t:bad"
 T.eq(S.Register(bs), false, "register invalid false")
 T.eq(ns.Library["t:bad"], nil, "invalid not stored")
 local msg = WowStub.printed[before + 1]

@@ -29,6 +29,7 @@ Style.DIM_COLOR = { r = 0.561, g = 0.514, b = 0.439 } -- #8f8370, for labels and
 Style.DIM_CODE = "|cff8f8370"
 Style.BADGE_COLORS = {
   say = { r = 0.702, g = 0.655, b = 0.573 }, -- quiet: most lines are spoken
+  yell = { r = 1, g = 0.36, b = 0.33 },
   emote = { r = 1, g = 0.5, b = 0.25 },
   anim = { r = 0.878, g = 0.690, b = 0.376 },
   choice = { r = NORMAL_FONT_COLOR.r, g = NORMAL_FONT_COLOR.g, b = NORMAL_FONT_COLOR.b },

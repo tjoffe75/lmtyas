@@ -8,6 +8,8 @@ ns.Sender = Sender
 -- Send Design Contract (01-PROBE-REPORT.md): "none" keeps the emote untargeted; omitting names the target.
 Sender.ANIM_TARGET_ARG = "none"
 
+local CHAT_TYPE = { say = "SAY", yell = "YELL", emote = "EMOTE" }
+
 -- Set only while SendChatMessage runs: ADDON_ACTION_BLOCKED fires synchronously inside the call
 -- when the client refuses it. Matched on the in-send flag and our addon name, never on the
 -- function string (T-02-22).
@@ -34,7 +36,7 @@ end
 -- ok = true means only "the call did not throw"; it does not prove delivery.
 function Sender.Send(line)
   local kind = line and line.kind
-  if kind ~= "say" and kind ~= "emote" and kind ~= "anim" then
+  if not ns.Story.IsSendable(kind) then
     return { ok = false, sent = false, kind = tostring(kind), reason = "invalid", detail = "unknown kind" }
   end
 
@@ -66,9 +68,8 @@ function Sender.Send(line)
   if text == "" then
     return { ok = false, sent = false, kind = kind, reason = "invalid", detail = "empty text" }
   end
-  local chatType = (kind == "say") and "SAY" or "EMOTE"
   inSend, blockedDuringSend = true, false
-  local pok, err = pcall(C_ChatInfo.SendChatMessage, text, chatType)
+  local pok, err = pcall(C_ChatInfo.SendChatMessage, text, CHAT_TYPE[kind])
   inSend = false
   if not pok then
     return { ok = false, sent = false, kind = kind, reason = "error", detail = tostring(err) }

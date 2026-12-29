@@ -39,7 +39,7 @@ ns.Events:On("REHEARSED", function(result)
   if result.kind == "anim" then
     printRehearsal(Copy.rehearsalAnimFmt:format(ns.Story.ANIM_NAMES[result.token] or ""))
   else
-    printRehearsal((result.kind == "say" and Copy.rehearsalSayFmt or Copy.rehearsalEmoteFmt):format(result.text))
+    printRehearsal(Copy.rehearsalFmt[result.kind]:format(result.text))
   end
 end)
 

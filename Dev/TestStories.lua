@@ -106,3 +106,14 @@ ns.SlashHandlers.load = function(rest)
   end
   ns.UI:Show()
 end
+
+-- One press each. Write down the numbers of those that do not move.
+local animLines = { { kind = "yell", text = "This is a yell. Is it red in the chat?" } }
+for i, token in ipairs({ "TALKEX", "TALKQ", "NOD", "NO", "SHRUG", "GASP", "COWER", "PONDER", "CHEER", "ROAR", "DANCE", "SING", "PRAY", "BEG", "SLEEP", "EAT", "DRINK", "READ" }) do
+  animLines[#animLines + 1] = { kind = "note", text = i .. ". /" .. ns.Story.AnimWord(token) .. ": do you move?" }
+  animLines[#animLines + 1] = { kind = "anim", token = token }
+end
+ns.Story.Register({
+  id = "d:anims", schema = 1, rev = 1, title = "Dev: new animations", start = "main",
+  meta = { lang = "en" }, nodes = { main = { lines = animLines } },
+})

@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Echo backstop (D-16, D-17): a line the client silently drops produces no block event and no
--- error, so after each say/emote send we wait for the teller's own chat echo. This file only
+-- error, so after each line with text we wait for the teller's own chat echo. This file only
 -- does bookkeeping: it never sends, never retries. The timer calls Player:EchoTimeout, which
 -- rolls the cursor back or flags the line; the teller presses again themselves.
 local Echo = {}
@@ -18,13 +18,14 @@ ns.Events:On("SEND_PENDING", function(p)
   end)
 end)
 
+local KIND = { CHAT_MSG_SAY = "say", CHAT_MSG_YELL = "yell", CHAT_MSG_EMOTE = "emote" }
+
 local function onChat(event, text, playerName, _, _, _, _, _, _, _, _, _, guid)
   -- Secret values (chat lockdown) cannot be compared; ignore the message.
   if issecretvalue and (issecretvalue(text) or issecretvalue(playerName) or issecretvalue(guid)) then return end
   if type(text) ~= "string" then return end
   if not ns.Util.IsOwnLine(playerName, guid) then return end
-  ns.Player:ConfirmEcho(event == "CHAT_MSG_SAY" and "say" or "emote", text)
+  ns.Player:ConfirmEcho(KIND[event], text)
 end
 
-ns.RegisterEvent("CHAT_MSG_SAY", onChat)
-ns.RegisterEvent("CHAT_MSG_EMOTE", onChat)
+for event in pairs(KIND) do ns.RegisterEvent(event, onChat) end
