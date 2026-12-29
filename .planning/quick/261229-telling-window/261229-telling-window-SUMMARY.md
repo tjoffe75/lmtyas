@@ -1,6 +1,6 @@
 # Summary: a calmer telling window
 
-Built as in sketch 010, variant B. **Not yet tested in the game.**
+Built as in sketch 010, variant B. Tested in the game and approved by the owner 2026-12-29.
 
 ## What changed
 - Every line has a number (the same as in the counter and the status line) and a rule under it. A line that wraps has one of each. Notes begin with "Note:" and have no number.
@@ -13,7 +13,7 @@ Built as in sketch 010, variant B. **Not yet tested in the game.**
 ## Checked
 luatest (also release mode), luacheck, check_static, unittest, check_verbatim and the simulator: no failures.
 
-## To look at in the game
+## Could not be checked in the simulator (looked at in the game)
 - The space under a wrapped line: the simulator may measure the text a little too high.
 - The height of the row while editing: the simulator does not lay it out again.
 - The menu, and the title that ends in "..." at the least width.
