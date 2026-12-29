@@ -53,7 +53,7 @@ This is what the people around the fire see:
 ## Your first story
 
 1. Type `/lmtyas`, or click the minimap button. The first time you log in, a welcome window helps you begin.
-2. Press **Library**, choose a story and press **Tell**.
+2. Choose a story in the Library and press **Tell**.
 3. Press **Send next line**. That is all.
 
 To use a key instead, open the menu in the window (the three dots) and choose **Key bindings**. No keys are set from the start.
