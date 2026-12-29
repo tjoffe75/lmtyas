@@ -5,7 +5,7 @@
 - **One main window:** Library, Write and Settings are pages of the same window, with tabs at the top. They no longer pile up on each other. The prompter is still a window of its own, so it can stay up while you look for the next story.
 - **Write** is where Import was: write a story of your own, or paste one you have as text. Save shows it in the Library, ready to tell. What you write stays when you change page or close the window, and only Cancel throws a change away. `/lmtyas new` opens it, and `/lmtyas import` still works.
 - **Settings in the addon:** the same settings as under Options > AddOns, also in combat.
-- **Search finds more:** titles, places, moods, authors and the words of the stories. The numbers on the tabs show how many match. Help has a search of its own.
+- **Search finds more:** titles, places, moods, authors and the words of the stories. The numbers on the tabs show how many match. Help has a search of its own, and Show help or Hide help at the top opens and closes it.
 - **Help while you write:** Write has a Help panel beside it with everything a story can hold, each as a button that puts it in your text, where it works.
 - **Yell:** `/yell To arms!` in a story is shouted when you send it. It is red in the prompter.
 - **Your own stories can sound like the one who tells them:** put the cursor on a line and click a race or a side in Help. You get a copy to change, such as `[Dwarf] By my beard!`, and it is told instead when it fits you. The preview marks the one you tell.

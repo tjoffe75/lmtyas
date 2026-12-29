@@ -238,10 +238,10 @@ end
 
 local button = CreateFrame("Button", nil, parent)
 Help.button = button
-Style.Button(button, "secondary")
+Style.Button(button, "normal") -- with an outline: once closed, this is the only way back
 button:SetHeight(20)
-button:SetPoint("RIGHT", parent.CloseButton, "LEFT", -4, 0)
-button:SetText(Copy.helpLabel)
+button:SetPoint("RIGHT", parent.CloseButton, "LEFT", -8, 0)
+button:SetText(Copy.helpShow)
 Style.FitButton(button)
 Import.newButton:SetPoint("RIGHT", button, "LEFT", 0, 0)
 parent.TitleText:ClearAllPoints() -- placed by Import:Resume
@@ -257,6 +257,8 @@ function Help.Update()
     layout()
   end
   frame:SetShown(on)
+  button:SetText(on and Copy.helpHide or Copy.helpShow)
+  Style.FitButton(button)
   Help.UpdateRaces()
 end
 

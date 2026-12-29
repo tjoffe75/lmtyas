@@ -168,6 +168,7 @@ ns.Copy = {
   tipCancelTitle = "Cancel",
   tipCancelBody = "Goes back to the Library. A new story stays here until you log out, but changes to a saved one are thrown away.",
   helpLabel = "Help",
+  helpShow = "Show help", helpHide = "Hide help",
   tipHelpBody = "Shows everything you can write in a story. Click a line to put it in your text.",
   -- what: the name of the action in Core/Write.lua
   -- row: a button with an example; grid: many small buttons under one text (UI/WriteHelp.lua).
