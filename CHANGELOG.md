@@ -13,6 +13,7 @@ Changes since beta8. Your stories, settings and keys are kept.
 - **Questions stand out:** the question to ask is white and as large as a line to say.
 - **Clearer buttons:** white text, and an outline around what can be clicked on the page of a story.
 - **Plainer words:** the status line says how a line was sent, and a line that is too long says by how much.
+- A long line that becomes the one to say now has room for all of its text.
 - Background and Help stay on the screen when the window is near its edge.
 - A line that the game slurs because your character is drunk should no longer be marked as not sent.
 

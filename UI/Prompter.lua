@@ -522,7 +522,7 @@ UI.view:SetElementInitializer("Button", function(row, element)
   if element.option then showOption(row, element) else showLine(row, element) end
 end)
 
-UI.view:SetElementExtentCalculator(function(_, element)
+local function rowHeight(_, element)
   local r = element.row
   if element.index == UI.editingIndex then return UI.EDIT_EXTENT end
   local editable = r ~= nil and isEditable(element.index, r)
@@ -537,7 +537,8 @@ UI.view:SetElementExtentCalculator(function(_, element)
     h = h + UI.FLAG_H
   end
   return h
-end)
+end
+UI.view:SetElementExtentCalculator(rowHeight)
 
 local COLORS = {
   neutral = HIGHLIGHT_FONT_COLOR,
@@ -591,15 +592,21 @@ function UI:ScrollToCurrent(state)
   self.list:ScrollToElementDataIndex(math.min(state.leadStart, state.total), UI.ANCHOR, 0, ScrollBoxConstants.NoScrollInterpolation)
 end
 
+-- The list gives a row its height only when the row comes into view, so those in view get theirs here.
+local function updateHeights()
+  UI.list:ForEachFrame(function(row, element) row:SetHeight(rowHeight(nil, element)) end)
+  UI.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+end
+
 -- Row extents depend on cursor/override state, so recompute them, then re-run the initializers
 -- (FullUpdate alone skips shown frames; ReinitializeFrames alone skips extents).
 function UI:RelayoutRows()
-  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  updateHeights()
   self.list:ReinitializeFrames()
 end
 
 function UI:Relayout()
-  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+  updateHeights()
   self:ScrollToCurrent(ns.Player:State())
 end
 

@@ -177,6 +177,23 @@ full1 = rawget(UI.list, "_full") or 0
 P:Skip()
 T.ok((rawget(UI.list, "_full") or 0) > full1, "cursor refresh recalculates extents")
 
+-- A row in view gets a new height when it becomes the current one: its text is larger then.
+do
+  P:Restart()
+  local measure = UI.measure
+  local font
+  measure.SetFontObject = function(_, f) font = f end
+  measure.GetStringHeight = function() return font == ns.Style.fonts.current and 60 or 30 end
+  UI.list._rows = WowStub.InitRows(UI.list)
+  P:Skip()
+  P:Skip()
+  local i = P:State().index
+  T.eq(UI.list._rows[i]:GetHeight(), 60 + 2 * UI.ROW_PAD, "the current row has room for its text")
+  P:Prev()
+  T.eq(UI.list._rows[i]:GetHeight(), 30 + 2 * UI.ROW_PAD, "and gives it back")
+  UI.list._rows, measure.SetFontObject, measure.GetStringHeight = nil, nil, nil
+end
+
 -- Pasted lines stay separate words; the line break of an Enter leaves nothing behind.
 do
   local _, id = ns.Own.Save("Paste", "one two\nlast")

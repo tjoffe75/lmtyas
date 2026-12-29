@@ -848,6 +848,11 @@ ns.Events:On("LIBRARY_CHANGED", function(id)
   if frame:IsShown() then Import:Resume() end
 end)
 
+-- In a window of another width the preview wraps in other places.
+ns.Events:On("WINDOW_MOVED", function(window, resized)
+  if window == frame and resized then Import:Refresh() end
+end)
+
 -- Another race in the settings tells other lines.
 ns.Events:On("VOICE_CHANGED", function()
   if frame:IsShown() then Import:Refresh() end

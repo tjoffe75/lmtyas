@@ -88,6 +88,12 @@ function frameMT.SetDataProvider(self, dp, retain) self._dp = dp; self._retained
 function frameMT.SetChecked(self, v) self._checked = v and true or false end
 function frameMT.GetChecked(self) return rawget(self, "_checked") == true end
 function frameMT.ScrollToElementDataIndex(self, i, align) self._scrollTo = { index = i, align = align } end
+-- The rows in view are those a spec puts in list._rows, made by WowStub.InitRows.
+function frameMT.ForEachFrame(self, fn)
+  for i, row in ipairs(rawget(self, "_rows") or {}) do
+    if fn(row, self._dp.elements[i]) then return end
+  end
+end
 -- Which rows are on screen is not laid out here: a spec says so with list._inView.
 function frameMT.FindFrameByPredicate(self) if rawget(self, "_inView") ~= false then return self end end
 function frameMT.GetStringHeight() return 14 end
