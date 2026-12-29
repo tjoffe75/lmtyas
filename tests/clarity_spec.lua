@@ -110,9 +110,9 @@ do
   -- a new status wins and is not undone by leaving
   WowStub.Enter(frames[4])
   WowStub.Click(UI.sendButton)
-  T.eq(status(), C.sent:format(1, "SAY"), "result replaces the hint")
+  T.eq(status(), C.sent.say:format(1), "result replaces the hint")
   WowStub.Leave(frames[4])
-  T.eq(status(), C.sent:format(1, "SAY"), "leaving keeps the result")
+  T.eq(status(), C.sent.say:format(1), "leaving keeps the result")
 
   -- a temporary status (refusal) is what comes back
   fresh()

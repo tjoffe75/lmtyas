@@ -95,8 +95,8 @@ for _, f in ipairs({ LMTYASLibraryFrame, LMTYASImportFrame }) do
 end
 T.eq(LMTYASImportFrame.TitleText:GetText(), "New story", "import title")
 
-local kinds = { tellButton = "primary", moreButton = "secondary", backgroundButton = "secondary",
-  tonightButton = "secondary", favouriteButton = "secondary",
+local kinds = { tellButton = "primary", moreButton = "normal", backgroundButton = "normal",
+  tonightButton = "normal", favouriteButton = "normal",
   pickButton = "secondary", clearButton = "secondary", filterButton = "secondary", emptyImport = "normal" }
 for name, kind in pairs(kinds) do T.eq(Lib[name].lmtyasKind, kind, name .. " kind") end
 T.eq(Imp.saveButton.lmtyasKind, "primary", "save primary")

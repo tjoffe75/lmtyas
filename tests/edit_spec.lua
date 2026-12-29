@@ -127,7 +127,7 @@ T.eq(UI.editCounter._color.g, RED_FONT_COLOR.g, "red above 255")
 -- too long: refused, stays open
 UI.editBox._scripts.OnEnterPressed(UI.editBox)
 T.eq(UI.editingIndex, 3, "stays open when too long")
-T.eq(UI.statusText:GetText(), Copy.editTooLong:format(256), "too long status")
+T.eq(UI.statusText:GetText(), Copy.editTooLong:format(1), "too long status")
 T.eq(UI.statusText._color.g, RED_FONT_COLOR.g, "too long in error colour")
 
 -- Esc cancels

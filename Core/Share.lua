@@ -17,9 +17,9 @@ local Own = ns.Own
 local START = "^%s*%[[Ss][Tt][Oo][Rr][Yy]%]"
 -- A story line that looks like a start gets a backslash in front, and loses it on the way in.
 local ESCAPED = "^(%s*)\\(\\*%[[Ss][Tt][Oo][Rr][Yy]%])"
-local DETAILS = { "Zone", "Tone", "Faction", "Suits", "Tags" }
-local FIELD = {}
-for _, label in ipairs(DETAILS) do FIELD[label:lower()] = label:lower() end
+local DETAILS = { "Zone", "Tone", "Faction", "Suits", "Tags", "About" }
+local FIELD = { about = "summary" } -- a label in lower case -> the name of its field
+for _, label in ipairs(DETAILS) do FIELD[label:lower()] = FIELD[label:lower()] or label:lower() end
 
 -- Same line endings everywhere, and none of what Parse would remove anyway.
 local function clean(text)
@@ -44,6 +44,7 @@ function Share.Fields(meta)
     faction = meta.faction,
     suits = ns.Voice.FormatSuits(meta.suits),
     tags = table.concat(meta.tags or {}, ", "),
+    summary = meta.summary or "",
   }
 end
 
@@ -56,6 +57,7 @@ function Share.Meta(fields)
     faction = fields.faction,
     suits = suits,
     tags = ns.Util.SplitList(fields.tags),
+    summary = fields.summary,
   }, #unknown > 0 and ns.Story.Sanitize(table.concat(unknown, ", ")) or nil
 end
 
@@ -64,7 +66,7 @@ local function body(source, meta)
   local out = {}
   local fields = Share.Fields(ns.Story.CleanMeta(meta))
   for _, label in ipairs(DETAILS) do
-    local value = fields[label:lower()]
+    local value = fields[FIELD[label:lower()]]
     if value and value ~= "" then out[#out + 1] = "[" .. label .. "] " .. value end
   end
   out[#out + 1] = ""

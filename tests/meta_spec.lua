@@ -67,6 +67,9 @@ T.eq(#c.suits, 1, "one suit")
 T.eq(c.suits[1], "Dwarf", "suit kept")
 T.eq(S.CleanMeta({ faction = "horde" }).faction, "Horde", "faction canonical")
 T.eq(S.CleanMeta({ zones = {}, tone = "nope", tags = { 1, 2 }, suits = {} }), nil, "all-empty is nil")
+T.eq(S.CleanMeta({ summary = " A |lost bell. " }).summary, S.Sanitize("A |lost bell."), "summary cleaned")
+T.eq(#S.CleanMeta({ summary = ("a"):rep(199) .. "\195\165" }).summary, 199, "summary is cut between letters")
+T.eq(S.CleanMeta({ summary = "  " }), nil, "blank summary")
 local many = {}
 for i = 1, 50 do many[i] = "tag" .. i end
 T.eq(#S.CleanMeta({ tags = many }).tags, 8, "50 tags capped to 8")

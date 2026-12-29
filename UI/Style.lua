@@ -359,8 +359,9 @@ function Style.Button(btn, kind)
   btn.lmtyasKind = kind
 
   local secondary = kind == "secondary"
-  btn:SetNormalFontObject(secondary and Style.fonts.secondary or GameFontNormal)
-  btn:SetHighlightFontObject(secondary and GameFontNormal or GameFontHighlight)
+  -- White on a button: gold is for titles and for what is chosen.
+  btn:SetNormalFontObject(secondary and Style.fonts.secondary or GameFontHighlight)
+  btn:SetHighlightFontObject(GameFontHighlight)
   btn:SetDisabledFontObject(GameFontDisable)
   if not btn:GetFontString() then
     local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -422,7 +423,7 @@ function Style.Button(btn, kind)
   -- Lit: what the button stands for is there already.
   function btn.lmtyasSetOn(on)
     btn.lmtyasOn = on and true or false
-    btn:SetNormalFontObject(on and GameFontHighlight or GameFontNormal)
+    btn:SetNormalFontObject(on and GameFontNormal or GameFontHighlight)
     paint()
   end
   btn:HookScript("OnEnter", function() over = true paint() end)
@@ -474,10 +475,23 @@ function Style.Tooltip(frame, titleFn, bodyFn, anchor)
   frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-function Style.FitButton(btn, minW)
+-- pad: what is added to the width of the text, both sides together.
+function Style.FitButton(btn, minW, pad)
   local fs = btn.GetFontString and btn:GetFontString()
   local w = fs and fs.GetStringWidth and fs:GetStringWidth() or 0
-  btn:SetWidth(math.max(minW or 0, math.ceil(w or 0) + (btn.lmtyasKind == "secondary" and 14 or 24)))
+  btn:SetWidth(math.max(minW or 0, math.ceil(w or 0) + (pad or btn.lmtyasKind == "secondary" and 14 or 24)))
+end
+
+-- A button that is as wide as its text. opts = { height = 22, minW, pad, onClick }.
+function Style.TextButton(parent, kind, text, opts)
+  opts = opts or {}
+  local b = CreateFrame("Button", nil, parent)
+  Style.Button(b, kind)
+  b:SetHeight(opts.height or 22)
+  b:SetText(text)
+  Style.FitButton(b, opts.minW, opts.pad)
+  if opts.onClick then b:SetScript("OnClick", opts.onClick) end
+  return b
 end
 
 -- Small signs drawn with lines, as the grip is: { x1, y1, x2, y2 } from the bottom left of 18 x 18.

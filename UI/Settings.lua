@@ -26,7 +26,7 @@ local function register()
     Copy.opacityHelp)
 
   -- Text size: account-wide in LMTYAS_DB.ui. The native Defaults button resets opacity, text size
-  -- and the three checkboxes at the end; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
+  -- and the checkboxes at the end; Tell as and minimap use Settings.CannotDefault so Defaults never touches them.
   local textSize = Settings.RegisterAddOnSetting(S.category, "LMTYAS_TEXTSIZE", "textSize", ns.DB.ui,
     Settings.VarType.String, Copy.textSizeLabel, "normal")
   S.settings.textSize = textSize
@@ -62,17 +62,18 @@ local function register()
   S.settings.minimap = S.minimap
   Settings.CreateCheckbox(S.category, S.minimap, Copy.minimapHelp)
 
-  -- What lmtyas shows by itself: account-wide in LMTYAS_DB.ui, on from the start.
-  local function showCheck(name, variable, key, label, help, apply)
+  -- What lmtyas shows by itself, and Escape: account-wide in LMTYAS_DB.ui, on from the start.
+  local function check(name, variable, key, label, help, apply)
     local setting = Settings.RegisterAddOnSetting(S.category, variable, key, ns.DB.ui,
       Settings.VarType.Boolean, label, true)
     S.settings[name] = setting
     setting:SetValueChangedCallback(apply)
     Settings.CreateCheckbox(S.category, setting, help)
   end
-  showCheck("replies", "LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
-  showCheck("pace", "LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
-  showCheck("offer", "LMTYAS_OFFER", "showOffer", Copy.offerLabel, Copy.offerHelp, ns.Offer.Apply)
+  check("replies", "LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
+  check("pace", "LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
+  check("offer", "LMTYAS_OFFER", "showOffer", Copy.offerLabel, Copy.offerHelp, ns.Offer.Apply)
+  check("escape", "LMTYAS_ESCAPE", "escapeCloses", Copy.escapeLabel, Copy.escapeHelp, ns.UI.ApplyEscape)
 
   -- Reset all data: the stock button row; always goes through the confirmation popup.
   if S.layout and CreateSettingsButtonInitializer then

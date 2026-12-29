@@ -31,12 +31,7 @@ end
 local capitalise = ns.Util.Capitalise
 
 local function textButton(parent, text)
-  local b = CreateFrame("Button", nil, parent)
-  Style.Button(b, "secondary")
-  b:SetHeight(22)
-  b:SetText(text)
-  Style.FitButton(b)
-  return b
+  return Style.TextButton(parent, "secondary", text)
 end
 
 local function newText(parent, font, colour)
@@ -336,6 +331,7 @@ local function lineOf(e)
   if e.zone1 and e.zone1 ~= "" then parts[#parts + 1] = sanitize(e.zone1) end
   if e.tone and e.tone ~= "" then parts[#parts + 1] = capitalise(sanitize(e.tone)) end
   parts[#parts + 1] = placeText(e)
+  if #parts == 0 and e.starter then return Copy.startHere end
   return table.concat(parts, DOT)
 end
 
@@ -533,13 +529,17 @@ for i, key in ipairs({ "where", "mood", "side", "suits", "place", "sources" }) d
   page.facts[key] = value
 end
 
-L.tonightButton = textButton(page, Copy.linkAddTonight)
+-- With an outline, so that they look like something to click. They stand close: a narrow page has
+-- room for all three.
+local PAGE_BUTTON = { height = 22, pad = 16 }
+local PAGE_GAP = 6
+L.tonightButton = Style.TextButton(page, "normal", Copy.linkAddTonight, PAGE_BUTTON)
 L.tonightButton:SetScript("OnClick", function()
   local id = L.selectedId
   if ns.Lists.PlaceInTonight(id) then ns.Lists.RemoveTonight(id) else ns.Lists.AddTonight(id) end
 end)
-L.favouriteButton = textButton(page, Copy.isFavourite)
-L.favouriteButton:SetPoint("LEFT", L.tonightButton, "RIGHT", 0, 0)
+L.favouriteButton = Style.TextButton(page, "normal", Copy.isFavourite, PAGE_BUTTON)
+L.favouriteButton:SetPoint("LEFT", L.tonightButton, "RIGHT", PAGE_GAP, 0)
 L.favouriteButton:SetWidth(L.favouriteButton:GetWidth() + 16)
 L.favouriteButton:GetFontString():ClearAllPoints()
 L.favouriteButton:GetFontString():SetPoint("LEFT", L.favouriteButton, "LEFT", 22, 0)
@@ -547,8 +547,8 @@ L.favouriteButton.Icon = L.favouriteButton:CreateTexture(nil, "ARTWORK")
 L.favouriteButton.Icon:SetSize(13, 13)
 L.favouriteButton.Icon:SetPoint("LEFT", L.favouriteButton, "LEFT", 6, 0)
 L.favouriteButton:SetScript("OnClick", function() ns.Lists.ToggleFavourite(L.selectedId) end)
-L.backgroundButton = textButton(page, Copy.backgroundLabel)
-L.backgroundButton:SetPoint("LEFT", L.favouriteButton, "RIGHT", 0, 0)
+L.backgroundButton = Style.TextButton(page, "normal", Copy.backgroundLabel, PAGE_BUTTON)
+L.backgroundButton:SetPoint("LEFT", L.favouriteButton, "RIGHT", PAGE_GAP, 0)
 
 L.tellButton = CreateFrame("Button", nil, page)
 Style.Button(L.tellButton, "primary")
@@ -557,11 +557,11 @@ L.tellButton:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
 L.tellButton:SetText(Copy.tellLabel)
 
 -- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
-L.moreButton = Style.MenuButton(page, "secondary", true)
+L.moreButton = Style.MenuButton(page, "normal", true)
 L.moreButton:SetHeight(28)
 L.moreButton:SetText(Copy.moreLabel)
 Style.FitButton(L.moreButton)
-L.moreButton:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", -7, 0)
+L.moreButton:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 0, 0)
 
 local function joined(list)
   local out = {}
@@ -638,9 +638,9 @@ function L:UpdateDetail()
   for _, b in ipairs({ self.tonightButton, self.favouriteButton, self.backgroundButton }) do b:SetShown(e ~= nil) end
   if not e then return end
   self.tonightButton:ClearAllPoints()
-  self.tonightButton:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == page.Rule and -7 or -FACT_X - 7, -12)
+  self.tonightButton:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == page.Rule and 0 or -FACT_X, -14)
   self.tonightButton:SetText(e.tonight and Copy.linkRemoveTonight or Copy.linkAddTonight)
-  Style.FitButton(self.tonightButton)
+  Style.FitButton(self.tonightButton, 0, PAGE_BUTTON.pad)
   Style.StarIcon(self.favouriteButton.Icon, e.favourite)
   self:FitPage()
 end

@@ -126,7 +126,7 @@ do
   T.ok(has(run("Hi.\n[Dwarf, Murloc] Ho.").errors, "no race called Murloc"), "half known")
   T.ok(has(run("Hi.\n[Dwarf] Ho.\n[Dwarf] Hu.").errors, "already a line for Dwarf"), "twice")
   T.ok(has(run("Hi.\n[Dwarf]").errors, "told instead after"), "empty")
-  T.ok(has(run("Hi.\n[Dwarf] " .. string.rep("a ", 200)).errors, "a line for one race can have 255"), "too long")
+  T.ok(has(run("Hi.\n[Dwarf] " .. string.rep("a ", 200)).errors, "too long for one race by 144"), "too long")
   T.ok(has(run(string.rep("a ", 200) .. "\n[Dwarf] Ho.").errors, "Make two lines"), "line above too long")
   T.eq(main(run("say: [Dwarf] Ho."))[1].text, "[Dwarf] Ho.", "say: keeps it as speech")
   local story = ns.Parse.ToStory({ id = "u:1", title = "T", source = "Hi.\n[Dwarf] Ho.", modified = 1 })
@@ -201,7 +201,7 @@ do
   local r = run(long)
   T.eq(#main(r), 1, "long line not split in nodes")
   T.eq(line1(r, "say").parts, 2, "long line parts = 2")
-  T.ok(has(r.warnings, "255"), "long line warns")
+  T.ok(has(r.warnings, "sent as 2 messages"), "long line warns")
   local p = run("|cffff0000red|r")
   T.ok(not main(p)[1].text:find("|", 1, true), "pipe stripped")
   T.ok(#p.warnings >= 1, "pipe warns")
@@ -224,7 +224,7 @@ end
 do
   local function errs(n) return run("Hi\n@background\n## " .. ("h"):rep(n) .. "\nx").errors end
   T.eq(#errs(S.BG_HEADING_MAX), 0, "heading at the limit")
-  T.ok(has(errs(S.BG_HEADING_MAX + 1), "heading is over 64 bytes"), "heading over the limit names the limit")
+  T.ok(has(errs(S.BG_HEADING_MAX + 1), "the heading is too long by 1"), "heading over the limit says by how much")
 end
 
 -- stats

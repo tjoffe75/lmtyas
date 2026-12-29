@@ -32,8 +32,8 @@ end
 
 -- The form
 T.eq(Share.Text({ title = "The Fox", source = "Hello\n\n/bow\n", meta = { zones = { "Westfall", "Duskwood" }, tone = "eerie",
-  faction = "Horde", suits = { "NightElf", "Horde" }, tags = { "fox" } } }),
-  "[Story] The Fox\n[Zone] Westfall, Duskwood\n[Tone] eerie\n[Faction] Horde\n[Suits] Night Elf, Horde\n[Tags] fox\n\nHello\n\n/bow",
+  faction = "Horde", suits = { "NightElf", "Horde" }, tags = { "fox" }, summary = "A sly one." } }),
+  "[Story] The Fox\n[Zone] Westfall, Duskwood\n[Tone] eerie\n[Faction] Horde\n[Suits] Night Elf, Horde\n[Tags] fox\n[About] A sly one.\n\nHello\n\n/bow",
   "title, details, empty line, text")
 T.eq(Share.Text({ title = "Bare", source = "Hi" }), "[Story] Bare\n\nHi", "only filled details are written")
 

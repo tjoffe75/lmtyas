@@ -324,9 +324,10 @@ end
 
 -- Status copy: every short message fits one line (D-18).
 do
-  local shorts = { Copy.ready, Copy.sent, Copy.finished, Copy.finishedSkipped, Copy.restarted, Copy.skipped, Copy.jumped,
+  local shorts = { Copy.ready, Copy.finished, Copy.finishedSkipped, Copy.restarted, Copy.skipped, Copy.jumped,
     Copy.editDiscarded, Copy.editKept, Copy.editTooLong, Copy.unconfirmed, Copy.late }
   for _, v in pairs(Copy.errors) do shorts[#shorts + 1] = v end
+  for _, v in pairs(Copy.sent) do shorts[#shorts + 1] = v end
   for i, v in ipairs(shorts) do
     local text = v:gsub("%%d", "999"):gsub("%%s", "SAY")
     T.ok(#text <= 52, "status short copy " .. i .. " <= 52 chars: " .. text)

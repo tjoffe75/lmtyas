@@ -141,6 +141,7 @@ end
 onOff("replies", Copy.repliesLabel, Copy.repliesHelp)
 onOff("pace", Copy.paceLabel, Copy.paceHelp)
 onOff("offer", Copy.offerLabel, Copy.offerHelp)
+onOff("escape", Copy.escapeLabel, Copy.escapeHelp)
 onOff("minimap", Copy.minimapLabel, Copy.minimapHelp)
 
 local function action(key, title, help, label, run)

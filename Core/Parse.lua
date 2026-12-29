@@ -118,7 +118,7 @@ function Parse.Run(text)
   end
 
   if #text > S.MAX_SOURCE_BYTES then
-    err(0, ("The story is too long (%d bytes; the limit is %d)."):format(#text, S.MAX_SOURCE_BYTES))
+    err(0, ("The story is too long (%d of %d)."):format(#text, S.MAX_SOURCE_BYTES))
     return result
   end
 
@@ -162,7 +162,7 @@ function Parse.Run(text)
     base = { kind = kind, text = t }
     node.lines[#node.lines + 1] = base
     if parts > 1 then
-      warn(n, ("%d bytes: will be sent as %d messages (%d max each)"):format(#t, parts, S.MAX_BYTES))
+      warn(n, ("long line: it will be sent as %d messages, one for each press"):format(parts))
     end
     stats[kind] = stats[kind] + 1
     add(n, kind, { text = t, parts = math.max(parts, 1) })
@@ -183,7 +183,7 @@ function Parse.Run(text)
     if t == "" then
       return err(n, "write what is told instead after the ]")
     elseif #t > S.MAX_BYTES then
-      return err(n, ("%d bytes: a line for one race can have %d"):format(#t, S.MAX_BYTES))
+      return err(n, ("too long for one race by %d: such a line is never split"):format(#t - S.MAX_BYTES))
     elseif #S.Split(over.text, S.MAX_BYTES) > 1 then
       return err(n, "the line above is too long to be told in another way. Make two lines of it.")
     end
@@ -254,7 +254,7 @@ function Parse.Run(text)
           err(n, "a '##' heading needs a name")
           bgCur = { text = "" }
         elseif #h > ns.Story.BG_HEADING_MAX then
-          err(n, "heading is over " .. ns.Story.BG_HEADING_MAX .. " bytes")
+          err(n, ("the heading is too long by %d"):format(#h - ns.Story.BG_HEADING_MAX))
           bgCur = { text = "" }
         else
           bgCur = { heading = h, text = "" }
@@ -282,7 +282,7 @@ function Parse.Run(text)
         if l == "" then
           err(n, "an option needs a label")
         elseif #l > S.LABEL_MAX then
-          err(n, ("option label is %d bytes (max %d)"):format(#l, S.LABEL_MAX))
+          err(n, ("the answer is too long by %d"):format(#l - S.LABEL_MAX))
         else
           local opts = choiceNode.choice.options
           opts[#opts + 1] = { label = l, target = target:lower() }
@@ -339,7 +339,7 @@ function Parse.Run(text)
       if p == "" then
         err(n, "a '?' choice needs a prompt")
       elseif #p > S.PROMPT_MAX then
-        err(n, ("choice prompt is %d bytes (max %d)"):format(#p, S.PROMPT_MAX))
+        err(n, ("the question is too long by %d"):format(#p - S.PROMPT_MAX))
       end
       node.choice = { prompt = p, options = {} }
       mode, choiceNode, choiceLine = "choice", node, n

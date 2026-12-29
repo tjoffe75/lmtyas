@@ -101,6 +101,18 @@ for key, field in pairs({ replies = "showReplies", pace = "showPace", offer = "s
   WowStub.Click(control[key][true])
   T.eq(ns.DB.ui[field], true, key .. " on")
 end
+local function escapes()
+  local n = 0
+  for _, name in ipairs(UISpecialFrames) do if name == "LMTYASMainFrame" then n = n + 1 end end
+  return n
+end
+T.eq(escapes(), 1, "Escape closes the prompter from the start")
+WowStub.Click(control.escape[false])
+T.eq(escapes(), 0, "and leaves it open when the teller says so")
+ns.DB:Init()
+T.eq(escapes(), 0, "also after the next login")
+WowStub.Click(control.escape[true])
+T.eq(escapes(), 1, "and closes it again")
 WowStub.Click(control.minimap[false])
 T.eq(mbtn:IsShown(), false, "minimap button off")
 SlashCmdList["LMTYAS"]("minimap")

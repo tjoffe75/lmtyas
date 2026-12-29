@@ -97,6 +97,7 @@ function Catalog.Entry(id, story, _)
     suits = suits,
     explicitSuits = #suits > 0,
     author = type(m.author) == "string" and m.author ~= "" and clean(m.author) or nil,
+    starter = m.starter == true,
     summary = type(m.summary) == "string" and m.summary ~= "" and clean(m.summary) or nil,
     sources = f.sources,
     stats = f.stats,

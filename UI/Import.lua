@@ -41,8 +41,8 @@ Import.titleBox:SetMaxBytes(ns.Story.TITLE_MAX + 1)
 Import.titleBox:SetScript("OnTextChanged", function() Import:UpdateSaveState() end)
 Import.titleBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
--- Metadata rows (D-11, D-13): zone, tone, faction, suits and tags saved with the story.
-local ROW_A, ROW_B = TOP - 28, TOP - 56
+-- Details saved with the story: zone, tone, faction, suits, tags and what it is about.
+local ROW_A, ROW_B, ROW_C = TOP - 28, TOP - 56, TOP - 84
 local function metaLabel(text, x, y)
   local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   fs:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y - 4)
@@ -55,7 +55,7 @@ local function metaBox(x, y, w)
   b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
   b:SetAutoFocus(false)
   ns.Style.Input(b)
-  b:SetMaxBytes(200)
+  b:SetMaxBytes(ns.Story.META_LIMITS.summary + 1)
   b:SetScript("OnTextChanged", function() Import:UpdateDetails() end)
   b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   return b
@@ -76,14 +76,17 @@ Import.suitsLabel = metaLabel(Copy.detailSuits, PAD, ROW_B)
 Import.suitsBox = metaBox(PAD + 50, ROW_B, 160)
 Import.tagsLabel = metaLabel(Copy.detailTags, PAD + 224, ROW_B)
 Import.tagsBox = metaBox(PAD + 270, ROW_B, 180)
+Import.aboutLabel = metaLabel(Copy.detailAbout, PAD, ROW_C)
+Import.aboutBox = metaBox(PAD + 50, ROW_C, 400)
 
 Import.meta = { tone = nil, faction = nil }
 
--- Folds the two rows above, so that title and text come first (04.4 D-11).
-local DETAILS_H = 56
+-- Folds the rows above, so that title and text come first.
+local DETAILS_H = 84
 local detailWidgets = {
   Import.zoneLabel, Import.zoneBox, Import.toneDropdown, Import.factionDropdown,
   Import.suitsLabel, Import.suitsBox, Import.tagsLabel, Import.tagsBox,
+  Import.aboutLabel, Import.aboutBox,
 }
 Import.detailsButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(Import.detailsButton, "secondary")
@@ -409,7 +412,7 @@ local function saveReason()
   elseif title == "" then
     return Copy.importNeedTitle
   elseif #title > ns.Story.TITLE_MAX then
-    return Copy.importTitleTooLongFmt:format(ns.Story.TITLE_MAX)
+    return Copy.importTitleTooLongFmt:format(#title - ns.Story.TITLE_MAX)
   end
   return nil
 end
@@ -451,6 +454,7 @@ local function filledDetails()
   add(Copy.filterFaction, Import.meta.faction)
   add(Copy.detailSuits, Import.suitsBox:GetText())
   add(Copy.detailTags, Import.tagsBox:GetText())
+  add(Copy.detailAbout, Import.aboutBox:GetText())
   return out
 end
 
@@ -602,15 +606,15 @@ StaticPopupDialogs["LMTYAS_TITLE_CLASH"] = {
 function Import:CollectMeta()
   return ns.Share.Meta({
     zone = self.zoneBox:GetText(), tone = self.meta.tone, faction = self.meta.faction,
-    suits = self.suitsBox:GetText(), tags = self.tagsBox:GetText(),
+    suits = self.suitsBox:GetText(), tags = self.tagsBox:GetText(), summary = self.aboutBox:GetText(),
   })
 end
 
--- Drafts (04.3 D-03, D-04), kept for the session only. The window has one set of fields, so the
--- unsaved new story and unsaved edits of own stories are set aside while another story is shown.
+-- Drafts. The window has one set of fields, so the unsaved new story and unsaved edits of own
+-- stories are set aside while another story is shown. They are saved at logout and /reload.
 Import.newDraft = nil
 Import.editDrafts = {} -- own story id -> fields
-local FIELDS = { "title", "source", "zone", "tags", "suits", "tone", "faction" }
+local FIELDS = { "title", "source", "zone", "tags", "suits", "summary", "tone", "faction" }
 
 -- The raw box texts, so half-typed values survive too. literal is no field: it goes with source.
 local function captureFields()
@@ -621,6 +625,7 @@ local function captureFields()
     zone = Import.zoneBox:GetText() or "",
     tags = Import.tagsBox:GetText() or "",
     suits = Import.suitsBox:GetText() or "",
+    summary = Import.aboutBox:GetText() or "",
     tone = Import.meta.tone,
     faction = Import.meta.faction,
   }
@@ -649,6 +654,7 @@ local function applyFields(f)
   Import.zoneBox:SetText(f.zone or "")
   Import.tagsBox:SetText(f.tags or "")
   Import.suitsBox:SetText(f.suits or "")
+  Import.aboutBox:SetText(f.summary or "")
   Import.meta.tone = f.tone
   Import.meta.faction = f.faction
   if Import.toneDropdown.GenerateMenu then Import.toneDropdown:GenerateMenu() end
@@ -668,6 +674,38 @@ local function setAside()
     if record and not sameFields(now, recordFields(record)) then Import.editDrafts[id] = now end
   end
 end
+
+-- SavedVariables are user-editable: a draft keeps only what its fields can hold.
+local function cleanDraft(raw)
+  if type(raw) ~= "table" then return nil end
+  local fields = {}
+  for _, k in ipairs(FIELDS) do
+    local v = raw[k]
+    if type(v) == "string" and #v <= Import.BOX_BYTES and trim(v) ~= "" then fields[k] = v end
+  end
+  if not ns.Story.TONE_SET[fields.tone or ""] then fields.tone = nil end
+  if not ns.Story.FACTION_SET[fields.faction or ""] then fields.faction = nil end
+  if next(fields) == nil then return nil end
+  fields.literal = type(raw.literal) == "string" and raw.literal or nil
+  for _, k in ipairs({ "title", "source", "zone", "tags", "suits", "summary" }) do fields[k] = fields[k] or "" end
+  return fields
+end
+
+ns.RegisterEvent("PLAYER_LOGOUT", function()
+  if not ns.DB.db then return end
+  setAside()
+  ns.DB.db.drafts = { new = cleanDraft(Import.newDraft), edits = Import.editDrafts }
+end)
+
+ns.Events:On("DB_READY", function()
+  local saved = type(ns.DB.db.drafts) == "table" and ns.DB.db.drafts or {}
+  Import.newDraft, Import.editDrafts = cleanDraft(saved.new), {}
+  for id, raw in pairs(type(saved.edits) == "table" and saved.edits or {}) do
+    if ns.Own.Get(id) then Import.editDrafts[id] = cleanDraft(raw) end
+  end
+  Import.editingId, Import.title = nil, nil
+  applyFields(Import.newDraft)
+end)
 
 -- Back to the Library. A changed own story is as it was; a new story stays for the next visit.
 function Import:Cancel()

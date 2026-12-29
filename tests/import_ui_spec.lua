@@ -388,6 +388,7 @@ do
     I.zoneBox:SetText(f.zone)
     I.suitsBox:SetText(f.suits)
     I.tagsBox:SetText(f.tags)
+    I.aboutBox:SetText(f.summary)
     I.meta.tone, I.meta.faction = f.tone, f.faction
   end
   local function check(f, label)
@@ -396,12 +397,13 @@ do
     T.eq(I.zoneBox:GetText(), f.zone, label .. ": zone")
     T.eq(I.suitsBox:GetText(), f.suits, label .. ": suits")
     T.eq(I.tagsBox:GetText(), f.tags, label .. ": tags")
+    T.eq(I.aboutBox:GetText(), f.summary, label .. ": about")
     T.eq(I.meta.tone, f.tone, label .. ": tone")
     T.eq(I.meta.faction, f.faction, label .. ": faction")
   end
-  local EMPTY = { title = "", source = "", zone = "", suits = "", tags = "" }
+  local EMPTY = { title = "", source = "", zone = "", suits = "", tags = "", summary = "" }
   -- Half-typed details must survive as typed.
-  local DRAFT = { title = "My draft", source = "d1\nd2\n/bow", zone = "Duskwood, ", suits = "human", tags = "Ghost",
+  local DRAFT = { title = "My draft", source = "d1\nd2\n/bow", zone = "Duskwood, ", suits = "human", tags = "Ghost", summary = "A lost ",
     tone = "eerie", faction = "Alliance" }
   local _, one = ns.Own.Save("Draft One", "one\n/bow", nil, { zones = { "Elwynn" }, tone = "heroic" })
   local _, two = ns.Own.Save("Draft Two", "two\n/bow")
@@ -533,14 +535,56 @@ do
   WowStub.Click(I.cancelButton)
 end
 
+-- Drafts and unsaved edits are there again after a logout or /reload
+do
+  local function relog()
+    WowStub.Fire("PLAYER_LOGOUT")
+    ns.DB:Init()
+  end
+  local _, id = ns.Own.Save("Kept over night", "one\n/bow", nil, { summary = "A night watch." })
+  I:Open()
+  typeSource("half a st")
+  typeTitle("Tomorrow")
+  I.aboutBox:SetText("About tomorrow")
+  I.meta.tone = "eerie"
+  I:Open(id)
+  T.eq(I.aboutBox:GetText(), "A night watch.", "what it is about is shown")
+  rawType("one and a half\n/bow")
+  relog()
+  I:Open()
+  T.eq(I.titleBox:GetText() .. "/" .. I.box:GetText() .. "/" .. I.aboutBox:GetText() .. "/" .. I.meta.tone,
+    "Tomorrow/half a st/About tomorrow/eerie", "the new story is as it was left")
+  I:Open(id)
+  T.eq(I.box:GetText(), "one and a half\n/bow", "and so is the changed one")
+  WowStub.Click(I.cancelButton)
+  relog()
+  I:Open(id)
+  T.eq(I.box:GetText(), "one\n/bow", "Cancel threw the change away for good")
+  WowStub.Click(I.cancelButton)
+  I:Open()
+  typeSource("")
+  typeTitle("")
+  I.aboutBox:SetText("")
+  I.meta.tone = nil
+  relog()
+  T.eq(LMTYAS_DB.drafts.new, nil, "nothing is kept of an empty page")
+  for _, bad in ipairs({ 5, { new = 5, edits = "x" }, { new = { title = {}, source = 7, tone = "loud" }, edits = { [id] = 1, ["u:999"] = { title = "x" }, [3] = {} } } }) do
+    LMTYAS_DB.drafts = bad
+    ns.DB:Init()
+    T.eq(I.newDraft, nil, "damaged drafts are dropped")
+    T.eq(next(I.editDrafts), nil, "and damaged edits")
+  end
+  ns.Own.Delete(id)
+end
+
 -- Foldable details (04.4 D-11 to D-13)
 do
   local C = ns.Copy
   local btn = I.detailsButton
-  local widgets = { "zoneLabel", "zoneBox", "toneDropdown", "factionDropdown", "suitsLabel", "suitsBox", "tagsLabel", "tagsBox" }
+  local widgets = { "zoneLabel", "zoneBox", "toneDropdown", "factionDropdown", "suitsLabel", "suitsBox", "tagsLabel", "tagsBox", "aboutLabel", "aboutBox" }
   local function layout(open, label)
     for _, k in ipairs(widgets) do T.eq(I[k]:IsShown(), open, label .. ": " .. k) end
-    local top = open and -132 or -76
+    local top = open and -160 or -76
     for k, y in pairs({ box = top, summary = top, preview = top - 50 }) do
       T.eq(select(5, I[k]:GetPoint(1)), y, label .. ": " .. k .. " top")
       T.eq(#I[k]._points, 2, label .. ": " .. k .. " anchors")

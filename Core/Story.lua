@@ -291,7 +291,7 @@ function Story.ValidateMeta(meta, errors)
 end
 
 -- Cleans untrusted metadata (own stories, D-11): drops bad entries, never errors.
--- Returns { zones, tone, faction, tags, suits } with only the non-empty fields, or nil.
+-- Returns { zones, tone, faction, tags, suits, summary } with only the non-empty fields, or nil.
 function Story.CleanMeta(raw)
   if type(raw) ~= "table" then return nil end
   local L = Story.META_LIMITS
@@ -327,6 +327,10 @@ function Story.CleanMeta(raw)
     for _, canon in ipairs(Story.FACTIONS) do
       if canon:lower() == f then out.faction = canon; any = true end
     end
+  end
+  if type(raw.summary) == "string" then
+    local s = trim(ns.Util.CutBytes(trim(Story.Sanitize(raw.summary)), L.summary))
+    if s ~= "" then out.summary = s; any = true end
   end
   if not any then return nil end
   return out
@@ -683,17 +687,18 @@ function Story.Walk(story, picks, ctx)
   return rows, nil, consumed
 end
 
--- Byte counter level for a row: nil | "warn" | "split" | "over" plus a plain ASCII label (D-08).
+-- How full a line is: nil | "warn" | "split" | "over", and a label with bytes used of those there are.
+-- The label has no unit: a letter such as "é" takes two.
 function Story.ByteFlag(row, text)
   if not Story.IsSpoken(row.kind) then return nil end
   text = text or row.text or ""
   local n = #text
   if row.split then
-    return "split", ("part %d/%d, %d bytes"):format(row.part, row.parts, n)
+    return "split", ("part %d/%d"):format(row.part, row.parts)
   elseif n > Story.MAX_BYTES then
-    return "over", n .. " bytes"
+    return "over", ("%d of %d"):format(n, Story.MAX_BYTES)
   elseif n >= Story.BYTE_WARN then
-    return "warn", n .. " bytes"
+    return "warn", ("%d of %d"):format(n, Story.MAX_BYTES)
   end
   return nil
 end

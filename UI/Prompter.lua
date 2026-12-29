@@ -47,7 +47,6 @@ UI.offersNext = false
 frame:SetFrameStrata("HIGH")
 ns.Style.Window(frame, "", true) -- the bar holds the title of the story, see titleText
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H) -- UI/Window.lua places it
-tinsert(UISpecialFrames, "LMTYASMainFrame")
 
 -- The title bar reads: story title | Background | Library | menu | close. UI/Sheet.lua adds the
 -- Background button and ends the title there.
@@ -354,7 +353,13 @@ local function look(element)
   if element.option then return ns.Story.Sanitize(element.label or ""), fonts.current, NORMAL_FONT_COLOR end
   local r = element.row
   local color = KIND_COLORS[r.kind] or HIGHLIGHT_FONT_COLOR
-  if r.kind == "choice" then return choiceText(r), fonts.row, color end
+  if r.kind == "choice" then
+    -- The question to ask now stands out as much as a line to say; its answers below are gold.
+    if not r.picked and ns.Player.RowPhase(element.index) == "current" then
+      return choiceText(r), fonts.current, HIGHLIGHT_FONT_COLOR
+    end
+    return choiceText(r), fonts.row, color
+  end
   local override = ns.Player:GetOverride(element.index)
   local text
   if r.kind == "anim" then
@@ -752,8 +757,8 @@ function UI:Refresh(state, result, cause)
     if state.finished then
       UI:SetBaseStatus(Copy.finished, "finished", Copy.finishedFull)
     else
-      local pos, label = result.pos, ns.Story.BadgeFor(result.kind)
-      UI:SetBaseStatus(Copy.sent:format(pos, label), "neutral", Copy.sentFull:format(pos, label))
+      local said = Copy.sent[result.kind]:format(result.pos)
+      UI:SetBaseStatus(said, "neutral", said .. Copy.sentMore)
     end
   elseif cause == "late" then
     local n = state.finished and state.pos or state.pos - 1
@@ -867,6 +872,18 @@ ns.RegisterEvent("UPDATE_BINDINGS", function() UI:UpdateSendKey() end)
 UI.frame:HookScript("OnShow", function()
   UI:Refresh(ns.Player:State(), nil, nil)
   UI:Relayout()
+end)
+
+-- Escape closes the frames that are named in UISpecialFrames. The teller can take the prompter out.
+function UI.ApplyEscape()
+  for i = #UISpecialFrames, 1, -1 do
+    if UISpecialFrames[i] == "LMTYASMainFrame" then table.remove(UISpecialFrames, i) end
+  end
+  if ns.DB.ui.escapeCloses then tinsert(UISpecialFrames, "LMTYASMainFrame") end
+end
+ns.Events:On("DB_READY", function()
+  if type(ns.DB.ui.escapeCloses) ~= "boolean" then ns.DB.ui.escapeCloses = true end
+  UI.ApplyEscape()
 end)
 
 function UI:Show() self.frame:Show() end

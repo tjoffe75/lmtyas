@@ -74,7 +74,7 @@ local function commitEdit()
   elseif reason == "empty" then
     UI:EndEdit()
   elseif reason == "too_long" then
-    UI:SetBaseStatus(Copy.editTooLong:format(#text), "error")
+    UI:SetBaseStatus(Copy.editTooLong:format(#text - ns.Story.MAX_BYTES), "error")
   else
     UI:EndEdit()
   end

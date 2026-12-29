@@ -111,7 +111,7 @@ T.eq(UI.counterText:GetText(), P:State().pos .. " / " .. SN, "counter follows po
 -- Sent status and scroll after a press
 seek(7)
 WowStub.Click("LMTYASSendButton")
-T.eq(UI.statusText:GetText(), C.sent:format(6, "SAY"), "sent status uses pos")
+T.eq(UI.statusText:GetText(), C.sent.say:format(6), "sent status uses pos")
 T.eq(UI.list._scrollTo.align, 0.33, "scroll after send")
 
 -- Lockdown: red, cursor unchanged
@@ -146,9 +146,9 @@ T.ok(P:Load("t:flags"), "flags story loads")
 T.eq(#UI.list._dp.elements, 5, "split adds a row")
 frames = WowStub.InitRows(UI.list)
 local f1 = frames[1].Flag:GetText()
-T.ok(f1:find("^part 1/2, %d+ bytes$") ~= nil, "split flag text")
+T.ok(f1 == "part 1/2", "split flag text")
 colorIs(frames[1].Flag, RED_FONT_COLOR, "split flag red")
-T.eq(frames[3].Flag:GetText(), "210 bytes", "warn flag text")
+T.eq(frames[3].Flag:GetText(), "210 of 255", "warn flag text")
 colorIs(frames[3].Flag, ORANGE_FONT_COLOR, "warn flag orange")
 T.eq(frames[4].Flag:GetText(), "", "50-byte row no flag")
 T.eq(frames[1].Num:GetText() .. frames[2].Num:GetText(), "12", "each part of a split line is its own press and number")

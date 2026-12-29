@@ -145,7 +145,7 @@ function Own.Save(title, source, replaceId, meta)
   title = trim(S.Sanitize(title))
   if title == "" then return false, { "Give the story a title." } end
   if #title > S.TITLE_MAX then
-    return false, { "The title is too long (" .. S.TITLE_MAX .. " bytes max)." }
+    return false, { ns.Copy.importTitleTooLongFmt:format(#title - S.TITLE_MAX) }
   end
   if type(source) ~= "string" then return false, { "There is no story text." } end
   local res = ns.Parse.Run(source)

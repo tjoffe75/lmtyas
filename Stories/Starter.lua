@@ -7,7 +7,12 @@ ns.Story.Register({
   rev = 1,
   title = "Embers and Roads",
   start = "main",
-  meta = { starter = true, author = "Hukos", lang = "en" },
+  meta = {
+    starter = true,
+    author = "Hukos",
+    lang = "en",
+    summary = "Start here. A lantern burns at the end of a road that no map remembers. A short tale to warm up with, and it fits any fire.",
+  },
   -- Background sheet (D-14): original text drafted for owner review in 02-09.
   background = {
     { heading = "Names", text = "The narrator is unnamed and speaks as \"I\".\nThe lantern has no name.\nThere are no character names to remember." },
