@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta4. Rewritten on 2026-12-28, following CurseForge's own advice.
+For v1.0.0-beta7. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -33,6 +33,7 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 This is what the people around the fire see:
 
 > *Aldren leans closer to the flames and warms both hands.*
+>
 > **Aldren says:** Come in close, friends. The night is long and the fire is kind.
 
 ## What you can do
