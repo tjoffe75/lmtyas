@@ -31,8 +31,8 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 7
-name: Set up the restart test
+number: 10
+name: Audience and reading time
 awaiting: owner
 
 ## Tests
@@ -90,13 +90,13 @@ result: pass, reported by the owner 2026-12-29
 expected: Open `/lmtyas import`. Type the title `Zoë’s café - UTF-8 test` in the Title field. Paste everything from `E:\Egna_appar\lmtyas\.planning\phases\05-release\05-TEST-STORY-BETA2.txt`. The preview shows 0 errors and 3 warnings (lines 2, 3 and 5 are sent as 2 messages). Save. Then tell a bundled story to about the middle and note the line number, and change background opacity and text size.
 proves: D-15 setup
 tried without the game: 0 errors, 3 warnings, saved
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 8. Cold client restart
 expected: Quit the client completely (not `/reload`), start it and log in on the same character. The imported story is in the Library, the bundled story resumes at the noted line, and opacity and text size are kept.
 proves: REL-03, D-15
 tried without the game: the saved tables read again: story, line, favourite, Tonight. Not a real restart
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 9. Non-ASCII 255-byte test
 expected: Tell the imported story outdoors. It has 9 rows. Press Edit on a row to see its byte counter (Esc cancels).
@@ -115,7 +115,7 @@ expected: Tell the imported story outdoors. It has 9 rows. Press Edit on a row t
 - Restart the story, edit row 1 and type until the counter passes 255. It turns red, and Enter is refused with a "Too long" message.
 proves: REL-03, D-17
 tried without the game: all nine rows have the bytes of the table, no letter is cut, 256 bytes is refused. How chat draws the letters is only seen in the game
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 10. Audience and reading time
 expected: Outdoors with the prompter open, another player uses `/say`, `/e` and a ready-made emote. Each shows above the buttons and is gone after 30 seconds. Your own lines do not show. The thin line above Send fills after a sent line and never sends anything. Settings turns each of them off.
