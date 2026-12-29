@@ -7,4 +7,4 @@
 - The window opened or clicked last is in front (SetToplevel, and Raise when it opens). Docked panels follow their window.
 - Util.Ask: the client's question popups are raised above our windows, which share their strata.
 
-Checked by tests/chrome_spec.lua and the pictures of view_overlap and view_overlap_back. Not yet tested in the game: clicking a window that lies behind.
+Checked by tests/chrome_spec.lua and the pictures of view_overlap and view_overlap_back. Tested in the game by the owner 2026-12-29, also clicking a window that lies behind.
