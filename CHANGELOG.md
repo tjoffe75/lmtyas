@@ -1,5 +1,12 @@
 # Let Me Tell You A Story
 
+## Next version
+
+Changes since beta10. Your stories, settings and keys are kept.
+
+- **Delete is a button** on the page of your own story, beside More. It still asks first.
+- **Hide a bundled story:** the same button takes it off the list, and it stays hidden after an update. Filter > Show hidden stories lists the hidden ones, and Show again brings one back.
+
 ## 1.0.0-beta10
 
 Changes since beta9. Your stories, settings and keys are kept.

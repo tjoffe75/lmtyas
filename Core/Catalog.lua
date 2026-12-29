@@ -109,8 +109,21 @@ function Catalog.Entry(id, story, _)
   return e
 end
 
+-- Marks the entries with the teller's own lists. Hidden stories are left out unless withHidden.
+local function marked(entries, withHidden)
+  local out = {}
+  for _, e in ipairs(entries) do
+    e.hidden = ns.Lists.IsHidden(e.id)
+    e.favourite = ns.Lists.IsFavourite(e.id)
+    local place, item = ns.Lists.PlaceInTonight(e.id)
+    e.tonight, e.told = place, item ~= nil and item.told == true
+    if withHidden or not e.hidden then out[#out + 1] = e end
+  end
+  return out
+end
+
 -- Own stories in Own.List order (broken ones included), then every other library id.
-function Catalog.Entries(ctx)
+function Catalog.Entries(ctx, withHidden)
   local out, ownIds = {}, {}
   for _, o in ipairs(ns.Own.List()) do
     ownIds[o.id] = true
@@ -139,12 +152,7 @@ function Catalog.Entries(ctx)
       }
     end
   end
-  for _, e in ipairs(out) do
-    e.favourite = ns.Lists.IsFavourite(e.id)
-    local place, item = ns.Lists.PlaceInTonight(e.id)
-    e.tonight, e.told = place, item ~= nil and item.told == true
-  end
-  return out
+  return marked(out, withHidden)
 end
 
 local function hasValue(list, v)
@@ -346,12 +354,17 @@ function Catalog.Group(entries, groupBy, tab)
   return { { items = items } }
 end
 
--- A random non-broken entry id, avoiding an immediate repeat when there is a choice.
+-- Can Pick for me choose it?
+function Catalog.Pickable(entry)
+  return not entry.broken and not entry.hidden
+end
+
+-- A random entry id, avoiding an immediate repeat when there is a choice.
 function Catalog.Pick(entries, lastId, rng)
   rng = rng or math.random
   local candidates = {}
   for _, e in ipairs(entries) do
-    if not e.broken then candidates[#candidates + 1] = e end
+    if Catalog.Pickable(e) then candidates[#candidates + 1] = e end
   end
   if #candidates > 1 then
     local kept = {}

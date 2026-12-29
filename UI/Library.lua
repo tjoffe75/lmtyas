@@ -22,7 +22,7 @@ ns.Main.Page("library", frame, function() L:Open() end)
 
 L.selectedId = nil
 -- Session-only view state: never written to SavedVariables.
-L.state = { tab = "all", q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "none" }
+L.state = { tab = "all", q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "none", hidden = false }
 L.lastPickId = nil
 
 local function sanitize(s)
@@ -193,6 +193,10 @@ L.filterButton:SetupMenu(function(_, root)
   choices(root, Copy.filterFaction, "faction", filterValues(Copy.anyFaction, factionValues()))
   root:CreateCheckbox(Copy.onlyMine, function() return L.state.mine end, function() set("mine", not L.state.mine) end)
   choices(root, Copy.groupByLabel, "groupBy", GROUPS)
+  if ns.Lists.AnyHidden() then
+    root:CreateCheckbox(Copy.showHidden, function() return L.state.hidden end,
+      function() set("hidden", not L.state.hidden) end)
+  end
 end)
 
 local function filterCount()
@@ -276,6 +280,8 @@ local function emptyHint(tab, zone)
     return Copy.noTonight
   elseif tab == "favourites" then
     return Copy.noFavourites
+  elseif tab == "all" then
+    return Copy.allHidden
   end
   return Copy.emptyOwn
 end
@@ -285,7 +291,8 @@ function L:BuildElements()
   local ctx = ns.Voice.Context()
   self.zone = GetZoneText()
   ctx.zone = self.zone
-  local entries = ns.Catalog.Entries(ctx)
+  if not ns.Lists.AnyHidden() then self.state.hidden = false end
+  local entries = ns.Catalog.Entries(ctx, self.state.hidden)
   -- totals: the stories on each tab. counts: those that match the search and the filters.
   self.totals, self.counts = {}, {}
   local tab, filtered = self.state.tab, nil
@@ -319,7 +326,7 @@ end
 -- The line under the title: where and in what mood, and how far a started telling has come.
 local function lineOf(e)
   if e.broken then return Copy.brokenTag .. ": " .. sanitize(e.broken) end
-  local parts = {}
+  local parts = { e.hidden and Copy.hiddenTag or nil }
   if e.zone1 and e.zone1 ~= "" then parts[#parts + 1] = sanitize(e.zone1) end
   if e.tone and e.tone ~= "" then parts[#parts + 1] = capitalise(sanitize(e.tone)) end
   parts[#parts + 1] = placeText(e)
@@ -385,8 +392,9 @@ local function placeTonight(row, e)
   row.Tick:SetShown(told)
   row.Number:SetText(number and not told and e.tonight .. "." or "")
   row.textX = number and INSET - 1 + NUMBER_W or INSET - 1
-  row.Text:SetAlpha(told and 0.5 or 1)
-  row.Line2:SetAlpha(told and 0.5 or 1)
+  local alpha = (told or e.hidden) and 0.5 or 1
+  row.Text:SetAlpha(alpha)
+  row.Line2:SetAlpha(alpha)
   row.Up:SetEnabled((e.tonight or 1) > 1)
   row.Down:SetEnabled((e.tonight or 0) < #ns.Lists.Tonight())
 end
@@ -545,12 +553,23 @@ L.backgroundButton:SetPoint("LEFT", L.favouriteButton, "RIGHT", PAGE_GAP, 0)
 L.tellButton = Style.TextButton(page, "primary", Copy.tellLabel, { height = 28, width = 96 })
 L.tellButton:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
 
--- Edit text, Duplicate and Delete. Always enabled, so the reasons can be read.
+-- Edit text, Duplicate and Copy. Always enabled, so the reasons can be read.
 L.moreButton = Style.MenuButton(page, "normal", true)
 L.moreButton:SetHeight(28)
 L.moreButton:SetText(Copy.moreLabel)
 Style.FitButton(L.moreButton)
 L.moreButton:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 0, 0)
+
+-- Delete for the teller's own story, Hide or Show again for a bundled one.
+L.removeButton = Style.TextButton(page, "normal", Copy.deleteLabel, { height = 28 })
+L.removeButton:SetPoint("LEFT", L.moreButton, "RIGHT", PAGE_GAP, 0)
+L.removeButton:SetScript("OnClick", function() L:Remove(L.selectedId) end)
+
+local function removeLabel(id)
+  if ns.Own.IsOwnId(id) then return Copy.deleteLabel, Copy.tipDeleteBody end
+  if ns.Lists.IsHidden(id) then return Copy.unhideLabel, Copy.tipUnhideBody end
+  return Copy.hideLabel, Copy.tipHideBody
+end
 
 local function joined(list)
   local out = {}
@@ -624,8 +643,12 @@ function L:UpdateDetail()
     end
   end
 
-  for _, b in ipairs({ self.tonightButton, self.favouriteButton, self.backgroundButton }) do b:SetShown(e ~= nil) end
+  for _, b in ipairs({ self.tonightButton, self.favouriteButton, self.backgroundButton, self.removeButton }) do
+    b:SetShown(e ~= nil)
+  end
   if not e then return end
+  self.removeButton:SetText((removeLabel(e.id)))
+  Style.FitButton(self.removeButton)
   self.tonightButton:ClearAllPoints()
   self.tonightButton:SetPoint("TOPLEFT", above, "BOTTOMLEFT", above == page.Rule and 0 or -FACT_X, -14)
   self.tonightButton:SetText(e.tonight and Copy.linkRemoveTonight or Copy.linkAddTonight)
@@ -648,7 +671,7 @@ function L:UpdateButtons()
   local registered = id ~= nil and ns.Library[id] ~= nil
   local canPick = false
   for _, e in ipairs(self.filteredEntries or {}) do
-    if not e.broken then canPick = true break end
+    if ns.Catalog.Pickable(e) then canPick = true break end
   end
   self.pickButton:SetEnabled(canPick)
   self.tellButton:SetEnabled(registered)
@@ -696,6 +719,7 @@ function L:Select(id)
   self:Refresh(true)
   if self.selectedId ~= id then
     self.state.tab = "all"
+    self.state.hidden = ns.Lists.IsHidden(id)
     self:ClearFilters()
     self.selectedId = id
     self:Refresh(true)
@@ -786,6 +810,31 @@ function L:Delete(id)
   ns.Util.Ask("LMTYAS_DELETE", Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
 end
 
+-- The story below `id` in the list, or the one above when it is the last.
+local function neighbour(id)
+  local above, found
+  for _, e in ipairs(L.elements) do
+    if e.id == id then
+      found = true
+    elseif e.id then
+      if found then return e.id end
+      above = e.id
+    end
+  end
+  return above
+end
+
+-- What the button beside More does: deletes an own story, hides a bundled one or shows it again.
+function L:Remove(id)
+  if not id then return end
+  if ns.Own.IsOwnId(id) then return self:Delete(id) end
+  local e = self:Selected()
+  local hide = not ns.Lists.IsHidden(id)
+  if hide and not self.state.hidden then self.selectedId = neighbour(id) end
+  ns.Lists.ToggleHidden(id)
+  if hide and e then ns.Print(Copy.hidStoryFmt:format(sanitize(e.title))) end
+end
+
 -- Copies a bundled story into the teller's own stories (in their voice) and opens it for editing.
 function L:Duplicate(id, place)
   if not id or not ns.Library[id] or ns.Own.IsOwnId(id) then return end
@@ -851,7 +900,6 @@ function L:FillMore(root)
     function() ns.CopyText:ShowStory(id) end)
   local any = ns.DB.stories ~= nil and #ns.Own.List() > 0 -- the menu is also built once at load
   add(Copy.copyAll, any, any and Copy.tipCopyAll or Copy.tipCopyNone, function() ns.CopyText:ShowAll() end)
-  add(Copy.tipDeleteTitle, own, ownReason or (own and Copy.tipDeleteBody or Copy.tipDeleteBundled), L.Delete)
 end
 
 L.moreButton:SetupMenu(function(_, root) L:FillMore(root) end)
@@ -880,6 +928,8 @@ end, function()
   return Copy.tipContinueBody
 end)
 tip(L.moreButton, "moreLabel", function() return Copy.tipMoreBody end)
+Style.Tooltip(L.removeButton, function() return (removeLabel(L.selectedId)) end,
+  function() return (select(2, removeLabel(L.selectedId))) end)
 tip(L.emptyImport, "tipImportTitle", function() return Copy.tipImportBody end)
 Style.Tooltip(L.tonightButton, function()
   return ns.Lists.PlaceInTonight(L.selectedId) and Copy.removeTonight or Copy.addTonight

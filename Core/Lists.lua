@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- The teller's own order in the Library: favourites, shared by the account, and Tonight, the list for
--- the evening, one per character. Ids only and no frames: nothing here loads or
+-- The teller's own order in the Library: favourites and hidden stories, shared by the account, and
+-- Tonight, the list for the evening, one per character. Ids only and no frames: nothing here loads or
 -- sends a story. Every change fires LISTS_CHANGED.
 local Lists = {}
 ns.Lists = Lists
@@ -35,6 +35,7 @@ local function placeOf(id)
 end
 Lists.PlaceInTonight = placeOf
 
+-- A story put on the list is one the teller wants to see again.
 function Lists.AddTonight(id)
   if placeOf(id) or not ns.Player:StoryExists(id) then return end
   local list = Lists.Tonight()
@@ -43,6 +44,7 @@ function Lists.AddTonight(id)
     return
   end
   list[#list + 1] = { id = id }
+  ns.DB.hidden[id] = nil
   changed()
 end
 
@@ -50,6 +52,29 @@ function Lists.RemoveTonight(id)
   local i = placeOf(id)
   if not i then return end
   table.remove(Lists.Tonight(), i)
+  changed()
+end
+
+-- Bundled stories come back with every update of the addon, so they are hidden and not deleted.
+-- A hidden story keeps its star but leaves Tonight.
+function Lists.IsHidden(id)
+  return ns.DB.hidden[id] == true
+end
+
+function Lists.AnyHidden()
+  return ns.DB.hidden ~= nil and next(ns.DB.hidden) ~= nil -- menus are also built before the data is read
+end
+
+local function canHide(id)
+  return ns.Player:StoryExists(id) and not ns.Own.IsOwnId(id)
+end
+
+function Lists.ToggleHidden(id)
+  if not canHide(id) then return end
+  local hidden = ns.DB.hidden
+  hidden[id] = not hidden[id] or nil
+  local i = hidden[id] and placeOf(id)
+  if i then table.remove(Lists.Tonight(), i) end
   changed()
 end
 
@@ -98,10 +123,14 @@ ns.Events:On("DB_READY", function()
   for id, on in pairs(favourites) do
     if on ~= true or not ns.Player:StoryExists(id) then favourites[id] = nil end
   end
+  local hidden = ns.DB.hidden
+  for id, on in pairs(hidden) do
+    if on ~= true or not canHide(id) then hidden[id] = nil end
+  end
   local good, seen = {}, {}
   for _, item in ipairs(Lists.Tonight()) do
     local id = type(item) == "table" and item.id
-    if id and not seen[id] and #good < Lists.TONIGHT_MAX and ns.Player:StoryExists(id) then
+    if id and not seen[id] and #good < Lists.TONIGHT_MAX and ns.Player:StoryExists(id) and not hidden[id] then
       seen[id] = true
       good[#good + 1] = { id = id, told = item.told == true or nil }
     end

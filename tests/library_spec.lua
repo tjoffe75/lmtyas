@@ -29,6 +29,10 @@ local function act(text)
     if item.text == text then return item end
   end
 end
+-- What the button beside More does to the story on the page.
+local function removal()
+  return Lib.removeButton:IsShown() and Lib.removeButton:GetText() or nil
+end
 -- An item of the Filter menu, or of one of its submenus. A submenu's label may say what is chosen.
 local function filter(text, choice)
   for _, item in ipairs(WowStub.OpenMenu(Lib.filterButton)) do
@@ -148,7 +152,7 @@ T.eq(Lib.page.Summary:GetText(), brokenRow.Line2:GetText(), "and what is wrong")
 T.eq(fact("suits"), nil, "but no facts")
 T.eq(Lib.tellButton._enabled, false, "broken story cannot be told")
 T.eq(act("Edit text").enabled, true, "broken story can be edited")
-T.eq(act("Delete").enabled, true, "broken story can be deleted")
+T.eq(removal(), "Delete", "broken story can be deleted")
 local before = st().storyId
 frame:Show()
 Lib:Tell("u:50")
@@ -164,19 +168,19 @@ Lib.selectedId = nil
 Lib:UpdateButtons()
 T.eq(Lib.tellButton._enabled, false, "nothing selected: Tell off")
 T.eq(act("Edit text").enabled, false, "nothing selected: Edit off")
-T.eq(act("Delete").enabled, false, "nothing selected: Delete off")
+T.eq(removal(), nil, "nothing selected: nothing to delete")
 rows = WowStub.InitRows(Lib.list)
 WowStub.Click(rowFor("b:starter"))
 T.eq(Lib.selectedId, "b:starter", "click selects a bundled story")
 T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
 T.eq(act("Edit text").enabled, false, "bundled: Edit off")
-T.eq(act("Delete").enabled, false, "bundled: Delete off")
+T.eq(removal(), "Hide", "bundled: Hide")
 rows = WowStub.InitRows(Lib.list)
 WowStub.Click(rowFor(bell))
 T.eq(Lib.selectedId, bell, "click selects an own story")
 T.eq(Lib.tellButton._enabled, true, "own: Tell on")
 T.eq(act("Edit text").enabled, true, "own: Edit on")
-T.eq(act("Delete").enabled, true, "own: Delete on")
+T.eq(removal(), "Delete", "own: Delete")
 
 -- Tell
 local calls = #WowStub.calls
@@ -308,7 +312,6 @@ do
   -- Bundled: handlers do nothing
   pickRow("b:starter")
   T.eq(act("Edit text").enabled, false, "bundled Edit disabled")
-  T.eq(act("Delete").enabled, false, "bundled Delete disabled")
   ns.Import.frame:Hide()
   popups = #WowStub.popupArgs
   Lib:Edit("b:starter")
@@ -320,7 +323,7 @@ do
 
   -- Delete with confirm
   pickRow(other)
-  act("Delete").pick()
+  WowStub.Click(Lib.removeButton)
   T.eq(lastPopup().name, "LMTYAS_DELETE", "delete popup shown")
   T.eq(lastPopup().text_arg1, "Delete \"Other\"? This cannot be undone.", "delete popup text")
   T.ok(ns.Own.Get(other) ~= nil, "nothing deleted before accepting")
@@ -569,7 +572,7 @@ do
   T.eq(fact("place"), nil, "not started")
   T.eq(Lib.tellButton._enabled, true, "bundled: Tell on")
   T.eq(act("Edit text").enabled, false, "bundled story: Edit text off")
-  T.eq(act("Delete").enabled, false, "bundled story: Delete off")
+  T.eq(removal(), "Hide", "bundled story: Hide")
 
   -- no raw pipes from story data
   Lib:Select("b:pipe")
@@ -616,7 +619,7 @@ do
   Lib:Select(mine)
   T.eq(Lib.tellButton._enabled, true, "own: Tell on")
   T.eq(act("Edit text").enabled, true, "own: Edit text on")
-  T.eq(act("Delete").enabled, true, "own: Delete on")
+  T.eq(removal(), "Delete", "own: Delete")
   T.eq(page.Title:GetText(), "Mine Tale", "own title")
   T.eq(page.Length:GetText(), "1 min \194\183 2 lines", "own length without author")
   for _, k in ipairs({ "where", "mood", "side", "sources" }) do T.eq(fact(k), nil, "no " .. k) end
@@ -698,7 +701,7 @@ do
   Lib.selectedId = "b:starter"
   Lib:UpdateButtons()
   T.eq(act("Edit text").tip()[2], C.tipEditBundled, "edit bundled reason")
-  T.eq(act("Delete").tip()[2], C.tipDeleteBundled, "delete bundled reason")
+  T.eq(tipBody(Lib.removeButton), C.tipHideBody, "what Hide does")
   Lib.selectedId = nil
   Lib:UpdateButtons()
   T.eq(act("Edit text").tip()[2], C.tipSelectAny, "edit none reason")
@@ -708,6 +711,7 @@ do
   Lib.selectedId = ownId
   Lib:UpdateButtons()
   T.eq(act("Duplicate").tip()[2], C.tipDuplicateOwn, "duplicate own reason")
+  T.eq(tipBody(Lib.removeButton), C.tipDeleteBody, "what Delete does")
   ns.Own.Delete(ownId)
   Lib.selectedId = nil
 end
@@ -734,34 +738,32 @@ do
   Lib:UpdateButtons()
   T.eq(Lib.moreButton:IsEnabled(), true, "More is always enabled")
   expect("nothing selected", "Edit text- " .. C.tipSelectAny, "Duplicate- " .. C.tipSelectAny,
-    "Copy as text- " .. C.tipSelectAny, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipSelectAny)
+    "Copy as text- " .. C.tipSelectAny, "Copy all my stories+ " .. C.tipCopyAll)
   Lib.selectedId = "b:starter"
   Lib:Refresh()
   expect("bundled", "Edit text- " .. C.tipEditBundled, "Duplicate+ " .. C.tipDuplicateBody,
-    "Copy as text- " .. C.tipCopyBundled, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipDeleteBundled)
+    "Copy as text- " .. C.tipCopyBundled, "Copy all my stories+ " .. C.tipCopyAll)
   local real = Lib.filteredEntries
   Lib.filteredEntries = { { id = "b:starter", broken = "x" } }
   expect("broken bundled", "Edit text- " .. C.tipEditBundled, "Duplicate- " .. C.tipDuplicateBroken,
-    "Copy as text- " .. C.tipCopyBundled, "Copy all my stories+ " .. C.tipCopyAll, "Delete- " .. C.tipDeleteBundled)
+    "Copy as text- " .. C.tipCopyBundled, "Copy all my stories+ " .. C.tipCopyAll)
   Lib.filteredEntries = real
   local _, one = ns.Own.Save("More One", "a")
   local _, two = ns.Own.Save("More Two", "b")
   Lib.selectedId = one
   Lib:Refresh()
   local ownMenu = { "Edit text+ " .. C.tipEditTextBody, "Duplicate- " .. C.tipDuplicateOwn,
-    "Copy as text+ " .. C.tipCopyAsText, "Copy all my stories+ " .. C.tipCopyAll, "Delete+ " .. C.tipDeleteBody }
+    "Copy as text+ " .. C.tipCopyAsText, "Copy all my stories+ " .. C.tipCopyAll }
   expect("own", unpack(ownMenu))
 
-  -- a grey item does nothing; the menu keeps the story it was opened for; Delete asks first
-  local asked = #WowStub.popupArgs
+  -- a grey item does nothing; the menu keeps the story it was opened for
   act("Duplicate").pick()
   T.eq(ns.Own.FindByTitle("More One (copy)"), nil, "grey Duplicate does nothing")
-  local del = act("Delete")
+  local edit = act("Edit text")
   Lib.selectedId = two
-  del.pick()
-  T.eq(#WowStub.popupArgs, asked + 1, "Delete asks")
-  T.eq(WowStub.popupArgs[#WowStub.popupArgs].data.id, one, "about the story the menu was opened for")
-  T.ok(ns.Own.Get(one) ~= nil, "nothing deleted yet")
+  edit.pick()
+  T.eq(ns.Import.editingId, one, "Edit text opens the story the menu was opened for")
+  Lib:Open()
 
   -- a broken own story is selected, so no reason may say that nothing is
   LMTYAS_DB.stories["u:51"] = { id = "u:51", title = "Cracked", source = "Hi\n-> @nowhere", created = 1, modified = 1 }

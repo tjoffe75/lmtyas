@@ -54,7 +54,8 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 - Nearby shows the stories set in the zone you are in.
 - Click the star on a story to make it a favourite. The Favourites tab shows them. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
-- More holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change. It also copies your stories as text.
+- Delete removes one of your own stories, after asking you. Hide takes a bundled story off the list, for all your characters. Filter > Show hidden stories lists the hidden ones, and Show again brings one back.
+- More holds Edit text for your own stories, and Duplicate, which makes your own copy of a bundled story to change. It also copies your stories as text.
 - Each story has a background sheet that cites its sources.
 
 ## Write your own story
