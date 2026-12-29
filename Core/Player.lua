@@ -585,7 +585,13 @@ function Player.PendingCount()
   return #pending
 end
 
-local matchText = ns.Util.MatchText
+-- How an echo may match what was sent, best first: the same text, the same but for spaces and
+-- capitals, and slurred by drink.
+local MATCHES = {
+  function(sent, heard) return sent == heard end,
+  function(sent, heard) return ns.Util.MatchText(sent) == ns.Util.MatchText(heard) end,
+  ns.Util.SoundsAlike,
+}
 
 local function removePending(p)
   for i, q in ipairs(pending) do
@@ -600,15 +606,10 @@ end
 -- rolled-back/unconfirmed ones. No blind FIFO fallback: a hand-typed /say must never
 -- confirm (and so mask) a dropped story line (D-17).
 local function findPending(kind, text)
-  local norm = matchText(text)
-  for pass = 1, 2 do
+  for _, matches in ipairs(MATCHES) do
     for _, wantWaiting in ipairs({ true, false }) do
       for _, p in ipairs(pending) do
-        if p.kind == kind and (p.state == "waiting") == wantWaiting then
-          if (pass == 1 and p.text == text) or (pass == 2 and matchText(p.text) == norm) then
-            return p
-          end
-        end
+        if p.kind == kind and (p.state == "waiting") == wantWaiting and matches(p.text, text) then return p end
       end
     end
   end

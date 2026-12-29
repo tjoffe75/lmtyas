@@ -1,6 +1,7 @@
 local _, ns = ...
 
--- Resizable, restorable prompter window (D-06, D-20, PROMPT-05).
+-- Windows that can be moved and resized, and that keep their place. Positions are saved here, per
+-- account; the client would also save them, per character, and the two could disagree.
 ns.Window = {}
 local Window = ns.Window
 
@@ -9,26 +10,9 @@ Window.VALID_POINTS = {
   TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true,
 }
 
-local DEFAULT_POINT, DEFAULT_X, DEFAULT_Y = "CENTER", 0, 120
 local POS_LIMIT = 10000
 
-local frame = ns.UI.frame
-local loggingOut = false
-
--- Positions are saved here, per account. The client would also save them, per character, and the
--- two could disagree.
-frame:SetDontSavePosition(true)
-frame:SetResizable(true)
-frame:SetResizeBounds(ns.UI.MIN_W, ns.UI.MIN_H)
-
 local finite = ns.Util.Finite
-
--- Resize grip in the bottom-right corner.
-local grip = CreateFrame("Button", nil, frame)
-Window.grip = grip
-grip:SetSize(16, 16)
-grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -4, 4)
-ns.Style.Grip(grip)
 
 local function clampSize(v, default, min, max)
   if not finite(v) then return default end
@@ -62,82 +46,59 @@ local function restoreGeometry(f, store, d)
   f:SetSize(w, h)
 end
 
-function Window:Save()
-  saveGeometry(frame, ns.DB and ns.DB.ui)
-end
-
-grip:SetScript("OnMouseDown", function()
-  frame:StartSizing("BOTTOMRIGHT")
-end)
-grip:SetScript("OnMouseUp", function()
-  frame:StopMovingOrSizing()
-  Window:Save()
-  ns.UI:Relayout()
-end)
-
-frame:SetScript("OnDragStop", function(self)
-  self:StopMovingOrSizing()
-  Window:Save()
-end)
-
-function Window:Restore()
-  local ui = ns.DB and ns.DB.ui
-  if not ui then return end
-  restoreGeometry(frame, ui, {
-    point = DEFAULT_POINT, x = DEFAULT_X, y = DEFAULT_Y,
-    w = ns.UI.DEFAULT_W, h = ns.UI.DEFAULT_H, minW = ns.UI.MIN_W, minH = ns.UI.MIN_H,
-  })
-  if ui.shown == true then ns.UI:Show() end
-end
-
--- Movable, resizable extra window whose geometry lives in the table returned by getStore().
+-- Makes a window movable and resizable, with its geometry in the table returned by getStore().
 -- getStore is a function so nothing touches SavedVariables at file scope.
--- opts = { defaultW, defaultH, minW, minH, group }. group: frames that share this place and size.
+-- opts = { defaultW, defaultH, minW, minH, y, group }. y: how far above the middle it starts.
+-- group: frames that share this place and size. WINDOW_MOVED (frame, resized) fires after a move.
 function Window.Setup(f, getStore, opts)
   local d = {
-    point = "CENTER", x = 0, y = 0,
+    point = "CENTER", x = 0, y = opts.y or 0,
     w = opts.defaultW, h = opts.defaultH, minW = opts.minW, minH = opts.minH,
   }
-  local function save()
+  local function stop(resized)
+    f:StopMovingOrSizing()
     saveGeometry(f, getStore())
     for _, other in pairs(opts.group or {}) do
       if other ~= f then restoreGeometry(other, getStore(), d) end
     end
+    ns.Events:Fire("WINDOW_MOVED", f, resized)
   end
-  f:SetMovable(true)
-  f:SetDontSavePosition(true)
+  ns.Style.Movable(f, function() stop(false) end)
   f:SetResizable(true)
   f:SetResizeBounds(d.minW, d.minH)
-  f:EnableMouse(true)
-  f:SetClampedToScreen(true)
-  f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart", f.StartMoving)
-  f:SetScript("OnDragStop", function(self)
-    self:StopMovingOrSizing()
-    save()
-  end)
   local g = CreateFrame("Button", nil, f)
   f.grip = g
   g:SetSize(16, 16)
   g:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -4, 4)
   ns.Style.Grip(g)
   g:SetScript("OnMouseDown", function() f:StartSizing("BOTTOMRIGHT") end)
-  g:SetScript("OnMouseUp", function()
-    f:StopMovingOrSizing()
-    save()
-  end)
+  g:SetScript("OnMouseUp", function() stop(true) end)
   f:SetSize(d.w, d.h)
+  f:ClearAllPoints()
   f:SetPoint(d.point, UIParent, d.point, d.x, d.y)
   ns.Events:On("DB_READY", function() restoreGeometry(f, getStore(), d) end)
 end
 
--- Remember whether the window is open, but never let a teardown hide overwrite it.
-frame:HookScript("OnShow", function()
-  if not loggingOut and ns.DB and ns.DB.ui then ns.DB.ui.shown = true end
+-- The prompter: its own place, and whether it was open.
+local frame = ns.UI.frame
+local loggingOut = false
+
+Window.Setup(frame, function() return ns.DB.ui end, {
+  defaultW = ns.UI.DEFAULT_W, defaultH = ns.UI.DEFAULT_H, minW = ns.UI.MIN_W, minH = ns.UI.MIN_H, y = 120,
+})
+
+ns.Events:On("WINDOW_MOVED", function(moved, resized)
+  if moved == frame and resized then ns.UI:Relayout() end
 end)
-frame:HookScript("OnHide", function()
-  if not loggingOut and ns.DB and ns.DB.ui then ns.DB.ui.shown = false end
-end)
+
+-- A teardown hide never overwrites what is remembered.
+local function remember(shown)
+  if not loggingOut and ns.DB.ui then ns.DB.ui.shown = shown end
+end
+frame:HookScript("OnShow", function() remember(true) end)
+frame:HookScript("OnHide", function() remember(false) end)
 ns.RegisterEvent("PLAYER_LOGOUT", function() loggingOut = true end)
 
-ns.Events:On("DB_READY", function() Window:Restore() end)
+ns.Events:On("DB_READY", function()
+  if ns.DB.ui.shown == true then ns.UI:Show() end
+end)

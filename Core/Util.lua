@@ -47,6 +47,30 @@ function Util.MatchText(text)
   return (strtrim(tostring(text)):gsub("%s+", " "):lower())
 end
 
+-- Pairs of letters that stand next to each other -> how many, and the total. The signs of drunken
+-- speech are taken out first: "sh" for "s", and a hiccup.
+local function letterPairs(text)
+  text = Util.MatchText(text):gsub("%.%.%.hic!", ""):gsub("[%s%p]", ""):gsub("sh", "s")
+  local count = {}
+  for i = 1, #text - 1 do
+    local pair = text:sub(i, i + 1)
+    count[pair] = (count[pair] or 0) + 1
+  end
+  return count, math.max(0, #text - 1)
+end
+
+-- True when b is a with some letters changed, as when the client slurs the words of a drunk
+-- character. Other words are never alike, however few.
+Util.ALIKE = 0.7
+function Util.SoundsAlike(a, b)
+  local pairsA, totalA = letterPairs(a)
+  local pairsB, totalB = letterPairs(b)
+  if totalA == 0 or totalB == 0 then return false end
+  local shared = 0
+  for pair, n in pairs(pairsA) do shared = shared + math.min(n, pairsB[pair] or 0) end
+  return 2 * shared / (totalA + totalB) >= Util.ALIKE
+end
+
 -- A Forever character is called "First Surname". Returns the two parts; the surname may be nil.
 function Util.PlayerNames()
   local first, surname = UnitName("player")

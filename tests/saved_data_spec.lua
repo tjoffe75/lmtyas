@@ -52,7 +52,7 @@ local function useEverything()
   T.ok(ns.Own.Save("Changed", "Other\ntext", "u:1"), "a change works in this session")
   T.ok(ns.Own.Delete("u:2"), "a delete works in this session")
   ns.UI:Show()
-  ns.Window:Save()
+  ns.UI.frame._scripts.OnDragStop(ns.UI.frame)
   DB.ui.textSize = 20
   ns.LibraryUI.frame._scripts.OnDragStop(ns.LibraryUI.frame)
   ns.Import.frame._scripts.OnDragStop(ns.Import.frame)

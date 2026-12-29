@@ -266,6 +266,8 @@ end
 T.eq(dock(300, 1060), "TOPLEFT TOPRIGHT", "right")
 T.eq(dock(600, 1360), "TOPRIGHT TOPLEFT", "left")
 T.eq(dock(100, 1300), "TOPRIGHT TOPRIGHT", "over the preview when neither fits")
+T.eq(dock(100, 1092), "TOPLEFT TOPRIGHT", "a little closer when that makes it fit")
+T.eq(select(4, H.frame:GetPoint(1)), 4, "with what room there is")
 
 T.eq(#WowStub.errors, 0, "no Lua errors")
 return T.failures()

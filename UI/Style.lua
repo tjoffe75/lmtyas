@@ -259,6 +259,42 @@ function Style.Panel(frame, seeThrough)
   ring(frame, 1, 1, C.outline, "BORDER")
 end
 
+-- A window that is dragged by any empty part of it and stays on the screen. onStop: what to do when
+-- it is let go; without one it opens in its usual place after a login.
+function Style.Movable(frame, onStop)
+  frame:SetMovable(true)
+  frame:SetDontSavePosition(true)
+  frame:SetClampedToScreen(true)
+  frame:EnableMouse(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", frame.StartMoving)
+  frame:SetScript("OnDragStop", onStop or frame.StopMovingOrSizing)
+end
+
+-- Puts a side panel beside a window: to the right, or to the left when the right has no room. With
+-- no room on either side it lies over the window's right part, `bottom` px above its lower edge.
+Style.DOCK_GAP = 10
+local MIN_GAP = 2
+function Style.Dock(panel, window, width, bottom)
+  local left, right, screen = window:GetLeft(), window:GetRight(), UIParent:GetRight()
+  local known = type(left) == "number" and type(right) == "number" and type(screen) == "number"
+  local roomRight = known and screen - right - width or Style.DOCK_GAP
+  local roomLeft = known and left - width or 0
+  local gap = math.min(Style.DOCK_GAP, math.max(roomRight, roomLeft)) -- narrower when that makes it fit
+  panel:ClearAllPoints()
+  if roomRight >= gap and gap >= MIN_GAP then
+    panel:SetPoint("TOPLEFT", window, "TOPRIGHT", gap, 0)
+    panel:SetPoint("BOTTOMLEFT", window, "BOTTOMRIGHT", gap, 0)
+  elseif gap >= MIN_GAP then
+    panel:SetPoint("TOPRIGHT", window, "TOPLEFT", -gap, 0)
+    panel:SetPoint("BOTTOMRIGHT", window, "BOTTOMLEFT", -gap, 0)
+  else
+    panel:SetPoint("TOPRIGHT", window, "TOPRIGHT", -6, -Style.BAR_H - 6)
+    panel:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -6, bottom)
+  end
+  panel:SetFrameLevel(window:GetFrameLevel() + 50)
+end
+
 -- Every lmtyas window is made here. WINDOW_SHOWN fires when one opens.
 local windows = {}
 function Style.AnyWindowVisible()

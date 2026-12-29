@@ -68,6 +68,15 @@ P:SetOverride(3, "Hello there")
 P:Next()
 T.eq(P:ConfirmEcho("say", "  HELLO   there "), true, "normalised confirm")
 
+-- A drunk character may be heard with slurred words. Other words still confirm nothing.
+reset()
+P:JumpTo(3)
+P:SetOverride(3, "She said the lost ship sails at sunset")
+P:Next()
+T.eq(P:ConfirmEcho("say", "The sun sets, and the last ship is lost"), false, "other words with the same letters")
+T.eq(P:ConfirmEcho("say", "Shhe shaid the losht ship shails at shunshet ...hic!"), true, "slurred confirm")
+T.eq(idx(), 4, "and the story moves on")
+
 -- Improvised text and wrong kind confirm nothing
 reset()
 P:JumpTo(3)

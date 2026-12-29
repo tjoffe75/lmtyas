@@ -86,7 +86,7 @@ do
 end
 
 -- Send tooltip reads the live binding on every hover.
-T.ok(has(hover(UI.sendButton), Copy.tipSendTitle), "send title")
+T.ok(has(hover(UI.sendButton), Copy.sendLabel), "send title")
 T.ok(has(hover(UI.sendButton), Copy.noKey), "send noKey")
 WowStub.bindings["LMTYAS_SEND_NEXT"] = "NUMPAD1"
 T.ok(has(hover(UI.sendButton), Copy.keyFmt:format("NUMPAD1")), "send keyFmt after binding")

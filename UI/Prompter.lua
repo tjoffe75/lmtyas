@@ -46,14 +46,7 @@ UI.offersNext = false
 -- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
 frame:SetFrameStrata("HIGH")
 ns.Style.Window(frame, "", true) -- the bar holds the title of the story, see titleText
-frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
-frame:SetPoint("CENTER", 0, 120)
-frame:SetMovable(true)
-frame:EnableMouse(true)
-frame:RegisterForDrag("LeftButton")
-frame:SetScript("OnDragStart", frame.StartMoving)
-frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-frame:SetClampedToScreen(true)
+frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H) -- UI/Window.lua places it
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
 -- The title bar reads: story title | Background | Library | menu | close. UI/Sheet.lua adds the
@@ -245,7 +238,7 @@ do
     if state.choice then return Copy.tipSendChoiceTitle end
     if state.rehearsing then return state.finished and Copy.rehearsalDoneLabel or Copy.rehearseLineLabel end
     if state.finished then return UI:EndLabel() end
-    return Copy.tipSendTitle
+    return UI:SendLabel(state)
   end, function()
     local state = ns.Player:State()
     local body
@@ -258,7 +251,7 @@ do
     elseif state.finished then
       return UI.nextId and Copy.tipNextTonightBody or Copy.tipNextStoryBody -- no key line: the key does nothing here
     else
-      body = Copy.tipSendBody
+      body = state.line.kind == "yell" and Copy.tipYellBody or Copy.tipSendBody
     end
     return body .. "\n" .. keyLine()
   end)
@@ -371,7 +364,10 @@ local function look(element)
   end
   if r.kind == "note" then text = Copy.noteFmt:format(text) end
   if override then text = text .. " " .. Copy.editedTag end
-  if ns.Player.RowPhase(element.index) == "current" then return text, fonts.current, NORMAL_FONT_COLOR end
+  if ns.Player.RowPhase(element.index) == "current" then
+    -- Gold is the line to say now; a yell stays red, because it is heard far away.
+    return text, fonts.current, r.kind == "yell" and color or NORMAL_FONT_COLOR
+  end
   return text, fonts.row, color
 end
 
@@ -634,6 +630,11 @@ function UI:EndLabel()
   return story and Copy.nextTonightFmt:format(ns.Story.Sanitize(story.title)) or Copy.nextStoryLabel
 end
 
+-- A yell is heard far away, so the button says it before it is pressed.
+function UI:SendLabel(state)
+  return state.line and state.line.kind == "yell" and Copy.yellLabel or Copy.sendLabel
+end
+
 -- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
 -- leave it wrong. Returns true when the list was moved.
 -- offersNext: the live story is finished and the Send button leads to the next one (04.4 D-04).
@@ -707,7 +708,7 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or self:EndLabel())
     self.sendButton:SetEnabled(not rehearsing)
   else
-    self.sendButton:SetText(rehearsing and Copy.rehearseLineLabel or Copy.sendLabel)
+    self.sendButton:SetText(rehearsing and Copy.rehearseLineLabel or self:SendLabel(state))
     self.sendButton:SetEnabled(true)
   end
   self:UpdateSendKey()

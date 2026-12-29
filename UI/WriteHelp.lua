@@ -8,7 +8,7 @@ local Import = ns.Import
 local Help = {}
 ns.WriteHelp = Help
 
-local WIDTH, GAP, PAD = 270, 10, 8
+local WIDTH, PAD = 270, 8
 local parent = Import.frame
 
 local frame = CreateFrame("Frame", "LMTYASWriteHelpFrame", parent)
@@ -214,22 +214,9 @@ function Help.UpdateRaces()
   end
 end
 
--- To the right of the window, or to the left, where there is room. With none it lies over the preview.
+-- With no room beside the window it lies over the preview.
 function Help.Dock()
-  local left, right, screen = parent:GetLeft(), parent:GetRight(), UIParent:GetRight()
-  local need = WIDTH + GAP
-  frame:ClearAllPoints()
-  if type(right) ~= "number" or type(screen) ~= "number" or right + need <= screen then
-    frame:SetPoint("TOPLEFT", parent, "TOPRIGHT", GAP, 0)
-    frame:SetPoint("BOTTOMLEFT", parent, "BOTTOMRIGHT", GAP, 0)
-  elseif type(left) == "number" and left - need >= 0 then
-    frame:SetPoint("TOPRIGHT", parent, "TOPLEFT", -GAP, 0)
-    frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMLEFT", -GAP, 0)
-  else
-    frame:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -Style.BAR_H - 6)
-    frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -6, 60)
-  end
-  frame:SetFrameLevel(parent:GetFrameLevel() + 50)
+  Style.Dock(frame, parent, WIDTH, 60)
 end
 
 -- Open until the teller closes it, and then closed until it is opened again.
@@ -274,10 +261,8 @@ end
 button:SetScript("OnClick", function() Help.SetOpen(not frame:IsShown()) end)
 frame.CloseButton:SetScript("OnClick", function() Help.SetOpen(false) end)
 
-local function redock()
-  if frame:IsShown() then Help.Dock() end
-end
 parent:HookScript("OnShow", Help.Update)
-parent:HookScript("OnDragStop", redock)
-parent.grip:HookScript("OnMouseUp", redock)
+ns.Events:On("WINDOW_MOVED", function(window)
+  if window == parent and frame:IsShown() then Help.Dock() end
+end)
 Import.box:GetEditBox():HookScript("OnCursorChanged", Help.UpdateRaces)

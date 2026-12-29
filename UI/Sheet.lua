@@ -8,12 +8,10 @@ local Sheet = {}
 ns.Sheet = Sheet
 
 Sheet.SHEET_W = 300
-Sheet.GAP = 10
 Sheet.EMPTY = Copy.noBackground
 Sheet.renderedId = nil
 
 local SHEET_W = Sheet.SHEET_W
-local GAP = Sheet.GAP
 local parent = ns.UI.frame
 
 local GOLD, DIM = "|cffffd100", ns.Style.DIM_CODE
@@ -71,18 +69,9 @@ function Sheet:Render(storyId)
   self.renderedId, self.renderedStory = storyId, story
 end
 
--- Docks to the right of the prompter; flips to the left when it would leave the screen.
+-- With no room beside the prompter it lies over its lines, above the buttons.
 function Sheet.Dock()
-  local right, screen = parent:GetRight(), UIParent:GetRight()
-  local flip = type(right) == "number" and type(screen) == "number" and right + SHEET_W + GAP > screen
-  frame:ClearAllPoints()
-  if flip then
-    frame:SetPoint("TOPRIGHT", parent, "TOPLEFT", -GAP, 0)
-    frame:SetPoint("BOTTOMRIGHT", parent, "BOTTOMLEFT", -GAP, 0)
-  else
-    frame:SetPoint("TOPLEFT", parent, "TOPRIGHT", GAP, 0)
-    frame:SetPoint("BOTTOMLEFT", parent, "BOTTOMRIGHT", GAP, 0)
-  end
+  ns.Style.Dock(frame, parent, SHEET_W, ns.UI.LIST_BOTTOM)
 end
 
 function Sheet.IsShown() return frame:IsShown() and true or false end
@@ -122,6 +111,11 @@ if st and st.storyId then Sheet:Render(st.storyId) end
 -- background cannot disturb the telling in progress.
 Sheet.viewerId = nil
 local viewer, viewerEdit, viewerText
+local viewerBeside -- the window it stands beside
+
+local function dockViewer()
+  ns.Style.Dock(viewer, viewerBeside, SHEET_W, 60)
+end
 
 local function ensureViewer()
   if viewer then return end
@@ -177,9 +171,14 @@ function Sheet.ShowFor(storyId, anchorFrame)
     return
   end
   fillViewer(story)
-  viewer:ClearAllPoints()
-  viewer:SetPoint("TOPLEFT", anchorFrame, "TOPRIGHT", GAP, 0)
-  viewer:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMRIGHT", GAP, 0)
+  viewerBeside = anchorFrame
+  dockViewer()
   viewer:Show()
   Sheet.viewerId = storyId
 end
+
+-- A window that was moved or resized may have no room left on the side its sheet is on.
+ns.Events:On("WINDOW_MOVED", function(window)
+  if window == parent then Sheet.Dock() end
+  if viewer and window == viewerBeside and viewer:IsShown() then dockViewer() end
+end)

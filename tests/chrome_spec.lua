@@ -11,7 +11,7 @@ local function inFills(bg)
 end
 
 -- Docked sheet ---------------------------------------------------------------
-T.eq(ns.Sheet.GAP, 10, "sheet gap is 10")
+T.eq(S.DOCK_GAP, 10, "sheet gap is 10")
 ns.Sheet.Dock()
 T.eq(select(4, LMTYASSheetFrame:GetPoint(1)), 10, "dock offset 10")
 T.eq(LMTYASSheetFrame.lmtyasStyled, true, "sheet styled")

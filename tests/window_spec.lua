@@ -66,10 +66,10 @@ T.ok(not ns.UI:IsShown(), "shown only when exactly true")
 reload({ schema = 1 })
 local relayouts, orig = 0, ns.UI.Relayout
 ns.UI.Relayout = function(...) relayouts = relayouts + 1 return orig(...) end
-ns.Window.grip._scripts.OnMouseDown(ns.Window.grip)
+frame.grip._scripts.OnMouseDown(frame.grip)
 T.eq(frame._sizing, "BOTTOMRIGHT", "grip starts sizing")
 frame._w, frame._h = 480, 300
-ns.Window.grip._scripts.OnMouseUp(ns.Window.grip)
+frame.grip._scripts.OnMouseUp(frame.grip)
 ns.UI.Relayout = orig
 T.eq(ns.DB.ui.w, 480, "grip saves w")
 T.eq(ns.DB.ui.h, 300, "grip saves h")

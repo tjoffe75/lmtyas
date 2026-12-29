@@ -131,6 +131,22 @@ WowStub.Click(Sh.button)
 WowStub.Click(Sh.button)
 T.eq(#WowStub.calls, before, "toggle makes no chat calls")
 
+-- The Library's sheet changes side when the window is moved to the right edge
+do
+  local lib = ns.LibraryUI.frame
+  rawset(UIParent, "GetRight", function() return 1366 end)
+  lib.GetLeft, lib.GetRight = function() return 303 end, function() return 1063 end
+  Sh.ShowFor("b:starter", lib)
+  T.eq((Sh.viewer:GetPoint(1)), "TOPLEFT", "to the right of the Library")
+  T.eq(select(4, Sh.viewer:GetPoint(1)), 3, "whole on the screen where the Library opens at first")
+  lib.GetLeft, lib.GetRight = function() return 586 end, function() return 1346 end
+  lib._scripts.OnDragStop(lib)
+  T.eq((Sh.viewer:GetPoint(1)), "TOPRIGHT", "to the left once there is no room")
+  Sh.HideViewer()
+  lib.GetLeft, lib.GetRight = nil, nil
+  rawset(UIParent, "GetRight", nil)
+end
+
 -- An own story that is edited shows its new background at once, in the prompter's sheet and beside the Library.
 do
   local src = "hello\n@background\n## Names\n%s"
