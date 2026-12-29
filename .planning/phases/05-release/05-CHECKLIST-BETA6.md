@@ -31,8 +31,8 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 1
-name: Artifact check
+number: 2
+name: Update from beta1
 awaiting: owner
 
 ## Tests
@@ -40,7 +40,7 @@ awaiting: owner
 ### 1. Artifact check
 expected: The zip holds one `lmtyas` folder with the folders `Core`, `UI` and `Stories`, and no `.lua` file directly in `lmtyas`. `lmtyas.toc` has `## Version: v1.0.0-beta6` and `## Interface: 16001`. `LICENSE` and `Stories\LICENSE` are there; there is no `Dev` folder. On CurseForge the file shows game version WoW: Forever (1.60.1) and type Beta.
 proves: REL-01, REL-02, D-13
-result: the zip from GitHub passes `beta_test.ps1 check` (2026-12-29). Left: game version and type on CurseForge.
+result: the zip from GitHub passes `beta_test.ps1 check` (2026-12-29). CurseForge shows type Beta and game version 1.60.1. Pass.
 
 ### 2. Update from beta1
 expected: Install beta1. Save an own story, stop in the middle of a story, and set the text size and NUMPAD1 as the Send key. Quit the client, delete the `lmtyas` folder in `Interface\AddOns` (never `WTF`), unzip beta6 and start. No Lua errors, and the story, the line, the text size and the key are as before.
