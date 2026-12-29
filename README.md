@@ -12,7 +12,7 @@ The addon ships with original, lore-grounded stories and lets you write, import 
 
 ## Quick start
 
-1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
+1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry. The Library opens, or the prompter when you are in the middle of a story.
 2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The menu in the window (the three dots, then Key bindings), or `/lmtyas keys`, opens Key Bindings for you.
 3. Pick a story from the Library (`/lmtyas library`).
 4. Press the Send next line button or your keybind. One press sends one line. The button shows your key.
@@ -117,7 +117,7 @@ Open them from the menu in the window or `/lmtyas settings`.
 
 | Command | What it does |
 |---------|--------------|
-| `/lmtyas` | Open or close the prompter |
+| `/lmtyas` | Open the Library, or the prompter when you are in the middle of a story. Again closes it |
 | `/lmtyas library` | Open the story library |
 | `/lmtyas import` | Open the import window |
 | `/lmtyas settings` | Open the options |
@@ -127,7 +127,7 @@ Open them from the menu in the window or `/lmtyas settings`.
 | `/lmtyas reset` | Delete all lmtyas data (asks first) |
 | `/lmtyas help` | List the commands |
 
-Key bindings: Show / hide window, Send next line, Previous line, Skip line, Restart story, Choose option 1 to Choose option 9.
+Key bindings: Show / hide prompter, Send next line, Previous line, Skip line, Restart story, Choose option 1 to Choose option 9.
 
 ## Fair play
 

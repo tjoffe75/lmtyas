@@ -167,15 +167,30 @@ function LMTYAS_ToggleRehearsal()
   return ns.Player.StartRehearsal()
 end
 
+-- The key is for the middle of a telling: always the prompter, whatever else is open.
 function LMTYAS_Toggle()
   ns.UI:Toggle()
+end
+
+-- The addon's front door: /lmtyas, the minimap button and the AddOn Compartment. It closes what is
+-- open. Otherwise a teller in the middle of a story gets it back, and everyone else gets to choose.
+function ns.ToggleMain()
+  local prompter, library = ns.UI, ns.LibraryUI
+  if prompter:IsShown() or library.frame:IsShown() then
+    prompter:Hide()
+    library.frame:Hide()
+  elseif ns.Player.IsRehearsing() or ns.Player:IsMidStory() then
+    prompter:Show()
+  else
+    library:Open()
+  end
 end
 
 function LMTYAS_OnAddonCompartmentClick(_, buttonName)
   if type(ns.CompartmentHook) == "function" and ns.CompartmentHook(buttonName) then
     return
   end
-  ns.UI:Toggle()
+  ns.ToggleMain()
 end
 
 function LMTYAS_OnAddonCompartmentEnter(_, menuButtonFrame)

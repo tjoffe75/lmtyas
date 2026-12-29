@@ -7,6 +7,7 @@ Changes since beta6. Your stories, settings and keys are kept.
 - **Telling window rewritten for a cleaner look:** every line has a number and a thin rule under it, so you always see where one line ends and the next begins. The line to say now is larger.
 - **Colours instead of labels:** white is spoken, orange is an emote and pale gold is an animation.
 - **Fewer buttons:** Rehearse, Restart, Settings and Key bindings are in one menu, the three dots at the top.
+- **Opens where you want to be:** `/lmtyas`, the minimap button and the AddOn Compartment open the Library, or the prompter when you are in the middle of a story. The Show / hide key always means the prompter.
 - The reading time now shows inside the Send button.
 
 ## 1.0.0-beta6

@@ -124,6 +124,7 @@ None yet.
 | 261228-more | Six more stories, and pictures for CurseForge (approved and tested in the game) | 2026-12-28 | see git log | [261228-more-stories-and-pictures](./quick/261228-more-stories-and-pictures/) |
 | 261229-look | A calmer look, and a Library with two pages (approved and tested in the game) | 2026-12-29 | see git log | [261229-cleaner-look](./quick/261229-cleaner-look/) |
 | 261229-tell | A calmer telling window: numbered lines, one menu (approved and tested in the game) | 2026-12-29 | see git log | [261229-telling-window](./quick/261229-telling-window/) |
+| 261229-door | The addon opens the Library, or the prompter in the middle of a story (not yet tested in the game) | 2026-12-29 | see git log | [261229-front-door](./quick/261229-front-door/) |
 
 ## Deferred Items
 

@@ -78,7 +78,7 @@ T.eq(#W.opened, 1, "not opened in combat")
 T.eq(WowStub.printed[1], "lmtyas: options can't be opened in combat.", "combat fallback message")
 WowStub.state.inCombat = false
 
--- Minimap right-click opens the options; left-click still toggles the prompter.
+-- Minimap right-click opens the options; left-click opens and closes the addon.
 local mbtn = ns.MinimapButton.button
 ns.UI:Hide()
 local openedBefore, callsBefore2 = #W.opened, #WowStub.calls
@@ -87,9 +87,9 @@ T.eq(#W.opened, openedBefore + 1, "right-click opens settings")
 T.eq(W.opened[#W.opened], "LMTYAS_CAT", "right-click category id")
 T.ok(not ns.UI:IsShown(), "right-click does not toggle prompter")
 WowStub.Click(mbtn)
-T.ok(ns.UI:IsShown(), "left-click opens prompter")
+T.ok(ns.LibraryUI.frame:IsShown(), "left-click opens the Library")
 WowStub.Click(mbtn)
-T.ok(not ns.UI:IsShown(), "left-click closes prompter")
+T.ok(not ns.LibraryUI.frame:IsShown(), "left-click closes it")
 T.eq(#W.opened, openedBefore + 1, "left-click does not open settings")
 WowStub.printed = {}
 WowStub.state.inCombat = true

@@ -77,7 +77,7 @@ button:SetScript("OnClick", function(_, mouseButton)
   if mouseButton == "RightButton" then
     if ns.SettingsUI and ns.SettingsUI.Open then ns.SettingsUI:Open() end
   else
-    ns.UI:Toggle()
+    ns.ToggleMain()
   end
 end)
 button:SetScript("OnEnter", function()

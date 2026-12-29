@@ -118,7 +118,7 @@ SlashCmdList["LMTYAS"] = function(msg)
   -- Only the subcommand is case-insensitive; arguments (story ids, import data) keep their case.
   msg = strtrim(msg or "")
   if msg == "" or msg:lower() == "toggle" then
-    ns.UI:Toggle()
+    ns.ToggleMain()
     return
   end
   local first, rest = msg:match("^(%S+)%s*(.*)$")

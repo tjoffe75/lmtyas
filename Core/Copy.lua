@@ -7,7 +7,7 @@ local TITLE = "Let Me Tell You A Story"
 local PREFIX = "lmtyas: " -- starts every chat line; ns.Print adds it
 
 BINDING_HEADER_LMTYAS = TITLE
-BINDING_NAME_LMTYAS_TOGGLE = "Show / hide window"
+BINDING_NAME_LMTYAS_TOGGLE = "Show / hide prompter"
 BINDING_NAME_LMTYAS_SEND_NEXT = "Send next line"
 BINDING_NAME_LMTYAS_PREV = "Previous line"
 BINDING_NAME_LMTYAS_SKIP = "Skip line"
@@ -291,9 +291,9 @@ ns.Copy = {
   minimapHelp = "Shows or hides the minimap button. /lmtyas minimap does the same.",
   minimapHidden = "minimap button hidden. Type /lmtyas minimap to show it again.",
   minimapShown = "minimap button shown.",
-  tipMinimapClick = "Left-click to open or close the teleprompter.",
+  tipMinimapClick = "Left-click to choose a story, or to go on with the one you are telling.",
   tipMinimapMore = "Right-click to open the options. Drag to move.",
-  tipCompartment = "Click to open or close the teleprompter.",
+  tipCompartment = "Click to choose a story, or to go on with the one you are telling.",
   repliesLabel = "Show replies from nearby players",
   repliesHelp = "Shows the latest /say and /e lines near you above the buttons. Nothing is saved.",
   paceLabel = "Show reading time",
@@ -312,7 +312,7 @@ ns.Copy = {
   resetCombat = "can't reset in combat.",
   resetDialog = "|cffff1919Reset all lmtyas data?|r\n\nThis deletes your own and imported stories, your favourites, your story progress and all lmtyas settings. It cannot be restored. Bundled stories are not affected.\n\nStory progress and Tonight are cleared for this character only. The window reloads.",
   help = {
-    "/lmtyas opens or closes the prompter.",
+    "/lmtyas opens the Library, or the story you are telling. Again closes it.",
     "/lmtyas library opens the story library.",
     "/lmtyas import opens the import window.",
     "/lmtyas settings opens the options.",

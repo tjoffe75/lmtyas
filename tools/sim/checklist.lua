@@ -27,11 +27,13 @@ end
 
 -- 3: the ways in
 for name, toggle in pairs({ slash = function() slash("") end, compartment = function() LMTYAS_OnAddonCompartmentClick("lmtyas", "LeftButton") end, key = LMTYAS_Toggle }) do
+  local window = name == "key" and UI.frame or L.frame
   UI:Hide()
+  L.frame:Hide()
   toggle()
-  local opened = UI:IsShown()
+  local opened = window:IsShown()
   toggle()
-  check("3: " .. name .. " opens and closes the window", opened and not UI:IsShown())
+  check("3: " .. name .. " opens and closes the window", opened and not window:IsShown())
 end
 L:Open()
 do

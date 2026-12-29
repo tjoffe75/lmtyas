@@ -45,15 +45,15 @@ T.eq(LMTYAS_DB.extra, "y", "newer data untouched")
 
 -- 3. slash command
 local slash = SlashCmdList["LMTYAS"]
-T.eq(ns.UI:IsShown(), false, "hidden at start")
+T.eq(ns.LibraryUI.frame:IsShown(), false, "hidden at start")
 slash("")
-T.eq(ns.UI:IsShown(), true, "slash shows")
+T.eq(ns.LibraryUI.frame:IsShown(), true, "slash shows")
 slash("")
-T.eq(ns.UI:IsShown(), false, "slash hides")
+T.eq(ns.LibraryUI.frame:IsShown(), false, "slash hides")
 slash("toggle")
-T.eq(ns.UI:IsShown(), true, "toggle shows")
+T.eq(ns.LibraryUI.frame:IsShown(), true, "toggle shows")
 slash("toggle")
-T.eq(ns.UI:IsShown(), false, "toggle hides")
+T.eq(ns.LibraryUI.frame:IsShown(), false, "toggle hides")
 WowStub.printed = {}
 slash("nonsense")
 T.eq(WowStub.printed[1], ns.Copy.unknownCommand, "unknown text")
@@ -67,17 +67,17 @@ ns.SlashHandlers.echoargs = nil
 
 -- 4. compartment and binding entry points
 LMTYAS_OnAddonCompartmentClick("lmtyas", "LeftButton")
-T.eq(ns.UI:IsShown(), true, "compartment shows")
+T.eq(ns.LibraryUI.frame:IsShown(), true, "compartment shows")
 LMTYAS_OnAddonCompartmentClick("lmtyas", "LeftButton")
-T.eq(ns.UI:IsShown(), false, "compartment hides")
+T.eq(ns.LibraryUI.frame:IsShown(), false, "compartment hides")
 LMTYAS_OnAddonCompartmentEnter("lmtyas", {})
 T.eq(GameTooltip.lines[1], "Let Me Tell You A Story", "tooltip title")
-T.eq(GameTooltip.lines[2], "Click to open or close the teleprompter.", "tooltip line")
+T.eq(GameTooltip.lines[2], ns.Copy.tipCompartment, "tooltip line")
 T.eq(GameTooltip.shown, true, "tooltip shown")
 LMTYAS_OnAddonCompartmentLeave("lmtyas", {})
 T.eq(GameTooltip.shown, false, "tooltip hidden")
 T.eq(type(LMTYAS_Toggle), "function", "LMTYAS_Toggle global")
-T.eq(BINDING_NAME_LMTYAS_TOGGLE, "Show / hide window", "binding name")
+T.eq(BINDING_NAME_LMTYAS_TOGGLE, "Show / hide prompter", "binding name")
 
 -- 5. nothing sent
 T.eq(#WowStub.calls, 0, "no chat sent")
