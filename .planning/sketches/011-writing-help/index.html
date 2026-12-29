@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>011 Help while writing</title>
+<style>
+:root{--gold:#ffd100;--text:#efe9dd;--mut:#b3a792;--dim:#8f8370;--line:#33281b;--fill:#0f0c0a;--ember:#ff7a20;--edge:#5a4428;--emote:#ff8040;--anim:#e0c890;--note:#8f9c86;--red:#ff5040}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#0b1020,#1b1a17 60%,#3a1c0c) fixed;color:var(--text);font:12px/1.35 "Friz Quadrata TT","Palatino Linotype",Georgia,serif;padding:16px 20px}
+nav{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap;align-items:center;font:13px sans-serif;color:#cfc6b8}nav span{min-width:52px}
+nav button{font:13px sans-serif;padding:7px 12px;background:#1c1712;color:#ddd;border:1px solid #443525;cursor:pointer;border-radius:4px}nav button.on{background:#7a3510;color:#fff;border-color:#c06a30}
+#about{font:14px/1.5 sans-serif;color:#cfc6b8;max-width:820px;margin:4px 0 14px;min-height:42px}
+button{font-family:inherit}#zoom{display:flex;gap:6px;align-items:flex-start;transform-origin:0 0}
+.win{background:var(--fill);border:1px solid var(--edge);box-shadow:0 0 0 1px #000,0 10px 30px #000a;display:flex;flex-direction:column;position:relative;height:520px;flex:none}
+.top{display:flex;align-items:center;height:34px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);flex:none}.top h1{font-size:14px;font-weight:400;color:var(--gold);margin:0;flex:1}
+.q{background:none;border:0;color:var(--mut);font-size:12px;padding:5px 7px;cursor:pointer;white-space:nowrap}.q:hover,.q.on{color:var(--gold)}.q:disabled{opacity:.35;cursor:default}.x{font-size:16px;padding:2px 6px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;flex:none}.row b{font-weight:400;color:var(--gold)}.row input{width:270px;background:#080605;border:1px solid var(--edge);color:var(--text);font:12px inherit;font-family:inherit;padding:4px 7px}
+.tools{display:none;gap:2px;padding:0 10px 7px;flex:none;align-items:center;flex-wrap:wrap}.B .tools{display:flex}.tools .q{border:1px solid transparent}.tools .q:hover{border-color:var(--edge)}
+.cols{display:flex;flex:1;min-height:0;padding:0 14px;gap:14px}.cols>*{flex:1;min-width:0}
+textarea{resize:none;background:#060404;border:1px solid var(--line);color:var(--text);font:12px/1.5 inherit;font-family:inherit;padding:8px;outline:none;white-space:pre-wrap;scrollbar-width:thin;scrollbar-color:#8a6a3a transparent}textarea:focus{border-color:var(--edge)}
+.side{display:flex;flex-direction:column;min-height:0}.tabs{display:none;gap:4px;border-bottom:1px solid var(--line);margin-bottom:6px;flex:none}.A .tabs{display:flex}.tabs .q{border-bottom:2px solid transparent}.tabs .on{border-color:var(--ember)}
+.sum{color:var(--mut);padding:0 0 7px;flex:none}.sum .bad{color:var(--red)}
+.scroll{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#8a6a3a transparent}
+.p{display:grid;grid-template-columns:22px 1fr;gap:9px;padding:6px 4px;border-bottom:1px solid #2a2117}.p i{font-style:normal;color:var(--dim);font-size:11px;text-align:right}
+.emote{color:var(--emote)}.anim{color:var(--anim)}.note{color:var(--note)}.choice,.option{color:var(--gold)}.section,.goto{color:var(--dim)}.error{color:var(--red)}.warn{color:#ffa040;font-size:11px}
+.c{padding:7px 9px;border-bottom:1px solid #2a2117;cursor:pointer;border-left:3px solid transparent}.c:hover{background:linear-gradient(90deg,#ff7a2030,transparent);border-left-color:var(--ember)}.c code{font:12px Consolas,monospace;color:var(--gold)}.c div{color:var(--mut);margin-top:2px}
+.h{color:var(--dim);font-size:10px;letter-spacing:.06em;padding:11px 9px 3px}.an{padding:4px 7px 8px}.an button{background:#1d1712;border:1px solid var(--line);color:var(--anim);font-size:11px;padding:3px 7px;margin:2px;cursor:pointer}.an button:hover{border-color:var(--ember);color:var(--gold)}
+.foot{display:flex;align-items:center;gap:8px;padding:10px 14px 12px;flex:none}.foot span{flex:1;color:var(--dim)}
+.btn{border:1px solid var(--edge);background:#17130f;color:var(--gold);padding:6px 24px;cursor:pointer;font-size:12px}.pri{background:linear-gradient(#a34a16,#77300c);border-color:#c87838}.btn:disabled{background:#17130f;border-color:var(--line);color:var(--dim);cursor:default}
+.menu{position:absolute;background:#16110d;border:1px solid var(--edge);z-index:9;padding:7px;width:236px;box-shadow:0 6px 18px #000}.tip{position:absolute;z-index:8;background:#16110d;border:1px solid var(--edge);padding:7px 10px;width:230px;color:var(--mut);pointer-events:none;box-shadow:0 6px 18px #000}.tip b{color:var(--gold);font-weight:400;display:block}
+</style></head><body><nav id="nv"><span>Idea</span></nav><nav id="ns"><span>Show</span></nav><div id="about"></div><div id="zoom"></div>
+<script>
+const AN="talk bow wave laugh point sit stand kneel cry shy salute applaud".split(" ");
+const H=[["WHAT YOU SAY AND DO"],
+["Speech","Come close, friends.","Plain text is said out loud.","Come close, friends."],
+["Emote","*pokes the fire*","Text between stars is something you do.","*pokes the fire*"],
+["Animation","/bow","Your character moves. Alone on its line.",null],
+["Note","# Pause here","Only you see it. It is never sent.","# Pause here"],
+["LET THEM CHOOSE"],
+["Question","? Which tale?","Asks your listeners, last in this part of the story. Adds two answers to fill in.",0],
+["Section","@fox","A named part of the story.","@part"],
+["Jump","-> @ending","Goes on at another section.","-> @ending"],
+["MORE"],
+["Background","@background","Names and places for you to look up. Never sent.",1],
+["Exact speech","say: *Hush*, he said.","Says a line that starts with a special sign, stars and all.","say: "]];
+const V={C:["C · A panel beside the window","Help opens beside the window, where Background opens in the prompter. Text, preview and help are visible together. Click a line in the help to put it in your story. Takes the most room."],
+B:["B · Buttons above the text","A row of buttons above the text. Point at one to read what it does, click to put it in the story. Always in view, but you never see the whole list at once."],
+A:["A · Help instead of the preview","The right side switches between Preview and Help. The window keeps its size, but you cannot see the help and the result together."]},
+EX="# Speak slowly, and look around.\nCome close, friends. The night is long.\n*pokes the fire*\n/point\n? Which tale do you want?\n-> The drowned bell @bell\n-> The red fox @fox\n\n@bell\nThey say a bell still rings under the lake.\n-> @ending\n\n@fox\nA fox once outwitted a whole village.\n-> @ending\n\n@ending\nAnd that is how it ends.\n/bow",
+S={story:["A story",EX],empty:["Empty",""],wrong:["Mistakes","Come close, friends.\n/dance\n*pokes the fire\n? Which tale do you want?\n-> The drowned bell @bell\n-> The red fox @fxo\n\n@bell\nThey say a bell still rings.\n\n@fox\nA fox once outwitted a village."]};
+let v="C",s="story",help=1,tab="Help",title="The Drowned Bell";
+const e=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function parse(t){const o=[],secs={main:1},n={say:0,emote:0,anim:0,note:0};t.split("\n").forEach(l=>{const m=l.trim().match(/^@([\w-]+)$/);if(m)secs[m[1].toLowerCase()]=1});let bg=0,shut=0;
+ const names=Object.keys(secs).filter(x=>x!="main"&&x!="background").map(x=>"@"+x).join(", ");
+ t.split("\n").forEach((l,i)=>{l=l.trim();if(!l)return;let k="say",x=l,w="",m;
+ if(m=l.match(/^@([\w-]+)$/)){k="section";bg=m[1]=="background"}else if(bg)k="note";
+ else if(m=l.match(/^#\s*(.*)/)){k="note";x=m[1]}else if(m=l.match(/^\*(.+)\*$/)||l.match(/^\/(?:e|me)\s+(.+)/i)){k="emote";x="Aldren "+m[1]}
+ else if(m=l.match(/^say:\s*(.*)/i)){x=m[1]}else if(m=l.match(/^\?\s*(.*)/)){k="choice";x=m[1]}
+ else if(m=l.match(/^->\s*(.*?)\s*@([\w-]+)$/)){k=m[1]?"option":"goto";x=m[1]?m[1]+" → @"+m[2]:"→ @"+m[2];if(!secs[m[2].toLowerCase()]){k="error";x="There is no section @"+m[2]+". You have: "+(names||"none yet")+"."}}
+ else if(m=l.match(/^\/(\w+)/)){if(AN.includes(m[1])){k="anim";x="Aldren "+(m[1]=="cry"?"cries":m[1]=="shy"?"looks shy":m[1]+"s")+"."}else{k="error";x="/"+m[1]+" does not work here. You can use: "+AN.map(a=>"/"+a).join(" ")+". Or write it as an emote: *"+m[1]+"s*"}}
+ else if(l[0]=="*")w="Said out loud, star and all. Put a star at the end too to make it an emote.";
+ if(k=="section")shut=0;else if(!bg&&k!="error"){if(shut&&!(shut==1&&k=="option")){k="error";x="Never reached: it comes after a question or a jump. Move it up, or start a new @section."}else if(k=="choice")shut=1;else if(k=="goto")shut=2}
+ if(k in n&&!bg)n[k]++;o.push({i:i+1,k,x,w})});return{o,n,err:o.filter(a=>a.k=="error").length,warn:o.filter(a=>a.w).length}}
+const helpHTML=()=>H.map((h,i)=>h.length==1?'<div class="h">'+h[0]+"</div>":h[3]===null?'<div class="c" style="cursor:default"><code>/bow</code><div>'+h[2]+' Click one:</div></div><div class="an">'+AN.map(a=>'<button data-a="'+a+'">/'+a+"</button>").join("")+"</div>":'<div class="c" data-h="'+i+'"><code>'+e(h[1])+"</code><div>"+h[2]+"</div></div>").join("");
+function nav(id,o,cur,set){const n=document.getElementById(id);n.querySelectorAll("button").forEach(b=>b.remove());for(const k in o){const b=document.createElement("button");b.textContent=o[k][0];b.className=cur==k?"on":"";b.onclick=()=>set(k);n.append(b)}}
+let say="";
+// The section the cursor is in: its first line, the line after its last one, and where it ends in a question or a jump.
+function where(t){const ls=t.value.split("\n"),at=t.value.slice(0,t.selectionStart).split("\n").length-1;let a=at;while(a>0&&!/^\s*@/.test(ls[a]))a--;let z=Math.max(at,a)+1;while(z<ls.length&&!/^\s*@/.test(ls[z]))z++;
+ let end=-1;for(let i=a;i<z;i++)if(/^\s*(\?|->)/.test(ls[i])){end=i;break}let last=z;while(last>a+1&&!ls[last-1].trim())last--;return{ls,at,end,last}}
+function put(t,ls,i,str,blank){if(blank)ls.splice(i,1);ls.splice(i,0,...str.split("\n"));t.value=ls.join("\n");const p=ls.slice(0,i+str.split("\n").length).join("\n").length;t.focus();t.setSelectionRange(p,p);say="";upd()}
+function insert(str){const t=document.querySelector("textarea"),w=where(t);let i=w.ls[w.at].trim()?w.at+1:w.at;if(w.end>=0&&i>w.end)i=w.end;put(t,w.ls,i,str,i==w.at&&!w.ls[i].trim())}
+function finish(str){const t=document.querySelector("textarea"),w=where(t);if(w.end>=0){say="This part already ends in a question or a jump. Put the cursor in another part.";upd();return false}
+ const i=w.last==1&&!w.ls[0].trim()?0:w.last;put(t,w.ls,i,str,i<w.ls.length&&i==0);return true}
+function use(i){const h=H[i],t=document.querySelector("textarea");
+ if(h[3]===0){if(where(t).end>=0)return finish("");let n=1;while(t.value.includes("@answer"+n))n++;const p="? What happens next?\n-> First answer @answer"+n+"\n-> Second answer @answer"+(n+1);finish(p);const at=t.selectionStart;t.value=t.value.replace(/\s+$/,"")+"\n\n@answer"+n+"\nWrite what happens here.\n\n@answer"+(n+1)+"\nWrite what happens here.";t.setSelectionRange(at,at);upd()}
+ else if(h[3]===1){if(t.value.includes("@background"))return;t.value=t.value.replace(/\s+$/,"")+"\n\n@background\n## Names\nWho is in the story?\n## Places\nWhere does it happen?";t.scrollTop=1e5;upd()}else if(h[0]=="Jump")finish(h[3]);else if(h[0]=="Section"){let n=1;while(t.value.includes("@part"+n))n++;t.value=t.value.replace(/\s+$/,"")+(t.value.trim()?"\n\n":"")+"@part"+n+"\n";t.focus();t.setSelectionRange(1e6,1e6);t.scrollTop=1e5;upd()}else insert(h[3])}
+function upd(){const r=parse(document.querySelector("textarea").value),n=r.n,sm=document.querySelector(".sum"),pv=document.querySelector("#pv"),pl=(a,b)=>a+" "+b+(a==1?"":"s");
+ if(sm)sm.innerHTML=r.o.length?n.say+" said, "+pl(n.emote,"emote")+", "+pl(n.anim,"animation")+", "+pl(n.note,"note")+"<br>"+(r.err?'<span class="bad">'+pl(r.err,"mistake")+" to fix</span>":"No mistakes")+(r.warn?" · "+r.warn+" to check":""):"Write on the left. Your story shows here as it will be told.";
+ if(pv)pv.innerHTML=r.o.map(a=>'<div class="p"><i>'+a.i+'</i><div><span class="'+a.k+'">'+e(a.x)+"</span>"+(a.w?'<div class="warn">'+a.w+"</div>":"")+"</div></div>").join("");
+ document.querySelector("#sv").disabled=!r.o.length||r.err;document.querySelector("#ex").disabled=!!r.o.length;document.querySelector("#fs").textContent=say||(r.err?"Fix the mistakes to save.":"")}
+function draw(txt){const old=document.querySelector("textarea");if(txt===undefined)txt=old?old.value:S[s][1];
+ nav("nv",V,v,k=>{v=k;help=1;draw()});nav("ns",S,s,k=>{s=k;draw(S[k][1])});about.textContent=V[v][1];const showHelp=v=="A"&&tab=="Help";
+ zoom.innerHTML='<div class="win '+v+'" style="width:760px"><div class="top"><h1>New story</h1>'+(v=="C"?'<button class="q'+(help?" on":"")+'" id="hb">Help</button>':"")+'<button class="q x">&times;</button></div><div class="row"><b>Title</b><input value="'+title+'"><button class="q">Details</button></div><div class="tools">'+H.map((h,i)=>h.length>1?'<button class="q" data-t="'+i+'">'+h[0]+(h[3]===null?" &#9662;":"")+"</button>":"").join("")+'</div><div class="cols"><textarea spellcheck="false"></textarea><div class="side"><div class="tabs">'+["Preview","Help"].map(x=>'<button class="q'+(tab==x?" on":"")+'" data-tab="'+x+'">'+x+"</button>").join("")+"</div>"+(showHelp?'<div class="scroll">'+helpHTML()+"</div>":'<div class="sum"></div><div class="scroll" id="pv"></div>')+'</div></div><div class="foot"><span id="fs"></span><button class="q" id="ex">Insert example</button><button class="btn pri" id="sv">Save</button><button class="btn">Cancel</button></div></div>'+(v=="C"&&help?'<div class="win" style="width:264px"><div class="top"><h1>Help</h1><button class="q x" id="hx">&times;</button></div><div class="scroll" style="padding:0 4px 8px">'+helpHTML()+"</div></div>":"");
+ const t=document.querySelector("textarea");t.value=txt;t.oninput=()=>{say="";upd()};const f=txt.indexOf("\n",txt.indexOf("fire*"));t.setSelectionRange(f<0?0:f,f<0?0:f);upd();
+ const q=(x,f)=>document.querySelectorAll(x).forEach(f),W=zoom.querySelector(".win");
+ q("[data-h]",b=>{b.onmousedown=x=>x.preventDefault();b.onclick=()=>use(+b.dataset.h)});q("[data-a]",b=>{b.onmousedown=x=>x.preventDefault();b.onclick=()=>insert("/"+b.dataset.a)});
+ q("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;draw()});q("#hb",b=>b.onclick=()=>{help=!help;draw()});q("#hx",b=>b.onclick=()=>{help=0;draw()});q("#ex",b=>b.onclick=()=>draw(EX));
+ const off=()=>q(".tip,.menu",x=>x.remove());
+ q("[data-t]",b=>{const h=H[b.dataset.t];b.onmousedown=x=>x.preventDefault();b.onmouseenter=()=>{off();W.insertAdjacentHTML("beforeend",'<div class="tip" style="left:'+Math.min(b.offsetLeft,510)+"px;top:"+(b.offsetTop+28)+'px"><b>'+e(h[1])+"</b>"+h[2]+"</div>")};b.onmouseleave=()=>q(".tip",x=>x.remove());
+  b.onclick=()=>{off();if(h[3]!==null)return use(+b.dataset.t);W.insertAdjacentHTML("beforeend",'<div class="menu an" style="left:'+b.offsetLeft+"px;top:"+(b.offsetTop+28)+'px">'+AN.map(a=>'<button data-m="'+a+'">/'+a+"</button>").join("")+"</div>");q("[data-m]",m=>{m.onmousedown=x=>x.preventDefault();m.onclick=()=>{off();insert("/"+m.dataset.m)}})}});
+ fit()}
+function fit(){const w=v=="C"&&help?1030:760;zoom.style.zoom=Math.min(1.35,(document.documentElement.clientWidth-40)/w)}
+onresize=fit;const h=location.hash.slice(1).split(",");if(V[h[0]])v=h[0];if(S[h[1]])s=h[1];draw();
+</script></body></html>
