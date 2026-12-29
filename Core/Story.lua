@@ -33,6 +33,7 @@ Story.ANIM_TOKENS = {
   "TALK", "TALKEX", "TALKQ", "NOD", "NO", "SHRUG", "POINT", "WAVE", "BOW", "SALUTE",
   "LAUGH", "CRY", "SHY", "GASP", "COWER", "PONDER", "APPLAUD", "CHEER", "ROAR", "DANCE",
   "SING", "SIT", "STAND", "KNEEL", "PRAY", "BEG", "SLEEP", "EAT", "DRINK", "READ",
+  "CHICKEN", "FLEX", "KISS", "RUDE", "TRAIN",
 }
 Story.ANIM_NAMES = {
   TALK = "Talk", BOW = "Bow", WAVE = "Wave", LAUGH = "Laugh", POINT = "Point", SIT = "Sit",
@@ -40,6 +41,7 @@ Story.ANIM_NAMES = {
   TALKEX = "Talk excitedly", TALKQ = "Ask", NOD = "Nod", NO = "Shake head", SHRUG = "Shrug", GASP = "Gasp",
   COWER = "Cower", PONDER = "Ponder", CHEER = "Cheer", ROAR = "Roar", DANCE = "Dance", SING = "Sing",
   PRAY = "Pray", BEG = "Beg", SLEEP = "Sleep", EAT = "Eat", DRINK = "Drink", READ = "Read",
+  CHICKEN = "Chicken", FLEX = "Flex", KISS = "Blow a kiss", RUDE = "Rude gesture", TRAIN = "Train",
 }
 -- The word a story uses, where the client's own token says little.
 local ANIM_WORDS = { TALKEX = "excited", TALKQ = "question" }

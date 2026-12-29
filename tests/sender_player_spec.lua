@@ -166,7 +166,7 @@ end
 
 -- Invalid lines (a note never reaches the Sender)
 T.eq(Snd.Send({ kind = "note", text = "n" }).reason, "invalid", "note invalid in Sender")
-T.eq(Snd.Send({ kind = "anim", token = "CHICKEN" }).reason, "invalid", "invalid token")
+T.eq(Snd.Send({ kind = "anim", token = "MOONWALK" }).reason, "invalid", "invalid token")
 T.eq(Snd.Send({ kind = "say", text = "|\1" }).reason, "invalid", "empty after sanitize")
 
 return T.failures()

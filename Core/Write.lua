@@ -63,13 +63,13 @@ local function part(lines, cursor)
 end
 
 -- Puts new lines in front of line i and returns the text with the span of `mark` in the first of
--- them, so that the teller can type over the example at once.
-local function put(lines, i, new, mark)
+-- them, so that the teller can type over the example at once. from: where to look for it.
+local function put(lines, i, new, mark, from)
   for k = #new, 1, -1 do table.insert(lines, i, new[k]) end
   local before = 0
   for k = 1, i - 1 do before = before + #lines[k] + 1 end
-  local s, e = new[1]:find(mark or new[1], 1, true)
-  if not s then s, e = 1, #new[1] end
+  local s, e = new[1]:find(mark or new[1], from or 1, true)
+  if not s then s, e = from or 1, #new[1] end
   return table.concat(lines, "\n"), before + s - 1, before + e
 end
 
@@ -144,24 +144,40 @@ function DO.anim(lines, cursor, _, token)
   return text, e, e -- nothing to type over
 end
 
--- Under the line at the cursor, for a race that has none there yet.
-function DO.race(lines, cursor, T)
+-- The line at the cursor that a race can tell in another way: its number, its text, and the number
+-- of the [Race] line that each race already has. nil when the cursor is not at such a line.
+local function raceLine(lines, cursor)
   local p = part(lines, cursor)
   local i = p.at
-  if p.ending and i >= p.ending then i = p.ending - 1 end
-  while i >= p.first and (blank(lines[i]) or ns.Parse.Variant(lines[i])) do i = i - 1 end
+  if p.ending and i >= p.ending then return nil end
+  while i >= p.first and ns.Parse.Variant(lines[i]) do i = i - 1 end
   local item = i >= p.first and ns.Parse.Run(lines[i]).items[1]
-  if not item or not ns.Story.IsSpoken(item.kind) or item.parts > 1 then return nil, "needsLine" end
-  local last, used = lastVariant(lines, i) or i, {}
-  for k = i + 1, last do
-    for _, key in ipairs(ns.Parse.Variant(lines[k]) or {}) do used[key] = true end
+  if not item or not ns.Story.IsSpoken(item.kind) or item.parts > 1 then return nil end
+  local used = {}
+  for k = i + 1, lastVariant(lines, i) or i do
+    for _, key in ipairs(ns.Parse.Variant(lines[k]) or {}) do used[key] = used[key] or k end
   end
-  for _, key in ipairs({ "Dwarf", "Horde", "Alliance", unpack(ns.Voice.RACES) }) do
-    if not used[key] then
-      return put(lines, last + 1, { "[" .. ns.Voice.FormatSuits({ key }) .. "] " .. T.race }, T.race)
-    end
+  return i, item.text, used
+end
+
+function Write.RaceLine(text, cursor)
+  local i, words, used = raceLine(split(text), math.max(0, math.min(cursor or #text, #text)))
+  if not i then return nil end
+  return words, used
+end
+
+-- A copy of the line for this race to change, under it. With one there already: marks that one.
+function DO.race(lines, cursor, _, key)
+  local i, words, used = raceLine(lines, cursor)
+  if not i then return nil, "needsLine" end
+  local at = used[key]
+  if at then
+    local line = table.remove(lines, at)
+    local from = line:find("]", 1, true) + 1
+    return put(lines, at, { line }, line:match("^%s*(.-)%s*$", from), from)
   end
-  return nil, "hasAll"
+  local head = "[" .. ns.Voice.FormatSuits({ key }) .. "] "
+  return put(lines, (lastVariant(lines, i) or i) + 1, { head .. ns.Util.Trim(lines[i]) }, words, #head + 1)
 end
 
 function DO.question(lines, cursor, T)
@@ -203,7 +219,7 @@ function DO.background(lines, _, T)
   return table.concat(lines, "\n"), s, s + #T.namesFill
 end
 
--- what: a key of DO; token: the animation. Returns the new text and the span to mark, or nil and
+-- what: a key of DO; token: the animation or the race. Returns the new text and the span to mark, or nil and
 -- a key of Copy.writeRefused.
 function Write.Apply(text, cursor, what, token)
   return DO[what](split(text), math.max(0, math.min(cursor or #text, #text)), ns.Copy.writeText, token)

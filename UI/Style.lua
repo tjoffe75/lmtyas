@@ -362,6 +362,7 @@ function Style.Button(btn, kind)
     else
       vgradient(fill, C.button, C.button)
     end
+    if btn.lmtyasOn then c = C.ember end
     if over and not disabled() then c = C.gold end
     for _, t in ipairs(edges) do t:SetColorTexture(c[1], c[2], c[3], 1) end
   end
@@ -378,6 +379,12 @@ function Style.Button(btn, kind)
       btn.lmtyasEmber = ember
       paint()
     end
+  end
+  -- Lit: what the button stands for is there already.
+  function btn.lmtyasSetOn(on)
+    btn.lmtyasOn = on and true or false
+    btn:SetNormalFontObject(on and GameFontHighlight or GameFontNormal)
+    paint()
   end
   btn:HookScript("OnEnter", function() over = true paint() end)
   btn:HookScript("OnLeave", function() over = false paint() end)

@@ -194,7 +194,8 @@ function Parse.Run(text)
       end
       over.variants[key] = t
     end
-    add(n, "variant", { text = ns.Voice.FormatSuits(keys) .. ": " .. t, bytes = #t })
+    local who = ns.Voice.FormatSuits(keys)
+    add(n, "variant", { text = who .. ": " .. t, who = who, keys = keys, bytes = #t })
   end
 
   local function handle(n, line)

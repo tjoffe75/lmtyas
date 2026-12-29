@@ -58,7 +58,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 
 ## Write your own story
 
-Open Import with `/lmtyas import`, give the story a title, paste your text and press Save. Zone, tone, faction, suits and tags are optional and sit under Details. Help, beside the window, lists everything you can write: click a line to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
+Press New in the Library or type `/lmtyas new`, give the story a title, write or paste your text and press Save. Zone, tone, faction, suits and tags are optional and sit under Details. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
 
 One text line is one story line. This short story shows the basics:
 
@@ -99,7 +99,7 @@ Original work.
 
 - **One story:** in the Library, choose More and Copy as text. Press Ctrl+C, and send the text to a friend or keep it in a file. It holds the title, the details and the story.
 - **All of them:** More and Copy all my stories. A large collection is shown in parts; copy each part.
-- **Back again:** paste the text into Import. One story fills the fields for you. With several stories Import lists what will happen to each, and one press saves them all.
+- **Back again:** press New in the Library and paste the text. One story fills the fields for you. With several stories the window lists what will happen to each, and one press saves them all.
 - Nothing is overwritten: a story whose title is taken is saved with a number after it, and one you already have is skipped.
 
 ## Settings

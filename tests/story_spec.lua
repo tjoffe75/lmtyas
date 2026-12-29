@@ -38,7 +38,7 @@ end
 -- Constants
 T.eq(S.SCHEMA, 1, "schema const")
 T.eq(S.MAX_BYTES, 255, "max bytes")
-T.eq(#S.ANIM_TOKENS, 30, "30 anim tokens")
+T.eq(#S.ANIM_TOKENS, 35, "35 anim tokens")
 for _, token in ipairs(S.ANIM_TOKENS) do
   T.ok(S.ANIM_NAMES[token] ~= nil, "a name for " .. token)
   T.eq(S.AnimToken(S.AnimWord(token)), token, "its word leads back to " .. token)
@@ -56,7 +56,7 @@ bad(mk({ { kind = "whisper", text = "x" } }), "kind", "unknown kind")
 bad(mk({ { kind = "say" } }), "text", "say no text")
 bad(mk({ { kind = "say", text = "" } }), "text", "say empty text")
 bad(mk({ { kind = "emote", text = "waves |cffff0000red|r" } }), "|", "emote escape")
-bad(mk({ { kind = "anim", token = "CHICKEN" } }), "token", "bad token")
+bad(mk({ { kind = "anim", token = "MOONWALK" } }), "token", "bad token")
 bad(mk({ { kind = "anim", token = "bow" } }), "token", "lowercase token")
 bad(mk({ { kind = "anim", token = "BOW", text = "x" } }), "text", "anim with text")
 local s2 = mk({ { kind = "say", text = "x" } }); s2.schema = 2

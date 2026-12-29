@@ -125,6 +125,7 @@ end
 Import.box:RegisterCallback("OnTextChanged", function()
   Import:UpdateInsertState()
   Import:Schedule()
+  ns.WriteHelp.UpdateRaces()
 end, Import)
 
 -- Right column: summary on top, preview list below.
@@ -253,6 +254,16 @@ function Import:BuildPreview(result)
     if w.line == 0 then out[#out + 1] = { kind = "warning", badge = Copy.badgeWarning, text = S.Sanitize(w.msg), msgs = {} } end
   end
   local byLine = {}
+  -- Of a line and its [Race] lines, the one that this teller tells is marked and the others are dim.
+  local voice = ns.Voice.Context()
+  local base, told
+  local rank = 0
+  local function settle()
+    if told and told ~= base then
+      told.flag, told.flagLevel, base.dim = Copy.importYou, "you", true
+    end
+    base, told, rank = nil, nil, 0
+  end
   for _, it in ipairs(result.items) do
     if it.line ~= 0 then
       local badge = it.kind == "variant" and Copy.badgeVariant or tostring(it.kind or "body"):upper()
@@ -273,11 +284,24 @@ function Import:BuildPreview(result)
           kind = it.kind, split = (it.parts or 1) > 1, part = 1, parts = it.parts or 1,
         }, el.text)
         el.flagLevel, el.flag = level, label
+        settle()
+        base, told = el, el
+      elseif it.kind == "variant" and base then
+        el.text = "|cffffd100" .. it.who .. ":|r" .. el.text:sub(#it.who + 2)
+        el.dim = true
+        for _, key in ipairs(it.keys) do
+          local r = key == voice.race and 2 or key == voice.faction and 1 or 0
+          if r > rank then
+            told.dim = true
+            told, rank, el.dim = el, r, false
+          end
+        end
       end
       out[#out + 1] = el
       byLine[it.line] = el
     end
   end
+  settle()
   local function attach(list, sev)
     for _, m in ipairs(list) do
       if m.line ~= 0 then
@@ -334,8 +358,8 @@ Import.view:SetElementInitializer("Button", function(row, el)
     c = ORANGE
   elseif el.kind == "note" then
     c = ns.Style.NOTE_COLOR
-  elseif el.kind == "variant" then
-    c = ns.Style.MUTED_COLOR
+  elseif el.dim then
+    c = ns.Style.DIM_COLOR
   elseif el.kind == "section" or el.kind == "choice" then
     c = GRAY
   end
@@ -343,7 +367,7 @@ Import.view:SetElementInitializer("Button", function(row, el)
   setColor(row.Badge, (el.kind == "error") and RED or ns.Style.BADGE_COLORS[el.kind] or NORMAL_FONT_COLOR)
   if el.flag then
     row.Flag:SetText(el.flag)
-    setColor(row.Flag, el.flagLevel == "warn" and ORANGE or RED)
+    setColor(row.Flag, el.flagLevel == "you" and NORMAL_FONT_COLOR or el.flagLevel == "warn" and ORANGE or RED)
   else
     row.Flag:SetText("")
   end
@@ -493,6 +517,7 @@ function Import:Write(what, token)
   if last > first then eb:HighlightText(first, last) end
   self:Refresh()
   self:UpdateInsertState()
+  ns.WriteHelp.UpdateRaces()
 end
 
 -- One copied story: its title and details go to their fields and leave the text. A field that the
@@ -765,4 +790,10 @@ function Import:Open(storyId, opts)
   self.box:SetFocus()
 end
 
-ns.SlashHandlers.import = function() Import:Open() end
+ns.SlashHandlers.new = function() Import:Open() end
+ns.SlashHandlers.import = ns.SlashHandlers.new
+
+-- Another race in the settings tells other lines.
+ns.Events:On("VOICE_CHANGED", function()
+  if frame:IsShown() then Import:Refresh() end
+end)

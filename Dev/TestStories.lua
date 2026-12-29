@@ -109,7 +109,7 @@ end
 
 -- One press each. Write down the numbers of those that do not move.
 local animLines = { { kind = "yell", text = "This is a yell. Is it red in the chat?" } }
-for i, token in ipairs({ "TALKEX", "TALKQ", "NOD", "NO", "SHRUG", "GASP", "COWER", "PONDER", "CHEER", "ROAR", "DANCE", "SING", "PRAY", "BEG", "SLEEP", "EAT", "DRINK", "READ" }) do
+for i, token in ipairs({ "TALKEX", "TALKQ", "NOD", "NO", "SHRUG", "GASP", "COWER", "PONDER", "CHEER", "ROAR", "DANCE", "SING", "PRAY", "BEG", "SLEEP", "EAT", "DRINK", "READ", "CHICKEN", "FLEX", "KISS", "RUDE", "TRAIN" }) do
   animLines[#animLines + 1] = { kind = "note", text = i .. ". /" .. ns.Story.AnimWord(token) .. ": do you move?" }
   animLines[#animLines + 1] = { kind = "anim", token = token }
 end

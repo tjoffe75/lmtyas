@@ -35,45 +35,83 @@ local function label(owner, font, color)
   return fs
 end
 
--- One line of help: what to write in gold, what it does under it.
-Help.rows, Help.anims = {}, {}
-local parts = {} -- top to bottom
+-- One entry of help: a button that writes it, and under it what it does. A grid has many buttons.
+Help.rows, Help.anims, Help.races = {}, {}, {}
+local parts, raceMore = {}, nil -- parts: top to bottom
+
+local function writeButton(owner, text, what, token)
+  local b = CreateFrame("Button", nil, owner)
+  Style.Button(b, "normal")
+  b:SetHeight(20)
+  b:SetText(text)
+  b:SetScript("OnClick", function() Import:Write(what, token) end)
+  return b
+end
+
+local function slashWords(row)
+  local words, out = { { "yell" } }, {}
+  for _, token in ipairs(ns.Story.ANIM_TOKENS) do words[#words + 1] = { ns.Story.AnimWord(token), token } end
+  table.sort(words, function(a, b) return a[1] < b[1] end)
+  for _, w in ipairs(words) do
+    local b = writeButton(row, "/" .. w[1], w[2] and "anim" or "yell", w[2])
+    if w[2] then Help.anims[w[2]] = b else Help.yellButton = b end
+    out[#out + 1] = b
+  end
+  return out
+end
+
+local function raceNames(row)
+  local out = {}
+  for _, key in ipairs(ns.Voice.VariantKeys()) do
+    local b = writeButton(row, ns.Voice.FormatSuits({ key }), "race", key)
+    Help.races[key] = b
+    out[#out + 1] = b
+  end
+  return out
+end
+
 for _, entry in ipairs(Copy.writeHelp) do
   if entry.heading then
     local fs = label(list, "GameFontHighlightSmall", Style.DIM_COLOR)
     fs:SetText(entry.heading)
     parts[#parts + 1] = { heading = fs }
   else
-    local anim = entry.what == "anim"
-    local row = CreateFrame(anim and "Frame" or "Button", nil, list)
+    local row = CreateFrame("Frame", nil, list)
     row:SetWidth(LIST_W)
-    row.Code = label(row, "GameFontNormal")
-    row.Code:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -5)
-    row.Code:SetText(entry.code)
     row.Text = label(row, "GameFontHighlightSmall", Style.MUTED_COLOR)
-    row.Text:SetPoint("TOPLEFT", row.Code, "BOTTOMLEFT", 0, -2)
     row.Text:SetText(entry.text)
     local part = { row = row }
-    if anim then
-      for _, token in ipairs(ns.Story.ANIM_TOKENS) do
-        local b = CreateFrame("Button", nil, row)
-        Style.Button(b, "normal")
-        b:SetHeight(20)
-        b:SetText("/" .. ns.Story.AnimWord(token))
-        b:SetScript("OnClick", function() Import:Write("anim", token) end)
-        Help.anims[token] = b
+    if entry.grid then
+      row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -4)
+      part.buttons = entry.what == "anim" and slashWords(row) or raceNames(row)
+      if entry.what == "race" then
+        Help.raceLine = label(row, "GameFontHighlightSmall")
+        Help.raceLine:SetWordWrap(false)
+        raceMore = label(row, "GameFontHighlightSmall", Style.MUTED_COLOR)
+        raceMore:SetText(Copy.raceMore)
       end
-      part.anims = true
     else
-      local glow = Style.Glow(row)
-      glow:Hide()
-      row:SetScript("OnEnter", function() glow:Show() end)
-      row:SetScript("OnLeave", function() glow:Hide() end)
-      row:SetScript("OnClick", function() Import:Write(entry.what) end)
+      row.Button = writeButton(row, entry.code, entry.what)
+      row.Button:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -5)
+      row.Text:SetPoint("TOPLEFT", row.Button, "BOTTOMLEFT", 0, -3)
     end
     Help.rows[entry.what] = row
     parts[#parts + 1] = part
   end
+end
+
+-- Puts the buttons of a grid in rows from y down and returns where they end.
+local function flow(row, buttons, y)
+  local x = PAD
+  for _, b in ipairs(buttons) do
+    Style.FitButton(b)
+    b:SetWidth(b:GetWidth() - 8)
+    if x > PAD and x + b:GetWidth() > LIST_W - 2 then x, y = PAD, y + 23 end
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", row, "TOPLEFT", x, -y)
+    x = x + b:GetWidth() + 3
+  end
+  return y + 20
 end
 
 -- Heights depend on how the client wraps the texts, so the list is laid out when it is shown.
@@ -82,30 +120,47 @@ local function layout()
   for _, p in ipairs(parts) do
     if p.heading then
       p.heading:ClearAllPoints()
-      p.heading:SetPoint("TOPLEFT", list, "TOPLEFT", PAD, -(y + 9))
-      y = y + 9 + p.heading:GetStringHeight() + 2
+      p.heading:SetPoint("TOPLEFT", list, "TOPLEFT", PAD, -(y + 10))
+      y = y + 10 + p.heading:GetStringHeight() + 2
     else
-      local h = 5 + p.row.Code:GetStringHeight() + 2 + p.row.Text:GetStringHeight() + 6
-      if p.anims then
-        local x = PAD
-        for _, token in ipairs(ns.Story.ANIM_TOKENS) do
-          local b = Help.anims[token]
-          Style.FitButton(b)
-          b:SetWidth(b:GetWidth() - 8)
-          if x > PAD and x + b:GetWidth() > LIST_W - 2 then x, h = PAD, h + 23 end
-          b:ClearAllPoints()
-          b:SetPoint("TOPLEFT", p.row, "TOPLEFT", x, -h)
-          x = x + b:GetWidth() + 3
+      local row = p.row
+      local h
+      if p.buttons then
+        h = 4 + row.Text:GetStringHeight() + 6
+        if row == Help.rows.race then
+          Help.raceLine:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -h)
+          h = h + 12 + 6
         end
-        h = h + 26
+        h = flow(row, p.buttons, h) + 6
+        if row == Help.rows.race then
+          raceMore:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -h)
+          h = h + raceMore:GetStringHeight() + 6
+        end
+      else
+        Style.FitButton(row.Button)
+        h = 5 + 20 + 3 + row.Text:GetStringHeight() + 5
       end
-      p.row:SetHeight(h)
-      p.row:ClearAllPoints()
-      p.row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
+      row:SetHeight(h)
+      row:ClearAllPoints()
+      row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
       y = y + h
     end
   end
   list:SetHeight(y + 4)
+end
+
+-- The race buttons speak of the line at the cursor: which it is, and who has a line of their own.
+function Help.UpdateRaces()
+  if not frame:IsShown() then return end
+  local eb = Import.box:GetEditBox()
+  local words, used = ns.Write.RaceLine(Import.box:GetText() or "", eb and eb:GetCursorPosition() or 0)
+  local line = Help.raceLine
+  line:SetText(words and Copy.raceLineFmt:format(ns.Story.Sanitize(words)) or Copy.raceNoLine)
+  ns.Util.SetColor(line, words and HIGHLIGHT_FONT_COLOR or Style.DIM_COLOR)
+  for key, b in pairs(Help.races) do
+    b:SetEnabled(words ~= nil)
+    b.lmtyasSetOn(words ~= nil and used[key] ~= nil)
+  end
 end
 
 -- To the right of the window, or to the left, where there is room. With none it lies over the preview.
@@ -153,6 +208,7 @@ function Help.Update()
     layout()
   end
   frame:SetShown(on)
+  Help.UpdateRaces()
 end
 
 function Help.SetOpen(open)
@@ -169,3 +225,4 @@ end
 parent:HookScript("OnShow", Help.Update)
 parent:HookScript("OnDragStop", redock)
 parent.grip:HookScript("OnMouseUp", redock)
+Import.box:GetEditBox():HookScript("OnCursorChanged", Help.UpdateRaces)

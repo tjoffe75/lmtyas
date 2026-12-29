@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>012 Moving between windows</title>
+<style>
+:root{--gold:#ffd100;--text:#efe9dd;--mut:#b3a792;--dim:#8f8370;--line:#33281b;--fill:#0f0c0a;--ember:#ff7a20;--edge:#5a4428}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#14110e;color:var(--text);font:12px/1.4 "Friz Quadrata TT","Palatino Linotype",Georgia,serif;padding:14px 18px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font:13px sans-serif}nav button{font:13px sans-serif;padding:7px 12px;background:#1c1712;color:#ddd;border:1px solid #443525;cursor:pointer;border-radius:4px}nav button.on{background:#7a3510;color:#fff;border-color:#c06a30}
+#about{font:14px/1.5 sans-serif;color:#cfc6b8;max-width:900px;margin:10px 0;min-height:44px}
+#log{font:13px sans-serif;color:#cfc6b8;margin:8px 0;min-height:20px}#log b{color:var(--gold);font-weight:400}
+#game{position:relative;width:1120px;height:600px;background:linear-gradient(#0b1020,#1b1a17 60%,#3a1c0c);border:1px solid #333;overflow:hidden;transform-origin:0 0}
+button{font-family:inherit}
+.win{position:absolute;background:var(--fill);border:1px solid var(--edge);box-shadow:0 0 0 1px #000,0 10px 30px #000a;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;height:34px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);flex:none}.top h1{font-size:14px;font-weight:400;color:var(--gold);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q{background:none;border:0;color:var(--mut);font-size:12px;padding:6px 8px;cursor:pointer;white-space:nowrap}.q:hover,.q.on{color:var(--gold)}.places{display:flex;flex:1;gap:4px;align-self:stretch}.places .q{font-size:14px;border-bottom:2px solid transparent}.places .on{border-color:var(--ember)}
+.body{flex:1;display:flex;min-height:0;padding:12px 14px;gap:16px}.list{flex:1;border-right:1px solid var(--line);padding-right:12px}.it{padding:8px 10px;cursor:pointer;border-left:2px solid transparent}.it.on{background:linear-gradient(90deg,#ff7a2030,transparent);border-color:var(--ember)}.it small{display:block;color:var(--dim)}
+.page{flex:1.15;display:flex;flex-direction:column}.page h2{font-weight:400;color:var(--gold);font-size:19px;margin:4px 0}.page p{color:var(--mut);flex:1}.foot{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.btn{border:1px solid var(--edge);background:#17130f;color:var(--gold);padding:6px 20px;cursor:pointer;font-size:12px}.pri{background:linear-gradient(#a34a16,#77300c);border-color:#c87838}
+.txt{flex:1;background:#060404;border:1px solid var(--line);padding:9px;color:var(--text);line-height:1.6}.pre{flex:1;color:var(--mut);line-height:1.6}
+.ln{padding:7px 0;border-bottom:1px solid #2a2117}.ln.now{color:var(--gold);font-size:14px}.ln.old{opacity:.45}
+.set{padding:16px;color:var(--mut);line-height:2.4}
+</style></head><body><nav id="nv"></nav><div id="about"></div><div id="game"></div><div id="log"></div>
+<script>
+const ST=["The Ring of Manor Mistmantle","Hogger of the Riverpaw","Embers and Roads","The Drowned Bell (yours)"];
+const V={
+now:["Today","Each window opens where it stood last, and the one before it stays. New opens beside or over the Library. Save closes it and opens the prompter with the Library still there. Settings can only be reached from the prompter."],
+A:["A · One main window","Library, Write and Settings are places in one window, always at the same spot. A click changes the page. Only the prompter is a window of its own, since it stays up while you tell. Tell closes the main window, and Library in the prompter brings it back."],
+B:["B · The same row in every window","Library, Write and Tell stand at the top of every window. They are three windows, but only one is open at a time: a click changes to the other, in the same place. Settings is the game's own page."],
+C:["C · Back to where you came from","The windows stay as they are, but one takes the place of the other, with a way back at the top left. Smallest change. You see the way back but not where else you can go."]};
+let v="A",open,back,sel=0,clicks,note;
+const start=()=>{open=["lib"];back=null;clicks=0;note="The addon is opened: the Library."};
+function go(w,why){clicks++;const had=open.includes("tell");const from=open[open.length-1];
+ if(v=="now"){if(w=="tell"&&from=="lib")open=[];open=open.filter(x=>x!=w).concat(w);if(why=="save")open=["lib","tell"]}
+ else{back=w=="lib"?null:from;open=v=="A"&&w!="tell"&&open.includes("tell")?["tell",w]:[w]}
+ note=why=="save"?(v=="now"?"Saved. The prompter opens, and the Library is still open too.":"Saved. The Library shows your story, ready to tell."):"";
+ if(why=="save"&&v!="now"){open=v=="A"&&open.includes("tell")&&from!="lib"&&had?["tell","lib"]:["lib"];sel=3;back=null}else if(why=="save")sel=3;draw()}
+function shut(w){clicks++;open=open.filter(x=>x!=w);if(v=="C"&&back){open=[back];back=null}note="";draw()}
+const b=(t,f,c="q")=>`<button class="${c}" onclick="${f}">${t}</button>`;
+function top_(w,title){const x=b("✕",`shut('${w}')`);
+ if(v=="A"&&w!="tell")return `<div class="top"><div class="places">${[["lib","Library"],["write","Write"],["set","Settings"]].map(p=>b(p[1],`go('${p[0]}')`,"q"+(p[0]==w?" on":""))).join("")}</div>${w=="lib"?b("Pick for me","0"):w=="write"?b("Help","0"):""}${x}</div>`;
+ if(v=="B"&&w!="set")return `<div class="top"><div class="places">${[["lib","Library"],["write","Write"],["tell","Tell"]].map(p=>b(p[1],`go('${p[0]}')`,"q"+(p[0]==w?" on":""))).join("")}</div>${b("⚙","go('set')")}${x}</div>`;
+ if(v=="C"&&w!="lib")return `<div class="top">${b("‹ Library","go('lib')")}<h1>${title}</h1>${w=="tell"?b("•••","go('set')"):""}${x}</div>`;
+ return `<div class="top"><h1>${title}</h1>${w=="lib"?b("Pick for me","0")+b("New","go('write')")+(v=="C"?b("•••","go('set')"):""):w=="tell"?b("Library","go('lib')")+b("•••","go('set')"):w=="write"?b("Help","0"):""}${x}</div>`}
+const POS={now:{lib:[230,40,660,490],write:[330,70,690,500],tell:[90,110,390,420],set:[260,60,600,460]},one:{lib:[210,45,700,500],write:[210,45,700,500],set:[210,45,700,500],tell:[90,90,390,440]}};
+function win(w){const p=(v=="now"?POS.now:POS.one)[w].slice();if(v=="B"&&w=="tell"){p[0]=210;p[1]=45}if(v=="A"){p[0]=w=="tell"?20:400}
+ let h;const t=ST[sel].replace(" (yours)","");
+ if(w=="lib")h=`<div class="body"><div class="list">${ST.map((s,i)=>`<div class="it ${i==sel?"on":""}" onclick="sel=${i};draw()">${s}<small>${i==3?"Yours · 2 min":"6 min"}</small></div>`).join("")}</div><div class="page"><h2>${t}</h2><p>A short text about the story, its place and its mood.</p><div class="foot">${sel==3?b("Edit text","go('write')","btn"):""}${b("Tell","go('tell')","btn pri")}</div></div></div>`;
+ if(w=="write")h=`<div class="body"><div class="txt">Come close, friends.<br>*pokes the fire*<br>/point<br>They say a bell still rings under the lake.</div><div class="pre">1 SAY Come close, friends.<br>2 EMOTE pokes the fire<br>3 ANIM Point<br>4 SAY They say a bell still rings...</div></div><div class="foot" style="padding:0 14px 12px">${b("Save","go('tell','save')","btn pri")}${b("Cancel",v=="now"?"shut('write')":"go('lib')","btn")}</div>`;
+ if(w=="tell")h=`<div class="body" style="display:block"><div class="ln old">1&nbsp; Come close, friends.</div><div class="ln now">2&nbsp; pokes the fire</div><div class="ln">3&nbsp; points.</div><div class="ln">4&nbsp; They say a bell still rings under the lake.</div></div><div class="foot" style="padding:0 14px 12px">${b("Back","0")}${b("Send","0","btn pri")}${b("Skip","0")}</div>`;
+ if(w=="set")h=`<div class="set">Tell as: Human (auto)<br>Text size: Normal<br>Background opacity: 95 %<br>Offer a story at the fire: on</div>`;
+ return `<div class="win" style="left:${p[0]}px;top:${p[1]}px;width:${p[2]}px;height:${p[3]}px">${top_(w,{lib:"Story Library",write:"New story",tell:t,set:v=="now"||v=="B"||v=="C"?"Options (the game's own window)":"Settings"}[w])}${h}</div>`}
+function draw(){document.getElementById("nv").innerHTML=Object.keys(V).map(k=>`<button class="${k==v?"on":""}" onclick="v='${k}';sel=0;start();draw()">${V[k][0]}</button>`).join("")+`<button onclick="start();draw()">Start over</button>`;
+ document.getElementById("about").textContent=V[v][1];document.getElementById("game").innerHTML=open.map(win).join("")||`<div style="padding:270px 0;text-align:center"><button class="btn" onclick="start();draw()">Open lmtyas</button></div>`;
+ document.getElementById("log").innerHTML=`Windows open: <b>${open.length}</b> · Clicks: <b>${clicks}</b>${note?" · "+note:""}`}
+start();draw();
+</script></body></html>

@@ -2,10 +2,11 @@
 
 ## Unreleased
 
-- **Help while you write:** Import has a Help panel beside the window with everything a story can hold. Click a line to put it in your text, where it works.
+- **Help while you write:** the writing window has a Help panel beside it with everything a story can hold, each as a button that puts it in your text, where it works.
 - **Yell:** `/yell To arms!` in a story is shouted when you send it. It is red in the prompter.
-- **Your own stories can sound like the one who tells them:** put `[Dwarf]`, `[Horde]` or any other race under a line, and that version is told instead when it fits you.
-- **18 new animations,** such as `/cheer`, `/dance`, `/sing`, `/pray` and `/nod`.
+- **Your own stories can sound like the one who tells them:** put the cursor on a line and click a race or a side in Help. You get a copy to change, such as `[Dwarf] By my beard!`, and it is told instead when it fits you. The preview marks the one you tell.
+- **23 new animations,** such as `/cheer`, `/dance`, `/sing`, `/pray` and `/nod`.
+- **Import is now called New:** it is where you write a story of your own, and where you paste one you have as text. `/lmtyas new` opens it, and `/lmtyas import` still works.
 - **Clearer mistakes:** a line that does not work now says what to write instead, and an answer or a jump that leads nowhere is marked on its own line.
 - **Windows no longer show through each other:** the window you open or click comes to the front and hides what is behind it. Background opacity now changes the prompter and its Background sheet only.
 - Insert example now shows yelling, a line for one race, exact speech and the background sheet.

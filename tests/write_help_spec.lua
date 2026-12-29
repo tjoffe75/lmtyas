@@ -49,7 +49,7 @@ local no, why = at("Hi.\n-> @ending\n\n@ending\nBye.|", "jump")
 T.ok(no == nil and why == "isEnding", "the ending cannot jump to itself")
 no, why = at("Hi.|\n@Background\n## A\nb", "background")
 T.ok(no == nil and why == "hasBackground", "one background is enough")
-for _, key in ipairs({ "ended", "isEnding", "hasBackground", "needsLine", "hasAll" }) do T.ok(C.writeRefused[key] ~= nil, "a text for " .. key) end
+for _, key in ipairs({ "ended", "isEnding", "hasBackground", "needsLine" }) do T.ok(C.writeRefused[key] ~= nil, "a text for " .. key) end
 
 -- A question comes last in its part, with a section for each answer
 text, _, _, marked = at("Hi.|\nMore.", "question")
@@ -69,18 +69,29 @@ T.eq(errorsOf(text), "", "with a sheet")
 T.eq(at("@background\n## Names\nAldren.|", "speech"):sub(1, #T1.speech), T1.speech, "a text that is only a sheet")
 
 -- A line for one race goes under the line it belongs to, and stays with it
-text, _, _, marked = at("Hi.|\nMore.", "race")
-T.eq(text, "Hi.\n[Dwarf] " .. T1.race .. "\nMore.", "under the line")
-T.eq(marked, T1.race, "the words are marked")
-T.eq(at("Hi.\n[Dwarf] Ho.|\nMore.", "race"), "Hi.\n[Dwarf] Ho.\n[Horde] " .. T1.race .. "\nMore.", "the next one is for another")
+text, _, _, marked = at("Hi.|\nMore.", "race", "Dwarf")
+T.eq(text, "Hi.\n[Dwarf] Hi.\nMore.", "a copy under the line")
+T.eq(marked, "Hi.", "the words are marked")
+T.eq(at("Hi.\n[Dwarf] Ho.|\nMore.", "race", "NightElf"), "Hi.\n[Dwarf] Ho.\n[Night Elf] Hi.\nMore.", "another one comes last")
+text, _, _, marked = at("Hi.|\n[Dwarf, Orc] Ho.\nMore.", "race", "Orc")
+T.eq(text, "Hi.\n[Dwarf, Orc] Ho.\nMore.", "one that is there is not made again")
+T.eq(marked, "Ho.", "but marked")
+text, _, _, marked = at("*a dwarf waves*|", "race", "Dwarf")
+T.eq(text, "*a dwarf waves*\n[Dwarf] *a dwarf waves*", "an emote stays one")
+T.eq(marked, "a dwarf waves", "marked between the stars")
+T.eq(errorsOf((at("say: *Hush*|", "race", "Orc"))), "", "exact speech too")
+T.eq(errorsOf((at("/yell Hey!|", "race", "Orc"))), "", "and a yell")
 T.eq(at("Hi.|\n[Dwarf] Ho.", "speech"), "Hi.\n[Dwarf] Ho.\n" .. T1.speech, "nothing comes between them")
-no, why = at("# note|", "race")
-T.ok(no == nil and why == "needsLine", "a note is not told")
+for _, no_line in ipairs({ "# note|", "Hi.\n|", "/bow|", "Hi.\n-> @a|\n@a\nx", "|" }) do
+  no, why = at(no_line, "race", "Dwarf")
+  T.ok(no == nil and why == "needsLine", "not told: " .. no_line)
+end
+local keys = ns.Voice.VariantKeys()
+T.eq(table.concat(keys, " "), "Alliance Horde Dwarf Gnome Human NightElf Orc Skyborne Tauren Troll Scourge", "sides, then A to Z by name")
 text = "Hi."
-for _ = 1, 11 do text = W.Apply(text, 0, "race") end
+for _, key in ipairs(keys) do text = W.Apply(text, 0, "race", key) end
 T.eq(errorsOf(text), "", "one for each race and faction")
-no, why = W.Apply(text, 0, "race")
-T.ok(no == nil and why == "hasAll", "and then no more")
+T.eq(W.Apply(text, 0, "race", "Orc"), text, "and then no more")
 
 -- Jump makes the ending when there is none
 text, _, _, marked = at("Hi.|", "jump")
@@ -96,7 +107,7 @@ for _ = 1, 300 do
   local story, steps = T1.speech, {}
   for _ = 1, 12 do
     local what, pos = all[random(#all)], random(#story + 1) - 1
-    local new, from, to = W.Apply(story, pos, what, "WAVE")
+    local new, from, to = W.Apply(story, pos, what, what == "race" and keys[random(#keys)] or "WAVE")
     steps[#steps + 1] = what .. "@" .. pos
     if new then
       if from < 0 or to < from or to > #new then bad = bad or "span: " .. table.concat(steps, " ") end
@@ -118,7 +129,7 @@ for _, entry in ipairs(C.writeHelp) do
     local item = ns.Parse.Run((race and "Hi.\n" or "") .. entry.code).items[race and 2 or 1]
     T.eq(item and item.kind, race and "variant" or KIND[entry.what], entry.code)
     T.ok(H.rows[entry.what] ~= nil, "a row for " .. entry.what)
-    T.ok((at("Hi.|", entry.what, "BOW")) ~= nil, entry.what .. " can be put in")
+    T.ok((at("Hi.|", entry.what, race and "Orc" or "BOW")) ~= nil, entry.what .. " can be put in")
   end
 end
 T.eq(lines, #all, "the help has everything")
@@ -141,18 +152,50 @@ local eb, cursor, span = I.box:GetEditBox(), 0, nil
 eb.GetCursorPosition = function() return cursor end
 eb.SetCursorPosition = function(_, pos) cursor, span = pos, nil end
 eb.HighlightText = function(_, from, to) span = { from, to } end
-WowStub.Click(H.rows.speech)
+WowStub.Click(H.rows.speech.Button)
 T.eq(I.box:GetText(), T1.speech, "a click writes")
 T.ok(span and span[1] == 0 and span[2] == #T1.speech and cursor == span[2], "and marks the example")
 WowStub.Click(H.anims.KNEEL)
 T.ok(I.box:GetText():find("\n/kneel", 1, true) ~= nil, "an animation too")
 T.eq(I.insertButton:IsEnabled(), false, "Insert example follows the text")
-WowStub.Click(H.rows.question)
+WowStub.Click(H.rows.question.Button)
 local before = I.box:GetText()
 eb:SetCursorPosition(0)
-WowStub.Click(H.rows.jump)
+WowStub.Click(H.rows.jump.Button)
 T.eq(I.box:GetText(), before, "refused: the text is as it was")
 T.eq(I.status:GetText(), C.writeRefused.ended, "and the reason is shown")
+
+-- Races: the buttons follow the cursor
+I.box:SetText("Hi.\n[Dwarf] Ho.\n# note")
+cursor = 1
+H.UpdateRaces()
+T.eq(H.raceLine:GetText(), C.raceLineFmt:format("Hi."), "says which line")
+T.ok(H.races.Dwarf.lmtyasOn and not H.races.Orc.lmtyasOn, "the one that is there is lit")
+WowStub.Click(H.races.Orc)
+T.eq(I.box:GetText(), "Hi.\n[Dwarf] Ho.\n[Orc] Hi.\n# note", "a click makes a copy")
+T.ok(H.races.Orc.lmtyasOn, "and lights it")
+cursor = #I.box:GetText()
+H.UpdateRaces()
+T.eq(H.races.Orc:IsEnabled(), false, "nothing to click at a note")
+T.eq(H.raceLine:GetText(), C.raceNoLine, "and it says why")
+cursor = 0
+WowStub.Click(H.yellButton)
+T.ok(I.box:GetText():find("/yell " .. T1.yell, 1, true) ~= nil, "/yell is among the slash words")
+
+-- The preview marks the version this teller tells
+local function told(race)
+  ns.Voice.SetTellAs(race)
+  local out = {}
+  for _, el in ipairs(I:BuildPreview(ns.Parse.Run("Hi.\n[Horde] Ho.\n[Dwarf, Orc] Hey.\nBye."))) do
+    out[#out + 1] = (el.flagLevel == "you" and "you" or "-") .. (el.dim and "dim" or "")
+  end
+  return table.concat(out, " ")
+end
+T.eq(told("Human"), "- -dim -dim -", "the line itself")
+T.eq(told("Troll"), "-dim you -dim -", "the side")
+T.eq(told("Orc"), "-dim -dim you -", "the race before the side")
+T.eq(told("neutral"), "- -dim -dim -", "neutral")
+ns.Voice.SetTellAs("auto")
 
 WowStub.Click(H.button)
 T.eq(H.frame:IsShown(), false, "Help closes it")
