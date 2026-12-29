@@ -20,6 +20,7 @@ Core\Copy.lua
 Core\DB.lua
 Core\Story.lua
 Core\Parse.lua
+Core\Write.lua
 Core\Voice.lua
 Core\Catalog.lua
 Stories\Starter.lua
@@ -53,6 +54,7 @@ UI\Pace.lua
 UI\Sheet.lua
 UI\Window.lua
 UI\Import.lua
+UI\WriteHelp.lua
 UI\CopyText.lua
 UI\Library.lua
 UI\Offer.lua

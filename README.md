@@ -58,7 +58,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 
 ## Write your own story
 
-Open Import with `/lmtyas import`, give the story a title, paste your text and press Save. Zone, tone, faction, suits and tags are optional and sit under Details. The Insert example button fills the box with a short story that explains every feature in `#` notes.
+Open Import with `/lmtyas import`, give the story a title, paste your text and press Save. Zone, tone, faction, suits and tags are optional and sit under Details. Help, beside the window, lists everything you can write: click a line to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
 
 One text line is one story line. This short story shows the basics:
 

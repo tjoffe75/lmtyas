@@ -178,7 +178,7 @@ do
   local rows = {}
   for i = 1, S.MAX_LINES + 1 do rows[i] = "x" end
   T.ok(has(run(table.concat(rows, "\n")).errors, "too many lines"), "too many lines error")
-  T.ok(has(run("# only a note\n@x\n# n").errors, "no sendable line"), "no sendable line from Validate")
+  T.ok(has(run("# only a note\n@x\n# n").errors, "nothing to say yet"), "no sendable line from Validate")
 end
 
 -- background heading limit, the same in the parser as in the validator

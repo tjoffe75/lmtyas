@@ -170,6 +170,16 @@ Import:SetDetailsOpen(false)
 local measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 measure:SetWordWrap(true)
 measure:Hide()
+local measureSmall = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+measureSmall:SetWordWrap(true)
+measureSmall:Hide()
+
+-- The problems of one preview row, one below the other.
+local function messages(el)
+  local lines = {}
+  for _, m in ipairs(el.msgs) do lines[#lines + 1] = m.msg end
+  return table.concat(lines, "\n")
+end
 
 local function textWidth()
   return math.max(60, (Import.preview:GetWidth() or 300) - LINE_W - BADGE_W - 12)
@@ -307,7 +317,8 @@ Import.view:SetElementInitializer("Button", function(row, el)
     row.Flag:SetJustifyH("RIGHT")
     row.Msg = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.Msg:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", LINE_W + BADGE_W + 8, 2)
-    row.Msg:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+    row.Msg:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    row.Msg:SetWordWrap(true)
     row.Msg:SetJustifyH("LEFT")
     ns.Style.HoverWash(row)
   end
@@ -333,12 +344,11 @@ Import.view:SetElementInitializer("Button", function(row, el)
   else
     row.Flag:SetText("")
   end
-  local lines, worst = {}, nil
+  local worst
   for _, m in ipairs(el.msgs) do
-    lines[#lines + 1] = m.msg
     if m.sev == "error" then worst = "error" elseif not worst then worst = "warning" end
   end
-  row.Msg:SetText(table.concat(lines, "\n"))
+  row.Msg:SetText(messages(el))
   setColor(row.Msg, el.msgColor or worst == "error" and RED or ORANGE)
 end)
 
@@ -346,7 +356,11 @@ Import.view:SetElementExtentCalculator(function(_, el)
   measure:SetWidth(textWidth())
   measure:SetText(el.text or "")
   local h = math.max(ROW_MIN, (measure:GetStringHeight() or 0) + ROW_VPAD)
-  h = h + #el.msgs * MSG_H
+  if #el.msgs > 0 then
+    measureSmall:SetWidth(textWidth())
+    measureSmall:SetText(messages(el))
+    h = h + math.max(#el.msgs * MSG_H, measureSmall:GetStringHeight() or 0)
+  end
   if el.flag and #el.msgs == 0 then h = h + MSG_H end
   return h
 end)
@@ -457,6 +471,25 @@ function Import:SetPlan(plan, cut)
   frame.TitleText:SetText(plan and Copy.importMany or self.title or Copy.importNew)
   self.insertButton:SetShown(not plan)
   self:Layout()
+  ns.WriteHelp.Update()
+end
+
+-- Puts a piece of the story language into the text, at the cursor where it can stand there, and
+-- marks the example words so that typing replaces them. Called by the help panel.
+function Import:Write(what, token)
+  if self.plan then return end
+  local eb = self.box:GetEditBox()
+  local text, first, last = ns.Write.Apply(self.box:GetText() or "", eb:GetCursorPosition(), what, token)
+  if not text then
+    self.status:SetText(Copy.writeRefused[first])
+    return
+  end
+  self.box:SetText(text)
+  self.box:SetFocus()
+  eb:SetCursorPosition(last)
+  if last > first then eb:HighlightText(first, last) end
+  self:Refresh()
+  self:UpdateInsertState()
 end
 
 -- One copied story: its title and details go to their fields and leave the text. A field that the

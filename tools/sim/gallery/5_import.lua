@@ -1,5 +1,5 @@
 paste("Come close, friends.\n*pokes the fire*\n# A note to yourself. It is never sent.\n? Which tale do they want?\n-> The drowned bell @bell\n-> The red fox @fox\n\n@bell\nThey say a bell still rings under the lake...\n\n@fox\nA fox once outwitted a whole village...")
 ns.Import.titleBox:SetText("Two Short Tales")
 caption("Write your own", "Plain text in, a story out. The preview shows every line before you save.")
-place(LMTYASImportFrame, 0, -70, nil, nil, 1.6)
+place(LMTYASImportFrame, -224, -70, nil, nil, 1.6)
 check("Import is shown", LMTYASImportFrame:IsVisible())

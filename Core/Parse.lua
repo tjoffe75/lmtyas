@@ -34,6 +34,40 @@ function Parse.FormatErrors(result)
   return out
 end
 
+-- What works in the place of an animation that does not.
+local animNames = {}
+for i, token in ipairs(ns.Story.ANIM_TOKENS) do animNames[i] = "/" .. token:lower() end
+Parse.ANIM_HELP = "Use " .. table.concat(animNames, " ") .. ", or write it as an emote between two *."
+
+local MAX_NAMED = 6
+
+-- "You have @bell and 3 more.": the sections there are, for a line that points at none of them.
+local function haveSections(nodes)
+  local names = {}
+  for name in pairs(nodes) do if name ~= "main" then names[#names + 1] = "@" .. name end end
+  if #names == 0 then return "Start one with that name on a line of its own." end
+  table.sort(names)
+  local more = #names - MAX_NAMED
+  local list = table.concat(names, ", ", 1, math.min(#names, MAX_NAMED))
+  return "You have " .. list .. (more > 0 and " and " .. more .. " more." or ".")
+end
+
+-- The graph check speaks of the story as a whole. Where it names a section, the writer is told at
+-- that section's line, in the words of the help.
+local PLAIN = {
+  { "^section '(.-)' is unreachable$", "nothing leads to @%s yet. Point an answer or a jump at it." },
+  { "^section '(.-)' ends without rejoining$", "the story ends here for those who come to @%s. Add a jump if it should go on." },
+  { "^gotos form a cycle at section '(.-)'$", "the jumps go round in a circle at @%s, and the story never ends." },
+}
+local function plain(msg, sectionLine)
+  for _, p in ipairs(PLAIN) do
+    local name = msg:match(p[1])
+    if name then return sectionLine[name] or 0, p[2]:format(name) end
+  end
+  if msg == "story has no sendable line" then return 0, "There is nothing to say yet. Write a line before the first @section." end
+  return 0, msg
+end
+
 function Parse.Run(text)
   local S = ns.Story
   local result = {
@@ -79,6 +113,7 @@ function Parse.Run(text)
   local choiceNode, choiceLine
   local inBg, bgSeen, bgCur = false, false, nil
   local bgLines = {}
+  local refs = {} -- every place that points at a section
 
   local function closeChoice()
     if choiceNode then
@@ -191,6 +226,7 @@ function Parse.Run(text)
         else
           local opts = choiceNode.choice.options
           opts[#opts + 1] = { label = l, target = target:lower() }
+          refs[#refs + 1] = { line = n, target = target:lower() }
           add(n, "option", { label = l, target = target:lower() })
         end
         return
@@ -202,7 +238,7 @@ function Parse.Run(text)
       mode = "closed"
     end
     if mode == "closed" then
-      err(n, "line is unreachable: it comes after a choice or goto (start a new @section)")
+      err(n, "unreachable: it comes after a question or a jump. Move it up, or start a new @section.")
       return
     end
 
@@ -259,6 +295,7 @@ function Parse.Run(text)
         err(n, "'->' lines look like '-> @section' or '-> Label @section'")
       elseif label == "" then
         node.next = target:lower()
+        refs[#refs + 1] = { line = n, target = target:lower() }
         mode = "closed"
         add(n, "goto", { target = target:lower() })
       else
@@ -275,17 +312,17 @@ function Parse.Run(text)
         stats.anim = stats.anim + 1
         add(n, "anim", { token = word:upper() })
       elseif word then
-        err(n, "/" .. S.Sanitize(word):sub(1, 30) .. " is not a storyteller animation")
+        err(n, "/" .. S.Sanitize(word):sub(1, 30) .. " is not a storyteller animation. " .. Parse.ANIM_HELP)
       else
         local w = S.Sanitize(line:match("^/(%S*)") or ""):sub(1, 30)
-        err(n, "/" .. w .. " is not a supported command (use say:, /e or an animation like /bow)")
+        err(n, "/" .. w .. " does not work here. Write the words alone to say them, or *stars around them* for an emote.")
       end
       return
     end
 
     -- (j) plain say
     if line:sub(1, 1) == "*" then
-      warn(n, "starts with * but is not closed; use say: to keep it as speech")
+      warn(n, "said out loud, star and all. Put a * at the end too to make it an emote.")
     end
     speech(n, "say", line)
   end
@@ -326,11 +363,23 @@ function Parse.Run(text)
   end
   stats.sections = nodeCount
 
+  for _, ref in ipairs(refs) do
+    if not nodes[ref.target] then
+      result.errors[#result.errors + 1] = { line = ref.line, msg = "there is no section @" .. ref.target .. ". " .. haveSections(nodes) }
+    end
+  end
+
   if #result.errors == 0 then
     local _, verrs, vwarns = S.Validate(buildStory(result, "u:preview", "preview", 0))
-    for _, m in ipairs(verrs) do err(0, S.Sanitize(m)) end
+    for _, m in ipairs(verrs) do
+      local line, msg = plain(m, sectionLine)
+      if line == 0 then err(0, S.Sanitize(msg)) else result.errors[#result.errors + 1] = { line = line, msg = S.Sanitize(msg) } end
+    end
     for _, m in ipairs(vwarns) do
-      if not m:find("text is %d+ bytes %(over") then warn(0, S.Sanitize(m)) end
+      if not m:find("text is %d+ bytes %(over") then
+        local line, msg = plain(m, sectionLine)
+        warn(line, S.Sanitize(msg))
+      end
     end
   end
   return result

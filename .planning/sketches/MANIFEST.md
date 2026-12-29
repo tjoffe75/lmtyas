@@ -22,7 +22,7 @@
 | 008 | at-the-fire | How do the offer at the fire and copy as text fit the look? | Approved 2026-12-28, without the listener's name | offer, prompter, library, import, settings |
 | 009 | cleaner-look | How does the addon become calmer, the Library above all? | **A: Two pages** (approved in the game 2026-12-29). Replaces the chrome of 003 | library, prompter, chrome |
 | 010 | telling-window | How does the telling window become calmer, and how is a wrapped line kept apart from the next one? | **B: The script** (approved in the game 2026-12-29) | prompter |
-| 011 | writing-help | How does a teller learn what can be written in an own story, without leaving the text? | Waiting for the owner | import |
+| 011 | writing-help | How does a teller learn what can be written in an own story, without leaving the text? | **C: A panel beside the window** | import |
 
 ## Overall Direction (after 001-004)
 - **Palette (001-A Ember Glow):** fill rgb(12,10,8), warm-brown edges (#3a2c1c, #5a4428, #8a6a3a), ember rgb(255,122,32). Gold current text uses NORMAL_FONT_COLOR. Badge colours follow chat: SAY white, EMOTE (1, 0.5, 0.25), ANIM pale gold, CHOICE gold. Notes are #b9ab8c and sent lines are at alpha 0.45.

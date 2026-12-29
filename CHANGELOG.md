@@ -1,5 +1,11 @@
 # Let Me Tell You A Story
 
+## Unreleased
+
+- **Help while you write:** Import has a Help panel beside the window with everything a story can hold. Click a line to put it in your text, where it works.
+- **Clearer mistakes:** a line that does not work now says what to write instead, and an answer or a jump that leads nowhere is marked on its own line.
+- Insert example now shows every animation, exact speech and the background sheet.
+
 ## 1.0.0-beta7
 
 Changes since beta6. Your stories, settings and keys are kept.
