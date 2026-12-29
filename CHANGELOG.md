@@ -1,6 +1,6 @@
 # Let Me Tell You A Story
 
-## Unreleased
+## 1.0.0-beta7
 
 Changes since beta6. Your stories, settings and keys are kept.
 
