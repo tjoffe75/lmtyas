@@ -21,3 +21,8 @@ Built as in sketch 009, variant A. Tested in the game and approved by the owner 
 - Gold words in Background: the simulator draws only one colour in an edit box.
 - FitPage: the simulator ignores SetMaxLines, so the shortened summary is only tested in luatest.
 - How strong the glow and the button gradient look.
+
+## Published
+v1.0.0-beta5 on 2026-12-29 (CI run 52481503563). The published zip matches the tag.
+
+The run for `main` on the same commit failed: the packager skips a branch build when the commit has a tag, so the parity check had no zip. Push `main` first and the tag when that run is done.
