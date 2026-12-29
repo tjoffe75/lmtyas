@@ -9,5 +9,6 @@ H.races.Human:Click()
 check("a copy to change", I.box:GetText():find("\n[Human] Come close, friends.\n", 1, true) ~= nil)
 check("both are lit", H.races.Human.lmtyasOn and H.races.Dwarf.lmtyasOn and not H.races.Orc.lmtyasOn)
 check("no mistakes", #I.last.errors == 0)
-local scroll = H.races.Dwarf:GetParent():GetParent():GetParent()
-scroll:SetVerticalScroll(math.min(scroll:GetVerticalScrollRange(), 370))
+local box = H.searchBox -- only this part of the help, for the picture
+box:SetText("race")
+box:GetScript("OnTextChanged")(box)

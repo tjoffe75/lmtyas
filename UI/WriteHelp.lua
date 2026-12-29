@@ -87,6 +87,9 @@ local function raceNames(row)
     local b = writeButton(row, ns.Voice.FormatSuits({ key }), "race", key)
     Help.races[key] = b
     b.find = b:GetText()
+    Style.Tooltip(b, b.find, function()
+      return (b.lmtyasOn and Copy.tipRaceOnFmt or Copy.tipRaceNewFmt):format(b.find, b.find)
+    end)
     out[#out + 1] = b
   end
   return out
@@ -196,16 +199,17 @@ function layout()
   list:SetHeight(math.max(y, 30) + 4)
 end
 
--- The race buttons speak of the line at the cursor: which it is, and who has a line of their own.
+-- The race buttons speak of one line, at the cursor or nearest to it: which it is, and who has a
+-- version of their own (lit). They can always be clicked.
 function Help.UpdateRaces()
   if not frame:IsShown() then return end
   local eb = Import.box:GetEditBox()
   local words, used = ns.Write.RaceLine(Import.box:GetText() or "", eb and eb:GetCursorPosition() or 0)
   local line = Help.raceLine
-  line:SetText(words and Copy.raceLineFmt:format(ns.Story.Sanitize(words)) or Copy.raceNoLine)
+  local why = not words and Copy.writeRefused[used]
+  line:SetText(words and Copy.raceLineFmt:format(ns.Story.Sanitize(words)) or why or Copy.raceNoLine)
   ns.Util.SetColor(line, words and HIGHLIGHT_FONT_COLOR or Style.DIM_COLOR)
   for key, b in pairs(Help.races) do
-    b:SetEnabled(words ~= nil)
     b.lmtyasSetOn(words ~= nil and used[key] ~= nil)
   end
 end

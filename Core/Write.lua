@@ -144,15 +144,32 @@ function DO.anim(lines, cursor, _, token)
   return text, e, e -- nothing to type over
 end
 
--- The line at the cursor that a race can tell in another way: its number, its text, and the number
--- of the [Race] line that each race already has. nil when the cursor is not at such a line.
+-- The line that a race can tell in another way: the one at the cursor, else the nearest above it in
+-- this part, else the nearest below. Returns its number, its text, and the number of the [Race] line
+-- that each race already has. nil when this part has none; nil, "tooLong" when the cursor is at a
+-- line that is sent in several messages, which cannot have versions.
 local function raceLine(lines, cursor)
   local p = part(lines, cursor)
-  local i = p.at
-  if p.ending and i >= p.ending then return nil end
+  local stop = p.ending and p.ending - 1 or p.last
+  local function spoken(i)
+    local item = ns.Parse.Run(lines[i]).items[1]
+    return item and ns.Story.IsSpoken(item.kind) and item or nil
+  end
+  local i = math.min(p.at, stop)
   while i >= p.first and ns.Parse.Variant(lines[i]) do i = i - 1 end
-  local item = i >= p.first and ns.Parse.Run(lines[i]).items[1]
-  if not item or not ns.Story.IsSpoken(item.kind) or item.parts > 1 then return nil end
+  if i == p.at and spoken(i) and spoken(i).parts > 1 then return nil, "tooLong" end
+  local function look(from, to, step)
+    for k = from, to, step do
+      if not ns.Parse.Variant(lines[k]) then
+        local found = spoken(k)
+        if found and found.parts <= 1 then return k, found end
+      end
+    end
+  end
+  local at, item = look(i, p.first, -1)
+  if not at then at, item = look(math.max(i + 1, p.first), stop, 1) end
+  if not at then return nil end
+  i = at
   local used = {}
   for k = i + 1, lastVariant(lines, i) or i do
     for _, key in ipairs(ns.Parse.Variant(lines[k]) or {}) do used[key] = used[key] or k end
@@ -162,14 +179,19 @@ end
 
 function Write.RaceLine(text, cursor)
   local i, words, used = raceLine(split(text), math.max(0, math.min(cursor or #text, #text)))
-  if not i then return nil end
+  if not i then return nil, words end
   return words, used
 end
 
 -- A copy of the line for this race to change, under it. With one there already: marks that one.
-function DO.race(lines, cursor, _, key)
+-- With no line to copy it writes one first, so a click always gives something to change.
+function DO.race(lines, cursor, T, key)
   local i, words, used = raceLine(lines, cursor)
-  if not i then return nil, "needsLine" end
+  if not i then
+    if words then return nil, words end
+    local _, s = addLine(lines, cursor, T.speech)
+    i, words, used = raceLine(lines, s)
+  end
   local at = used[key]
   if at then
     local line = table.remove(lines, at)

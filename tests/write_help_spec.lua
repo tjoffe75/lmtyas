@@ -49,7 +49,7 @@ local no, why = at("Hi.\n-> @ending\n\n@ending\nBye.|", "jump")
 T.ok(no == nil and why == "isEnding", "the ending cannot jump to itself")
 no, why = at("Hi.|\n@Background\n## A\nb", "background")
 T.ok(no == nil and why == "hasBackground", "one background is enough")
-for _, key in ipairs({ "ended", "isEnding", "hasBackground", "needsLine" }) do T.ok(C.writeRefused[key] ~= nil, "a text for " .. key) end
+for _, key in ipairs({ "ended", "isEnding", "hasBackground", "tooLong" }) do T.ok(C.writeRefused[key] ~= nil, "a text for " .. key) end
 
 -- A question comes last in its part, with a section for each answer
 text, _, _, marked = at("Hi.|\nMore.", "question")
@@ -82,10 +82,24 @@ T.eq(marked, "a dwarf waves", "marked between the stars")
 T.eq(errorsOf((at("say: *Hush*|", "race", "Orc"))), "", "exact speech too")
 T.eq(errorsOf((at("/yell Hey!|", "race", "Orc"))), "", "and a yell")
 T.eq(at("Hi.|\n[Dwarf] Ho.", "speech"), "Hi.\n[Dwarf] Ho.\n" .. T1.speech, "nothing comes between them")
-for _, no_line in ipairs({ "# note|", "Hi.\n|", "/bow|", "Hi.\n-> @a|\n@a\nx", "|" }) do
-  no, why = at(no_line, "race", "Dwarf")
-  T.ok(no == nil and why == "needsLine", "not told: " .. no_line)
+-- Not at a told line: the nearest one, above before below
+local X = T1.speech
+for from, want in pairs({
+  ["Hi.\n|"] = "Hi.\n[Dwarf] Hi.\n",
+  ["Hi.\n/bow|"] = "Hi.\n[Dwarf] Hi.\n/bow",
+  ["A.\n# n|\nB."] = "A.\n[Dwarf] A.\n# n\nB.",
+  ["# note|\nHi."] = "# note\nHi.\n[Dwarf] Hi.",
+  ["Hi.\n-> @a|\n@a\nx"] = "Hi.\n[Dwarf] Hi.\n-> @a\n@a\nx",
+  ["|"] = X .. "\n[Dwarf] " .. X,
+  ["/bow|"] = "/bow\n" .. X .. "\n[Dwarf] " .. X,
+  ["Hi.\n-> @a\n@a|"] = "Hi.\n-> @a\n@a\n" .. X .. "\n[Dwarf] " .. X,
+  ["? Which?|\n-> A @a\n@a\nx"] = X .. "\n[Dwarf] " .. X .. "\n? Which?\n-> A @a\n@a\nx",
+}) do
+  text = at(from, "race", "Dwarf")
+  T.eq(text, want, "race from " .. from)
 end
+no, why = at("Hi.\n" .. ("word "):rep(80) .. "|", "race", "Dwarf")
+T.ok(no == nil and why == "tooLong", "a line in several messages has no versions")
 local keys = ns.Voice.VariantKeys()
 T.eq(table.concat(keys, " "), "Alliance Horde Dwarf Gnome Human NightElf Orc Skyborne Tauren Troll Scourge", "sides, then A to Z by name")
 text = "Hi."
@@ -193,8 +207,14 @@ T.eq(I.box:GetText(), "Hi.\n[Dwarf] Ho.\n[Orc] Hi.\n# note", "a click makes a co
 T.ok(H.races.Orc.lmtyasOn, "and lights it")
 cursor = #I.box:GetText()
 H.UpdateRaces()
-T.eq(H.races.Orc:IsEnabled(), false, "nothing to click at a note")
-T.eq(H.raceLine:GetText(), C.raceNoLine, "and it says why")
+T.ok(H.races.Orc:IsEnabled() ~= false, "always clickable")
+T.eq(H.raceLine:GetText(), C.raceLineFmt:format("Hi."), "a note: the line above it")
+I.box:SetText("")
+cursor = 0
+H.UpdateRaces()
+T.eq(H.raceLine:GetText(), C.raceNoLine, "nothing written yet")
+WowStub.Click(H.races.Dwarf)
+T.eq(I.box:GetText(), T1.speech .. "\n[Dwarf] " .. T1.speech, "a click writes an example")
 cursor = 0
 WowStub.Click(H.yellButton)
 T.ok(I.box:GetText():find("/yell " .. T1.yell, 1, true) ~= nil, "/yell is among the slash words")
