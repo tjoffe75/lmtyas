@@ -28,7 +28,7 @@ Story.MAX_WALK_STEPS = 500
 Story.MAX_SOURCE_BYTES = 32768
 Story.MAX_PICKS = 100
 
--- Whitelisted animation tokens (D-07) with friendly display names (D-08).
+-- Whitelisted animation tokens with friendly display names.
 Story.ANIM_TOKENS = {
   "TALK", "TALKEX", "TALKQ", "NOD", "NO", "SHRUG", "POINT", "WAVE", "BOW", "SALUTE",
   "LAUGH", "CRY", "SHY", "GASP", "COWER", "PONDER", "APPLAUD", "CHEER", "ROAR", "DANCE",
@@ -75,7 +75,7 @@ end
 
 Story.BYTE_WARN = 200
 
--- Optional background sheet limits (D-14, T-02-10).
+-- Optional background sheet limits.
 Story.BG_MAX_SECTIONS = 20
 Story.BG_MAX_BYTES = 20000
 Story.BG_HEADING_MAX = 64
@@ -131,7 +131,7 @@ local function isContinuation(b)
   return b ~= nil and b >= 0x80 and b <= 0xBF
 end
 
--- Splits text into parts of at most max bytes (D-21). Sanitizes first, cuts on the last
+-- Splits text into parts of at most max bytes. Sanitizes first, cuts on the last
 -- space in the back half of the window, else hard-cuts on a UTF-8 boundary. Never returns
 -- an empty part; every pass consumes at least one byte, so it always terminates.
 function Story.Split(text, max)
@@ -246,7 +246,7 @@ local function validSuit(k)
   return type(k) == "string" and ns.Voice ~= nil and ns.Voice.IsSuitsKey(k)
 end
 
--- Validates a story.meta table (D-10). Unknown keys (starter, own, lang...) are ignored.
+-- Validates a story.meta table. Unknown keys (starter, own, lang...) are ignored.
 function Story.ValidateMeta(meta, errors)
   local L = Story.META_LIMITS
   if type(meta) ~= "table" then
@@ -291,7 +291,7 @@ function Story.ValidateMeta(meta, errors)
   end
 end
 
--- Cleans untrusted metadata (own stories, D-11): drops bad entries, never errors.
+-- Cleans untrusted metadata (own stories): drops bad entries, never errors.
 -- Returns { zones, tone, faction, tags, suits, summary } with only the non-empty fields, or nil.
 function Story.CleanMeta(raw)
   if type(raw) ~= "table" then return nil end
@@ -484,7 +484,7 @@ function Story.Validate(story)
   return #errors == 0, errors, warnings
 end
 
--- Stories that failed validation, kept so the Library can show a "needs fixing" row (WR-01).
+-- Stories that failed validation, kept so the Library can show a "needs fixing" row.
 Story.loadFailures = {}
 
 local function recordFailure(id, errors)
@@ -575,7 +575,7 @@ function Story.Stats(story)
   return { sendable = sendable, nodes = count, branching = branching }
 end
 
--- Shortest and longest telling in sendable lines, computed over walked paths (D-12).
+-- Shortest and longest telling in sendable lines, computed over walked paths.
 -- Choice loops are cut at the repeated node; a state cap falls back to Stats.
 function Story.PathRange(story)
   local nodes = story.nodes
@@ -632,7 +632,7 @@ function Story.PathRange(story)
 end
 
 -- Flattens one node into playlist rows: over-long say/emote lines become split rows
--- (one press each, D-21); notes are rows too (never sent). Text is sanitized (T-02-01).
+-- (one press each); notes are rows too (never sent). Text is sanitized.
 local function appendLineRows(rows, node, name, ctx)
   for src, line in ipairs(node.lines) do
     if line.kind == "anim" then
@@ -704,7 +704,7 @@ function Story.ByteFlag(row, text)
   return nil
 end
 
--- Display only: emotes are shown with the player's name (D-03); stored text never has it.
+-- Display only: emotes are shown with the player's name; stored text never has it.
 function Story.DisplayText(line, playerName, overrideText)
   local text = overrideText or line.text
   if line.kind == "emote" then

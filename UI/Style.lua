@@ -50,7 +50,7 @@ local finite = ns.Util.Finite
 Style.DEFAULT_OPACITY = 0.95
 Style.MIN_OPACITY = 0.7
 Style.MAX_OPACITY = 1
--- 04.2 gap closure raised the default, so older saved opacity is replaced once.
+-- The default was raised once, so older saved opacity is replaced once.
 Style.OPACITY_REV = 2
 Style.PRESETS = { small = 11, normal = 12, large = 14 }
 Style.DEFAULT_TEXT_SIZE = "normal"
@@ -105,7 +105,7 @@ ns.Util.SetColor(Style.fonts.small, Style.MUTED_COLOR)
 
 local function applyFonts(size)
   Style.fonts.row:SetFont(rowPath, size, "")
-  -- Tight inside a line: the space between two lines must be clearly larger (sketch 010).
+  -- Tight inside a line: the space between two lines must be clearly larger.
   Style.fonts.row:SetSpacing(0.2 * size)
   Style.fonts.current:SetFont(rowPath, size + 2, "")
   Style.fonts.current:SetSpacing(0.2 * (size + 2))
@@ -415,7 +415,7 @@ function Style.Button(btn, kind)
   hover:SetAllPoints(btn)
   hover:SetColorTexture(1, 0.75, 0.4, 0.08)
 
-  -- The ember look means "this is public": rehearsal takes it off the Send button (04.3).
+  -- The ember look means "this is public": rehearsal takes it off the Send button.
   if ember then
     btn.lmtyasEmber = true
     function btn.lmtyasSetEmber(on)
@@ -593,7 +593,7 @@ function Style.Grip(btn)
 end
 
 -- Inputs, dropdowns, scrollbars ---------------------------------------------------
--- Template children are only used when they really are widgets (nil-guarded, RESEARCH A5).
+-- Template children are only used when they really are widgets (so nil is allowed).
 local function isObject(x)
   local t = type(x)
   return t == "table" or t == "userdata"

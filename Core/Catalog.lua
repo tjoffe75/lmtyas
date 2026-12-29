@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Library catalog: pure entry building, search, filters, grouping, suits and Pick for me (D-12, D-14..D-17).
+-- Library catalog: pure entry building, search, filters, grouping, suits and Pick for me.
 -- No frames, no SavedVariables and no chat: UI/Library.lua renders what this returns.
 local Catalog = {}
 ns.Catalog = Catalog
@@ -130,7 +130,7 @@ function Catalog.Entries(ctx)
   end
   table.sort(ids)
   for _, id in ipairs(ids) do out[#out + 1] = Catalog.Entry(id, ns.Library[id], ctx) end
-  -- Shipped stories that failed validation stay visible as "needs fixing" rows (WR-01).
+  -- Shipped stories that failed validation stay visible as "needs fixing" rows.
   for _, f in ipairs(ns.Story.loadFailures or {}) do
     if not ns.Library[f.id] and not ownIds[f.id] then
       out[#out + 1] = {
@@ -154,7 +154,7 @@ local function hasValue(list, v)
   return false
 end
 
--- Explicit suits must name the teller's race or faction; no explicit suits suits everyone (D-16).
+-- Explicit suits must name the teller's race or faction; no explicit suits suits everyone.
 function Catalog.Suits(entry, ctx)
   if not entry.explicitSuits then return true end
   ctx = ctx or {}
@@ -291,7 +291,7 @@ local function zoneKey(name)
   return trim(tostring(name or "")):lower()
 end
 
--- Any of a story's zones counts, not only the first (04.6 D-12, D-15).
+-- Any of a story's zones counts, not only the first.
 function Catalog.InZone(entry, zone)
   local want = zoneKey(zone)
   if want == "" then return false end
@@ -346,7 +346,7 @@ function Catalog.Group(entries, groupBy, tab)
   return { { items = items } }
 end
 
--- A random non-broken entry id, avoiding an immediate repeat when there is a choice (D-17).
+-- A random non-broken entry id, avoiding an immediate repeat when there is a choice.
 function Catalog.Pick(entries, lastId, rng)
   rng = rng or math.random
   local candidates = {}

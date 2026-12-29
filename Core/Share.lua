@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Stories as text (04.7 D-18..D-23), to share or to keep outside the game:
+-- Stories as text, to share or to keep outside the game:
 --   [Story] title
 --   [Zone] Westfall          one line for each filled detail
 --   (an empty line)

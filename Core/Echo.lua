@@ -1,13 +1,13 @@
 local _, ns = ...
 
--- Echo backstop (D-16, D-17): a line the client silently drops produces no block event and no
+-- Echo backstop: a line the client silently drops produces no block event and no
 -- error, so after each line with text we wait for the teller's own chat echo. This file only
 -- does bookkeeping: it never sends, never retries. The timer calls Player:EchoTimeout, which
 -- rolls the cursor back or flags the line; the teller presses again themselves.
 local Echo = {}
 ns.Echo = Echo
 
--- Probe: own echo arrives 0.12-0.28 s, max seen 0.56 s (RESEARCH Open Question 2).
+-- Probe: own echo arrives 0.12-0.28 s, max seen 0.56 s.
 -- 3 s leaves headroom for world lag: a timeout that fires on a delivered line makes the
 -- teller press again and the campfire hears it twice (a late echo still corrects the cursor).
 Echo.ECHO_TIMEOUT = 3.0

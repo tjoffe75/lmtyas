@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- The teller's own order in the Library: favourites, shared by the account, and Tonight, the list for
--- the evening, one per character (04.6 D-16..D-23). Ids only and no frames: nothing here loads or
+-- the evening, one per character. Ids only and no frames: nothing here loads or
 -- sends a story. Every change fires LISTS_CHANGED.
 local Lists = {}
 ns.Lists = Lists

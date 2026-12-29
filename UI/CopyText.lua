@@ -1,7 +1,7 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- Shows stories as text with everything selected, ready for Ctrl+C (04.7 D-18, D-20). An addon
+-- Shows stories as text with everything selected, ready for Ctrl+C. An addon
 -- cannot reach the clipboard itself. The text can be selected but not changed.
 local CopyText = {}
 ns.CopyText = CopyText

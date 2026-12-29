@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Stalvan Mistmantle (Duskwood). Original wording; facts from the
--- cited warcraft.wiki.gg pages. Draft for owner review (04-06).
+-- cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:stalvan",
   schema = 1,

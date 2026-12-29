@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Mu'sha and An'she, the twin eyes of the Earth Mother (Mulgore).
--- Original wording; facts from the cited warcraft.wiki.gg pages. Draft for owner review (04-08).
+-- Original wording; facts from the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:musha_anshe",
   schema = 1,

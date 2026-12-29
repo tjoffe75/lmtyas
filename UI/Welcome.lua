@@ -1,7 +1,7 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- Welcome window (04.3 D-05..D-07): three clear ways to begin, shown once per account on the first
+-- Welcome window: three clear ways to begin, shown once per account on the first
 -- login (Core.lua) and again with /lmtyas welcome. Nothing here ever sends chat.
 local Welcome = {}
 ns.Welcome = Welcome
@@ -51,7 +51,7 @@ Welcome.chooseButton, Welcome.chooseCaption = choice("normal", Welcome.starterCa
 Welcome.keyButton, Welcome.keyCaption = choice("normal", Welcome.chooseCaption)
 Welcome.footer = textBlock("GameFontHighlightSmall", Welcome.keyCaption, BLOCK_GAP, ns.Style.MUTED_COLOR)
 
--- The starter opens in rehearsal, so a new player's first press is never public (D-07). Tell asks
+-- The starter opens in rehearsal, so a new player's first press is never public. Tell asks
 -- before leaving another story in progress.
 Welcome.starterButton:SetScript("OnClick", function()
   frame:Hide()

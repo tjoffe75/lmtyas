@@ -62,11 +62,11 @@ function DB:Init()
   end
   if why == "failed" or charWhy == "failed" then ns.Print(ns.Copy.dataFailed) end
 
-  -- Reading position per story, per character (D-23, D-25).
+  -- Reading position per story, per character.
   if type(charDb.positions) ~= "table" then charDb.positions = {} end
-  -- Tonight: this character's list of stories for the evening, { { id, told }, ... } (04.6).
+  -- Tonight: this character's list of stories for the evening, { { id, told }, ... }.
   if type(charDb.tonight) ~= "table" then charDb.tonight = {} end
-  -- "Tell as" voice: auto, neutral or a race token (validated by Voice, D-05).
+  -- "Tell as" voice: auto, neutral or a race token (validated by Voice).
   if type(charDb.tellAs) ~= "string" then charDb.tellAs = "auto" end
   if db.seenWelcome ~= true then db.seenWelcome = false end
   for _, key in ipairs({ "ui", "minimap", "stories", "favourites" }) do

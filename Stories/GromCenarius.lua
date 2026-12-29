@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Grom Hellscream and Cenarius (Ashenvale), told from two sides.
--- Original wording; facts from the cited warcraft.wiki.gg pages. Draft for owner review (04-08).
+-- Original wording; facts from the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:grom_cenarius",
   schema = 1,

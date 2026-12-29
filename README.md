@@ -51,15 +51,15 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 - A short starter story plus 14 original retellings of Azeroth lore, from the Barrens to the Plaguelands.
 - The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. Filter narrows the list, and Pick for me chooses a story.
 - Library, Write and Settings are pages of one window. The tabs at the top take you from one to another.
-- Stories set in the zone you are in come first, under Here in and the zone's name.
-- Click the star on a story to make it a favourite. Filter has Only favourites. Your characters share favourites.
+- Nearby shows the stories set in the zone you are in.
+- Click the star on a story to make it a favourite. The Favourites tab shows them. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
 - More holds Edit text and Delete for your own stories, and Duplicate, which makes your own copy of a bundled story to change. It also copies your stories as text.
 - Each story has a background sheet that cites its sources.
 
 ## Write your own story
 
-Choose Write at the top of the window or type `/lmtyas new`, give the story a title, write or paste your text and press Save. The story is then chosen in the Library, ready to tell. Zone, tone, faction, suits and tags are optional and sit under Details. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
+Choose Write at the top of the window or type `/lmtyas new`, give the story a title, write or paste your text and press Save. The story is then chosen in the Library, ready to tell. What it is about, zone, tone, faction, suits and tags are optional and sit under Details. What you have not saved is kept as a draft, also when you log out. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
 
 One text line is one story line. This short story shows the basics:
 

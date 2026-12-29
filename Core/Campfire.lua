@@ -1,12 +1,12 @@
 local _, ns = ...
 
 -- Knows when the teller rests at a campfire: a campfire effect is on the character and the character
--- stands or sits still (04.7 D-06). It fires CAMPFIRE_REST(place) and knows nothing about the offer.
+-- stands or sits still. It fires CAMPFIRE_REST(place) and knows nothing about the offer.
 -- place is { x, y, map } in yards, or nil where the client gives no position.
 local Campfire = {}
 ns.Campfire = Campfire
 
--- Spell ids on Forever, see 04.7-RESEARCH.md. Left out on purpose: Campfire Nearby (1283391) reaches
+-- Spell ids on Forever. Left out on purpose: Campfire Nearby (1283391) reaches
 -- about 100 yards, and Camp Benefits (1229741) stays for an hour after leaving.
 Campfire.EFFECTS = {
   1229739, 1289723, -- Welcoming Campfire: given for sitting at a fire
@@ -17,7 +17,7 @@ Campfire.SETTLE = 3 -- seconds from the effect to the question
 local active, waiting = false, false
 
 -- The client may keep a value secret, and such a value cannot be compared or tested. A missing,
--- failing or secret answer is nil (D-07).
+-- failing or secret answer is nil.
 local function ask(fn, ...)
   if type(fn) ~= "function" then return nil end
   local ok, a, b, c, d = pcall(fn, ...)

@@ -1,7 +1,7 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- The offer at the fire (04.7 D-01..D-07): a small box that asks once per fire whether the teller
+-- The offer at the fire: a small box that asks once per fire whether the teller
 -- wants to tell a story. It takes no keys, goes away by itself and never loads or sends anything.
 local Offer = {}
 ns.Offer = Offer
@@ -29,7 +29,7 @@ frame:SetSize(Offer.W, 100)
 frame:SetPoint("TOP", UIParent, "TOP", 0, -190) -- below the client's own messages
 frame:SetClampedToScreen(true)
 frame:EnableMouse(true)
--- Not in UISpecialFrames: Escape belongs to the game here (D-04).
+-- Not in UISpecialFrames: Escape belongs to the game here.
 
 Offer.question = ns.Style.Text(frame, "GameFontNormal", { width = CONTENT_W, wrap = true })
 Offer.question:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -PAD)

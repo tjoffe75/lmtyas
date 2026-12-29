@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Own-story store: account-wide records in LMTYAS_DB.stories keyed "u:<n>". Only the source
--- text is saved; the story graph is re-parsed and validated at every login (D-19, D-25).
+-- text is saved; the story graph is re-parsed and validated at every login.
 local Own = {}
 ns.Own = Own
 

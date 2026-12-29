@@ -4,7 +4,7 @@ local Copy = ns.Copy
 ns.UI = {}
 local UI = ns.UI
 
--- Named layout constants (IN-04).
+-- Named layout constants.
 UI.DEFAULT_W = 440
 UI.DEFAULT_H = 430
 UI.MIN_W = 360
@@ -51,7 +51,7 @@ frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H) -- UI/Window.lua places it
 -- The title bar reads: story title | Background | Library | menu | close. UI/Sheet.lua adds the
 -- Background button and ends the title there.
 -- The menu holds what is not needed in the middle of a telling. Settings and key bindings go through
--- the same openers as the slash commands (04.4 D-15).
+-- the same openers as the slash commands.
 UI.menuButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
   local state = ns.Player:State()
   local story = state ~= nil and state.storyId ~= nil
@@ -177,7 +177,7 @@ UI.skipButton:SetText(Copy.skipLabel)
 UI.skipButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BUTTON_Y)
 UI.sendButton:SetPoint("RIGHT", UI.skipButton, "LEFT", -UI.BUTTON_GAP, 0)
 
--- The bound key beside the Send label (04.3 D-13), so the teller need not hover to find it.
+-- The bound key beside the Send label, so the teller need not hover to find it.
 UI.sendKeyText = UI.sendButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 ns.Util.SetColor(UI.sendKeyText, ns.Style.MUTED_COLOR)
 UI.sendKeyText:SetWordWrap(false)
@@ -248,7 +248,7 @@ do
   end)
 end
 
--- Banner under the header, only while rehearsing (04.3 D-12). It takes its height from the list.
+-- Banner under the header, only while rehearsing. It takes its height from the list.
 UI.rehearsalBanner = CreateFrame("Frame", nil, frame)
 UI.rehearsalBanner:SetHeight(UI.BANNER_H)
 UI.rehearsalBanner:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, LIST_TOP)
@@ -315,7 +315,7 @@ end
 
 local setColor = ns.Util.SetColor
 
--- Only the current row with text can be edited (D-09, D-11).
+-- Only the current row with text can be edited.
 local function isEditable(i, r)
   return r ~= nil and ns.Story.IsSpoken(r.kind) and ns.Player:RowPhase(i) == "current"
 end
@@ -367,7 +367,7 @@ local function look(element)
   return text, fonts.row, color
 end
 
--- What a click on this row does, or nil when it does nothing (04.4 D-03).
+-- What a click on this row does, or nil when it does nothing.
 local function rowHint(row)
   if row.optionIndex then return Copy.hintPick:format(row.optionIndex) end
   if not row.dataIndex or row.dataIndex == UI.editingIndex then return nil end
@@ -543,7 +543,7 @@ local COLORS = {
 }
 
 -- A row hint borrows the status line: { row, text, color, full } of what it covers. Every real
--- status goes through SetStatus and so wins over the hint (04.4 D-02).
+-- status goes through SetStatus and so wins over the hint.
 local covered
 
 function UI:SetStatus(text, colorKey, full)
@@ -605,7 +605,7 @@ function UI:ListRoom()
 end
 
 -- Gives h px under the list to the audience's replies. The current row stays in view, but a teller
--- who has scrolled away from it is not pulled back (04.6 D-10).
+-- who has scrolled away from it is not pulled back.
 function UI:SetStripHeight(h)
   if h == stripH then return end
   local state = ns.Player:State()
@@ -635,7 +635,7 @@ end
 
 -- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
 -- leave it wrong. Returns true when the list was moved.
--- offersNext: the live story is finished and the Send button leads to the next one (04.4 D-04).
+-- offersNext: the live story is finished and the Send button leads to the next one.
 function UI:ShowMode(rehearsing, offersNext, cause)
   if offersNext ~= self.offersNext then
     self.offersNext = offersNext

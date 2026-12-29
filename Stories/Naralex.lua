@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Naralex and the Wailing Caverns (The Barrens). Original wording;
--- facts from the cited warcraft.wiki.gg pages. Draft for owner review (04-07).
+-- facts from the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:naralex",
   schema = 1,

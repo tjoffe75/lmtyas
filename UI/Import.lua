@@ -159,7 +159,7 @@ function Import:Layout()
   self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
 end
 
--- Only shows, hides and moves: the fields keep their values and are saved either way (D-13).
+-- Only shows, hides and moves: the fields keep their values and are saved either way.
 function Import:SetDetailsOpen(open)
   self.detailsOpen = open and true or false
   self:Layout()
@@ -733,7 +733,7 @@ function Import:Commit(mode, data)
     ns.LibraryUI:Open(result)
   end
   ns.Print(Copy.importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
-  -- In chat, because the window has just closed (04.4 D-14).
+  -- In chat, because the window has just closed.
   if data.unknownSuits then ns.Print(Copy.importSuitsUnknown:format(data.unknownSuits)) end
   self:UpdateInsertState()
 end

@@ -1,7 +1,7 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- Background sheet (D-13..D-15): a side panel docked to the prompter, showing the story's
+-- Background sheet: a side panel docked to the prompter, showing the story's
 -- optional background sections as read-only, selectable text. Local display only; nothing
 -- here ever sends chat.
 local Sheet = {}
@@ -48,7 +48,7 @@ scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", ns.Style.TITLE_X, TOP)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -28, 8)
 Sheet.scroll = scroll
 
--- Read-only trick (D-15): the full text lives in an upvalue; any user edit is reverted.
+-- Read-only trick: the full text lives in an upvalue; any user edit is reverted.
 local fullText = ""
 local editBox = CreateFrame("EditBox", nil, scroll)
 Sheet.editBox = editBox
@@ -102,7 +102,7 @@ end)
 local st = ns.Player and ns.Player:State()
 if st and st.storyId then Sheet:Render(st.storyId) end
 
--- Library viewer (D-20): a separate read-only frame, docked to the Library window. It has its
+-- Library viewer: a separate read-only frame, docked to the Library window. It has its
 -- own state and never reads or writes the prompter sheet's renderedId, so looking up a story's
 -- background cannot disturb the telling in progress.
 Sheet.viewerId = nil

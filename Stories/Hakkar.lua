@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Hakkar the Soulflayer (Stranglethorn Vale, Swamp of Sorrows). Original
--- wording; facts from the cited warcraft.wiki.gg pages. Draft for owner review (04-08).
+-- wording; facts from the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:hakkar",
   schema = 1,

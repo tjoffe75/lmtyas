@@ -1,11 +1,11 @@
 local _, ns = ...
 
 -- Storyteller voice: race/faction variants of bundled lines, and the per-character
--- "Tell as" setting. Resolution happens when a story loads, never while it is told (D-04).
+-- "Tell as" setting. Resolution happens when a story loads, never while it is told.
 local Voice = {}
 ns.Voice = Voice
 
--- "Skyborne" is an assumed token (A1); an unknown client token only costs the race variant.
+-- "Skyborne" is an assumed token; an unknown client token only costs the race variant.
 Voice.RACES = { "Human", "Dwarf", "NightElf", "Gnome", "Orc", "Scourge", "Tauren", "Troll", "Skyborne" }
 Voice.RACE_SET = {}
 for _, r in ipairs(Voice.RACES) do Voice.RACE_SET[r] = true end
@@ -29,7 +29,7 @@ end
 
 Voice.IsSuitsKey = Voice.IsVariantKey
 
--- Race variant first, then Alliance/Horde variant, then the neutral base text (D-02, D-03).
+-- Race variant first, then Alliance/Horde variant, then the neutral base text.
 function Voice.Resolve(line, ctx)
   local v = line and line.variants
   if type(ctx) ~= "table" or type(v) ~= "table" then return line and line.text end

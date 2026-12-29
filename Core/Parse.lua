@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Markup parser (pure Lua, no WoW API): pasted text -> story graph + preview items +
--- line-numbered errors and warnings. See CONTEXT D-01..D-08, D-17 for the grammar.
+-- line-numbered errors and warnings. The README describes the markup.
 local Parse = {}
 ns.Parse = Parse
 
@@ -473,7 +473,7 @@ function Parse.ToStory(record)
   return buildStory(result, record.id, record.title, record.modified, record.meta)
 end
 
--- ===== Serializer (D-21..D-23): story graph -> import markup =====
+-- ===== Serializer: story graph -> import markup =====
 
 -- Say lines that would be read as something else by Parse.Run get an explicit "say: ".
 local function sayLine(text)

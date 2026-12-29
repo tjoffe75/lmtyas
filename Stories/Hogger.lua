@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: Hogger of the Riverpaw (Elwynn Forest). Original wording; facts from
--- the cited warcraft.wiki.gg pages. Draft for owner review (04-06).
+-- the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:hogger",
   schema = 1,

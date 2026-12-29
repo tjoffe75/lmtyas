@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- Runs fn so that one failing listener is reported but never stops the others (WR-04).
+-- Runs fn so that one failing listener is reported but never stops the others.
 -- Lua 5.1 xpcall takes no extra arguments, hence the closure.
 function ns.SafeCall(fn, ...)
   local n = select("#", ...)

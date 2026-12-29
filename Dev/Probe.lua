@@ -1,4 +1,4 @@
--- Dev-only probe harness (D-17). Never packaged in release builds.
+-- Dev-only probe harness. Never packaged in release builds.
 -- Every case runs only from a user action (click, key press, typed slash, Enter).
 local _, ns = ...
 
@@ -527,7 +527,7 @@ end
 ns.RegisterEvent("PLAYER_TARGET_CHANGED", function() Probe:RefreshPanel() end)
 
 ---------------------------------------------------------------------------
--- Dump window (copyable text, D-16)
+-- Dump window (copyable text)
 ---------------------------------------------------------------------------
 
 function Probe:ShowDump()
@@ -561,7 +561,7 @@ end
 
 local HELP = "lmtyas probe: /lmtyas probe [dump | clear | auras | tag <label> | run <case> | armcompartment say|emote|anim]"
 
--- Every effect on the character that addon code may read (04.7 D-25).
+-- Every effect on the character that addon code may read.
 function Probe.Auras()
   local shown, hidden = 0, 0
   for i = 1, 255 do

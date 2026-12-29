@@ -1,7 +1,7 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- Story Library window: tabs, a list on the left and the chosen story as a page on the right (LIB-01).
+-- Story Library window: tabs, a list on the left and the chosen story as a page on the right.
 -- Pure navigation and data management: nothing here ever sends chat.
 local L = {}
 ns.LibraryUI = L
@@ -21,7 +21,7 @@ Style.Window(frame, Copy.libraryTitle)
 ns.Main.Page("library", frame, function() L:Open() end)
 
 L.selectedId = nil
--- Session-only view state (D-18): never written to SavedVariables.
+-- Session-only view state: never written to SavedVariables.
 L.state = { tab = "all", q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "none" }
 L.lastPickId = nil
 
@@ -116,7 +116,7 @@ L.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 0)
 ScrollUtil.InitScrollBoxListWithScrollBar(L.list, L.scrollBar, L.view)
 Style.ScrollThumb(L.scrollBar)
 
--- Read-only voice line; the setting lives in Settings (D-12).
+-- Read-only voice line; the setting lives in Settings.
 L.clearListButton = textButton(L.left, Copy.clearList)
 L.clearListButton:SetPoint("BOTTOMRIGHT", L.left, "BOTTOMRIGHT", -5, 3)
 L.clearListButton:SetScript("OnClick", function() ns.Lists.ClearTonight() end)
@@ -280,7 +280,7 @@ local function emptyHint(tab, zone)
   return Copy.emptyOwn
 end
 
--- The chosen tab, filtered and flattened into header / hint / story elements (D-14, D-15).
+-- The chosen tab, filtered and flattened into header / hint / story elements.
 function L:BuildElements()
   local ctx = ns.Voice.Context()
   self.zone = GetZoneText()
@@ -477,7 +477,7 @@ L.view:SetElementExtentCalculator(function(_, e)
   return STORY_H
 end)
 
--- The page (D-12, D-19, D-21) -------------------------------------------------------
+-- The page -------------------------------------------------------
 local page = L.page
 local function pageText(font, colour)
   local fs = newText(page, font, colour)
@@ -545,7 +545,7 @@ L.backgroundButton:SetPoint("LEFT", L.favouriteButton, "RIGHT", PAGE_GAP, 0)
 L.tellButton = Style.TextButton(page, "primary", Copy.tellLabel, { height = 28, width = 96 })
 L.tellButton:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
 
--- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
+-- Edit text, Duplicate and Delete. Always enabled, so the reasons can be read.
 L.moreButton = Style.MenuButton(page, "normal", true)
 L.moreButton:SetHeight(28)
 L.moreButton:SetText(Copy.moreLabel)
@@ -714,7 +714,7 @@ function L:Toggle()
 end
 
 -- Loads the story with its saved position and shows the prompter. The Library closes, because at
--- its default position it covers the prompter and its Send button (04.3 D-02).
+-- its default position it covers the prompter and its Send button.
 -- opts.rehearse: start in rehearsal instead of live. Loading ends any rehearsal in progress.
 function L:DoTell(id, opts)
   if not id or not ns.Library[id] then return end
@@ -809,7 +809,7 @@ L.pickButton:SetScript("OnClick", function() L:PickForMe() end)
 L.clearButton:SetScript("OnClick", function() L:ClearFilters() end)
 L.tellButton:SetScript("OnClick", function() L:Tell(L.selectedId) end)
 
--- Tooltips: disabled actions say why and what to do (D-16). Reasons are read at hover time.
+-- Tooltips: disabled actions say why and what to do. Reasons are read at hover time.
 local function selectionInfo()
   local id = L.selectedId
   local registered = id ~= nil and ns.Library[id] ~= nil
@@ -904,7 +904,7 @@ ns.Events:On("LIBRARY_CHANGED", onChanged)
 ns.Events:On("CURSOR_CHANGED", onChanged)
 ns.Events:On("LISTS_CHANGED", onChanged)
 
--- The Nearby tab follows the teller (04.6 D-14). A closed Library reads the zone when it opens.
+-- The Nearby tab follows the teller. A closed Library reads the zone when it opens.
 local function onZone()
   if frame:IsShown() and GetZoneText() ~= L.zone then L:Refresh() end
 end

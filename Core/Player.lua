@@ -1,18 +1,18 @@
 local _, ns = ...
 
 -- Story cursor over the playlist. The position is saved per character (LMTYAS_CharDB.resume). One Next() = at most
--- one chat action; notes are passed over and never cost a press (D-07).
+-- one chat action; notes are passed over and never cost a press.
 local Player = {}
 ns.Player = Player
 
 local story, rows, index
 local navGen = 0
--- Session text overrides (D-10): index -> text. In memory only, never persisted, never written
+-- Session text overrides: index -> text. In memory only, never persisted, never written
 -- to the saved story; cleared on send of that line, Restart, Load and /reload.
 local overrides = {}
 -- index -> "failed" for lines the client refused; cleared on a successful send, Load, Restart.
 local rowStatus = {}
--- Sent say/emote lines still waiting for the teller's own chat echo (D-16, D-17):
+-- Sent say/emote lines still waiting for the teller's own chat echo:
 -- { seq, idx, kind, text, override, navGen, state = "waiting"|"rolledBack"|"unconfirmed" }.
 -- Bookkeeping only: nothing in here ever sends or retries.
 local pending = {}
@@ -23,7 +23,7 @@ local storyFp
 local picks = {}
 local voiceCtx
 
--- Rehearsal (04.3 D-09..D-11): while the teller practises, the live telling is parked here and the
+-- Rehearsal: while the teller practises, the live telling is parked here and the
 -- locals above belong to the rehearsal. In memory only; nothing from a rehearsal is ever saved.
 local live
 
@@ -76,7 +76,7 @@ local function evictOldest(positions)
   end
 end
 
--- Persists the cursor (D-18) and this story's own reading position (D-23). Must run after every index change.
+-- Persists the cursor and this story's own reading position. Must run after every index change.
 local function saveResume()
   if live then return end -- a rehearsal never touches saved progress
   local cdb = ns.DB and ns.DB.charDb
@@ -231,14 +231,14 @@ local function validRecord(r)
 end
 
 -- Loads the record's story and puts the cursor back; remaps by row content when the story
--- changed (D-19). Returns "same" | "updated" | "changed". The record must be valid.
+-- changed. Returns "same" | "updated" | "changed". The record must be valid.
 local function restore(r)
   local notice
   local saved = copyList(r.picks or {})
   local consumed = loadStory(ns.Library[r.storyId], saved)
   local i = r.index
   if consumed < #saved then
-    -- A saved pick no longer resolves (D-14): start from the beginning.
+    -- A saved pick no longer resolves: start from the beginning.
     loadStory(ns.Library[r.storyId], {})
     notice = "changed"
   elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i]))
@@ -280,7 +280,7 @@ local function announce(notice, cause)
   return true
 end
 
--- opts.resume: continue where this story was left (D-23); a finished story starts over (A5).
+-- opts.resume: continue where this story was left; a finished story starts over.
 function Player:Load(storyId, opts)
   local s = ns.Library[storyId]
   if not s then return false end
@@ -300,7 +300,7 @@ function Player:Load(storyId, opts)
   return announce(notice, "load")
 end
 
--- The loaded story object was replaced (edited own story): keep the place when possible (D-19).
+-- The loaded story object was replaced (edited own story): keep the place when possible.
 function Player:Reload()
   if not story then return false end
   local s = ns.Library[story.id]
@@ -342,7 +342,7 @@ function Player:StoryExists(id)
   return false
 end
 
--- Restores the saved position (D-18). An unreadable story keeps its record: the default story
+-- Restores the saved position. An unreadable story keeps its record: the default story
 -- takes its place on screen, but is not saved until the teller moves in it.
 function Player:Resume()
   endRehearsalQuietly()
@@ -412,7 +412,7 @@ function Player:Next()
   if rows[index].kind == "choice" then
     return { ok = false, sent = false, reason = "choice_pending", index = index }
   end
-  -- Must stay above the only ns.Sender call: a rehearsed line never becomes public (D-10).
+  -- Must stay above the only ns.Sender call: a rehearsed line never becomes public.
   if live then return rehearseLine() end
   local acted = index
   local pos = ordinalOf(acted)
@@ -462,7 +462,7 @@ function Player:Restart()
   ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, "restart")
 end
 
--- Session edit of a say/emote row (D-09..D-11). Text only; the kind never changes.
+-- Session edit of a say/emote row. Text only; the kind never changes.
 function Player:SetOverride(i, text)
   if not story then return false, "no_story" end
   local row = rows[i]
@@ -483,7 +483,7 @@ function Player:GetOverride(i)
   return overrides[i]
 end
 
--- Manual navigation (D-03, D-07). Never sends; lands only on sendable rows.
+-- Manual navigation. Never sends; lands only on sendable rows.
 local function moveTo(i, cause)
   index = i
   navGen = navGen + 1
@@ -512,7 +512,7 @@ local function unpickAt(ci)
   return moveTo(ci, "unpick")
 end
 
--- Picks option n at the pending choice. Pure navigation: never sends (D-10).
+-- Picks option n at the pending choice. Pure navigation: never sends.
 function Player:Choose(n)
   if not story then return { ok = false, reason = "no_story" } end
   local ci = pendingChoiceIndex()
@@ -553,7 +553,7 @@ local function landingOf(i)
   return target
 end
 
--- What JumpTo(i) would change, for the row hints (04.4 D-03): nil when nothing.
+-- What JumpTo(i) would change, for the row hints: nil when nothing.
 -- { action = "unpick" } or { action = "move", index, pos, choice = true when a choice waits there }.
 function Player:JumpTarget(i)
   local row = story and rows[i]
@@ -595,7 +595,7 @@ end
 
 -- Oldest pending of this kind whose text matches; waiting entries are preferred over
 -- rolled-back/unconfirmed ones. No blind FIFO fallback: a hand-typed /say must never
--- confirm (and so mask) a dropped story line (D-17).
+-- confirm (and so mask) a dropped story line.
 local function findPending(kind, text)
   for _, matches in ipairs(MATCHES) do
     for _, wantWaiting in ipairs({ true, false }) do
@@ -716,7 +716,7 @@ local function midStory()
   return index > Player:NextSendable(0) and index <= #rows
 end
 
--- Mid-story: past the first sendable line and not finished (D-05). During a rehearsal this and
+-- Mid-story: past the first sendable line and not finished. During a rehearsal this and
 -- LivePosition answer for the live telling, because that is what switching story would leave.
 function Player:IsMidStory()
   return withLive(midStory)
@@ -738,7 +738,7 @@ ns.Events:On("DB_READY", function()
   Player:Resume()
 end)
 
--- Library edits (D-19, D-24). id-less events (login registration) are handled by DB_READY/Resume.
+-- Library edits. id-less events (login registration) are handled by DB_READY/Resume.
 ns.Events:On("LIBRARY_CHANGED", function(id)
   local cdb = ns.DB and ns.DB.charDb
   if id == nil then return end

@@ -9,14 +9,14 @@ local CHAT_TYPE = { say = "SAY", yell = "YELL", emote = "EMOTE" }
 
 -- Set only while SendChatMessage runs: ADDON_ACTION_BLOCKED fires synchronously inside the call
 -- when the client refuses it. Matched on the in-send flag and our addon name, never on the
--- function string (T-02-22).
+-- function string.
 local inSend, blockedDuringSend = false, false
 ns.RegisterEvent("ADDON_ACTION_BLOCKED", function(_, addon)
   if inSend and addon == "lmtyas" then blockedDuringSend = true end
 end)
 
 -- nil | "lockdown" | "restricted". Every API is existence-checked and pcall'd so a missing or
--- throwing API counts as "not blocked" and never breaks the send (WR-03).
+-- throwing API counts as "not blocked" and never breaks the send.
 function Sender.ChatBlockedReason()
   if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown then
     local ok, locked = pcall(C_ChatInfo.InChatMessagingLockdown)

@@ -1,7 +1,7 @@
 local _, ns = ...
 local UI = ns.UI
 
--- A thin line at the foot of the Send button that fills while the audience reads the last line (04.6 SC-4). A hint and
+-- A thin line at the foot of the Send button that fills while the audience reads the last line. A hint and
 -- nothing else: it never sends, moves or holds back anything.
 local Pace = {}
 ns.Pace = Pace

@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Bundled starter story: an original campfire warm-up. Not a lore retelling (D-13).
+-- Bundled starter story: an original campfire warm-up. Not a lore retelling.
 ns.Story.Register({
   id = "b:starter",
   schema = 1,
@@ -13,7 +13,7 @@ ns.Story.Register({
     lang = "en",
     summary = "Start here. A lantern burns at the end of a road that no map remembers. A short tale to warm up with, and it fits any fire.",
   },
-  -- Background sheet (D-14): original text drafted for owner review in 02-09.
+  -- Background sheet: original text.
   background = {
     { heading = "Names", text = "The narrator is unnamed and speaks as \"I\".\nThe lantern has no name.\nThere are no character names to remember." },
     { heading = "Places", text = "The unremembered road, found on no map.\nThe lone lantern at its end.\nNo real Azeroth places appear." },

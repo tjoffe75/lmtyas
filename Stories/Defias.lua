@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Bundled lore retelling: the Stonemasons and the Defias Brotherhood (Westfall). Original
--- wording; facts from the cited warcraft.wiki.gg pages. Draft for owner review (04-07).
+-- wording; facts from the cited warcraft.wiki.gg pages.
 ns.Story.Register({
   id = "b:defias",
   schema = 1,

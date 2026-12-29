@@ -1,7 +1,7 @@
 local _, ns = ...
 local UI = ns.UI
 
--- The strip with the audience's latest replies, between the story and the buttons (04.6 SC-1). It
+-- The strip with the audience's latest replies, between the story and the buttons. It
 -- takes its height from the list, and gives way so that the current line always has room.
 local R = {}
 ns.Replies = R

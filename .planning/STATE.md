@@ -129,6 +129,7 @@ None yet.
 | 261229-solid | Windows are solid and the last one opened or clicked is in front (tested in the game) | 2026-12-29 | see git log | [261229-solid-windows](./quick/261229-solid-windows/) |
 | 261229-language | Own stories: yell, 23 more animations and lines by race, buttons for all of it in Help, and Import renamed New (now Write); tested in the game | 2026-12-29 | see git log | [261229-story-language](./quick/261229-story-language/) |
 | 261229-main-window | Library, Write and Settings are pages of one window, and search finds more; tested in the game | 2026-12-29 | see git log | [261229-main-window](./quick/261229-main-window/) |
+| 261229-review-fixes | Everything from the code and UX review: faults, saved drafts, About, Escape setting, clearer prompter and buttons, tidier code (not tested in the game yet) | 2026-12-29 | see git log | [261229-review-fixes](./quick/261229-review-fixes/) |
 
 ## Deferred Items
 

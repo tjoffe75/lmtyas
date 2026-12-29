@@ -9,7 +9,7 @@ ns.Events:On("RESUME_NOTICE", function(notice, pos)
 end)
 
 -- Rehearsal lines go to the teller's own chat frame only, always marked and never in the say or
--- emote colour, so they cannot be taken for a public line (04.3 D-09, D-12).
+-- emote colour, so they cannot be taken for a public line.
 local function printRehearsal(text)
   print(ns.Style.NOTE_CODE .. ns.Copy.rehearsalPrefix .. text .. "|r")
 end
@@ -111,7 +111,7 @@ function LMTYAS_Skip()
   return result
 end
 
--- Picking sends nothing (pure navigation). Silent when there is no choice to pick (D-11).
+-- Picking sends nothing (pure navigation). Silent when there is no choice to pick.
 function LMTYAS_Choose(n)
   local result = ns.Player:Choose(n)
   if not result.ok then return result end

@@ -1,4 +1,4 @@
--- Dev-only test stories (plan 02-09). Never packaged in release builds.
+-- Dev-only test stories. Never packaged in release builds.
 -- /lmtyas load d:long  or  /lmtyas load d:nobg
 local _, ns = ...
 

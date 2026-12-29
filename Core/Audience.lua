@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- What nearby players answer: their latest /say, /e and ready-made emotes, for the prompter to show
--- (04.6 D-01..D-11). In memory only and never saved. Text from other players is made plain first.
+--. In memory only and never saved. Text from other players is made plain first.
 -- Nothing here sends, moves or answers anything.
 local Audience = {}
 ns.Audience = Audience
@@ -59,7 +59,7 @@ end
 
 local function onChat(event, text, playerName, _, _, _, _, _, _, _, _, lineID, guid)
   if not active then return end
-  -- First of all: a value the client keeps secret cannot be compared or measured (D-08).
+  -- First of all: a value the client keeps secret cannot be compared or measured.
   if issecretvalue and (issecretvalue(text) or issecretvalue(playerName) or issecretvalue(guid)) then return end
   if type(text) ~= "string" or type(playerName) ~= "string" then return end
   if ns.Util.IsOwnLine(playerName, guid) then return end

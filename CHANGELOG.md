@@ -1,5 +1,19 @@
 # Let Me Tell You A Story
 
+## Next version
+
+Changes since beta8. Your stories, settings and keys are kept.
+
+- **What you write is kept:** a story you have not saved is still in Write after you log out. Only Cancel throws it away.
+- **About:** your own stories can have a short text about them, shown in the Library. It is under Details in Write.
+- **Escape can leave the prompter open:** turn off Escape closes the prompter in Settings.
+- **A yell says so before you press:** the button reads Yell next line, and the line is red.
+- **Questions stand out:** the question to ask is white and as large as a line to say.
+- **Clearer buttons:** white text, and an outline around what can be clicked on the page of a story.
+- **Plainer words:** the status line says how a line was sent, and a line that is too long says by how much.
+- Background and Help stay on the screen when the window is near its edge.
+- A line that the game slurs because your character is drunk should no longer be marked as not sent.
+
 ## 1.0.0-beta8
 
 Changes since beta7. Your stories, settings and keys are kept.
