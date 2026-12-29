@@ -1,6 +1,6 @@
 # Summary: a calmer look
 
-Built as in sketch 009, variant A. Not yet tested in the game.
+Built as in sketch 009, variant A. Tested in the game and approved by the owner 2026-12-29.
 
 ## What changed
 - **Style:** thin edge, no corner caps or plaque, own close button. One filled button per window; secondary buttons are text only.
@@ -16,7 +16,7 @@ Built as in sketch 009, variant A. Not yet tested in the game.
 - luatest (also release mode), luacheck, check_static, unittest, check_verbatim: no failures.
 - Simulator: every bundled story fits on the page at the least size.
 
-## To check in the game
+## Could not be checked in the simulator (left to the game test)
 - The submenus of Filter.
 - Gold words in Background: the simulator draws only one colour in an edit box.
 - FitPage: the simulator ignores SetMaxLines, so the shortened summary is only tested in luatest.

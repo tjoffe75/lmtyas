@@ -14,6 +14,17 @@ Sketch sessions wrapped: 2026-11-21
 </context>
 
 <design_direction>
+## Current look (sketch 009, approved in the game 2026-12-29)
+
+This replaces the chrome, button and Library decisions below wherever they differ. `UI/Style.lua` is the source of truth.
+
+- **Windows:** one thin edge, no corner caps, no title plaque. Title to the left, own flat close button.
+- **Buttons:** one filled (primary) button in most windows. Normal buttons have a thin outline. Secondary buttons are text only.
+- **Highlight:** the ember fade has a 2 px ember bar at its left edge.
+- **Library:** list to the left, story page to the right. Tabs for All, Nearby, Tonight, Favourites and Yours. Filters and Group by in one menu. Row controls only on hover.
+- **Prompter:** story title in the bar, progress line under it, Rehearse and Restart in the bottom row.
+- **Background:** quiet headings, names and questions in gold.
+
 ## Overall Direction
 
 - **Palette (Ember Glow):** near-black fill rgb(12,10,8) with an adjustable opacity (default 95 %). Warm-brown edges (#3a2c1c / #5a4428 / #8a6a3a). Ember accent rgb(255,122,32). Gold (`NORMAL_FONT_COLOR`) for the current line, titles and headings. White body text. Notes in #b9ab8c. Sent rows at alpha 0.45.
