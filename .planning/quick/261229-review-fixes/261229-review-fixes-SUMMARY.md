@@ -32,3 +32,6 @@ status: complete
 ## Could not be checked here
 - The pinned actions run for the first time at the next push. check_package needs the zip from that run.
 - In the game: slurred lines when drunk, drafts after a real logout, Escape with the setting off.
+
+## After the first look in the game
+- The owner did not find Details: the button stood to the right, and the fields opened to the left and pushed the text down. The right half of Write is now two tabs, Preview and Details, and nothing moves.

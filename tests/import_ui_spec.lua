@@ -581,15 +581,18 @@ end
 do
   local C = ns.Copy
   local btn = I.detailsButton
-  local widgets = { "zoneLabel", "zoneBox", "toneDropdown", "factionDropdown", "suitsLabel", "suitsBox", "tagsLabel", "tagsBox", "aboutLabel", "aboutBox" }
   local function layout(open, label)
-    for _, k in ipairs(widgets) do T.eq(I[k]:IsShown(), open, label .. ": " .. k) end
-    local top = open and -160 or -76
-    for k, y in pairs({ box = top, summary = top, preview = top - 50 }) do
-      T.eq(select(5, I[k]:GetPoint(1)), y, label .. ": " .. k .. " top")
+    T.eq(I.details:IsShown(), open, label .. ": the fields")
+    for _, k in ipairs({ "preview", "previewBar", "summary" }) do T.eq(I[k]:IsShown(), not open, label .. ": " .. k) end
+    T.eq(btn.on, open, label .. ": Details is lit")
+    T.eq(I.previewButton.on, not open, label .. ": Preview is lit")
+    for k, y in pairs({ box = -76, summary = -76, preview = -126 }) do
+      T.eq(select(5, I[k]:GetPoint(1)), y, label .. ": " .. k .. " does not move")
       T.eq(#I[k]._points, 2, label .. ": " .. k .. " anchors")
     end
   end
+  local function fold() WowStub.Click(I.previewButton) end
+  local function counted(n) return "Details " .. ns.Style.DIM_CODE .. n .. "|r" end
   local function type(box, text)
     box:SetText(text)
     box._scripts.OnTextChanged(box, true)
@@ -605,26 +608,25 @@ do
   I:Open()
   layout(false, "opened")
   T.eq(btn:GetText(), "Details", "no values")
-  T.eq(btn:GetWidth() >= 80, true, "button width")
   T.eq(tip(), C.tipDetailsEmpty, "tooltip without values")
   WowStub.Click(btn)
   layout(true, "unfolded")
 
   -- the count follows typing and both menus
   type(I.zoneBox, "Westfall")
-  T.eq(btn:GetText(), "Details (1)", "zone counts")
+  T.eq(btn:GetText(), counted(1), "zone counts")
   type(I.tagsBox, "ghost, love, |cffff0000war")
-  T.eq(btn:GetText(), "Details (2)", "tags count as one")
+  T.eq(btn:GetText(), counted(2), "tags count as one")
   type(I.suitsBox, " , ")
-  T.eq(btn:GetText(), "Details (2)", "blanks do not count")
+  T.eq(btn:GetText(), counted(2), "blanks do not count")
   pick(I.toneDropdown, "eerie")
-  T.eq(btn:GetText(), "Details (3)", "tone counts")
+  T.eq(btn:GetText(), counted(3), "tone counts")
   pick(I.factionDropdown, "Alliance")
-  T.eq(btn:GetText(), "Details (4)", "faction counts")
+  T.eq(btn:GetText(), counted(4), "faction counts")
   T.eq(tip(), "Zone: Westfall\nTone: eerie\nFaction: Alliance\nTags: " .. ns.Story.Sanitize("ghost, love, |cffff0000war"), "tooltip lists filled fields")
   T.ok(not tip():find("|c", 1, true), "tooltip has no colour codes")
   pick(I.factionDropdown, C.anyFaction)
-  T.eq(btn:GetText(), "Details (3)", "cleared faction no longer counts")
+  T.eq(btn:GetText(), counted(3), "cleared faction no longer counts")
   pick(I.factionDropdown, "Alliance")
   type(I.tagsBox, "ghost, love")
   type(I.suitsBox, "Human")
@@ -635,9 +637,9 @@ do
   T.eq(I.zoneBox:GetText(), "Westfall", "typed zone kept")
 
   -- folded values are saved
-  WowStub.Click(btn)
+  fold()
   layout(false, "folded")
-  T.eq(btn:GetText(), "Details (5)", "folded values are announced")
+  T.eq(btn:GetText(), counted(5), "folded values are announced")
   typeSource("f1\n/bow")
   typeTitle("Folded Tale")
   WowStub.Click(I.saveButton)
@@ -652,7 +654,7 @@ do
   WowStub.Click(btn)
   I:Open(id)
   layout(false, "another story")
-  T.eq(btn:GetText(), "Details (5)", "the story's fields are counted")
+  T.eq(btn:GetText(), counted(5), "the story's fields are counted")
   WowStub.Click(btn)
   I:Open(id)
   layout(true, "same story again")
@@ -799,7 +801,7 @@ do
   T.eq(I.frame.TitleText:GetText(), C.importMany, "window title")
   T.eq(summary(), "4 stories in this text. 2 will be saved.", "summary")
   T.eq(I.saveButton:GetText(), "Save 2 stories", "the button says how many")
-  for name, w in pairs({ title = I.titleBox, details = I.detailsButton, zone = I.zoneBox, example = I.insertButton }) do
+  for name, w in pairs({ title = I.titleBox, details = I.detailsButton, preview = I.previewButton, fields = I.details, example = I.insertButton }) do
     T.eq(w:IsShown(), false, name .. " is away")
   end
   local shown = {}

@@ -59,7 +59,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 
 ## Write your own story
 
-Choose Write at the top of the window or type `/lmtyas new`, give the story a title, write or paste your text and press Save. The story is then chosen in the Library, ready to tell. What it is about, zone, tone, faction, suits and tags are optional and sit under Details. What you have not saved is kept as a draft, also when you log out. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
+Choose Write at the top of the window or type `/lmtyas new`, give the story a title, write or paste your text and press Save. The story is then chosen in the Library, ready to tell. What it is about, zone, tone, faction, suits and tags are optional and sit on the Details tab, beside Preview. What you have not saved is kept as a draft, also when you log out. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
 
 One text line is one story line. This short story shows the basics:
 

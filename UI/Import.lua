@@ -33,26 +33,45 @@ titleLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 4)
 titleLabel:SetText(Copy.importTitleLabel)
 
 Import.titleBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
-Import.titleBox:SetSize(300, 20)
+Import.titleBox:SetHeight(20)
 Import.titleBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 50, TOP)
+Import.titleBox:SetPoint("RIGHT", frame, "TOP", -24, TOP - 10) -- as wide as the text below
 Import.titleBox:SetAutoFocus(false)
 ns.Style.Input(Import.titleBox)
 Import.titleBox:SetMaxBytes(ns.Story.TITLE_MAX + 1)
 Import.titleBox:SetScript("OnTextChanged", function() Import:UpdateSaveState() end)
 Import.titleBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
--- Details saved with the story: zone, tone, faction, suits, tags and what it is about.
-local ROW_A, ROW_B, ROW_C = TOP - 28, TOP - 56, TOP - 84
-local function metaLabel(text, x, y)
-  local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  fs:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y - 4)
-  fs:SetText(text)
-  return fs
+-- The right half is two tabs: the preview, and the details that are saved with the story. Both open
+-- under their tab, and the text to the left never moves.
+Import.previewButton = ns.Style.Tab(frame)
+Import.detailsButton = ns.Style.Tab(frame)
+for _, b in ipairs({ Import.previewButton, Import.detailsButton }) do b:SetHeight(20) end
+Import.previewButton:SetPoint("TOPLEFT", frame, "TOP", 8, TOP)
+Import.detailsButton:SetPoint("LEFT", Import.previewButton, "RIGHT", 16, 0)
+Import.previewButton:SetScript("OnClick", function() Import:SetDetailsOpen(false) end)
+Import.detailsButton:SetScript("OnClick", function() Import:SetDetailsOpen(true) end)
+
+local details = CreateFrame("Frame", nil, frame)
+Import.details = details
+details:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 34)
+details:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, 64)
+local FIELD_X, FIELD_H = 62, 30
+local fieldCount = 0
+-- The next field from the top: its label, and where the field itself goes.
+local function place(widget, text)
+  local y = -fieldCount * FIELD_H
+  fieldCount = fieldCount + 1
+  local label = ns.Style.Text(details, "GameFontNormal")
+  label:SetPoint("TOPLEFT", details, "TOPLEFT", 0, y - 4)
+  label:SetText(text)
+  widget:SetPoint("TOPLEFT", details, "TOPLEFT", FIELD_X, y)
+  return widget
 end
-local function metaBox(x, y, w)
-  local b = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
-  b:SetSize(w, 20)
-  b:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
+local function metaBox(text)
+  local b = CreateFrame("EditBox", nil, details, "InputBoxTemplate")
+  b:SetHeight(20)
+  place(b, text):SetPoint("RIGHT", details, "RIGHT", -2, 0)
   b:SetAutoFocus(false)
   ns.Style.Input(b)
   b:SetMaxBytes(ns.Story.META_LIMITS.summary + 1)
@@ -60,39 +79,25 @@ local function metaBox(x, y, w)
   b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   return b
 end
-Import.zoneLabel = metaLabel(Copy.filterZone, PAD, ROW_A)
-Import.zoneBox = metaBox(PAD + 50, ROW_A, 160)
-Import.toneDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-Import.toneDropdown:SetWidth(110)
-ns.Style.Dropdown(Import.toneDropdown)
-Import.toneDropdown:SetDefaultText(Copy.noTone)
-Import.toneDropdown:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 224, ROW_A + 2)
-Import.factionDropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-Import.factionDropdown:SetWidth(120)
-ns.Style.Dropdown(Import.factionDropdown)
-Import.factionDropdown:SetDefaultText(Copy.anyFaction)
-Import.factionDropdown:SetPoint("LEFT", Import.toneDropdown, "RIGHT", 4, 0)
-Import.suitsLabel = metaLabel(Copy.detailSuits, PAD, ROW_B)
-Import.suitsBox = metaBox(PAD + 50, ROW_B, 160)
-Import.tagsLabel = metaLabel(Copy.detailTags, PAD + 224, ROW_B)
-Import.tagsBox = metaBox(PAD + 270, ROW_B, 180)
-Import.aboutLabel = metaLabel(Copy.detailAbout, PAD, ROW_C)
-Import.aboutBox = metaBox(PAD + 50, ROW_C, 400)
+local function metaMenu(text, default)
+  local d = CreateFrame("DropdownButton", nil, details, "WowStyle1DropdownTemplate")
+  d:SetWidth(130)
+  ns.Style.Dropdown(d)
+  d:SetDefaultText(default)
+  return place(d, text)
+end
+Import.aboutBox = metaBox(Copy.detailAbout)
+Import.zoneBox = metaBox(Copy.filterZone)
+Import.toneDropdown = metaMenu(Copy.filterTone, Copy.noTone)
+Import.factionDropdown = metaMenu(Copy.filterFaction, Copy.anyFaction)
+Import.suitsBox = metaBox(Copy.detailSuits)
+Import.tagsBox = metaBox(Copy.detailTags)
+local hint = ns.Style.Text(details, "GameFontHighlightSmall", { wrap = true, color = ns.Style.MUTED_COLOR })
+hint:SetPoint("TOPLEFT", details, "TOPLEFT", 0, -fieldCount * FIELD_H - 4)
+hint:SetPoint("RIGHT", details, "RIGHT", 0, 0)
+hint:SetText(Copy.detailsHint)
 
 Import.meta = { tone = nil, faction = nil }
-
--- Folds the rows above, so that title and text come first.
-local DETAILS_H = 84
-local detailWidgets = {
-  Import.zoneLabel, Import.zoneBox, Import.toneDropdown, Import.factionDropdown,
-  Import.suitsLabel, Import.suitsBox, Import.tagsLabel, Import.tagsBox,
-  Import.aboutLabel, Import.aboutBox,
-}
-Import.detailsButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(Import.detailsButton, "secondary")
-Import.detailsButton:SetSize(80, 20)
-Import.detailsButton:SetPoint("LEFT", Import.titleBox, "RIGHT", 8, 0)
-Import.detailsButton:SetScript("OnClick", function() Import:SetDetailsOpen(not Import.detailsOpen) end)
 
 local function radioMenu(dropdown, field, anyLabelKey, values)
   dropdown:SetupMenu(function(_, root)
@@ -145,9 +150,10 @@ ns.Style.ScrollThumb(Import.previewBar)
 function Import:Layout()
   local one = self.plan == nil
   local open = one and self.detailsOpen
-  for _, w in ipairs({ titleLabel, self.titleBox, self.detailsButton }) do w:SetShown(one) end
-  for _, w in ipairs(detailWidgets) do w:SetShown(open) end
-  local top = one and TOP - 34 - (open and DETAILS_H or 0) or TOP
+  for _, w in ipairs({ titleLabel, self.titleBox, self.previewButton, self.detailsButton }) do w:SetShown(one) end
+  self.details:SetShown(open)
+  for _, w in ipairs({ self.summary, self.preview, self.previewBar }) do w:SetShown(not open) end
+  local top = one and TOP - 34 or TOP
   self.box:ClearAllPoints()
   self.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
   self.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
@@ -159,12 +165,12 @@ function Import:Layout()
   self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
 end
 
--- Only shows, hides and moves: the fields keep their values and are saved either way.
+-- Only shows and hides: the fields keep their values and are saved either way.
 function Import:SetDetailsOpen(open)
   self.detailsOpen = open and true or false
   self:Layout()
+  self:UpdateDetails()
 end
-Import:SetDetailsOpen(false)
 
 -- Hidden FontString that measures wrapped row text for the extent calculator.
 local measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -446,10 +452,10 @@ local function filledDetails()
 end
 
 function Import:UpdateDetails()
-  local n = #filledDetails()
-  self.detailsButton:SetText(n > 0 and Copy.detailsCountFmt:format(n) or Copy.detailsLabel)
-  ns.Style.FitButton(self.detailsButton, 80)
+  self.previewButton:Set(Copy.previewLabel, 0, not self.detailsOpen)
+  self.detailsButton:Set(Copy.detailsLabel, #filledDetails(), self.detailsOpen)
 end
+Import:SetDetailsOpen(false)
 
 ns.Style.Tooltip(Import.detailsButton, function() return Copy.detailsLabel end, function()
   local lines = filledDetails()
