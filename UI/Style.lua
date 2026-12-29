@@ -700,6 +700,12 @@ function Style.Dropdown(d)
   d:HookScript("OnLeave", function() recolour(edges, C.edge[1], C.edge[2], C.edge[3]) end)
 end
 
+-- A list gives a row its height only when the row comes into view, so those in view get theirs here.
+function Style.FitRows(list, rowHeight)
+  list:ForEachFrame(function(row, element) row:SetHeight(rowHeight(nil, element)) end)
+  list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+end
+
 function Style.ScrollThumb(bar)
   if bar.lmtyasStyled then return end
   local track = isObject(bar.Track) and bar.Track or nil

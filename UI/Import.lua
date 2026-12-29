@@ -382,7 +382,7 @@ Import.view:SetElementInitializer("Button", function(row, el)
   setColor(row.Msg, el.msgColor or messageColor(el))
 end)
 
-Import.view:SetElementExtentCalculator(function(_, el)
+local function rowHeight(_, el)
   measure:SetWidth(textWidth())
   measure:SetText(el.text or "")
   local h = math.max(ROW_MIN, (measure:GetStringHeight() or 0) + ROW_VPAD)
@@ -393,6 +393,11 @@ Import.view:SetElementExtentCalculator(function(_, el)
   end
   if el.flag and #el.msgs == 0 then h = h + MSG_H end
   return h
+end
+Import.view:SetElementExtentCalculator(rowHeight)
+-- In a window of another width the preview wraps in other places, also while it is being dragged.
+frame:HookScript("OnSizeChanged", function()
+  if frame:IsShown() then ns.Style.FitRows(Import.preview, rowHeight) end
 end)
 
 -- Why Save is disabled right now (nil when it can run). Shared by the summary and the tooltip.
@@ -846,11 +851,6 @@ ns.Events:On("LIBRARY_CHANGED", function(id)
   Import.editingId, Import.title = nil, nil
   applyFields(Import.newDraft)
   if frame:IsShown() then Import:Resume() end
-end)
-
--- In a window of another width the preview wraps in other places.
-ns.Events:On("WINDOW_MOVED", function(window, resized)
-  if window == frame and resized then Import:Refresh() end
 end)
 
 -- Another race in the settings tells other lines.

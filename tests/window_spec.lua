@@ -66,14 +66,23 @@ T.ok(not ns.UI:IsShown(), "shown only when exactly true")
 reload({ schema = 1 })
 local relayouts, orig = 0, ns.UI.Relayout
 ns.UI.Relayout = function(...) relayouts = relayouts + 1 return orig(...) end
+local function resize()
+  for _, hook in ipairs(frame._hooks.OnSizeChanged) do hook(frame) end
+end
 frame.grip._scripts.OnMouseDown(frame.grip)
 T.eq(frame._sizing, "BOTTOMRIGHT", "grip starts sizing")
 frame._w, frame._h = 480, 300
+resize()
+T.eq(relayouts, 0, "a hidden window waits until it is shown")
+ns.UI:Show()
+relayouts = 0
+resize()
+T.eq(relayouts, 1, "the lines are laid out again while the window is dragged")
 frame.grip._scripts.OnMouseUp(frame.grip)
 ns.UI.Relayout = orig
 T.eq(ns.DB.ui.w, 480, "grip saves w")
 T.eq(ns.DB.ui.h, 300, "grip saves h")
-T.eq(relayouts, 1, "relayout once after sizing")
+ns.UI:Hide()
 
 -- Drag save
 frame:ClearAllPoints()

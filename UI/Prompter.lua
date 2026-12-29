@@ -592,21 +592,15 @@ function UI:ScrollToCurrent(state)
   self.list:ScrollToElementDataIndex(math.min(state.leadStart, state.total), UI.ANCHOR, 0, ScrollBoxConstants.NoScrollInterpolation)
 end
 
--- The list gives a row its height only when the row comes into view, so those in view get theirs here.
-local function updateHeights()
-  UI.list:ForEachFrame(function(row, element) row:SetHeight(rowHeight(nil, element)) end)
-  UI.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
-end
-
 -- Row extents depend on cursor/override state, so recompute them, then re-run the initializers
 -- (FullUpdate alone skips shown frames; ReinitializeFrames alone skips extents).
 function UI:RelayoutRows()
-  updateHeights()
+  ns.Style.FitRows(self.list, rowHeight)
   self.list:ReinitializeFrames()
 end
 
 function UI:Relayout()
-  updateHeights()
+  ns.Style.FitRows(self.list, rowHeight)
   self:ScrollToCurrent(ns.Player:State())
 end
 
@@ -888,6 +882,10 @@ ns.RegisterEvent("UPDATE_BINDINGS", function() UI:UpdateSendKey() end)
 UI.frame:HookScript("OnShow", function()
   UI:Refresh(ns.Player:State(), nil, nil)
   UI:Relayout()
+end)
+-- In a window of another width the lines wrap in other places, also while it is being dragged.
+UI.frame:HookScript("OnSizeChanged", function()
+  if UI:IsShown() then UI:Relayout() end
 end)
 
 -- Escape closes the frames that are named in UISpecialFrames. The teller can take the prompter out.

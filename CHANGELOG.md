@@ -1,5 +1,11 @@
 # Let Me Tell You A Story
 
+## Next version
+
+Changes since beta9. Your stories, settings and keys are kept.
+
+- The lines keep to their own rows while you make the prompter or Write narrower, not only after you let go.
+
 ## 1.0.0-beta9
 
 Changes since beta8. Your stories, settings and keys are kept.

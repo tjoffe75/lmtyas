@@ -49,21 +49,21 @@ end
 -- Makes a window movable and resizable, with its geometry in the table returned by getStore().
 -- getStore is a function so nothing touches SavedVariables at file scope.
 -- opts = { defaultW, defaultH, minW, minH, y, group }. y: how far above the middle it starts.
--- group: frames that share this place and size. WINDOW_MOVED (frame, resized) fires after a move.
+-- group: frames that share this place and size. WINDOW_MOVED (frame) fires after a move or a new size.
 function Window.Setup(f, getStore, opts)
   local d = {
     point = "CENTER", x = 0, y = opts.y or 0,
     w = opts.defaultW, h = opts.defaultH, minW = opts.minW, minH = opts.minH,
   }
-  local function stop(resized)
+  local function stop()
     f:StopMovingOrSizing()
     saveGeometry(f, getStore())
     for _, other in pairs(opts.group or {}) do
       if other ~= f then restoreGeometry(other, getStore(), d) end
     end
-    ns.Events:Fire("WINDOW_MOVED", f, resized)
+    ns.Events:Fire("WINDOW_MOVED", f)
   end
-  ns.Style.Movable(f, function() stop(false) end)
+  ns.Style.Movable(f, stop)
   f:SetResizable(true)
   f:SetResizeBounds(d.minW, d.minH)
   local g = CreateFrame("Button", nil, f)
@@ -72,7 +72,7 @@ function Window.Setup(f, getStore, opts)
   g:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -4, 4)
   ns.Style.Grip(g)
   g:SetScript("OnMouseDown", function() f:StartSizing("BOTTOMRIGHT") end)
-  g:SetScript("OnMouseUp", function() stop(true) end)
+  g:SetScript("OnMouseUp", stop)
   f:SetSize(d.w, d.h)
   f:ClearAllPoints()
   f:SetPoint(d.point, UIParent, d.point, d.x, d.y)
@@ -86,10 +86,6 @@ local loggingOut = false
 Window.Setup(frame, function() return ns.DB.ui end, {
   defaultW = ns.UI.DEFAULT_W, defaultH = ns.UI.DEFAULT_H, minW = ns.UI.MIN_W, minH = ns.UI.MIN_H, y = 120,
 })
-
-ns.Events:On("WINDOW_MOVED", function(moved, resized)
-  if moved == frame and resized then ns.UI:Relayout() end
-end)
 
 -- A teardown hide never overwrites what is remembered.
 local function remember(shown)
