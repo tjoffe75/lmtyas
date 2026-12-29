@@ -92,12 +92,18 @@ end
 
 -- Movable, resizable extra window whose geometry lives in the table returned by getStore().
 -- getStore is a function so nothing touches SavedVariables at file scope.
--- opts = { defaultW, defaultH, minW, minH }
+-- opts = { defaultW, defaultH, minW, minH, group }. group: frames that share this place and size.
 function Window.Setup(f, getStore, opts)
   local d = {
     point = "CENTER", x = 0, y = 0,
     w = opts.defaultW, h = opts.defaultH, minW = opts.minW, minH = opts.minH,
   }
+  local function save()
+    saveGeometry(f, getStore())
+    for _, other in pairs(opts.group or {}) do
+      if other ~= f then restoreGeometry(other, getStore(), d) end
+    end
+  end
   f:SetMovable(true)
   f:SetDontSavePosition(true)
   f:SetResizable(true)
@@ -108,7 +114,7 @@ function Window.Setup(f, getStore, opts)
   f:SetScript("OnDragStart", f.StartMoving)
   f:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
-    saveGeometry(self, getStore())
+    save()
   end)
   local g = CreateFrame("Button", nil, f)
   f.grip = g
@@ -118,7 +124,7 @@ function Window.Setup(f, getStore, opts)
   g:SetScript("OnMouseDown", function() f:StartSizing("BOTTOMRIGHT") end)
   g:SetScript("OnMouseUp", function()
     f:StopMovingOrSizing()
-    saveGeometry(f, getStore())
+    save()
   end)
   f:SetSize(d.w, d.h)
   f:SetPoint(d.point, UIParent, d.point, d.x, d.y)

@@ -100,5 +100,6 @@ ns.SlashHandlers.minimap = function()
   ns.DB.minimap.hide = hide
   MB:SetHidden(hide)
   if ns.SettingsUI and ns.SettingsUI.minimap then ns.SettingsUI.minimap:NotifyUpdate() end
+  if ns.SettingsUI and ns.SettingsUI.RefreshPage then ns.SettingsUI.RefreshPage() end
   ns.Print(hide and Copy.minimapHidden or Copy.minimapShown)
 end

@@ -63,53 +63,58 @@ T.eq(ns.UI.NUM_W, 24, "normal number column")
 ns.DB:Init()
 T.eq(#W.categories, 1, "still one category")
 
--- Slash
+-- The Settings page: the slash command, the minimap button, also in combat
+local page, control = LMTYASSettingsFrame, ns.SettingsUI.controls
 local callsBefore = #WowStub.calls
 SlashCmdList["LMTYAS"]("settings")
-T.eq(#W.opened, 1, "opened once")
-T.eq(W.opened[1], "LMTYAS_CAT", "opened id")
-T.eq(#WowStub.calls, callsBefore, "no chat calls")
-
--- In combat the panel is not opened and the slash handler does not raise (WR-03).
-WowStub.printed = {}
-WowStub.state.inCombat = true
-SlashCmdList["LMTYAS"]("settings")
-T.eq(#W.opened, 1, "not opened in combat")
-T.eq(WowStub.printed[1], "lmtyas: options can't be opened in combat.", "combat fallback message")
-WowStub.state.inCombat = false
-
--- Minimap right-click opens the options; left-click opens and closes the addon.
+T.ok(page:IsShown(), "slash opens the page")
+T.eq(#W.opened, 0, "not the game's own")
+page:Hide()
 local mbtn = ns.MinimapButton.button
 ns.UI:Hide()
-local openedBefore, callsBefore2 = #W.opened, #WowStub.calls
-WowStub.Click(mbtn, "RightButton")
-T.eq(#W.opened, openedBefore + 1, "right-click opens settings")
-T.eq(W.opened[#W.opened], "LMTYAS_CAT", "right-click category id")
-T.ok(not ns.UI:IsShown(), "right-click does not toggle prompter")
-WowStub.Click(mbtn)
-T.ok(ns.LibraryUI.frame:IsShown(), "left-click opens the Library")
-WowStub.Click(mbtn)
-T.ok(not ns.LibraryUI.frame:IsShown(), "left-click closes it")
-T.eq(#W.opened, openedBefore + 1, "left-click does not open settings")
-WowStub.printed = {}
 WowStub.state.inCombat = true
 WowStub.Click(mbtn, "RightButton")
-T.eq(#W.opened, openedBefore + 1, "right-click in combat refused")
-T.eq(WowStub.printed[1], "lmtyas: options can't be opened in combat.", "right-click combat message")
-T.eq(ns.SettingsUI:Open(), false, "Open false in combat")
 WowStub.state.inCombat = false
-T.eq(ns.SettingsUI:Open(), true, "Open true out of combat")
-T.eq(#WowStub.calls, callsBefore2, "minimap sends no chat")
-W.opened[#W.opened] = nil
-W.opened[#W.opened] = nil
+T.ok(page:IsShown() and not ns.UI:IsShown(), "right-click opens it, in combat too")
+WowStub.Click(mbtn)
+T.ok(not page:IsShown() and not ns.LibraryUI.frame:IsShown(), "left-click closes the window, whatever page")
+WowStub.Click(mbtn)
+T.ok(ns.LibraryUI.frame:IsShown(), "and opens it on the Library")
+WowStub.Click(ns.Main.tabs.library.settings)
+T.ok(page:IsShown() and not ns.LibraryUI.frame:IsShown(), "a tab changes the page")
 
--- A failing OpenToCategory is caught and falls back to the message.
-local realOpen = Settings.OpenToCategory
-Settings.OpenToCategory = function() error("boom") end
-WowStub.printed = {}
-SlashCmdList["LMTYAS"]("settings")
-T.eq(WowStub.printed[1], "lmtyas: options are not available yet.", "error fallback message")
-Settings.OpenToCategory = realOpen
+-- It changes the same settings as the game's page, and shows what they are
+T.eq(control.opacity.value:GetText(), "75%", "shows the opacity")
+WowStub.Click(control.opacity.more)
+T.eq(p.getValue(), 80, "plus")
+for _ = 1, 9 do WowStub.Click(control.opacity.less) end
+T.eq(p.getValue(), 70, "minus stops at the lowest")
+T.eq(control.opacity.less:IsEnabled(), false, "and is grey")
+p.setValue(75)
+WowStub.Click(control.textSize.large)
+T.eq(ns.DB.ui.textSize, "large", "text size")
+T.ok(control.textSize.large.lmtyasOn and not control.textSize.normal.lmtyasOn, "the chosen one is lit")
+WowStub.Click(control.textSize.normal)
+for key, field in pairs({ replies = "showReplies", pace = "showPace", offer = "showOffer" }) do
+  WowStub.Click(control[key][false])
+  T.eq(ns.DB.ui[field], false, key .. " off")
+  WowStub.Click(control[key][true])
+  T.eq(ns.DB.ui[field], true, key .. " on")
+end
+WowStub.Click(control.minimap[false])
+T.eq(mbtn:IsShown(), false, "minimap button off")
+SlashCmdList["LMTYAS"]("minimap")
+T.ok(control.minimap[true].lmtyasOn, "the page follows the slash command")
+WowStub.PickMenu(control.tellAs, "Troll")
+T.eq(LMTYAS_CharDB.tellAs, "Troll", "Tell as")
+T.eq(control.tellAs:GetText(), "Troll", "the button says who")
+WowStub.PickMenu(control.tellAs, ns.Voice.TellAsOptions()[1].label)
+WowStub.Click(control.keys)
+T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "key bindings")
+WowStub.Click(control.reset)
+T.eq(WowStub.popupArgs[#WowStub.popupArgs].name, "LMTYAS_RESET", "reset asks first")
+T.eq(#WowStub.calls, callsBefore, "nothing is sent")
+W.proxies[3].notified = nil
 
 WowStub.printed = {}
 SlashCmdList["LMTYAS"]("bogus")

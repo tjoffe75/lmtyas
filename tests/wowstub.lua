@@ -181,6 +181,7 @@ function frameMT.SetTexture(self, t) self._texture = t end
 function CreateFrame(kind, name, parent, template)
   local f = newFrame()
   f._parent = parent
+  f.GetName = function() return name end
   if kind == "DropdownButton" then
     -- The client generates at once when the button is shown, also at load time.
     f.SetupMenu = function(self, fn) self._menu = fn; fn(self, menuRoot({})) end
@@ -321,6 +322,7 @@ Settings = {
     local s = { category = category, variable = variable, key = key, tbl = tbl, varType = varType, name = name,
       default = default }
     s.SetValueChangedCallback = function(self, fn) self._cb = fn end
+    s.GetValue = function() return tbl[key] end
     s.SetValue = function(self, v)
       tbl[key] = v
       if self._cb then self._cb(self, v) end

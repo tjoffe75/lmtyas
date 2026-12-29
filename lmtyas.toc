@@ -53,12 +53,14 @@ UI\Replies.lua
 UI\Pace.lua
 UI\Sheet.lua
 UI\Window.lua
+UI\Main.lua
 UI\Import.lua
 UI\WriteHelp.lua
 UI\CopyText.lua
 UI\Library.lua
 UI\Offer.lua
 UI\Settings.lua
+UI\SettingsPage.lua
 UI\Welcome.lua
 UI\Minimap.lua
 Core\Entry.lua

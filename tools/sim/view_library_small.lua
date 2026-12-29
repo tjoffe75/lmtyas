@@ -2,6 +2,7 @@ if LMTYASWelcomeFrame then LMTYASWelcomeFrame:Hide() end
 saveTwo()
 local L = ns.LibraryUI
 LMTYASLibraryFrame:SetSize(620, 520) -- the least size
+LMTYASLibraryFrame:GetScript("OnSizeChanged")(LMTYASLibraryFrame) -- else only in the next frame
 L:Open()
 
 -- Every story has room on the page, also with one fact more and with the longest title there can be.

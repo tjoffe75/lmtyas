@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-- **Help while you write:** the writing window has a Help panel beside it with everything a story can hold, each as a button that puts it in your text, where it works.
+- **One main window:** Library, Write and Settings are pages of the same window, with tabs at the top. They no longer pile up on each other. The prompter is still a window of its own, so it can stay up while you look for the next story.
+- **Write** is where Import was: write a story of your own, or paste one you have as text. Save shows it in the Library, ready to tell. What you write stays when you change page or close the window, and only Cancel throws a change away. `/lmtyas new` opens it, and `/lmtyas import` still works.
+- **Settings in the addon:** the same settings as under Options > AddOns, also in combat.
+- **Search finds more:** titles, places, moods, authors and the words of the stories. The numbers on the tabs show how many match. Help has a search of its own.
+- **Help while you write:** Write has a Help panel beside it with everything a story can hold, each as a button that puts it in your text, where it works.
 - **Yell:** `/yell To arms!` in a story is shouted when you send it. It is red in the prompter.
 - **Your own stories can sound like the one who tells them:** put the cursor on a line and click a race or a side in Help. You get a copy to change, such as `[Dwarf] By my beard!`, and it is told instead when it fits you. The preview marks the one you tell.
 - **23 new animations,** such as `/cheer`, `/dance`, `/sing`, `/pray` and `/nod`.
-- **Import is now called New:** it is where you write a story of your own, and where you paste one you have as text. `/lmtyas new` opens it, and `/lmtyas import` still works.
 - **Clearer mistakes:** a line that does not work now says what to write instead, and an answer or a jump that leads nowhere is marked on its own line.
 - **Windows no longer show through each other:** the window you open or click comes to the front and hides what is behind it. Background opacity now changes the prompter and its Background sheet only.
 - Insert example now shows yelling, a line for one race, exact speech and the background sheet.

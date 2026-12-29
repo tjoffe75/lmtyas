@@ -34,7 +34,7 @@ T.eq(I.frame, _G.LMTYASImportFrame, "frame is LMTYASImportFrame")
 T.eq(I.frame:IsShown(), false, "hidden at creation")
 local inSpecial = false
 for _, n in ipairs(UISpecialFrames) do if n == "LMTYASImportFrame" then inSpecial = true end end
-T.eq(inSpecial, false, "not in UISpecialFrames")
+T.eq(inSpecial, true, "Escape closes it: nothing is lost")
 T.eq(I.box:GetEditBox()._maxBytes, 70000, "paste box byte cap")
 T.eq(I.titleBox._maxBytes, ns.Story.TITLE_MAX + 1, "title box byte cap")
 
@@ -62,14 +62,15 @@ T.eq(I.preview._dp.elements[#I.preview._dp.elements].line, 3, "error shown on it
 T.eq(I.saveButton:IsEnabled(), false, "Save disabled with errors")
 T.ok(summary():find("|", 1, true) == nil, "summary has no colour codes")
 
--- Save loads the story and sends nothing
+-- Save shows the story in the Library and sends nothing
 typeSource(ref)
 local calls = #WowStub.calls
 WowStub.Click(I.saveButton)
 T.eq(I.frame:IsShown(), false, "window hides after Save")
 T.eq(#WowStub.calls, calls, "Save sends no chat")
-T.eq(ns.Player:State().storyId, "u:1", "new story loaded into the prompter")
-T.eq(ns.UI:IsShown(), true, "prompter shown")
+T.eq(ns.LibraryUI.frame:IsShown(), true, "the Library shows instead")
+T.eq(ns.LibraryUI.selectedId, "u:1", "with the new story chosen")
+T.eq(ns.UI:IsShown(), false, "Tell opens the prompter, not Save")
 T.ok(ns.Own.Get("u:1") ~= nil, "story stored")
 T.eq(ns.Own.Get("u:1").title, "Drowned Bell", "stored title")
 T.eq(I.titleBox:GetText(), "", "draft cleared")
@@ -96,7 +97,7 @@ T.eq(I.box:GetText(), "Hello\n/bow", "draft kept while the popup is open")
 local c2 = #WowStub.calls
 dlg.OnAlt(nil, pa.data)
 T.eq(ns.Own.Get("u:2").title, "drowned bell (2)", "Save as new suffixes the title")
-T.eq(ns.Player:State().storyId, "u:2", "new copy is loaded")
+T.eq(ns.LibraryUI.selectedId, "u:2", "new copy is chosen")
 T.eq(#WowStub.calls, c2, "save flow sends no chat")
 
 -- Replace
@@ -107,7 +108,7 @@ WowStub.Click(I.saveButton)
 pa = WowStub.popupArgs[#WowStub.popupArgs]
 dlg.OnAccept(nil, pa.data)
 T.eq(ns.Own.Get("u:1").source, "Brand new\n/bow", "Replace keeps the id, swaps the source")
-T.eq(ns.Player:State().storyId, "u:1", "replaced story loaded")
+T.eq(ns.LibraryUI.selectedId, "u:1", "replaced story is chosen")
 T.eq(countStories(), 2, "replace added no story")
 
 -- Bundled title does not clash
@@ -140,7 +141,7 @@ pops = #WowStub.popups
 WowStub.Click(I.saveButton)
 T.eq(#WowStub.popups, pops, "no popup when editing under the same title")
 T.eq(ns.Own.Get("u:1").source, "Changed line\n/bow", "edit replaced source")
-T.eq(ns.Player:State().storyId, "u:1", "edited story loaded, same id")
+T.eq(ns.LibraryUI.selectedId, "u:1", "edited story is chosen, same id")
 T.eq(countStories(), 2, "edit did not create another story")
 T.eq(I.editingId, nil, "editingId cleared after save")
 
@@ -212,11 +213,12 @@ T.eq(ns.Own.Get(ns.Own.FindByTitle("Forced")).source, "Hello there\n/bow", "save
 WowStub.RunTimers()
 
 -- Geometry persists and the window is resizable
-T.eq(I.frame._bounds[1], 560, "min width")
-T.eq(I.frame._bounds[2], 400, "min height")
+T.eq(I.frame._bounds[1], 620, "min width")
+T.eq(I.frame._bounds[2], 520, "min height")
 I.frame:SetSize(800, 500)
 I.frame._scripts.OnDragStop(I.frame)
-T.eq(LMTYAS_DB.ui.import.w, 800, "geometry saved")
+T.eq(LMTYAS_DB.ui.library.w, 800, "geometry saved")
+T.eq(ns.LibraryUI.frame:GetWidth(), 800, "and shared with the other pages")
 T.ok(status() == "" or status() ~= nil, "status readable")
 
 -- The send path works while a debounce timer is pending, and a timer never sends
@@ -351,41 +353,20 @@ do
   WowStub.Click(I.cancelButton)
 end
 
--- Saving while mid-story asks before switching (D-09)
+-- Saving never disturbs the telling
 do
-  local function lastPopup() return WowStub.popupArgs[#WowStub.popupArgs] end
   local _, a = ns.Own.Save("Telling A", "a1\na2\na3\na4")
   I:Open()
   typeSource("b1\nb2\n/bow")
-  typeTitle("Telling B")
+  typeTitle("Telling C")
   ns.Player:Load(a)
   ns.Player.Next()
-  T.eq(ns.Player:IsMidStory(), true, "A is mid-story")
-  local pos = ns.Player:State().pos
-  local popups = #WowStub.popupArgs
+  local pos, popups = ns.Player:State().pos, #WowStub.popupArgs
   WowStub.Click(I.saveButton)
-  local b = ns.Own.FindByTitle("Telling B")
-  T.ok(b ~= nil, "B saved to the Library")
-  T.eq(#WowStub.popupArgs, popups + 1, "switch popup shown")
-  T.eq(lastPopup().name, "LMTYAS_SWITCH", "switch popup name")
-  T.eq(lastPopup().data.id, b, "popup carries B")
-  T.eq(lastPopup().text_arg1, ns.Copy.switchConfirm:format(pos, "Telling A"), "popup names current story")
-  T.eq(ns.Player:State().storyId, a, "A still loaded before accept")
-  T.eq(ns.Player:State().pos, pos, "A position unchanged")
-  StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, lastPopup().data)
-  T.eq(ns.Player:State().storyId, b, "accepting loads B")
-  T.eq(ns.UI:IsShown(), true, "prompter shown")
-
-  -- idle: loads at once
-  ns.Player:Load(b)
-  T.eq(ns.Player:IsMidStory(), false, "idle at line 1")
-  I:Open()
-  typeSource("c1\n/bow")
-  typeTitle("Telling C")
-  popups = #WowStub.popupArgs
-  WowStub.Click(I.saveButton)
-  T.eq(#WowStub.popupArgs, popups, "no popup when idle")
-  T.eq(ns.Player:State().storyId, ns.Own.FindByTitle("Telling C"), "idle save loads the new story")
+  T.eq(ns.LibraryUI.selectedId, ns.Own.FindByTitle("Telling C"), "saved and chosen")
+  T.eq(#WowStub.popupArgs, popups, "no question")
+  T.eq(ns.Player:State().storyId, a, "A is still told")
+  T.eq(ns.Player:State().pos, pos, "from the same line")
 
   -- replacing the loaded story: no popup
   local cid = ns.Own.FindByTitle("Telling C")
@@ -477,12 +458,28 @@ do
   check(DRAFT, "draft after two edits")
   I:Open(one)
   T.eq(I.box:GetText(), "one unsaved\n/bow", "unsaved edit comes back")
-  -- a hidden parent (Alt-Z) runs OnHide while the frame itself is still shown
-  for _, h in ipairs(I.frame._hooks.OnHide) do h(I.frame) end
-  T.eq(I.editDrafts[one] ~= nil, true, "a hidden parent discards nothing")
+  -- only Cancel throws an edit away
+  ns.Main.Open("library")
+  T.eq(I.frame:IsShown(), false, "another page")
+  ns.Main.Open("write")
+  T.eq(I.box:GetText(), "one unsaved\n/bow", "still there when the page is opened again")
+  WowStub.Click(I.frame.CloseButton)
+  I:Open(one)
+  T.eq(I.box:GetText(), "one unsaved\n/bow", "also when the window was closed")
+  I:Open(two)
+  I:Open(one)
+  T.eq(I.newButton:IsShown(), true, "a way to a new story")
   WowStub.Click(I.cancelButton)
   I:Open(one)
   T.eq(I.box:GetText(), "one changed\n/bow", "Cancel discards the edit")
+  local _, gone = ns.Own.Save("Soon gone", "x\n/bow")
+  I:Open(gone)
+  ns.Main.Open("library")
+  ns.Own.Delete(gone)
+  ns.Main.Open("write")
+  T.eq(I.editingId, nil, "a deleted story is not changed any longer")
+  check(DRAFT, "draft after a deleted story")
+  I:Open(one)
   WowStub.Click(I.cancelButton)
 
   -- the title question answered after the window moved on

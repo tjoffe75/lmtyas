@@ -227,15 +227,18 @@ do
   T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "keybindings header")
   reset()
   items[3].pick()
-  T.eq(W.opened[1], "LMTYAS_CAT", "menu opens the lmtyas settings")
-  -- in combat both say why
+  T.eq(LMTYASSettingsFrame:IsShown(), true, "menu opens the Settings page")
+  LMTYASSettingsFrame:Hide()
+  -- in combat only our own page opens
   reset()
   WowStub.state.inCombat = true
   items[3].pick()
   items[4].pick()
   WowStub.state.inCombat = false
-  T.eq(#W.opened, 0, "combat opens neither")
-  T.ok(printedHas("lmtyas: " .. Copy.settingsCombat) and printedHas("lmtyas: " .. Copy.keysCombat), "both refusals")
+  T.eq(#W.opened, 0, "the game's page stays closed")
+  T.eq(LMTYASSettingsFrame:IsShown(), true, "ours opens")
+  LMTYASSettingsFrame:Hide()
+  T.ok(printedHas("lmtyas: " .. Copy.keysCombat), "and why")
   -- without a story
   local real = ns.Player.State
   ns.Player.State = function() return { storyId = nil } end

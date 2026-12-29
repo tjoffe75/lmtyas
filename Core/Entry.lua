@@ -176,9 +176,9 @@ end
 -- open. Otherwise it opens the Library, always, with the story in progress selected.
 function ns.ToggleMain()
   local prompter, library = ns.UI, ns.LibraryUI
-  if prompter:IsShown() or library.frame:IsShown() then
+  if prompter:IsShown() or ns.Main.IsShown() then
     prompter:Hide()
-    library.frame:Hide()
+    ns.Main.Hide()
     return
   end
   local story = ns.Player:State().storyId

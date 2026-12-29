@@ -67,23 +67,35 @@ T.eq(Lib.selectedId, nil, "nothing to show on the page")
 T.eq(Lib.page.Summary:GetText(), ns.Copy.detailEmpty, "the page says what to do")
 T.eq(Lib.backgroundButton:IsShown(), false, "without buttons for a story")
 WowStub.Click(Lib.emptyImport)
-T.ok(ns.Import.frame:IsShown(), "Import a story opens Import")
-ns.Import.frame:Hide()
+T.ok(ns.Import.frame:IsShown() and not frame:IsShown(), "it opens Write in its place")
+Lib:Open()
 
 -- Own stories: Fox Tale older, Drowned Bell newer with a choice
 local _, fox = ns.Own.Save("Fox Tale", "f1\nf2\nf3")
 local _, bell = ns.Own.Save("Drowned Bell", "d1\n? Which?\n-> Alpha @a\n-> Beta @b\n@a\na1\n@b\nb1")
 LMTYAS_DB.stories[bell].modified = LMTYAS_DB.stories[fox].modified + 100
 ns.Events:Fire("LIBRARY_CHANGED", bell)
-local els = Lib.elements
-T.eq(els[1].id .. els[2].id, bell .. fox, "newest own story first")
+T.eq(Lib.elements[1].id .. Lib.elements[2].id, bell .. fox, "newest own story first")
+
+-- Search: words in any order, also from the page and, from four letters, from the lines
+local function found(q)
+  Lib.state.q = q
+  Lib:Refresh(true)
+  return #Lib.elements == 1 and Lib.elements[1].id or Lib.elements[1].hint or #Lib.elements
+end
+T.eq(found("tale fox"), fox, "words in any order")
+T.eq(found("alpha"), bell, "an answer in the story")
+T.eq(found("a1"), Lib.counts.all > 0 and ns.Copy.noMatchHereFmt:format(Lib.counts.all) or ns.Copy.noMatch, "short words only on the page")
+T.eq(found("embers roads"), ns.Copy.noMatchHereFmt:format(1), "says when another tab has it")
+T.eq(Lib.tabs.all:GetText(), "All " .. ns.Style.DIM_CODE .. "1|r", "the tabs count what matches")
+found("")
 T.eq(Lib.emptyImport:IsShown(), false, "no longer empty")
 T.eq(Lib.tabs.own:GetText(), "Yours " .. ns.Style.DIM_CODE .. "2|r", "the tab counts them")
 T.eq(Lib.tabs.favourites:GetText(), "Favourites", "a zero is not shown")
 T.eq(Lib.tabs.own.on, true, "the chosen tab is marked")
 T.eq(Lib.tabs.all.on, false, "and only that")
 WowStub.Click(Lib.tabs.all)
-els = Lib.elements
+local els = Lib.elements
 do
   local count, before = 0, nil
   for _, e in ipairs(els) do
@@ -206,7 +218,7 @@ T.eq(type(store.x), "number", "saved x")
 T.eq(type(store.y), "number", "saved y")
 LMTYAS_DB = { schema = 1, ui = { library = { point = "NOWHERE", relPoint = "CENTER", x = 0 / 0, y = 1, w = "big", h = 99999 } } }
 ns.DB:Init()
-T.eq(frame:GetWidth(), 680, "garbage w falls back to default")
+T.eq(frame:GetWidth(), 760, "garbage w falls back to default")
 T.eq(frame:GetHeight(), 1080, "huge h clamps to the screen")
 local p, _, _, x = frame:GetPoint(1)
 T.eq(p, "CENTER", "garbage anchor falls back to center")
@@ -291,7 +303,7 @@ do
   T.eq(ns.Import.editingId, tale, "import edits the selected story")
   T.eq(ns.Import.titleBox:GetText(), "Tale", "import shows the title")
   T.eq(ns.Import.box:GetText(), "t1\nt2\nt3\nt4", "import shows the source")
-  ns.Import.frame:Hide()
+  Lib:Open()
 
   -- Bundled: handlers do nothing
   pickRow("b:starter")
@@ -314,6 +326,7 @@ do
   T.ok(ns.Own.Get(other) ~= nil, "nothing deleted before accepting")
   StaticPopupDialogs["LMTYAS_DELETE"].OnAccept({}, lastPopup().data)
   T.eq(ns.Own.Get(other), nil, "accepting deletes the story")
+  T.eq(ns.Import.editingId, tale, "Write keeps its own")
   T.ok(Lib.selectedId ~= other, "row gone, and another story on the page")
 
   -- Deleting the loaded story leaves the starter loaded

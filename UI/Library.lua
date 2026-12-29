@@ -18,14 +18,7 @@ local FOOT_H = 28
 local frame = CreateFrame("Frame", "LMTYASLibraryFrame", UIParent)
 L.frame = frame
 Style.Window(frame, Copy.libraryTitle)
-frame:SetFrameStrata("DIALOG")
-frame:Hide()
-tinsert(UISpecialFrames, "LMTYASLibraryFrame")
-ns.Window.Setup(frame, function()
-  local ui = ns.DB.ui
-  if type(ui.library) ~= "table" then ui.library = {} end
-  return ui.library
-end, { defaultW = 680, defaultH = 520, minW = 620, minH = 520 })
+ns.Main.Page("library", frame, function() L:Open() end)
 
 L.selectedId = nil
 -- Session-only view state (D-18): never written to SavedVariables.
@@ -55,11 +48,8 @@ local function newText(parent, font, colour)
 end
 
 -- Title bar ----------------------------------------------------------------------
-L.importButton = textButton(frame, Copy.importLabel)
-L.importButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -4, 0)
-L.importButton:SetScript("OnClick", function() ns.Import:Open() end)
 L.pickButton = textButton(frame, Copy.pickForMe)
-L.pickButton:SetPoint("RIGHT", L.importButton, "LEFT", 0, 0)
+L.pickButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -4, 0)
 
 -- Tabs ---------------------------------------------------------------------------
 L.tabs = {}
@@ -118,6 +108,7 @@ L.searchBox:SetPoint("TOPLEFT", L.left, "TOPLEFT", INSET, -10)
 L.searchBox:SetPoint("TOPRIGHT", L.filterButton, "TOPLEFT", -4, 0)
 L.searchBox:SetAutoFocus(false)
 Style.Input(L.searchBox)
+Style.SearchHint(L.searchBox, Copy.searchHint)
 -- HookScript keeps the template's own clear-button and hint handling.
 L.searchBox:HookScript("OnTextChanged", function(self)
   L.state.q = self:GetText() or ""
@@ -147,6 +138,7 @@ L.tellingAsHit:SetHeight(20)
 L.tellingAsText = newText(L.tellingAsHit, Style.fonts.small, Style.DIM_COLOR)
 L.tellingAsText:SetAllPoints(L.tellingAsHit)
 L.tellingAsText:SetWordWrap(false)
+L.tellingAsHit:SetScript("OnMouseUp", function() ns.Main.Open("settings") end)
 
 -- Under the hint on an empty Yours tab.
 L.emptyImport = CreateFrame("Button", nil, L.left)
@@ -307,13 +299,19 @@ function L:BuildElements()
   self.zone = GetZoneText()
   ctx.zone = self.zone
   local entries = ns.Catalog.Entries(ctx)
-  self.counts = {}
-  for _, t in ipairs(ns.Catalog.TABS) do self.counts[t.key] = #ns.Catalog.InTab(entries, t.key, ctx) end
-  local tab = self.state.tab
-  local filtered = ns.Catalog.Filter(ns.Catalog.InTab(entries, tab, ctx), self.state, ctx)
+  -- totals: the stories on each tab. counts: those that match the search and the filters.
+  self.totals, self.counts = {}, {}
+  local tab, filtered = self.state.tab, nil
+  for _, t in ipairs(ns.Catalog.TABS) do
+    local all = ns.Catalog.InTab(entries, t.key, ctx)
+    local match = ns.Catalog.Filter(all, self.state, ctx)
+    self.totals[t.key], self.counts[t.key] = #all, #match
+    if t.key == tab then filtered = match end
+  end
   self.filteredEntries = filtered
   if #filtered == 0 then
-    return { { hint = self.counts[tab] == 0 and emptyHint(tab, self.zone) or Copy.noMatch } }
+    if self.totals[tab] == 0 then return { { hint = emptyHint(tab, self.zone) } } end
+    return { { hint = self.counts.all > 0 and Copy.noMatchHereFmt:format(self.counts.all) or Copy.noMatch } }
   end
   local elements = {}
   for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, tab)) do
@@ -696,8 +694,8 @@ function L:Refresh(fromTop)
   self.list:SetDataProvider(CreateDataProvider(elements), not fromTop and ScrollBoxConstants.RetainScrollPosition or nil)
   local tab = self.state.tab
   for key, b in pairs(self.tabs) do b:Set(Copy.tabs[key], self.counts[key], key == tab) end
-  self.clearListButton:SetShown(tab == "tonight" and self.counts.tonight > 0)
-  self.emptyImport:SetShown(tab == "own" and self.counts.own == 0)
+  self.clearListButton:SetShown(tab == "tonight" and self.totals.tonight > 0)
+  self.emptyImport:SetShown(tab == "own" and self.totals.own == 0)
   self:UpdateFilterLabel()
   self:UpdateTellingAs()
   self:UpdateButtons()
@@ -781,7 +779,7 @@ function L:Tell(id, opts)
   end
 end
 
--- Asks before leaving the story in progress for story `id` (shared with Import save).
+-- Asks before leaving the story in progress for story `id`.
 function L:OfferSwitch(id, opts)
   local pos, title = ns.Player:LivePosition()
   ns.Util.Ask("LMTYAS_SWITCH", Copy.switchConfirm:format(pos, sanitize(title)), nil,
@@ -879,7 +877,6 @@ tip(L.pickButton, "tipPickTitle", function()
   return Copy.tipPickNone
 end)
 tip(L.clearButton, "tipClearTitle", function() return Copy.tipClearBody end)
-tip(L.importButton, "tipImportTitle", function() return Copy.tipImportBody end)
 Style.Tooltip(L.tellingAsHit, function() return Copy.tipTellingAsTitle end,
   function() return Copy.tipTellingAsBody end)
 Style.Tooltip(L.tellButton, function()

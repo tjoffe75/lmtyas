@@ -1,0 +1,13 @@
+-- From page to page: one at a time, in the same place, and the text stays.
+ns.LibraryUI:Open()
+local id = select(2, ns.Own.Save("The Horn", "Come close, friends.\n/bow"))
+ns.Import:Open(id)
+ns.Import.box:GetEditBox():SetText("Come close, friends.\n/bow\nThe horn sounds.")
+ns.Import:Refresh()
+local left = LMTYASImportFrame:GetLeft()
+check("Write took the place of the Library", LMTYASImportFrame:IsVisible() and not LMTYASLibraryFrame:IsVisible())
+ns.Main.tabs.write.settings:Click()
+check("Settings took its place", LMTYASSettingsFrame:IsVisible() and not LMTYASImportFrame:IsVisible())
+check("in the same spot", math.abs(LMTYASSettingsFrame:GetLeft() - left) < 1)
+ns.Main.tabs.settings.write:Click()
+check("the text is still there", ns.Import.box:GetText():find("The horn sounds.", 1, true) ~= nil)

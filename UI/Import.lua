@@ -2,7 +2,7 @@ local _, ns = ...
 local Copy = ns.Copy
 
 -- Import window: paste marked-up text on the left, see a live line-by-line preview on the
--- right, set a title, Save and tell it. Pure data: nothing here ever sends chat.
+-- right, set a title and Save. It is the Write page of the main window. Pure data: nothing here ever sends chat.
 -- The debounce timer below only re-parses; it never touches the send path.
 local Import = {}
 ns.Import = Import
@@ -23,14 +23,10 @@ local trim = ns.Util.Trim
 local frame = CreateFrame("Frame", "LMTYASImportFrame", UIParent)
 Import.frame = frame
 ns.Style.Window(frame, Copy.importNew)
-frame:SetFrameStrata("DIALOG")
-ns.Window.Setup(frame, function()
-  local ui = ns.DB.ui
-  if type(ui.import) ~= "table" then ui.import = {} end
-  return ui.import
-end, { defaultW = 760, defaultH = 540, minW = 560, minH = 400 })
-frame:Hide()
--- Deliberately not in UISpecialFrames: Escape must not discard a pasted draft.
+ns.Main.Page("write", frame, function() Import:Resume() end)
+-- What is being written, to the right in the title bar.
+frame.TitleText:SetFontObject(ns.Style.fonts.small)
+ns.Util.SetColor(frame.TitleText, ns.Style.DIM_COLOR) -- not a button
 
 local titleLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 titleLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 4)
@@ -199,7 +195,7 @@ ns.Style.Button(Import.cancelButton, "normal")
 Import.cancelButton:SetSize(BUTTON_W, BUTTON_H)
 Import.cancelButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD + 8)
 Import.cancelButton:SetText(Copy.cancelLabel)
-Import.cancelButton:SetScript("OnClick", function() frame:Hide() end)
+Import.cancelButton:SetScript("OnClick", function() Import:Cancel() end)
 
 Import.saveButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(Import.saveButton, "primary")
@@ -227,6 +223,16 @@ Import.insertButton:SetScript("OnClick", function()
   Import:Refresh()
   Import:UpdateInsertState()
 end)
+
+-- Only while an own story is changed: the way to a new one.
+Import.newButton = CreateFrame("Button", nil, frame)
+ns.Style.Button(Import.newButton, "secondary")
+Import.newButton:SetHeight(20)
+Import.newButton:SetText(Copy.newLabel)
+ns.Style.FitButton(Import.newButton)
+Import.newButton:SetScript("OnClick", function() Import:Open() end)
+ns.Style.Tooltip(Import.newButton, Copy.newLabel, Copy.tipNewBody)
+Import.newButton:Hide()
 
 Import.editingId = nil
 Import.last = nil
@@ -651,23 +657,27 @@ local function applyFields(f)
 end
 Import.applyFields = applyFields
 
--- Sets aside what the window holds before another story takes its place. A hidden window holds
--- a cancelled edit, which is not kept.
+-- Sets aside what the page holds before another story takes its place. Also when it is hidden: only
+-- Cancel throws an edit away.
 local function setAside()
   local id = Import.editingId
   if id == nil then
     Import.newDraft = captureFields()
-  elseif frame:IsShown() then
+  else
     local record, now = ns.Own.Get(id), captureFields()
     if record and not sameFields(now, recordFields(record)) then Import.editDrafts[id] = now end
   end
 end
 
--- Cancel or the close button discards an edit. When only a parent is hidden (Alt-Z, loading
--- screen) the frame itself still counts as shown, and nothing is discarded.
-frame:HookScript("OnHide", function()
-  if Import.editingId and not frame:IsShown() then Import.editDrafts[Import.editingId] = nil end
-end)
+-- Back to the Library. A changed own story is as it was; a new story stays for the next visit.
+function Import:Cancel()
+  local id = self.editingId
+  if id then
+    self.editDrafts[id], self.editingId, self.title = nil, nil, nil
+    applyFields(self.newDraft)
+  end
+  ns.LibraryUI:Open(id)
+end
 
 function Import:Commit(mode, data)
   if type(data) ~= "table" then return end
@@ -684,7 +694,6 @@ function Import:Commit(mode, data)
     return
   end
   local record = ns.Own.Get(result)
-  local loaded = ns.Player:State().storyId
   -- The title question can be answered after the window moved on to another story or the text was
   -- changed: only a window that still holds exactly what was saved is closed and emptied.
   if data.editingId == nil then
@@ -694,22 +703,14 @@ function Import:Commit(mode, data)
   end
   self.editDrafts[result] = nil -- its text was just replaced, so an older unsaved edit is obsolete
   if self.editingId == data.editingId and sameFields(captureFields(), data.fields) then
-    frame:Hide()
-    self.editingId = nil
+    self.editingId, self.title = nil, nil
     applyFields(data.editingId ~= nil and self.newDraft or nil)
+    ns.LibraryUI:Open(result)
   end
   ns.Print(Copy.importSaved:format(ns.Story.Sanitize(record and record.title or data.title)))
   -- In chat, because the window has just closed (04.4 D-14).
   if data.unknownSuits then ns.Print(Copy.importSuitsUnknown:format(data.unknownSuits)) end
   self:UpdateInsertState()
-  if loaded ~= result then
-    if ns.Player:IsMidStory() then
-      ns.LibraryUI:OfferSwitch(result)
-    else
-      ns.Player:Load(result, { resume = true })
-      ns.UI:Show()
-    end
-  end
 end
 
 -- Saves every story of the backup that can be saved. The plan was made again just now, because the
@@ -726,9 +727,8 @@ function Import:SaveAll()
     end
   end
   if saved == 0 then return self:Refresh() end
-  frame:Hide()
   if self.editingId == nil then self.newDraft = nil end
-  self.editingId = nil
+  self.editingId, self.title = nil, nil
   applyFields(self.newDraft)
   self:SetPlan(nil)
   ns.Print(saved == 1 and Copy.importManySavedOne:format(total - 1) or Copy.importManySaved:format(saved, total - saved))
@@ -759,39 +759,51 @@ function Import:Save()
   self:Commit("direct", data)
 end
 
--- Opens the window. With an own story id it is pre-filled for editing; otherwise it shows the
--- unsaved new story, with all its details. opts.copy: the story was just duplicated.
-function Import:Open(storyId, opts)
-  local record = ns.Own.Get(storyId)
-  local fold = not frame:IsShown() or self.editingId ~= (record and storyId or nil)
-  if record then
-    -- Already open for this story: keep what is typed.
-    if not (self.editingId == storyId and frame:IsShown()) then
-      setAside()
-      self.editingId = storyId
-      applyFields(self.editDrafts[storyId] or recordFields(record))
-    end
-  elseif self.editingId ~= nil then
-    setAside()
-    self.editingId = nil
-    applyFields(self.newDraft)
-  end
-  local title = Copy.importNew
-  if record then title = opts and opts.copy and Copy.importCopy or Copy.importEdit end
-  self.title = title
-  if fold then self:SetDetailsOpen(false) end
-  self:UpdateDetails()
+-- Shows the page as it was left.
+function Import:Resume()
   frame:Show()
   frame:Raise() -- it may be open already
   ns.Style.FitButton(self.insertButton, BUTTON_W)
+  self:UpdateDetails()
   self:Refresh()
-  frame.TitleText:SetText(self.plan and Copy.importMany or title)
+  frame.TitleText:SetText(self.plan and Copy.importMany or self.title or Copy.importNew)
+  local editing = self.editingId ~= nil
+  self.newButton:SetShown(editing)
+  frame.TitleText:SetShown(editing) -- for a new one the tab says it all
+  frame.TitleText:SetPoint("RIGHT", editing and self.newButton or ns.WriteHelp.button, "LEFT", -6, 0)
   self:UpdateInsertState()
   self.box:SetFocus()
 end
 
+-- With an own story id the page is filled with that story; otherwise it holds the unsaved new story,
+-- with all its details. opts.copy: the story was just duplicated.
+function Import:Open(storyId, opts)
+  local record = ns.Own.Get(storyId)
+  local id = record and storyId or nil
+  if self.editingId ~= id then
+    setAside()
+    self.editingId = id
+    applyFields(record and (self.editDrafts[id] or recordFields(record)) or self.newDraft)
+    self:SetDetailsOpen(false)
+  elseif not frame:IsShown() then
+    self:SetDetailsOpen(false)
+  end
+  self.title = not record and Copy.importNew or opts and opts.copy and Copy.importCopy or Copy.importEdit
+  self:Resume()
+end
+
 ns.SlashHandlers.new = function() Import:Open() end
 ns.SlashHandlers.import = ns.SlashHandlers.new
+
+-- A story that is deleted is not being changed any longer.
+ns.Events:On("LIBRARY_CHANGED", function(id)
+  if id == nil or ns.Own.Get(id) then return end
+  Import.editDrafts[id] = nil
+  if id ~= Import.editingId then return end
+  Import.editingId, Import.title = nil, nil
+  applyFields(Import.newDraft)
+  if frame:IsShown() then Import:Resume() end
+end)
 
 -- Another race in the settings tells other lines.
 ns.Events:On("VOICE_CHANGED", function()

@@ -1,14 +1,4 @@
--- The Library was behind Import and is opened again: it comes to the front, and its question in front of it.
-ns.Style.SetOpacity(0.7)
-ns.LibraryUI:Open()
-ns.Import:Open()
-LMTYASLibraryFrame:ClearAllPoints()
-LMTYASLibraryFrame:SetPoint("CENTER", UIParent, "CENTER", -180, 40)
-LMTYASImportFrame:ClearAllPoints()
-LMTYASImportFrame:SetPoint("CENTER", UIParent, "CENTER", 60, -40)
-ns.WriteHelp.Dock()
-paste("Come close, friends.\n*pokes the fire*\n/bow")
+-- A question stands in front of the main window.
 ns.LibraryUI:Open()
 ns.Util.Ask("LMTYAS_DELETE", "Delete \"A tale\"?", nil, { id = "none" })
-check("both windows are open", LMTYASLibraryFrame:IsVisible() and LMTYASImportFrame:IsVisible())
 check("the question is asked", StaticPopup_Visible("LMTYAS_DELETE") ~= nil)

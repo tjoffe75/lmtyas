@@ -78,6 +78,7 @@ Style.fonts = {
   heading = CreateFont("LMTYASHeadingFont"), -- the title of the chosen story
   item = CreateFont("LMTYASItemFont"), -- a story in a list
   small = CreateFont("LMTYASSmallFont"), -- the line under it, and facts
+  place = CreateFont("LMTYASPlaceFont"), -- a page of the main window that is not open
 }
 for _, fo in pairs(Style.fonts) do
   fo:SetShadowColor(0, 0, 0, 1)
@@ -88,10 +89,12 @@ Style.fonts.sheet:SetJustifyH("LEFT")
 if _G.GameFontNormal then Style.fonts.secondary:CopyFontObject(_G.GameFontNormal) end
 ns.Util.SetColor(Style.fonts.secondary, Style.MUTED_COLOR)
 Style.fonts.title:SetFont(rowPath, 14, "")
+Style.fonts.place:SetFont(rowPath, 14, "")
 Style.fonts.heading:SetFont(rowPath, 20, "")
 Style.fonts.item:SetFont(rowPath, 13, "")
 Style.fonts.small:SetFont(rowPath, 11, "")
 ns.Util.SetColor(Style.fonts.title, NORMAL_FONT_COLOR)
+ns.Util.SetColor(Style.fonts.place, Style.MUTED_COLOR)
 ns.Util.SetColor(Style.fonts.heading, NORMAL_FONT_COLOR)
 ns.Util.SetColor(Style.fonts.item, HIGHLIGHT_FONT_COLOR)
 ns.Util.SetColor(Style.fonts.small, Style.MUTED_COLOR)
@@ -393,8 +396,10 @@ function Style.Button(btn, kind)
   paint()
 end
 
--- A tab: text with a count after it, gold and underlined when it is the chosen one.
-function Style.Tab(parent)
+-- A tab: text with a count after it, gold and underlined when it is the chosen one. big: for the
+-- pages of the main window.
+function Style.Tab(parent, big)
+  local onFont, offFont = big and Style.fonts.title or GameFontNormal, big and Style.fonts.place or Style.fonts.secondary
   local b = CreateFrame("Button", nil, parent)
   Style.Button(b, "secondary")
   local line = strip(b, "OVERLAY", C.ember)
@@ -403,7 +408,8 @@ function Style.Tab(parent)
   line:SetHeight(2)
   function b.Set(_, label, count, on)
     b.on = on
-    b:SetNormalFontObject(on and GameFontNormal or Style.fonts.secondary)
+    b:SetNormalFontObject(on and onFont or offFont)
+    b:SetHighlightFontObject(onFont)
     b:SetText(count > 0 and label .. " " .. Style.DIM_CODE .. count .. "|r" or label)
     b:SetWidth(math.ceil(b:GetFontString():GetStringWidth()))
     line:SetShown(on)
@@ -574,6 +580,11 @@ function Style.Input(eb)
     recolour(eb.lmtyasBorder, C.edge[1], C.edge[2], C.edge[3])
   end)
   eb:SetFontObject(Style.INPUT_FONT)
+end
+
+-- What a SearchBoxTemplate says while it is empty.
+function Style.SearchHint(eb, text)
+  if isObject(eb.Instructions) then eb.Instructions:SetText(text) end
 end
 
 -- A button that opens a menu beside itself: above it when `up`, else below. The menu closes on a

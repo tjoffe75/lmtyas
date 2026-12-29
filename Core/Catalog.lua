@@ -50,6 +50,26 @@ end
 -- the weak keys let the old one go. Shared by all entries of a story: read stats, never change it.
 local figures = setmetatable({}, { __mode = "k" })
 
+-- Everything a story can be found by: its words, and what its page says about it.
+local function searchText(story)
+  local out = {}
+  local function add(v)
+    if type(v) == "string" then
+      out[#out + 1] = v
+    elseif type(v) == "table" then
+      for _, x in ipairs(v) do add(x) end
+    end
+  end
+  for _, node in pairs(type(story.nodes) == "table" and story.nodes or {}) do
+    for _, line in ipairs(type(node.lines) == "table" and node.lines or {}) do add(line.text) end
+    if type(node.choice) == "table" then
+      add(node.choice.prompt)
+      for _, o in ipairs(node.choice.options or {}) do add(o.label) end
+    end
+  end
+  return table.concat(out, " "):lower()
+end
+
 local function figuresOf(story)
   local f = figures[story]
   if not f then
@@ -143,6 +163,28 @@ end
 
 local trim = ns.Util.Trim
 
+local LONG_WORD = 4 -- shorter words are in almost every story, so they are not looked for in its lines
+
+-- Every word must be found: in the title, tags, places, mood, side, author or summary, or in the lines.
+local function matchesWords(e, words)
+  if #words == 0 then return true end
+  local about = table.concat({ e.title or "", table.concat(e.tags or {}, " "), table.concat(e.zones or {}, " "),
+    e.tone or "", e.faction or "", e.author or "", e.summary or "" }, " "):lower()
+  local story, text = ns.Library[e.id], nil
+  for _, word in ipairs(words) do
+    if not about:find(word, 1, true) then
+      if #word < LONG_WORD or type(story) ~= "table" or e.broken then return false end
+      if not text then
+        local f = figuresOf(story)
+        f.text = f.text or searchText(story)
+        text = f.text
+      end
+      if not text:find(word, 1, true) then return false end
+    end
+  end
+  return true
+end
+
 local function matchesChoice(want, value)
   if want == nil then return true end
   if want == Catalog.UNSPECIFIED then return value == nil end
@@ -151,14 +193,11 @@ end
 
 function Catalog.Filter(entries, state, ctx)
   state = state or {}
-  local q = trim(tostring(state.q or "")):sub(1, QUERY_MAX):lower()
+  local words = {}
+  for word in trim(tostring(state.q or "")):sub(1, QUERY_MAX):lower():gmatch("%S+") do words[#words + 1] = word end
   local out = {}
   for _, e in ipairs(entries) do
-    local ok = true
-    if q ~= "" then
-      local hay = ((e.title or "") .. " " .. table.concat(e.tags or {}, " ")):lower()
-      ok = hay:find(q, 1, true) ~= nil
-    end
+    local ok = matchesWords(e, words)
     if ok and state.zone ~= nil then
       if state.zone == Catalog.UNSPECIFIED then
         ok = #(e.zones or {}) == 0

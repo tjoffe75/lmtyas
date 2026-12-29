@@ -19,12 +19,28 @@ frame:EnableMouse(true) -- it may lie over the preview
 frame:Hide()
 
 local scroll = Style.ScrollFrame(frame)
-scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -Style.BAR_H - 4)
+scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -Style.BAR_H - 38)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -24, 8)
 local list = CreateFrame("Frame", nil, scroll)
 local LIST_W = WIDTH - 30
 list:SetSize(LIST_W, 1)
 scroll:SetScrollChild(list)
+
+-- Narrows the list to what has these words.
+local layout
+local search = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
+Help.searchBox = search
+search:SetHeight(22)
+search:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -Style.BAR_H - 10)
+search:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -14, -Style.BAR_H - 10)
+search:SetAutoFocus(false)
+Style.Input(search)
+Style.SearchHint(search, Copy.helpSearch)
+search:HookScript("OnTextChanged", function()
+  if not frame:IsShown() then return end
+  layout()
+  scroll:SetVerticalScroll(0)
+end)
 
 local function label(owner, font, color)
   local fs = owner:CreateFontString(nil, "OVERLAY", font)
@@ -34,6 +50,10 @@ local function label(owner, font, color)
   if color then ns.Util.SetColor(fs, color) end
   return fs
 end
+
+local nothing = label(list, "GameFontHighlightSmall", Style.MUTED_COLOR)
+nothing:SetPoint("TOPLEFT", list, "TOPLEFT", PAD, -9)
+nothing:SetText(Copy.helpNoMatch)
 
 -- One entry of help: a button that writes it, and under it what it does. A grid has many buttons.
 Help.rows, Help.anims, Help.races = {}, {}, {}
@@ -55,6 +75,7 @@ local function slashWords(row)
   for _, w in ipairs(words) do
     local b = writeButton(row, "/" .. w[1], w[2] and "anim" or "yell", w[2])
     if w[2] then Help.anims[w[2]] = b else Help.yellButton = b end
+    b.find = b:GetText() .. " " .. (w[2] and Copy.animActions[w[2]] or "")
     out[#out + 1] = b
   end
   return out
@@ -65,13 +86,16 @@ local function raceNames(row)
   for _, key in ipairs(ns.Voice.VariantKeys()) do
     local b = writeButton(row, ns.Voice.FormatSuits({ key }), "race", key)
     Help.races[key] = b
+    b.find = b:GetText()
     out[#out + 1] = b
   end
   return out
 end
 
+local heading
 for _, entry in ipairs(Copy.writeHelp) do
   if entry.heading then
+    heading = entry.heading
     local fs = label(list, "GameFontHighlightSmall", Style.DIM_COLOR)
     fs:SetText(entry.heading)
     parts[#parts + 1] = { heading = fs }
@@ -80,7 +104,7 @@ for _, entry in ipairs(Copy.writeHelp) do
     row:SetWidth(LIST_W)
     row.Text = label(row, "GameFontHighlightSmall", Style.MUTED_COLOR)
     row.Text:SetText(entry.text)
-    local part = { row = row }
+    local part = { row = row, find = heading .. (entry.grid and "" or " " .. entry.code .. " " .. entry.text) }
     if entry.grid then
       row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -4)
       part.buttons = entry.what == "anim" and slashWords(row) or raceNames(row)
@@ -115,15 +139,37 @@ local function flow(row, buttons, y)
 end
 
 -- Heights depend on how the client wraps the texts, so the list is laid out when it is shown.
-local function layout()
+function layout()
   local y = 0
+  local q = ns.Util.Trim(search:GetText() or ""):lower()
+  local function has(text) return text:lower():find(q, 1, true) ~= nil end
+  local above -- the heading of the next row that is shown
   for _, p in ipairs(parts) do
+    local row, buttons = p.row, nil
+    local shown = row and has(p.find)
+    if row and p.buttons then
+      buttons = {}
+      for _, b in ipairs(p.buttons) do
+        local on = shown or has(b.find)
+        b:SetShown(on)
+        if on then buttons[#buttons + 1] = b end
+      end
+      shown = #buttons > 0
+    end
     if p.heading then
-      p.heading:ClearAllPoints()
-      p.heading:SetPoint("TOPLEFT", list, "TOPLEFT", PAD, -(y + 10))
-      y = y + 10 + p.heading:GetStringHeight() + 2
+      above = p.heading
+      above:Hide()
     else
-      local row = p.row
+      row:SetShown(shown)
+    end
+    if shown then
+      if above then
+        above:Show()
+        above:ClearAllPoints()
+        above:SetPoint("TOPLEFT", list, "TOPLEFT", PAD, -(y + 10))
+        y = y + 10 + above:GetStringHeight() + 2
+        above = nil
+      end
       local h
       if p.buttons then
         h = 4 + row.Text:GetStringHeight() + 6
@@ -131,7 +177,7 @@ local function layout()
           Help.raceLine:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -h)
           h = h + 12 + 6
         end
-        h = flow(row, p.buttons, h) + 6
+        h = flow(row, buttons, h) + 6
         if row == Help.rows.race then
           raceMore:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -h)
           h = h + raceMore:GetStringHeight() + 6
@@ -146,7 +192,8 @@ local function layout()
       y = y + h
     end
   end
-  list:SetHeight(y + 4)
+  nothing:SetShown(y == 0)
+  list:SetHeight(math.max(y, 30) + 4)
 end
 
 -- The race buttons speak of the line at the cursor: which it is, and who has a line of their own.
@@ -196,6 +243,8 @@ button:SetHeight(20)
 button:SetPoint("RIGHT", parent.CloseButton, "LEFT", -4, 0)
 button:SetText(Copy.helpLabel)
 Style.FitButton(button)
+Import.newButton:SetPoint("RIGHT", button, "LEFT", 0, 0)
+parent.TitleText:ClearAllPoints() -- placed by Import:Resume
 Style.Tooltip(button, function() return Copy.helpLabel end, function() return Copy.tipHelpBody end)
 
 -- A pasted backup is only read, so there is nothing to write and no help.

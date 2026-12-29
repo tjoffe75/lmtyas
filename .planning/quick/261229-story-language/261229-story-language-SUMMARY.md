@@ -14,4 +14,4 @@
 - Five more animations (35 in all): chicken, flex, kiss, rude and train.
 - Race lines have their own buttons. They follow the line at the cursor, give a copy of it to change, and are lit when that race has a line. The preview marks the one this teller tells.
 - Import is called New. `/lmtyas new` opens it, and `/lmtyas import` still works.
-- Moving between the windows: sketch 012, waiting for the owner.
+- Moving between the windows: sketch 012, A was chosen. See 261229-main-window.

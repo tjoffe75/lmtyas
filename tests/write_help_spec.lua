@@ -165,6 +165,23 @@ WowStub.Click(H.rows.jump.Button)
 T.eq(I.box:GetText(), before, "refused: the text is as it was")
 T.eq(I.status:GetText(), C.writeRefused.ended, "and the reason is shown")
 
+-- Search in the help
+local function search(q)
+  H.searchBox:SetText(q)
+  for _, hook in ipairs(H.searchBox._hooks.OnTextChanged) do hook(H.searchBox) end
+  local out = {}
+  for token, b in pairs(H.anims) do if b:IsShown() and H.rows.anim:IsShown() then out[#out + 1] = token end end
+  return table.concat(out, " ")
+end
+T.eq(search("asleep"), "SLEEP", "by what it does")
+T.eq(H.rows.speech:IsShown(), false, "the rest is away")
+T.eq(search("YELL"), "", "not an animation")
+T.ok(H.yellButton:IsShown() and H.rows.yell:IsShown(), "but /yell is found")
+search("dwarf")
+T.ok(H.races.Dwarf:IsShown() and not H.races.Orc:IsShown(), "a race")
+search("")
+T.ok(H.rows.speech:IsShown() and H.races.Orc:IsShown() and H.anims.BOW:IsShown(), "everything is back")
+
 -- Races: the buttons follow the cursor
 I.box:SetText("Hi.\n[Dwarf] Ho.\n# note")
 cursor = 1

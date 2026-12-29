@@ -49,7 +49,8 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 ## Bundled stories
 
 - A short starter story plus 14 original retellings of Azeroth lore, from the Barrens to the Plaguelands.
-- The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Filter narrows the list, and Pick for me chooses a story.
+- The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. Filter narrows the list, and Pick for me chooses a story.
+- Library, Write and Settings are pages of one window. The tabs at the top take you from one to another.
 - Stories set in the zone you are in come first, under Here in and the zone's name.
 - Click the star on a story to make it a favourite. Filter has Only favourites. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
@@ -58,7 +59,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 
 ## Write your own story
 
-Press New in the Library or type `/lmtyas new`, give the story a title, write or paste your text and press Save. Zone, tone, faction, suits and tags are optional and sit under Details. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
+Choose Write at the top of the window or type `/lmtyas new`, give the story a title, write or paste your text and press Save. The story is then chosen in the Library, ready to tell. Zone, tone, faction, suits and tags are optional and sit under Details. Help, beside the window, has a button for everything you can write: click one to put it in your text. The Insert example button fills an empty box with a short story that uses it all.
 
 One text line is one story line. This short story shows the basics:
 
@@ -99,12 +100,12 @@ Original work.
 
 - **One story:** in the Library, choose More and Copy as text. Press Ctrl+C, and send the text to a friend or keep it in a file. It holds the title, the details and the story.
 - **All of them:** More and Copy all my stories. A large collection is shown in parts; copy each part.
-- **Back again:** press New in the Library and paste the text. One story fills the fields for you. With several stories the window lists what will happen to each, and one press saves them all.
+- **Back again:** choose Write and paste the text. One story fills the fields for you. With several stories the window lists what will happen to each, and one press saves them all.
 - Nothing is overwritten: a story whose title is taken is saved with a number after it, and one you already have is skipped.
 
 ## Settings
 
-Open them from the menu in the window or `/lmtyas settings`.
+Choose Settings at the top of the window or type `/lmtyas settings`. The same settings are under Options > AddOns in the game menu.
 
 - **Background opacity:** how much you see through the prompter and its Background sheet, 70 to 100 percent. The other windows are always solid.
 - **Text size.**
@@ -120,8 +121,8 @@ Open them from the menu in the window or `/lmtyas settings`.
 |---------|--------------|
 | `/lmtyas` | Open the Library. Again closes the windows |
 | `/lmtyas library` | Open the story library |
-| `/lmtyas import` | Open the import window |
-| `/lmtyas settings` | Open the options |
+| `/lmtyas new` | Open Write |
+| `/lmtyas settings` | Open the settings |
 | `/lmtyas minimap` | Show or hide the minimap button |
 | `/lmtyas keys` | Open Key Bindings |
 | `/lmtyas welcome` | Open the welcome window |

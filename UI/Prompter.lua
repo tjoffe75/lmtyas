@@ -39,8 +39,8 @@ UI.LIST_BOTTOM = LIST_BOTTOM
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
 UI.frame = frame
 UI.offersNext = false
--- Action bars and most HUD frames are MEDIUM; HIGH keeps the teleprompter above them. Library,
--- Import and the library sheet viewer stay DIALOG so windows opened from here appear above it;
+-- Action bars and most HUD frames are MEDIUM; HIGH keeps the teleprompter above them. The main
+-- window and the library sheet viewer stay DIALOG so windows opened from here appear above it;
 -- StaticPopups, menus and tooltips stay above too. HIGH + toplevel matches the Blizzard
 -- SettingsPanel, so clicking either window brings it to the front. The docked Background sheet is
 -- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
