@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta9. Not on the page yet: the page has the text for beta8. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta9. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -98,7 +98,7 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. For beta9, all five are new:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9:
 
 | File | Title | Description |
 |------|-------|-------------|
