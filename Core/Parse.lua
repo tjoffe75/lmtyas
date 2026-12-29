@@ -462,6 +462,23 @@ function Parse.Run(text)
   return result
 end
 
+local STORY_LINES = { say = true, yell = true, emote = true, note = true, anim = true }
+
+-- The line of the text where a line of the story is written: number src in that section, or the
+-- question of the section when src is nil. nil when the text has no such line.
+function Parse.LineOf(result, section, src)
+  local current, count = "main", 0
+  for _, it in ipairs(result.items) do
+    if it.kind == "section" then
+      current = it.text
+    elseif current == section then
+      if STORY_LINES[it.kind] then count = count + 1 end
+      if src and count == src or not src and it.kind == "choice" then return it.line end
+    end
+  end
+  return nil
+end
+
 -- Builds the playable story for a saved record; nil plus error strings when it does not parse.
 function Parse.ToStory(record)
   if type(record) ~= "table" or type(record.id) ~= "string"

@@ -27,7 +27,7 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 - Every line has a number and a thin rule under it, and the line to say now is larger. White is spoken, orange is an emote and pale gold is an animation.
 - Back, Skip and Restart move through the story without sending anything. Restart is in the menu. They have key bindings too.
 - Click a line to move there. Point at it first, and the status line tells you what the click does. A click never sends anything.
-- You can edit a line before sending it, or improvise.
+- You can edit a line before sending it, or improvise. Edit line changes it for this telling only. To keep a change, choose Edit in Write in the menu, or Make my own copy for a bundled story.
 - Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
 - Your place in a story is remembered, so you can resume later.
 - After the last line the Send button becomes Next: and the title of the next story on your Tonight list. Without one it says Choose next story and opens the Library. Your Send key sends nothing more until you go back, restart or load a story.

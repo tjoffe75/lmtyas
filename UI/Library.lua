@@ -775,8 +775,9 @@ function L:OfferSwitch(id, opts)
     { id = id, rehearse = opts and opts.rehearse })
 end
 
-function L:Edit(id)
-  if id and ns.Own.IsOwnId(id) and ns.Own.Get(id) then ns.Import:Open(id) end
+-- place: the line to stand at, from Player:Place.
+function L:Edit(id, place)
+  if id and ns.Own.IsOwnId(id) and ns.Own.Get(id) then ns.Import:Open(id, { place = place }) end
 end
 
 function L:Delete(id)
@@ -786,7 +787,7 @@ function L:Delete(id)
 end
 
 -- Copies a bundled story into the teller's own stories (in their voice) and opens it for editing.
-function L:Duplicate(id)
+function L:Duplicate(id, place)
   if not id or not ns.Library[id] or ns.Own.IsOwnId(id) then return end
   local ok, res = ns.Own.Duplicate(id, ns.Voice.Context())
   if not ok then
@@ -794,7 +795,7 @@ function L:Duplicate(id)
     return
   end
   self:Select(res)
-  ns.Import:Open(res, { copy = true })
+  ns.Import:Open(res, { copy = true, place = place })
 end
 
 -- Shows the background sheet beside the Library; never loads the story.

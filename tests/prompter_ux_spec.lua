@@ -219,21 +219,21 @@ do
   local items = WowStub.OpenMenu(gear)
   T.eq(GameTooltip.shown, false, "the tooltip makes way for the menu")
   WowStub.Leave(gear)
-  T.eq(texts(items), "Rehearse, Restart, Settings, Key bindings", "menu")
+  T.eq(texts(items), "Rehearse, Restart, Make my own copy, Settings, Key bindings", "menu")
   local a = gear._menuAnchor
   T.ok(a[1] == "TOPLEFT" and a[2] == gear and a[3] == "BOTTOMLEFT", "menu opens below its button")
-  items[4].pick()
+  items[5].pick()
   T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "menu opens keybindings")
   T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "keybindings header")
   reset()
-  items[3].pick()
+  items[4].pick()
   T.eq(LMTYASSettingsFrame:IsShown(), true, "menu opens the Settings page")
   LMTYASSettingsFrame:Hide()
   -- in combat only our own page opens
   reset()
   WowStub.state.inCombat = true
-  items[3].pick()
   items[4].pick()
+  items[5].pick()
   WowStub.state.inCombat = false
   T.eq(#W.opened, 0, "the game's page stays closed")
   T.eq(LMTYASSettingsFrame:IsShown(), true, "ours opens")
@@ -242,7 +242,7 @@ do
   -- without a story
   local real = ns.Player.State
   ns.Player.State = function() return { storyId = nil } end
-  T.eq(texts(WowStub.OpenMenu(gear)), "Rehearse (off), Restart (off), Settings, Key bindings", "no story: only what works")
+  T.eq(texts(WowStub.OpenMenu(gear)), "Rehearse (off), Restart (off), Make my own copy (off), Settings, Key bindings", "no story: only what works")
   ns.Player.State = real
   -- an icon the client lacks
   local tex = gear:CreateTexture()

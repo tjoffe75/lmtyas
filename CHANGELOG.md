@@ -7,6 +7,7 @@ Changes since beta8. Your stories, settings and keys are kept.
 - **What you write is kept:** a story you have not saved is still in Write after you log out. Only Cancel throws it away.
 - **About:** your own stories can have a short text about them, shown in the Library. It is on the Details tab in Write.
 - **Details have a tab of their own,** beside the preview. They open where you click, and your text no longer moves.
+- **From the prompter to Write:** the menu has Edit in Write, or Make my own copy for a bundled story. Write opens at the line you are on, and after you save you go on from the same line. The Edit button is now Edit line, because it changes the line for this telling only.
 - **Escape can leave the prompter open:** turn off Escape closes the prompter in Settings.
 - **A yell says so before you press:** the button reads Yell next line, and the line is red.
 - **Questions stand out:** the question to ask is white and as large as a line to say.

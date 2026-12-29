@@ -807,8 +807,18 @@ function Import:Resume()
   self.box:SetFocus()
 end
 
+-- Puts the cursor at the end of a line of the story. Without that line, it stays where it is.
+function Import:GoTo(spot)
+  local line = self.last and ns.Parse.LineOf(self.last, spot.section, spot.src)
+  if not line then return end
+  local text, at = self.box:GetText() or "", 0
+  for _ = 1, line do at = (text:find("\n", at + 1, true) or #text + 1) end
+  self.box:GetEditBox():SetCursorPosition(at - 1)
+end
+
 -- With an own story id the page is filled with that story; otherwise it holds the unsaved new story,
 -- with all its details. opts.copy: the story was just duplicated.
+-- opts.place: the line to stand at.
 function Import:Open(storyId, opts)
   local record = ns.Own.Get(storyId)
   local id = record and storyId or nil
@@ -822,6 +832,7 @@ function Import:Open(storyId, opts)
   end
   self.title = not record and Copy.importNew or opts and opts.copy and Copy.importCopy or Copy.importEdit
   self:Resume()
+  if opts and opts.place then self:GoTo(opts.place) end
 end
 
 ns.SlashHandlers.new = function() Import:Open() end

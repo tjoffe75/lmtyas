@@ -86,7 +86,7 @@ local function saveResume()
     return {
       storyId = story.id, fp = storyFp, index = index,
       kind = row and row.kind or nil, text = row and row.text or nil, token = row and row.token or nil,
-      picks = copyList(picks), pos = ordinalOf(index), done = index > #rows, t = time(),
+      picks = copyList(picks), pos = ordinalOf(index), done = index > #rows, total = #rows, t = time(),
     }
   end
   cdb.resume = record()
@@ -185,6 +185,13 @@ function Player:RowPhase(i)
   return "lead"
 end
 
+-- Where the current line stands in the story: { section, src }, src nil for a question. nil at the end.
+function Player:Place()
+  local row = rows[index]
+  if not row then return nil end
+  return { section = row.node == story.start and "main" or row.node, src = row.src }
+end
+
 -- "failed" when the client refused this line, else nil.
 function Player:RowStatus(i)
   return rowStatus[i]
@@ -253,6 +260,8 @@ local function restore(r)
         if not best or math.abs(j - i) < math.abs(best - i) then best = j end
       end
     end
+    -- The line itself was rewritten and nothing else came or went: it still stands where it stood.
+    if not best and r.total == #rows and rows[i] and isStop(rows[i]) and rows[i].kind == r.kind then best = i end
     if best then
       index = best
       notice = "updated"

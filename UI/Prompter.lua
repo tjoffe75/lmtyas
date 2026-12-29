@@ -24,7 +24,7 @@ UI.STATUS_ROW_H = 20 -- status text and counter
 UI.BANNER_H = 20
 UI.PASSED_ALPHA = 0.45
 UI.EDIT_EXTENT = 96
-UI.EDIT_W = 40
+UI.EDIT_W = 64
 UI.EDIT_H = 18
 UI.HEADER_BUTTON_H = 18
 UI.PROGRESS_H = 2
@@ -67,6 +67,10 @@ UI.menuButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
     rehearsing and Copy.tipEndRehearsalBody or Copy.tipRehearseBody, function() LMTYAS_ToggleRehearsal() end)
   add(Copy.restartLabel, rehearsing and Copy.tipRestartRehearsalBody or Copy.tipRestartBody,
     function() LMTYAS_Restart() end)
+  local own = story and ns.Own.IsOwnId(state.storyId)
+  add(own and Copy.editInWrite or Copy.makeCopy, own and Copy.tipEditInWrite or Copy.tipMakeCopy, function()
+    ns.LibraryUI[own and "Edit" or "Duplicate"](ns.LibraryUI, state.storyId, ns.Player:Place())
+  end)
   root:CreateButton(Copy.menuSettings, function() ns.SlashHandlers.settings() end)
   root:CreateButton(Copy.menuKeys, function() ns.OpenKeybindings() end)
 end)
