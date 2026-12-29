@@ -1,6 +1,6 @@
 # Quick task 261229-door: which window the addon opens
 
-**Decided by the owner 2026-12-29: always the Library. Not yet tested in the game.**
+**Decided by the owner 2026-12-29: always the Library. Tested in the game and approved the same day.**
 
 The first version opened the prompter in the middle of a story. The owner tried it and wants the Library every time.
 
