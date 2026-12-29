@@ -31,12 +31,12 @@ jobs:
         run: python tools/luatest.py --release
       - name: Static checks
         run: python tools/check_static.py
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: tools/.cache
           key: verbatim-${{ hashFiles('tools/verbatim_sources.json', 'Stories/*.lua') }}
           restore-keys: verbatim-
-      # Pitfall 6 fallback: if runner access to warcraft.wiki.gg proves blocked or
+      # If runner access to warcraft.wiki.gg proves blocked or
       # flaky (exit 2 SETUP), push/PR runs switch to `--self-test` and the online
       # run gates only the tag path.
       - name: Verbatim lore check
