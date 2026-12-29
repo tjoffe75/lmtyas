@@ -31,8 +31,8 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 10
-name: Audience and reading time
+number: 14
+name: Restore the backup
 awaiting: owner
 
 ## Tests
@@ -121,25 +121,25 @@ result: pass, reported by the owner 2026-12-29
 expected: Outdoors with the prompter open, another player uses `/say`, `/e` and a ready-made emote. Each shows above the buttons and is gone after 30 seconds. Your own lines do not show. The thin line above Send fills after a sent line and never sends anything. Settings turns each of them off.
 proves: AUD-01, POLISH-01
 tried without the game: pretended replies: shown, own lines not shown, gone after 30 seconds
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 11. Zone, favourites and Tonight
 expected: In Elwynn Forest, Westfall or Duskwood, the Library's Nearby tab shows the stories for that zone. Star one story and put two in Tonight. After the last line of the first, Send becomes "Next:" and the title of the second: a click, also a fast double click, opens it and sends nothing. After a cold restart the star and Tonight are still there.
 proves: ZONE-01, LIB-05
 tried without the game: Nearby, favourite, Tonight, Next, double click
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 12. At the fire
 expected: With every lmtyas window closed, and at least 10 minutes after a told line or after `/reload`, sit down at a campfire outdoors. The box shows after a few seconds and goes away by itself. It does not come back at the same fire, does not show in combat or with the prompter open, and sends nothing. With "Offer a story at a campfire" off in Settings, a new fire shows no box.
 proves: CAMP-01
 tried without the game: scenario campfire. The real campfire effect is only seen in the game
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 13. Copy, backup and text boxes
 expected: Copy an own story with More, Copy as text, and paste it into Import: title, details and text are the same. Copy all my stories, delete one, and paste the backup: Import lists New for that one and Already here for the rest, and Save brings back only the deleted one. The text in Import, Copy as text, Background and a line being edited starts at the left. A title too long for the prompter ends with "...", and pointing at it shows all of it.
 proves: SHARE-01
 tried without the game: scenarios copy_one and backup. Ctrl+C and Ctrl+V are only tried in the game
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 14. Restore the backup
 expected: Quit the client. Move the backed-up files back, or keep the new data. Note which one here.
