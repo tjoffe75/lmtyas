@@ -1,6 +1,8 @@
 # Let Me Tell You A Story
 
-## Unreleased
+## 1.0.0-beta8
+
+Changes since beta7. Your stories, settings and keys are kept.
 
 - **One main window:** Library, Write and Settings are pages of the same window, with tabs at the top. They no longer pile up on each other. The prompter is still a window of its own, so it can stay up while you look for the next story.
 - **Write** is where Import was: write a story of your own, or paste one you have as text. Save shows it in the Library, ready to tell. Until you log out, what you write stays when you change page or close the window. Only Cancel throws a change away. `/lmtyas new` opens it, and `/lmtyas import` still works.
