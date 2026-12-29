@@ -31,8 +31,8 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 2
-name: Update from beta1
+number: 3
+name: Fresh install
 awaiting: owner
 
 ## Tests
@@ -46,7 +46,7 @@ result: the zip from GitHub passes `beta_test.ps1 check` (2026-12-29). CurseForg
 expected: Install beta1. Save an own story, stop in the middle of a story, and set the text size and NUMPAD1 as the Send key. Quit the client, delete the `lmtyas` folder in `Interface\AddOns` (never `WTF`), unzip beta6 and start. No Lua errors, and the story, the line, the text size and the key are as before.
 proves: D-15, the move to folders
 tried without the game: data in the shape beta1 saved: story, line, text size and opacity are kept
-result:
+result: pass, reported by the owner 2026-12-29 (beta6 confirmed in the game folder)
 
 ### 3. Fresh install
 expected: Quit the client. In `WTF\Account`, move every `lmtyas.lua` and `lmtyas.lua.bak` (one pair in `<ACCOUNT>\SavedVariables`, one pair per character) to a dated backup folder, keeping the folder structure. Start the client.
