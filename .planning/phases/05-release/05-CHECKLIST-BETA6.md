@@ -1,5 +1,5 @@
 ---
-status: testing
+status: passed
 phase: 05-release
 source: [05-CHECKLIST.md, 05-05-PLAN.md]
 started: 2026-12-29
@@ -31,9 +31,7 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 14
-name: Restore the backup
-awaiting: owner
+All 14 tests passed on 2026-12-29. Awaiting the owner's decision about v1.0.0 (see Gate).
 
 ## Tests
 
@@ -144,7 +142,7 @@ result: pass, reported by the owner 2026-12-29
 ### 14. Restore the backup
 expected: Quit the client. Move the backed-up files back, or keep the new data. Note which one here.
 proves: D-14
-result:
+result: pass. The owner kept the new data, 2026-12-29. The backup is still in the work folder.
 
 ## Gate
 
