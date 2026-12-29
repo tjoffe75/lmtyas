@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta9 and beta10. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta11. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -47,7 +47,7 @@ This is what the people around the fire see:
 - **Sound like who you are.** A line can have its own version for a dwarf, a troll or the whole Horde, and the right one is said by itself.
 - **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
 - **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
-- **Find the right story.** Search titles, places, moods and the words of the stories. Stories set in the zone you are in come first, and you can star your favourites.
+- **Find the right story.** Search titles, places, moods and the words of the stories. Stories set in the zone you are in come first, and you can star your favourites and hide the ones you do not tell.
 - **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
 - **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
 - **Share and back up.** Copy one of your own stories, or all of them, as text. Paste it into Write to get everything back. Nothing is overwritten.
@@ -98,7 +98,7 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, and `2_library.png` again for beta11:
 
 | File | Title | Description |
 |------|-------|-------------|
