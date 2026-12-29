@@ -31,8 +31,8 @@ It uses the GitHub files. For the file from CurseForge, add `-Beta6Zip <path>` t
 
 ## Current Test
 
-number: 3
-name: Fresh install
+number: 4
+name: Send matrix outdoors
 awaiting: owner
 
 ## Tests
@@ -57,7 +57,7 @@ expected: Quit the client. In `WTF\Account`, move every `lmtyas.lua` and `lmtyas
 - `/lmtyas help` lists the toggle, library, import, settings, minimap, keys, welcome and reset commands.
 proves: REL-03, D-14, D-18
 tried without the game: slash command, key and compartment open and close the window; 15 stories, all by Hukos
-result:
+result: pass, reported by the owner 2026-12-29
 
 ### 4. Send matrix outdoors
 expected: Bind Send next line NUMPAD1, Previous line NUMPAD2, Skip line NUMPAD3, Show / hide window NUMPAD4, Choose option 1-3 NUMPAD7-9. The Send button shows its key. Stand outdoors and tell "Hogger of the Riverpaw" from start to end.
