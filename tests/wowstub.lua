@@ -164,6 +164,13 @@ function WowStub.OpenMenu(button)
   button._menu(button, menuRoot(items))
   return items
 end
+-- Clicks the item with this label in the button's menu.
+function WowStub.PickMenu(button, label)
+  for _, item in ipairs(WowStub.OpenMenu(button)) do
+    if item.text == label then return item.pick() end
+  end
+  error("no menu item " .. label)
+end
 AnchorUtil = { CreateAnchor = function(...) return { ... } end }
 C_Texture = { GetAtlasInfo = function(name) return not WowStub.state.noAtlas and { name = name } or nil end }
 function frameMT.SetAtlas(self, a) self._atlas = a end

@@ -53,11 +53,11 @@ T.eq(opts[1].value .. opts[1].label, "smallSmall", "opt 1")
 T.eq(opts[2].value .. opts[2].label, "normalNormal", "opt 2")
 T.eq(opts[3].value .. opts[3].label, "largeLarge", "opt 3")
 a:SetValue("large")
-T.eq(ns.UI.BADGE_W, 56, "large badge")
+T.eq(ns.UI.NUM_W, 28, "large number column")
 T.eq(ns.DB.ui.textSize, "large", "large persisted")
 a:SetValue("bogus")
 T.eq(ns.DB.ui.textSize, "normal", "bogus corrected")
-T.eq(ns.UI.BADGE_W, 48, "normal badge")
+T.eq(ns.UI.NUM_W, 24, "normal number column")
 
 -- Re-init registers no second category
 ns.DB:Init()

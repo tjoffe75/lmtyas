@@ -56,8 +56,9 @@ reload({ schema = 1, ui = { libraryFiltersOpen = "x" } })
 T.eq(LMTYAS_DB.ui.libraryFiltersOpen, nil, "a setting that is no longer used goes")
 
 reload({ schema = 1, ui = { opacity = 0.75, opacityRev = 2, textSize = "large" } })
-T.eq(ns.UI.BADGE_W, 56, "large badge width")
+T.eq(ns.UI.NUM_W, 28, "large number column")
 T.eq(select(2, S.fonts.row:GetFont()), 14, "large row font")
+T.eq(select(2, S.fonts.current:GetFont()), 16, "the current line is larger")
 T.eq(select(2, S.fonts.badge:GetFont()), 12, "large badge font")
 T.eq(select(2, S.fonts.sheet:GetFont()), 13, "large sheet font")
 
@@ -71,7 +72,7 @@ T.eq(LMTYASMainFrame._alpha, nil, "frame alpha untouched")
 -- SetTextSize
 local full, reinit = ns.UI.list._full or 0, ns.UI.list._reinit or 0
 S.SetTextSize("small")
-T.eq(ns.UI.BADGE_W, 44, "small badge width")
+T.eq(ns.UI.NUM_W, 22, "small number column")
 T.eq(ns.DB.ui.textSize, "small", "size persisted")
 T.ok((ns.UI.list._full or 0) > full, "relayout full")
 T.ok((ns.UI.list._reinit or 0) > reinit, "relayout reinit")
@@ -96,23 +97,18 @@ local rows = WowStub.InitRows(ns.UI.list)
 local cur, emote
 for _, r in ipairs(rows) do
   if not cur and r.Highlight and r.Highlight:IsShown() then cur = r end
-  if not emote and r.Badge:GetText() == "EMOTE" then emote = r end
+  local c, e = r.Text._color, S.BADGE_COLORS.emote
+  if not emote and c and c.r == e.r and c.g == e.g and c.b == e.b then emote = r end
 end
 T.ok(cur ~= nil, "current row found")
 if cur then
   local t = cur.Highlight._tex
   T.ok(t and t.r == 1 and t.g == 1 and t.b == 1, "glow base white")
   T.eq(cur.Highlight._gradient and cur.Highlight._gradient.orient, "HORIZONTAL", "glow gradient")
-  T.eq(cur.Text._fontObject, S.fonts.row, "row font object")
+  T.eq(cur.Text._fontObject, S.fonts.current, "current font object")
 end
-T.eq(ns.UI.measure._fontObject, S.fonts.row, "measure font")
-T.ok(emote ~= nil, "emote row found")
-if emote then
-  local c, e = emote.Badge._color, S.BADGE_COLORS.emote
-  T.ok(c and c.r == e.r and c.g == e.g and c.b == e.b, "emote badge colour")
-end
+T.ok(emote ~= nil, "an emote row has the colour of emotes")
 T.eq(ns.UI.sendButton.lmtyasKind, "primary", "send primary")
-T.eq(ns.UI.restartButton.lmtyasKind, "secondary", "restart secondary")
 
 
 -- Text boxes are left-aligned: the box takes its alignment from the font.

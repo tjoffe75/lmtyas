@@ -76,7 +76,7 @@ T.eq(table.concat(literals, ", "), "", "no texts outside Core/Copy.lua")
 local C, L, I, UI = ns.Copy, ns.LibraryUI, ns.Import, ns.UI
 for name, pair in pairs({
   send = { UI.sendButton, C.sendLabel }, back = { UI.prevButton, C.backLabel }, skip = { UI.skipButton, C.skipLabel },
-  restart = { UI.restartButton, C.restartLabel }, library = { UI.libraryButton, C.libraryLabel },
+  library = { UI.libraryButton, C.libraryLabel },
   title = { UI.titleText, C.noStoryTitle }, background = { ns.Sheet.button, C.backgroundLabel }, filter = { L.filterButton, C.filterLabel },
   more = { L.moreButton, C.moreLabel }, pick = { L.pickButton, C.pickForMe }, clear = { L.clearButton, C.clearLabel },
   libraryTitle = { L.frame.TitleText, C.libraryTitle }, insert = { I.insertButton, C.insertExampleLabel },
@@ -93,7 +93,8 @@ local zones = filter[1].items
 T.ok(#zones > 4, "the Zone menu lists zones")
 T.ok(zones[1].text == C.anyZone and zones[#zones].text == C.unspecified, "between Any zone and Unspecified")
 T.eq(#WowStub.OpenMenu(L.moreButton), 7, "More has seven items")
-T.eq(#WowStub.OpenMenu(UI.gearButton), 2, "the gear has two items")
+T.eq(#WowStub.OpenMenu(UI.menuButton), 4, "the prompter's menu has four items")
+for _, token in ipairs(ns.Story.ANIM_TOKENS) do T.ok(C.animActions[token] ~= nil, "a text for " .. token) end
 T.eq(#filter[5].items, 4, "Group by has four items")
 
 return T.failures()

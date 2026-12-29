@@ -141,10 +141,11 @@ ns.UI:Show()
 P:Restart()
 T.eq(UI.prevButton:GetText(), "Back", "prev button text")
 T.eq(UI.skipButton:GetText(), "Skip", "skip button text")
-T.eq(UI.restartButton:GetText(), "Restart", "restart button text")
+local restart = WowStub.OpenMenu(UI.menuButton)[2]
+T.eq(restart.text, "Restart", "restart in the menu")
 T.eq(UI.prevButton:IsEnabled(), false, "prev disabled at start")
 T.eq(UI.skipButton:IsEnabled(), true, "skip enabled")
-T.eq(UI.restartButton:IsEnabled(), true, "restart enabled")
+T.eq(restart.enabled, true, "restart enabled")
 
 local c0 = #WowStub.calls
 WowStub.Click(UI.skipButton)
@@ -160,7 +161,7 @@ T.eq(idx(), 2, "refused prev keeps index")
 
 WowStub.popups = {}
 P:JumpTo(5)
-WowStub.Click(UI.restartButton)
+WowStub.PickMenu(UI.menuButton, "Restart")
 T.eq(WowStub.popups[1], "LMTYAS_RESTART", "restart button pops confirm")
 T.eq(idx(), 5, "restart button does not move mid-story")
 

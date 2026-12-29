@@ -13,7 +13,7 @@ The addon ships with original, lore-grounded stories and lets you write, import 
 ## Quick start
 
 1. Open lmtyas with `/lmtyas`, the minimap button or the AddOn Compartment entry.
-2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The gear in the window (Key bindings), or `/lmtyas keys`, opens Key Bindings for you.
+2. Bind keys under Key Bindings -> AddOns -> Let Me Tell You A Story. There are no default keys. The menu in the window (the three dots, then Key bindings), or `/lmtyas keys`, opens Key Bindings for you.
 3. Pick a story from the Library (`/lmtyas library`).
 4. Press the Send next line button or your keybind. One press sends one line. The button shows your key.
 
@@ -24,7 +24,8 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 ## Telling a story
 
 - A line is sent as `/say`, as an emote (`/e`), or as an animation such as `/bow`. Teller notes are for your eyes only and are never sent.
-- Back, Skip and Restart move through the story without sending anything. They have key bindings too.
+- Every line has a number and a thin rule under it, and the line to say now is larger. White is spoken, orange is an emote and pale gold is an animation.
+- Back, Skip and Restart move through the story without sending anything. Restart is in the menu. They have key bindings too.
 - Click a line to move there. Point at it first, and the status line tells you what the click does. A click never sends anything.
 - You can edit a line before sending it, or improvise.
 - Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
@@ -34,7 +35,7 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 ### Your audience
 
 - What nearby players answer with `/say`, `/e` or an emote shows above the buttons for 30 seconds, at most three lines. A line with your name stands out in gold. Nothing is saved.
-- A thin line above Send fills while your listeners read the last line. It is only a hint: press whenever you like.
+- A thin line in the Send button fills while your listeners read the last line. It is only a hint: press whenever you like.
 - Both can be turned off in Settings.
 
 ### At the campfire
@@ -43,7 +44,7 @@ Sit down at a campfire, and after a few seconds a small box asks whether you wil
 
 ### Rehearse first
 
-Press Rehearse to practise a story from line 1. Each line appears only in your own chat, marked `[Rehearsal]`, and nothing is sent. Choices, Back, Skip, Restart and your keys work as usual. End rehearsal takes you back to the line you were on, and your next Send is public again.
+Choose Rehearse in the menu to practise a story from line 1. Each line appears only in your own chat, marked `[Rehearsal]`, and nothing is sent. Choices, Back, Skip, Restart and your keys work as usual. End rehearsal takes you back to the line you were on, and your next Send is public again.
 
 ## Bundled stories
 
@@ -102,7 +103,7 @@ Original work.
 
 ## Settings
 
-Open them with the gear in the window or `/lmtyas settings`.
+Open them from the menu in the window or `/lmtyas settings`.
 
 - **Background opacity:** 70 to 100 percent.
 - **Text size.**

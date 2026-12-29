@@ -5,29 +5,27 @@ ns.UI = {}
 local UI = ns.UI
 
 -- Named layout constants (IN-04).
-UI.DEFAULT_W = 420
-UI.DEFAULT_H = 380
+UI.DEFAULT_W = 440
+UI.DEFAULT_H = 430
 UI.MIN_W = 360
-UI.MIN_H = 240
+UI.MIN_H = 300
 UI.PAD = 16
 UI.ANCHOR = 0.33 -- the current row sits about one third from the top of the list
 UI.ROW_MIN = 20
-UI.ROW_GAP = 2
-UI.ROW_X = 10 -- text starts here, right of the bar on the current row
-UI.BADGE_W = 48
-UI.BADGE_GAP = 8
+UI.ROW_X = 8 -- the number starts here, right of the bar on the current row
+UI.NUM_W = 24
+UI.NUM_GAP = 10
 UI.FLAG_H = 14
-UI.ROW_VPAD = 8
+UI.ROW_PAD = 8 -- above and below the text of a line; the rule stands at the bottom
 UI.ROW_FALLBACK_W = 300
 UI.SCROLLBAR_W = 20
 UI.BUTTON_H = 28
-UI.STATUS_ROW_H = 20 -- status text, counter, Rehearse and Restart
+UI.STATUS_ROW_H = 20 -- status text and counter
 UI.BANNER_H = 20
 UI.PASSED_ALPHA = 0.45
 UI.EDIT_EXTENT = 96
 UI.EDIT_W = 40
 UI.EDIT_H = 18
-UI.HEADER_GEAR_W = 20
 UI.HEADER_BUTTON_H = 18
 UI.PROGRESS_H = 2
 
@@ -59,44 +57,40 @@ frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 frame:SetClampedToScreen(true)
 tinsert(UISpecialFrames, "LMTYASMainFrame")
 
--- Small labels, for the buttons in the bottom row.
-local headerSecondaryFont
-function UI.CompactHeaderButton(btn)
-  if btn.lmtyasKind == "secondary" then
-    if not headerSecondaryFont then
-      headerSecondaryFont = CreateFont("LMTYASHeaderSecondaryFont")
-      if _G.GameFontNormalSmall then headerSecondaryFont:CopyFontObject(_G.GameFontNormalSmall) end
-      ns.Util.SetColor(headerSecondaryFont, ns.Style.MUTED_COLOR)
-    end
-    btn:SetNormalFontObject(headerSecondaryFont)
-  elseif _G.GameFontNormalSmall then
-    btn:SetNormalFontObject(_G.GameFontNormalSmall)
-  end
-  if _G.GameFontHighlightSmall then btn:SetHighlightFontObject(_G.GameFontHighlightSmall) end
-  if _G.GameFontDisableSmall then btn:SetDisabledFontObject(_G.GameFontDisableSmall) end
-end
-
--- The title bar reads: story title | Background | Library | gear | close. UI/Sheet.lua adds the
+-- The title bar reads: story title | Background | Library | menu | close. UI/Sheet.lua adds the
 -- Background button and ends the title there.
--- Gear: settings and key bindings, through the same openers as the slash commands (04.4 D-15).
-UI.gearButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
+-- The menu holds what is not needed in the middle of a telling. Settings and key bindings go through
+-- the same openers as the slash commands (04.4 D-15).
+UI.menuButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
+  local state = ns.Player:State()
+  local story = state ~= nil and state.storyId ~= nil
+  local function add(label, body, run)
+    local item = root:CreateButton(label, run)
+    item:SetEnabled(story)
+    item:SetTooltip(function(tooltip)
+      tooltip:AddLine(label, 1, 0.82, 0)
+      tooltip:AddLine(story and body or Copy.tipRestartNoStory, 1, 1, 1, true)
+    end)
+  end
+  local rehearsing = story and state.rehearsing
+  add(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel,
+    rehearsing and Copy.tipEndRehearsalBody or Copy.tipRehearseBody, function() LMTYAS_ToggleRehearsal() end)
+  add(Copy.restartLabel, rehearsing and Copy.tipRestartRehearsalBody or Copy.tipRestartBody,
+    function() LMTYAS_Restart() end)
   root:CreateButton(Copy.menuSettings, function() ns.SlashHandlers.settings() end)
   root:CreateButton(Copy.menuKeys, function() ns.OpenKeybindings() end)
 end)
-UI.gearButton:SetSize(UI.HEADER_GEAR_W, UI.HEADER_BUTTON_H)
-UI.gearButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -2, 0)
-UI.gearIcon = UI.gearButton:CreateTexture(nil, "ARTWORK")
-UI.gearIcon:SetSize(12, 12)
-UI.gearIcon:SetPoint("CENTER")
-ns.Style.SetIcon(UI.gearIcon, "questlog-icon-setting", "Interface\\Buttons\\UI-OptionsButton")
-ns.Style.HoverWash(UI.gearButton)
-ns.Style.Tooltip(UI.gearButton, function() return Copy.tipGearTitle end,
-  function() return Copy.tipGearBody end)
+UI.menuButton:SetSize(ns.Style.GLYPH, ns.Style.GLYPH)
+UI.menuButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -4, 0)
+ns.Style.Glyph(UI.menuButton, "more")
+ns.Style.HoverWash(UI.menuButton)
+ns.Style.Tooltip(UI.menuButton, function() return Copy.tipMenuTitle end,
+  function() return Copy.tipMenuBody end)
 
 UI.libraryButton = CreateFrame("Button", nil, frame)
 ns.Style.Button(UI.libraryButton, "secondary")
 UI.libraryButton:SetHeight(UI.HEADER_BUTTON_H)
-UI.libraryButton:SetPoint("RIGHT", UI.gearButton, "LEFT", 0, 0)
+UI.libraryButton:SetPoint("RIGHT", UI.menuButton, "LEFT", -2, 0)
 UI.libraryButton:SetText(Copy.libraryLabel)
 ns.Style.FitButton(UI.libraryButton)
 UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
@@ -126,26 +120,9 @@ function UI:DrawProgress()
 end
 UI.progress:SetScript("OnSizeChanged", function() UI:DrawProgress() end)
 
--- Bottom row, from the right: Restart | Rehearse | "pos / total" | status text.
-UI.restartButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.restartButton, "secondary")
-UI.CompactHeaderButton(UI.restartButton)
-UI.restartButton:SetHeight(UI.HEADER_BUTTON_H)
-UI.restartButton:SetText(Copy.restartLabel)
-ns.Style.FitButton(UI.restartButton)
-UI.restartButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, UI.FOOT_Y)
-
-UI.rehearseButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.rehearseButton, "secondary")
-UI.CompactHeaderButton(UI.rehearseButton)
-UI.rehearseButton:SetHeight(UI.HEADER_BUTTON_H)
-UI.rehearseButton:SetPoint("RIGHT", UI.restartButton, "LEFT", 0, 0)
-UI.rehearseButton:SetText(Copy.rehearseLabel)
-ns.Style.FitButton(UI.rehearseButton)
-UI.rehearseButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
-
+-- Bottom row: status text, and "pos / total" to the right.
 UI.counterText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.counterText:SetPoint("RIGHT", UI.rehearseButton, "LEFT", -4, 0)
+UI.counterText:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -PAD, UI.FOOT_Y + UI.HEADER_BUTTON_H / 2)
 UI.counterText:SetJustifyH("RIGHT")
 ns.Util.SetColor(UI.counterText, ns.Style.DIM_COLOR)
 
@@ -172,12 +149,6 @@ end, function()
   if not state or not state.storyId then return nil end
   return state.choice and Copy.tipCounterChoiceBody or Copy.tipCounterBody
 end, "ANCHOR_BOTTOM")
-
-ns.Style.Tooltip(UI.rehearseButton, function() return UI.rehearseButton:GetText() end, function()
-  local state = ns.Player:State()
-  if not state or not state.storyId then return Copy.tipRestartNoStory end
-  return state.rehearsing and Copy.tipEndRehearsalBody or Copy.tipRehearseBody
-end)
 
 UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 UI.statusText:SetPoint("LEFT", frame, "BOTTOMLEFT", PAD, UI.FOOT_Y + UI.HEADER_BUTTON_H / 2)
@@ -292,11 +263,6 @@ do
     end
     return body .. "\n" .. keyLine()
   end)
-  ns.Style.Tooltip(UI.restartButton, function() return Copy.tipRestartTitle end, function()
-    local state = ns.Player:State()
-    if noStory(state) then return Copy.tipRestartNoStory end
-    return state.rehearsing and Copy.tipRestartRehearsalBody or Copy.tipRestartBody
-  end)
 end
 
 -- Banner under the header, only while rehearsing (04.3 D-12). It takes its height from the list.
@@ -318,7 +284,20 @@ do
   UI.bannerTitle:SetText(Copy.bannerTitle)
   UI.bannerText = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   UI.bannerText:SetPoint("LEFT", UI.bannerTitle, "RIGHT", 8, 0)
+  UI.bannerText:SetWordWrap(false)
   UI.bannerText:SetText(Copy.bannerText)
+  -- The way back to telling for real is always in sight.
+  UI.endButton = CreateFrame("Button", nil, banner)
+  ns.Style.Button(UI.endButton, "secondary")
+  UI.endButton:SetNormalFontObject(_G.GameFontNormalSmall)
+  UI.endButton:SetHighlightFontObject(_G.GameFontHighlightSmall)
+  UI.endButton:SetHeight(UI.HEADER_BUTTON_H)
+  UI.endButton:SetText(Copy.endRehearsalLabel)
+  ns.Style.FitButton(UI.endButton)
+  UI.endButton:SetPoint("RIGHT", banner, "RIGHT", 0, 0)
+  UI.endButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
+  ns.Style.Tooltip(UI.endButton, function() return Copy.endRehearsalLabel end,
+    function() return Copy.tipEndRehearsalBody end)
   local c = ns.Style.MUTED_COLOR
   UI.bannerText:SetTextColor(c.r, c.g, c.b)
   banner:Hide()
@@ -328,27 +307,28 @@ UI.list = CreateFrame("Frame", nil, frame, "WowScrollBoxList")
 local listTop, stripH = LIST_TOP, 0 -- the banner takes from the top, the audience's replies from the bottom
 local function anchorList()
   UI.list:ClearAllPoints()
-  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD - UI.ROW_X, listTop)
-  UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + UI.SCROLLBAR_W), LIST_BOTTOM + stripH)
+  UI.list:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, listTop)
+  UI.list:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -UI.SCROLLBAR_W, LIST_BOTTOM + stripH)
 end
 anchorList()
 UI.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
 UI.scrollBar:SetPoint("TOPLEFT", UI.list, "TOPRIGHT", 4, 0)
 UI.scrollBar:SetPoint("BOTTOMLEFT", UI.list, "BOTTOMRIGHT", 4, 0)
-UI.view = CreateScrollBoxListLinearView(0, 0, 0, 0, UI.ROW_GAP)
+UI.view = CreateScrollBoxListLinearView(0, 0, 0, 0, 0)
 ScrollUtil.InitScrollBoxListWithScrollBar(UI.list, UI.scrollBar, UI.view)
 ns.Style.ScrollThumb(UI.scrollBar)
 
 -- Hidden FontString that measures wrapped row text for the extent calculator.
 UI.measure = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-UI.measure:SetFontObject(ns.Style.fonts.row)
 UI.measure:SetWordWrap(true)
 UI.measure:Hide()
+
+local function textX() return UI.ROW_X + UI.NUM_W + UI.NUM_GAP end
 
 local function textWidth()
   local w = UI.list:GetWidth()
   if not w or w <= 0 then return UI.ROW_FALLBACK_W end
-  return math.max(w - UI.ROW_X - UI.BADGE_W - UI.BADGE_GAP - 4, 40)
+  return math.max(w - textX() - 4, 40)
 end
 
 local setColor = ns.Util.SetColor
@@ -368,8 +348,32 @@ local function choiceText(r)
   return text
 end
 
-local function optionText(element)
-  return element.option .. ". " .. ns.Story.Sanitize(element.label or "")
+-- The colour says what a line is: white is spoken, orange is an emote, pale gold is an animation.
+local KIND_COLORS = {
+  emote = ns.Style.BADGE_COLORS.emote,
+  anim = ns.Style.BADGE_COLORS.anim,
+  note = ns.Style.NOTE_COLOR,
+  choice = GRAY_FONT_COLOR,
+}
+
+-- Text, font and colour of an element. The line to say now, and the options to pick, are larger.
+local function look(element)
+  local fonts = ns.Style.fonts
+  if element.option then return ns.Story.Sanitize(element.label or ""), fonts.current, NORMAL_FONT_COLOR end
+  local r = element.row
+  local color = KIND_COLORS[r.kind] or HIGHLIGHT_FONT_COLOR
+  if r.kind == "choice" then return choiceText(r), fonts.row, color end
+  local override = ns.Player:GetOverride(element.index)
+  local text
+  if r.kind == "anim" then
+    text = Copy.animFmt:format(ns.Util.PlayerFullName() or "", Copy.animActions[r.token])
+  else
+    text = ns.Story.DisplayText(r, ns.Util.PlayerFullName(), override)
+  end
+  if r.kind == "note" then text = Copy.noteFmt:format(text) end
+  if override then text = text .. " " .. Copy.editedTag end
+  if ns.Player.RowPhase(element.index) == "current" then return text, fonts.current, NORMAL_FONT_COLOR end
+  return text, fonts.row, color
 end
 
 -- What a click on this row does, or nil when it does nothing (04.4 D-03).
@@ -382,37 +386,37 @@ local function rowHint(row)
   return target.choice and Copy.hintChoice or Copy.hintMove:format(target.pos)
 end
 
--- Row initializer: badge, wrapped text, byte flag and a highlight for the current row.
+-- Row initializer: the line's number, its text, a rule under it, byte flag and a highlight for the
+-- current row. A line that wraps has one number and no rule inside, so it never looks like two.
 UI.view:SetElementInitializer("Button", function(row, element)
   if not row.lmtyasInit then
     row.lmtyasInit = true
-    row.Badge = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    row.Badge:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X, -4)
-    row.Badge:SetWidth(UI.BADGE_W)
-    row.Badge:SetJustifyH("LEFT")
+    row.Num = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.Num:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X, -UI.ROW_PAD)
+    row.Num:SetJustifyH("RIGHT")
     row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
-    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
     row.Text:SetWordWrap(true)
     row.Text:SetJustifyH("LEFT")
     row.Text:SetJustifyV("TOP")
     row.Tag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.Tag:SetWordWrap(false)
-    row.Tag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    row.Tag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
     row.Tag:SetJustifyH("RIGHT")
     row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
     row.Flag:SetJustifyH("RIGHT")
     row.EditButton = CreateFrame("Button", nil, row)
     ns.Style.Button(row.EditButton, "normal")
     row.EditButton:SetSize(UI.EDIT_W, UI.EDIT_H)
-    row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -2, -2)
+    row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -UI.ROW_PAD + 1)
     row.EditButton:SetText(Copy.editLabel)
     row.EditButton:SetScript("OnClick", function()
       if row.dataIndex then UI:BeginEdit(row.dataIndex) end
     end)
     ns.Style.Tooltip(row.EditButton, function() return Copy.tipEditTitle end,
       function() return Copy.tipEditBody end)
+    local rule = ns.Style.Rule(row)
+    rule:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+    rule:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
     row.Highlight = ns.Style.Glow(row)
     ns.Style.HoverWash(row)
     row:HookScript("OnEnter", function(self)
@@ -433,22 +437,23 @@ UI.view:SetElementInitializer("Button", function(row, element)
 
   UI:HideHint(row) -- the row may be reused for another line under the pointer
   -- Every call: a text-size change reflows reinitialized rows.
-  row.Text:SetFontObject(ns.Style.fonts.row)
-  row.Badge:SetFontObject(ns.Style.fonts.badge)
-  row.Badge:SetWidth(UI.BADGE_W)
+  local text, font, color = look(element)
+  row.Text:SetFontObject(font)
+  row.Text:SetText(text)
+  setColor(row.Text, color)
+  row.Num:SetFontObject(ns.Style.fonts.badge)
+  row.Num:SetWidth(UI.NUM_W)
   row.dataIndex = element.index
   row.optionIndex = element.option
+  row.Text:ClearAllPoints()
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", textX(), -UI.ROW_PAD)
   if element.option then
     -- Tail option row (D-09): numbered, clickable, never sends (D-10).
-    row.Badge:SetText(tostring(element.option))
-    row.Text:SetText(optionText(element))
+    row.Num:SetText(tostring(element.option))
+    setColor(row.Num, NORMAL_FONT_COLOR)
+    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -UI.ROW_PAD)
     row.EditButton:Hide()
     row.Text:Show()
-    row.Text:ClearAllPoints()
-    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
-    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
-    setColor(row.Text, HIGHLIGHT_FONT_COLOR)
-    setColor(row.Badge, NORMAL_FONT_COLOR)
     row.Highlight:Show()
     row.Flag:SetText("")
     row.Tag:SetText("")
@@ -457,29 +462,24 @@ UI.view:SetElementInitializer("Button", function(row, element)
   end
   local r = element.row
   local phase = ns.Player.RowPhase(element.index)
-  row.Badge:SetText(ns.Story.BadgeFor(r.kind))
-  local override = ns.Player:GetOverride(element.index)
-  local shown = ns.Story.DisplayText(r, ns.Util.PlayerFullName(), override)
-  if override then shown = shown .. " " .. Copy.editedTag end
-  if r.kind == "choice" then shown = choiceText(r) end
-  row.Text:SetText(shown)
+  -- The same number as in the counter and the status line. Notes and choices are never sent.
+  row.Num:SetText(element.pos and tostring(element.pos) or "")
+  setColor(row.Num, ns.Style.DIM_COLOR)
 
   local editing = element.index == UI.editingIndex
   local editable = isEditable(element.index, r)
   if editable and not editing then row.EditButton:Show() else row.EditButton:Hide() end
-  row.Text:ClearAllPoints()
-  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
-  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", editable and -(UI.EDIT_W + 6) or -4, -4)
+  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", editable and -(UI.EDIT_W + 10) or -4, -UI.ROW_PAD)
   if editing then
     row.Text:Hide()
     UI.editBox:SetParent(row)
     UI.editBox:ClearAllPoints()
-    UI.editBox:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X + UI.BADGE_W + UI.BADGE_GAP, -4)
-    UI.editBox:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, UI.FLAG_H + 2)
+    UI.editBox:SetPoint("TOPLEFT", row, "TOPLEFT", textX(), -UI.ROW_PAD)
+    UI.editBox:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, UI.FLAG_H + 6)
     UI.editBox:Show()
     UI.editCounter:SetParent(row)
     UI.editCounter:ClearAllPoints()
-    UI.editCounter:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    UI.editCounter:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
     UI.editCounter:Show()
   else
     row.Text:Show()
@@ -488,20 +488,8 @@ UI.view:SetElementInitializer("Button", function(row, element)
       UI.editCounter:Hide()
     end
   end
-
-  if phase == "current" then
-    setColor(row.Text, r.kind == "choice" and GRAY_FONT_COLOR or NORMAL_FONT_COLOR)
-    row.Highlight:Show()
-  else
-    row.Highlight:Hide()
-    if r.kind == "note" then
-      setColor(row.Text, ns.Style.NOTE_COLOR)
-    elseif r.kind == "choice" then
-      setColor(row.Text, GRAY_FONT_COLOR)
-    else
-      setColor(row.Text, HIGHLIGHT_FONT_COLOR)
-    end
-  end
+  -- A waiting choice is a question to the audience; its options below are what is lit.
+  row.Highlight:SetShown(phase == "current" and r.kind ~= "choice")
   -- Player rowStatus "failed" (D-16): a refused line stays current and is shown red.
   local rowStatus = ns.Player.RowStatus(element.index)
   if rowStatus == "failed" then
@@ -521,12 +509,11 @@ UI.view:SetElementInitializer("Button", function(row, element)
   if row.Tag:GetText() ~= "" then
     row.Flag:SetPoint("BOTTOMRIGHT", row.Tag, "BOTTOMLEFT", -4, 0)
   else
-    row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+    row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
   end
-  setColor(row.Badge, ns.Style.BADGE_COLORS[r.kind] or HIGHLIGHT_FONT_COLOR)
   row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
 
-  local level, label = ns.Story.ByteFlag(r, override)
+  local level, label = ns.Story.ByteFlag(r, ns.Player:GetOverride(element.index))
   if editing then level = nil end
   if level == "warn" then
     setColor(row.Flag, ORANGE_FONT_COLOR)
@@ -537,28 +524,19 @@ UI.view:SetElementInitializer("Button", function(row, element)
 end)
 
 UI.view:SetElementExtentCalculator(function(_, element)
-  if element.option then
-    UI.measure:SetWidth(textWidth())
-    UI.measure:SetText(optionText(element))
-    return math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
-  end
   local r = element.row
-  if r.kind == "choice" then
-    UI.measure:SetWidth(textWidth())
-    UI.measure:SetText(choiceText(r))
-    return math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
-  end
   if element.index == UI.editingIndex then return UI.EDIT_EXTENT end
-  local override = ns.Player:GetOverride(element.index)
-  local w = textWidth()
-  if isEditable(element.index, r) then w = w - (UI.EDIT_W + 2) end
-  UI.measure:SetWidth(w)
-  local shown = ns.Story.DisplayText(r, ns.Util.PlayerFullName(), override)
-  if override then shown = shown .. " " .. Copy.editedTag end
-  UI.measure:SetText(shown)
-  local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + UI.ROW_VPAD)
-  if ns.Story.ByteFlag(r, override) or ns.Player.RowStatus(element.index) then h = h + UI.FLAG_H end
-  if isEditable(element.index, r) then h = math.max(h, UI.EDIT_H + 6) end
+  local editable = r ~= nil and isEditable(element.index, r)
+  local text, font = look(element)
+  UI.measure:SetFontObject(font)
+  UI.measure:SetWidth(textWidth() - (editable and UI.EDIT_W + 6 or 0))
+  UI.measure:SetText(text)
+  local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + 2 * UI.ROW_PAD)
+  if not r or r.kind == "choice" then return h end
+  if editable then h = math.max(h, UI.EDIT_H + 2 * UI.ROW_PAD - 2) end
+  if ns.Story.ByteFlag(r, ns.Player:GetOverride(element.index)) or ns.Player.RowStatus(element.index) then
+    h = h + UI.FLAG_H
+  end
   return h
 end)
 
@@ -669,8 +647,6 @@ function UI:ShowMode(rehearsing, offersNext, cause)
   elseif cause == "load" or cause == "resume" or cause == "restart" or cause == "jump" or cause == "prev" then
     self.swappedAt = nil -- the teller has chosen a line since
   end
-  self.rehearseButton:SetText(rehearsing and Copy.endRehearsalLabel or Copy.rehearseLabel)
-  ns.Style.FitButton(self.rehearseButton)
   local c = rehearsing and ns.Style.C.edge or ns.Style.C.ember
   self.progressFill:SetColorTexture(c[1], c[2], c[3], 1)
   self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)
@@ -692,8 +668,6 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetEnabled(false)
     self.prevButton:SetEnabled(false)
     self.skipButton:SetEnabled(false)
-    self.restartButton:SetEnabled(false)
-    self.rehearseButton:SetEnabled(false)
     self:ShowMode(false, false)
     self:UpdateSendKey()
     self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
@@ -702,16 +676,17 @@ function UI:Refresh(state, result, cause)
 
   local rehearsing = state.rehearsing == true
   local moved = self:ShowMode(rehearsing, state.finished and not rehearsing, cause)
-  self.rehearseButton:SetEnabled(true)
   self.titleText:SetText(state.title)
   self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
   self.progressPart = state.finished and 1 or math.max(0, state.pos - 1) / math.max(1, state.sendableTotal)
   self:DrawProgress()
 
   -- Option elements are tail elements after the pending choice row (never in the middle).
-  local elements = {}
+  local elements, number = {}, 0
   for i, row in ipairs(state.rows) do
-    elements[i] = { index = i, row = row }
+    local sendable = ns.Story.IsSendable(row.kind)
+    if sendable then number = number + 1 end
+    elements[i] = { index = i, row = row, pos = sendable and number or nil }
   end
   if state.choice then
     for k, label in ipairs(state.choice.options) do
@@ -737,7 +712,6 @@ function UI:Refresh(state, result, cause)
     self.sendButton:SetEnabled(true)
   end
   self:UpdateSendKey()
-  self.restartButton:SetEnabled(true)
   self.prevButton:SetEnabled(ns.Player.PrevSendable(state.index) ~= nil)
   self.skipButton:SetEnabled(not state.finished)
 
@@ -885,7 +859,6 @@ UI.sendButton:SetScript("OnClick", function()
 end)
 UI.prevButton:SetScript("OnClick", function() LMTYAS_Prev() end)
 UI.skipButton:SetScript("OnClick", function() LMTYAS_Skip() end)
-UI.restartButton:SetScript("OnClick", function() LMTYAS_Restart() end)
 -- Send is stretched with the window, and a binding can change while the prompter is open.
 UI.sendButton:SetScript("OnSizeChanged", function() UI:UpdateSendKey() end)
 ns.RegisterEvent("UPDATE_BINDINGS", function() UI:UpdateSendKey() end)

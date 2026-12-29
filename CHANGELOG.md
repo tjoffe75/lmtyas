@@ -1,5 +1,14 @@
 # Let Me Tell You A Story
 
+## Unreleased
+
+Changes since beta6. Your stories, settings and keys are kept.
+
+- **Telling window rewritten for a cleaner look:** every line has a number and a thin rule under it, so you always see where one line ends and the next begins. The line to say now is larger.
+- **Colours instead of labels:** white is spoken, orange is an emote and pale gold is an animation.
+- **Fewer buttons:** Rehearse, Restart, Settings and Key bindings are in one menu, the three dots at the top.
+- The reading time now shows inside the Send button.
+
 ## 1.0.0-beta6
 
 Changes since beta5. Your stories, settings and keys are kept.

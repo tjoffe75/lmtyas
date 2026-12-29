@@ -69,6 +69,7 @@ local badgePath = GameFontNormalSmall and GameFontNormalSmall:GetFont() or FALLB
 
 Style.fonts = {
   row = CreateFont("LMTYASRowFont"),
+  current = CreateFont("LMTYASCurrentFont"), -- the line to say now
   badge = CreateFont("LMTYASBadgeFont"),
   sheet = CreateFont("LMTYASSheetFont"),
   secondary = _G.CreateFont("LMTYASSecondaryFont"),
@@ -96,7 +97,10 @@ ns.Util.SetColor(Style.fonts.small, Style.MUTED_COLOR)
 
 local function applyFonts(size)
   Style.fonts.row:SetFont(rowPath, size, "")
-  Style.fonts.row:SetSpacing(0.45 * size)
+  -- Tight inside a line: the space between two lines must be clearly larger (sketch 010).
+  Style.fonts.row:SetSpacing(0.2 * size)
+  Style.fonts.current:SetFont(rowPath, size + 2, "")
+  Style.fonts.current:SetSpacing(0.2 * (size + 2))
   Style.fonts.badge:SetFont(badgePath, size - 2, "")
   Style.fonts.sheet:SetFont(rowPath, size - 1, "")
   Style.fonts.sheet:SetSpacing(0.45 * (size - 1))
@@ -129,10 +133,7 @@ function Style.SetTextSize(key)
   saveSetting("textSize", key)
   local size = Style.PRESETS[key]
   applyFonts(size)
-  if ns.UI then
-    ns.UI.BADGE_W = 4 * size
-    if ns.UI.measure then ns.UI.measure:SetFontObject(Style.fonts.row) end
-  end
+  if ns.UI then ns.UI.NUM_W = 2 * size end
   for _, box in ipairs(Style.sheetBoxes) do box:SetFontObject(Style.fonts.sheet) end
   if ns.UI and ns.UI.list then
     ns.UI:RelayoutRows()
@@ -430,6 +431,7 @@ local GLYPHS = {
   plus = { { 4, 9, 14, 9 }, { 9, 4, 9, 14 } },
   minus = { { 4, 9, 14, 9 } },
   close = { { 5, 5, 13, 13 }, { 5, 13, 13, 5 } },
+  more = { { 2, 9, 4, 9 }, { 8, 9, 10, 9 }, { 14, 9, 16, 9 } },
   tick = { { 4, 9, 7, 5 }, { 7, 5, 14, 13 } },
 }
 

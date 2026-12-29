@@ -292,23 +292,19 @@ do
   local function look(label, banner, send, toggle, ember)
     T.eq(UI.rehearsalBanner:IsShown(), banner, label .. ": banner")
     T.eq(UI.sendButton:GetText(), send, label .. ": Send label")
-    T.eq(UI.rehearseButton:GetText(), toggle, label .. ": toggle label")
+    T.eq(WowStub.OpenMenu(UI.menuButton)[1].text, toggle, label .. ": menu label")
+    T.eq(UI.endButton:GetText(), "End rehearsal", label .. ": the banner has the way back")
     T.eq(UI.sendButton.lmtyasEmber, ember, label .. ": ember")
     T.eq(listTop(), banner and top - 28 or top, label .. ": list position")
   end
   look("live", false, C.sendLabel, "Rehearse", true)
-  T.eq(UI.rehearseButton:GetWidth(), #"Rehearse" * 7 + 14, "toggle fits its text")
-  T.eq(UI.rehearseButton:GetHeight(), 18, "toggle height")
-  T.eq(UI.rehearseButton.lmtyasKind, "secondary", "toggle kind")
-  T.ok(hover(UI.rehearseButton):find(C.tipRehearseBody, 1, true) ~= nil, "toggle tooltip")
-
-  WowStub.Click(UI.rehearseButton)
+  WowStub.PickMenu(UI.menuButton, "Rehearse")
   look("rehearsing", true, "Rehearse line", "End rehearsal", false)
   T.eq(UI.bannerTitle:GetText(), "Rehearsal", "banner title")
   T.eq(UI.bannerText:GetText(), "Only you see these lines.", "banner text")
   T.eq(UI.statusText:GetText(), "Rehearsal at line 1. Nothing is sent.", "start status")
   T.ok(hover(UI.sendButton):find("Nothing is sent", 1, true) ~= nil, "Send tooltip")
-  T.ok(hover(UI.restartButton):find("Asks first", 1, true) == nil, "Restart tooltip promises no question")
+  T.ok(table.concat(WowStub.OpenMenu(UI.menuButton)[2].tip(), " "):find("Asks first", 1, true) == nil, "Restart tooltip promises no question")
 
   local calls = #WowStub.calls
   WowStub.Click(UI.sendButton)
@@ -321,31 +317,31 @@ do
   look("finished", true, "Rehearsal done", "End rehearsal", false)
   T.eq(UI.sendButton:IsEnabled(), false, "Send disabled at the end")
   T.eq(UI.statusText:GetText(), "Rehearsal finished. Nothing was sent.", "end status")
-  WowStub.Click(UI.restartButton)
+  WowStub.PickMenu(UI.menuButton, "Restart")
   T.eq(UI.statusText:GetText(), "Rehearsal at line 1. Nothing is sent.", "restart status")
   P:JumpTo(2)
   WowStub.Click(UI.skipButton)
   T.eq(UI.statusText:GetText(), "Rehearsal finished. Nothing was sent.", "skip to the end status")
-  WowStub.Click(UI.rehearseButton)
+  WowStub.Click(UI.endButton)
   look("ended", false, C.sendLabel, "Rehearse", true)
   T.eq(UI.statusText:GetText(), "Rehearsal ended. Live at line 2.", "ended status")
   T.eq(#WowStub.calls, calls, "none of it was sent")
 
   -- live story already finished
   P:Next()
-  WowStub.Click(UI.rehearseButton)
-  WowStub.Click(UI.rehearseButton)
+  WowStub.PickMenu(UI.menuButton, "Rehearse")
+  WowStub.PickMenu(UI.menuButton, "End rehearsal")
   T.eq(UI.statusText:GetText(), "Rehearsal ended. The story is finished.", "ended on a finished story")
   T.eq(UI.sendButton:GetText(), C.nextStoryLabel, "live finished label back")
 
   -- an edit kept in rehearsal
   P:Load(two)
-  WowStub.Click(UI.rehearseButton)
+  WowStub.PickMenu(UI.menuButton, "Rehearse")
   UI:BeginEdit(1)
   UI.editBox:SetText("Practice only.")
   UI.editBox._scripts.OnEnterPressed()
   T.eq(UI.statusText:GetText(), "Edit kept for this rehearsal.", "edit status")
-  WowStub.Click(UI.rehearseButton)
+  WowStub.Click(UI.endButton)
   T.eq(P:GetOverride(1), nil, "edit gone after rehearsal")
 
   -- a truncated status shows itself on hover
@@ -413,14 +409,14 @@ do
   T.eq(P.StartRehearsal(), false, "cannot rehearse nothing")
   T.eq(LMTYAS_ToggleRehearsal(), false, "toggle refused")
   T.eq(P.IsRehearsing(), false, "still live")
-  T.eq(UI.rehearseButton:IsEnabled(), false, "toggle disabled")
+  T.eq(WowStub.OpenMenu(UI.menuButton)[1].enabled, false, "toggle disabled")
   T.eq(UI.rehearsalBanner:IsShown(), false, "no banner")
   T.eq(UI.sendButton.lmtyasEmber, true, "ember as in live")
-  T.ok(hover(UI.rehearseButton):find(C.tipRestartNoStory, 1, true) ~= nil, "toggle says why")
+  T.ok(table.concat(WowStub.OpenMenu(UI.menuButton)[1].tip(), " "):find(C.tipRestartNoStory, 1, true) ~= nil, "toggle says why")
   ns.DEFAULT_STORY_ID = def
   P:Resume()
   T.eq(st().storyId, def, "story back")
-  T.eq(UI.rehearseButton:IsEnabled(), true, "toggle enabled again")
+  T.eq(WowStub.OpenMenu(UI.menuButton)[1].enabled, true, "toggle enabled again")
 end
 
 return T.failures()

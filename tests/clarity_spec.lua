@@ -183,7 +183,7 @@ do
   button("finished", "Choose next story", true, false, false)
   T.eq(status(), "Last line sent. The story is finished.", "end status")
   T.eq(UI.statusFull, C.finishedFull, "end status in full")
-  T.eq(UI.restartButton:IsEnabled(), true, "Restart beside it")
+  T.eq(WowStub.OpenMenu(UI.menuButton)[2].enabled, true, "Restart in the menu")
   local calls = #WowStub.calls
   wait(0.3)
   WowStub.Click(UI.sendButton)

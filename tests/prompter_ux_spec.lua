@@ -42,12 +42,11 @@ end
 -- Nav buttons carry words and say nothing is sent (04.3 D-14).
 T.eq(UI.prevButton:GetText(), "Back", "back label")
 T.eq(UI.skipButton:GetText(), "Skip", "skip label")
-T.eq(UI.restartButton:GetText(), "Restart", "restart label")
 for _, k in ipairs({ "finishedFull", "tipSkipFinished" }) do
-  T.ok(Copy[k]:find("press Restart to", 1, true) ~= nil, k .. " names the button as it reads")
+  T.ok(Copy[k]:find("choose Restart in the menu", 1, true) ~= nil, k .. " says where Restart is")
 end
 
--- Button row at MIN_W: fixed side buttons, Send stretched between Back and Skip. Restart is in the row below.
+-- Button row at MIN_W: fixed side buttons, Send stretched between Back and Skip.
 do
   local function anchor(f, point)
     for i = 1, 8 do
@@ -67,7 +66,6 @@ do
   end
   hangs(UI.sendButton, "LEFT", UI.prevButton, "RIGHT", 4, "Send starts after Back")
   hangs(UI.sendButton, "RIGHT", UI.skipButton, "LEFT", -4, "Send ends before Skip")
-  hangs(UI.rehearseButton, "RIGHT", UI.restartButton, "LEFT", 0, "Rehearse sits left of Restart")
   T.eq(rawget(UI.sendButton, "_w"), nil, "Send has no fixed width")
   T.eq(UI.MIN_W - 2 * UI.PAD - (48 + 48 + 2 * UI.BUTTON_GAP), 224, "Send width at MIN_W")
 end
@@ -75,14 +73,15 @@ local prev = hover(UI.prevButton)
 T.ok(has(prev, Copy.tipPrevTitle), "prev title")
 T.ok(has(hover(UI.skipButton), Copy.tipSkipTitle), "skip title")
 T.ok(has(hover(UI.skipButton), "Nothing is sent."), "skip body")
-T.ok(has(hover(UI.restartButton), Copy.tipRestartBody), "restart body with story")
-T.eq(UI.restartButton.lmtyasKind, "secondary", "restart secondary")
+local function menuItem(i) return WowStub.OpenMenu(UI.menuButton)[i] end
+T.ok(has(menuItem(1).tip(), Copy.tipRehearseBody), "rehearse body with story")
+T.ok(has(menuItem(2).tip(), Copy.tipRestartBody), "restart body with story")
 
 -- No story: Restart explains why.
 do
   local real = ns.Player.State
   ns.Player.State = function() return { storyId = nil } end
-  T.ok(has(hover(UI.restartButton), Copy.tipRestartNoStory), "restart no story")
+  T.ok(has(menuItem(2).tip(), Copy.tipRestartNoStory), "restart no story")
   ns.Player.State = real
 end
 
@@ -214,35 +213,35 @@ do
     for i, item in ipairs(items) do out[i] = item.text .. (item.enabled and "" or " (off)") end
     return table.concat(out, ", ")
   end
-  local gear = UI.gearButton
+  local gear = UI.menuButton
   WowStub.Enter(gear)
-  T.ok(GameTooltip.shown and has(GameTooltip.lines, "Settings and keys"), "gear tooltip")
+  T.ok(GameTooltip.shown and has(GameTooltip.lines, Copy.tipMenuBody), "menu tooltip")
   local items = WowStub.OpenMenu(gear)
   T.eq(GameTooltip.shown, false, "the tooltip makes way for the menu")
   WowStub.Leave(gear)
-  T.eq(texts(items), "Settings, Key bindings", "gear menu")
+  T.eq(texts(items), "Rehearse, Restart, Settings, Key bindings", "menu")
   local a = gear._menuAnchor
-  T.ok(a[1] == "TOPLEFT" and a[2] == gear and a[3] == "BOTTOMLEFT", "menu opens below the gear")
-  items[2].pick()
+  T.ok(a[1] == "TOPLEFT" and a[2] == gear and a[3] == "BOTTOMLEFT", "menu opens below its button")
+  items[4].pick()
   T.eq(W.opened[1], Settings.KEYBINDINGS_CATEGORY_ID, "menu opens keybindings")
   T.eq(W.openedNames[1], BINDING_HEADER_LMTYAS, "keybindings header")
   reset()
-  items[1].pick()
+  items[3].pick()
   T.eq(W.opened[1], "LMTYAS_CAT", "menu opens the lmtyas settings")
   -- in combat both say why
   reset()
   WowStub.state.inCombat = true
-  items[1].pick()
-  items[2].pick()
+  items[3].pick()
+  items[4].pick()
   WowStub.state.inCombat = false
   T.eq(#W.opened, 0, "combat opens neither")
   T.ok(printedHas("lmtyas: " .. Copy.settingsCombat) and printedHas("lmtyas: " .. Copy.keysCombat), "both refusals")
   -- without a story
-  UI:Refresh(nil)
-  T.eq(texts(WowStub.OpenMenu(gear)), "Settings, Key bindings", "gear works with no story")
-  UI:Refresh(ns.Player:State())
-  -- icon and fallback
-  T.eq(UI.gearIcon._atlas, "questlog-icon-setting", "gear atlas")
+  local real = ns.Player.State
+  ns.Player.State = function() return { storyId = nil } end
+  T.eq(texts(WowStub.OpenMenu(gear)), "Rehearse (off), Restart (off), Settings, Key bindings", "no story: only what works")
+  ns.Player.State = real
+  -- an icon the client lacks
   local tex = gear:CreateTexture()
   WowStub.state.noAtlas = true
   S.SetIcon(tex, "gone", "Interface\\Buttons\\UI-OptionsButton")
@@ -266,23 +265,23 @@ W.openError, W.panelError = true, true
 SlashCmdList["LMTYAS"]("keys")
 W.openError, W.panelError = nil, nil
 T.ok(printedHas(Copy.keysFallbackFmt:format(BINDING_HEADER_LMTYAS)), "fallback line")
-T.ok(UI.gearButton ~= nil and UI.titleText ~= nil, "header widgets exist")
+T.ok(UI.menuButton ~= nil and UI.titleText ~= nil, "header widgets exist")
 
 -- Title bar: every button hangs off its own neighbour, and the title has room at the least width.
 do
   local bg = ns.Sheet.button
   local _, r1 = bg:GetPoint(1)
   local _, r2 = UI.libraryButton:GetPoint(1)
-  local _, r3 = UI.gearButton:GetPoint(1)
+  local _, r3 = UI.menuButton:GetPoint(1)
   T.eq(r1, UI.libraryButton, "Background anchors to Library")
-  T.eq(r2, UI.gearButton, "Library anchors to the gear")
-  T.eq(r3, UI.frame.CloseButton, "the gear anchors to close")
-  for name, b in pairs({ Background = bg, Library = UI.libraryButton, gear = UI.gearButton }) do
+  T.eq(r2, UI.menuButton, "Library anchors to the menu")
+  T.eq(r3, UI.frame.CloseButton, "the menu anchors to close")
+  for name, b in pairs({ Background = bg, Library = UI.libraryButton, menu = UI.menuButton }) do
     T.eq(b:GetHeight(), 18, name .. " height")
     T.eq(b.lmtyasKind, "secondary", name .. " is only text")
   end
   T.eq(UI.MIN_W, 360, "MIN_W unchanged")
-  local used = 8 + 18 + 2 + UI.gearButton:GetWidth() + UI.libraryButton:GetWidth() + bg:GetWidth() + 4 + S.TITLE_X
+  local used = 8 + 18 + 4 + UI.menuButton:GetWidth() + 2 + UI.libraryButton:GetWidth() + bg:GetWidth() + 4 + S.TITLE_X
   T.ok(UI.MIN_W - used >= 120, "title width at MIN_W: " .. UI.MIN_W - used)
   local right
   for i = 1, 8 do
@@ -341,6 +340,16 @@ do
   WowStub.Enter(UI.statusHit)
   T.eq(#GameTooltip.lines, 0, "no hover without full text")
   WowStub.Leave(UI.statusHit)
+end
+
+-- The space between two lines is clearly larger than the space inside one, at every text size.
+do
+  local size = S.textSize
+  for key, px in pairs(S.PRESETS) do
+    S.SetTextSize(key)
+    T.ok(2 * UI.ROW_PAD >= 4 * 0.2 * px, "a wrapped line holds together: " .. key)
+  end
+  S.SetTextSize(size)
 end
 
 -- Tagged rows are taller than untagged ones by FLAG_H.

@@ -81,16 +81,20 @@ T.eq(UI.sendButton:GetText(), "Send next line", "send label")
 local frames = WowStub.InitRows(UI.list)
 colorIs(frames[2].Text, NORMAL_FONT_COLOR, "current row gold")
 T.eq(frames[2].Highlight:IsShown(), true, "current highlight shown")
-T.eq(frames[1].Badge:GetText(), "NOTE", "note badge")
+T.eq(frames[1].Num:GetText(), "", "a note has no number")
+T.eq(frames[1].Text:GetText(), "Note: " .. rows[1].text, "a note says so")
 colorIs(frames[1].Text, ns.Style.NOTE_COLOR, "lead note in note colour")
 T.eq(frames[1]._alpha, 1, "lead note undimmed")
 T.eq(frames[3].Highlight:IsShown(), false, "upcoming no highlight")
 colorIs(frames[3].Text, HIGHLIGHT_FONT_COLOR, "upcoming normal")
 T.eq(frames[3]._alpha, 1, "upcoming alpha 1")
 T.eq(frames[2].Text:GetText(), "Tjoff " .. rows[2].text, "emote shows name")
-T.eq(frames[2].Badge:GetText(), "EMOTE", "emote badge")
-T.eq(frames[4].Text:GetText(), ns.Story.ANIM_NAMES[rows[4].token], "anim friendly name")
-T.eq(frames[4].Badge:GetText(), "ANIM", "anim badge")
+T.eq(frames[2].Num:GetText(), "1", "the first line to send is number 1")
+T.eq(frames[3].Num:GetText(), "2", "and so on, as in the counter")
+T.eq(frames[2].Text._fontObject, ns.Style.fonts.current, "the current line is larger")
+T.eq(frames[3].Text._fontObject, ns.Style.fonts.row, "the others are not")
+T.eq(frames[4].Text:GetText(), "Tjoff " .. C.animActions[rows[4].token] .. ".", "animation in words")
+colorIs(frames[4].Text, ns.Style.BADGE_COLORS.anim, "animation colour")
 T.eq(frames[3].Flag:GetText(), "", "short row no flag")
 
 -- After the press that passes the note: rows 1-7 passed (dimmed), row 8 lead (undimmed)
@@ -124,7 +128,7 @@ seek(N + 1)
 T.eq(UI.sendButton:GetText(), "Choose next story", "finished label")
 T.eq(UI.sendButton:IsEnabled(), true, "finished: enabled")
 T.eq(UI.counterText:GetText(), SN .. " / " .. SN, "finished counter")
-WowStub.Click(UI.restartButton)
+WowStub.PickMenu(UI.menuButton, "Restart")
 T.eq(UI.statusText:GetText(), C.restarted, "restart status")
 T.eq(UI.sendButton:IsEnabled(), true, "restart enabled")
 
@@ -147,6 +151,7 @@ colorIs(frames[1].Flag, RED_FONT_COLOR, "split flag red")
 T.eq(frames[3].Flag:GetText(), "210 bytes", "warn flag text")
 colorIs(frames[3].Flag, ORANGE_FONT_COLOR, "warn flag orange")
 T.eq(frames[4].Flag:GetText(), "", "50-byte row no flag")
+T.eq(frames[1].Num:GetText() .. frames[2].Num:GetText(), "12", "each part of a split line is its own press and number")
 for i = 1, 5 do
   T.ok(WowStub.Extent(UI.list, i) >= UI.ROW_MIN, "extent >= min " .. i)
 end
@@ -158,10 +163,10 @@ UI:Refresh({ index = 1, total = 0, sendableTotal = 0, pos = 0, finished = false,
 UI:Refresh(P:State(), nil, nil)
 
 -- Constants (IN-04)
-T.eq(UI.DEFAULT_W, 420, "DEFAULT_W")
-T.eq(UI.DEFAULT_H, 380, "DEFAULT_H")
+T.eq(UI.DEFAULT_W, 440, "DEFAULT_W")
+T.eq(UI.DEFAULT_H, 430, "DEFAULT_H")
 T.eq(UI.MIN_W, 360, "MIN_W")
-T.eq(UI.MIN_H, 240, "MIN_H")
+T.eq(UI.MIN_H, 300, "MIN_H")
 T.eq(UI.ANCHOR, 0.33, "ANCHOR")
 
 -- No "|" in anything displayed
@@ -172,7 +177,7 @@ for i = 1, N + 1 do
   end
 end
 for _, fr in ipairs(WowStub.InitRows(UI.list)) do
-  for _, fs in ipairs({ fr.Badge, fr.Text, fr.Flag }) do
+  for _, fs in ipairs({ fr.Num, fr.Text, fr.Flag }) do
     T.ok(not tostring(fs:GetText()):find("|", 1, true), "no pipe in row")
   end
 end

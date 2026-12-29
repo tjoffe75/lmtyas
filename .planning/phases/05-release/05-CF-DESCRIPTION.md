@@ -56,7 +56,7 @@ This is what the people around the fire see:
 2. Press **Library**, choose a story and press **Tell**.
 3. Press **Send next line**. That is all.
 
-To use a key instead, open the gear in the window and choose **Key bindings**. No keys are set from the start.
+To use a key instead, open the menu in the window (the three dots) and choose **Key bindings**. No keys are set from the start.
 
 ## Write your own story
 

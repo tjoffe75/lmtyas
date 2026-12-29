@@ -1,25 +1,19 @@
 local _, ns = ...
 local UI = ns.UI
 
--- A thin line above Send that fills while the audience reads the last line (04.6 SC-4). A hint and
+-- A thin line at the foot of the Send button that fills while the audience reads the last line (04.6 SC-4). A hint and
 -- nothing else: it never sends, moves or holds back anything.
 local Pace = {}
 ns.Pace = Pace
 
 local BASE, PER_SECOND, SHORTEST, LONGEST = 1.5, 17, 2.5, 12
 
-local track = CreateFrame("Frame", nil, UI.frame)
+local track = CreateFrame("Frame", nil, UI.sendButton)
 Pace.track = track
 track:SetHeight(2)
-track:SetPoint("BOTTOMLEFT", UI.sendButton, "TOPLEFT", 0, 3)
-track:SetPoint("BOTTOMRIGHT", UI.sendButton, "TOPRIGHT", 0, 3)
+track:SetPoint("BOTTOMLEFT", UI.sendButton, "BOTTOMLEFT", 1, 1)
+track:SetPoint("BOTTOMRIGHT", UI.sendButton, "BOTTOMRIGHT", -1, 1)
 track:EnableMouse(false)
-do
-  local back = track:CreateTexture(nil, "BACKGROUND")
-  local c = ns.Style.C.edgeSubtle
-  back:SetAllPoints(track)
-  back:SetColorTexture(c[1], c[2], c[3], 1)
-end
 Pace.fill = track:CreateTexture(nil, "ARTWORK")
 Pace.fill:SetPoint("TOPLEFT", track, "TOPLEFT", 0, 0)
 Pace.fill:SetPoint("BOTTOMLEFT", track, "BOTTOMLEFT", 0, 0)
@@ -39,7 +33,7 @@ local function draw()
   if part >= 1 then
     Pace.fill:SetColorTexture(0.941, 0.816, 0.565, 1)
   else
-    Pace.fill:SetColorTexture(0.627, 0.502, 0.282, 1)
+    Pace.fill:SetColorTexture(0.878, 0.690, 0.376, 0.7)
   end
   Pace.fill:SetWidth(math.max(0.01, track:GetWidth() * part))
   Pace.fill:SetShown(part > 0)
