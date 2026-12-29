@@ -38,7 +38,7 @@ $Original = Join-Path $Work 'saved-data-before-tests'
 $Done = Join-Path $Original 'complete.txt'
 $Releases = @{
   'v1.0.0-beta1' = '876f03e418609a4a2d3289d7946a88518762c0f0aa6716610ef91de96065a950'
-  'v1.0.0-beta6' = '' # filled in when beta6 is published
+  'v1.0.0-beta6' = '92682e5db3d7fa3784dcfa1ea891f70515954ddc7995598dad16387e1bbf0e7e'
 }
 
 function Stop-Here([string]$Text) { Write-Host "STOPPED: $Text" -ForegroundColor Red; exit 1 }
