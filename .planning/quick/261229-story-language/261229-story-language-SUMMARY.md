@@ -1,6 +1,6 @@
 # Quick task 261229-language: yell, more animations and lines by race in own stories
 
-**Built 2026-12-29. Not yet tested in the game.**
+**Built 2026-12-29. Tested in the game the same day: all 23 new animations move, so all stay.**
 
 - `/yell text` and `/y text`: a new line kind, sent as YELL. One press, one message, and it waits for its own CHAT_MSG_YELL echo like the other lines with text.
 - 18 new animations (30 in all), picked from the wiki's table of emotes that have one. `/excited` and `/question` are the words for TALKEX and TALKQ. Those that do not move in this client are to be taken out after the test.

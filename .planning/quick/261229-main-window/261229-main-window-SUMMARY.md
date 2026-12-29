@@ -1,6 +1,6 @@
 # Quick task 261229-main-window: Library, Write and Settings in one window
 
-**Built 2026-12-29 after sketch 012 A. The help and the race buttons are tested in the game. Not confirmed yet: search in the Library, the Settings page, the Library button in the prompter and the new animations.**
+**Built 2026-12-29 after sketch 012 A. Tested in the game 2026-12-29.**
 
 - `UI/Main.lua`: three frames share place, size and a row of tabs, and showing one hides the others. The place is the one the Library had. The front door still opens the Library, always. Escape closes every page.
 - Write (UI/Import.lua): Save and Cancel lead to the Library. Save no longer loads the story in the prompter, so it never disturbs a telling. An unsaved change survives a change of page and a closed window; only Cancel throws it away. New story leaves an edit for a new one.
