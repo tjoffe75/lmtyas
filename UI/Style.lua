@@ -355,33 +355,8 @@ function Style.Window(frame, title, seeThrough)
   frame.lmtyasStyled = true
 end
 
--- kind: "primary" is filled, at most one per window; "normal" has a thin outline; "secondary" is
--- only its text.
-function Style.Button(btn, kind)
-  if btn.lmtyasStyled then return end
-  btn.lmtyasStyled = true
-  btn.lmtyasKind = kind
-
-  local secondary = kind == "secondary"
-  -- White on a button: gold is for titles and for what is chosen.
-  btn:SetNormalFontObject(secondary and Style.fonts.secondary or GameFontHighlight)
-  btn:SetHighlightFontObject(GameFontHighlight)
-  btn:SetDisabledFontObject(GameFontDisable)
-  if not btn:GetFontString() then
-    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    fs:SetPoint("CENTER")
-    btn:SetFontString(fs)
-  end
-  btn:SetPushedTextOffset(0, -1)
-  if secondary then return end
-
-  local function disabled()
-    return btn.IsEnabled and btn:IsEnabled() == false
-  end
-  local ember = kind == "primary"
-  local over = false
-  local fill = btn:CreateTexture(nil, "BACKGROUND")
-  fill:SetAllPoints(btn)
+-- One pixel on each side of a button.
+local function outline(btn)
   local edges = {}
   local function edge(p1, p2, horizontal)
     local t = btn:CreateTexture(nil, "BORDER")
@@ -394,26 +369,28 @@ function Style.Button(btn, kind)
   edge("BOTTOMLEFT", "BOTTOMRIGHT", true)
   edge("TOPLEFT", "BOTTOMLEFT", false)
   edge("TOPRIGHT", "BOTTOMRIGHT", false)
+  return edges
+end
 
-  local function paint()
-    local c = C.edge
-    if disabled() then
-      vgradient(fill, C.button, C.button)
-      c = C.edgeSubtle
-    elseif ember then
-      vgradient(fill, C.primaryBottom, C.primaryTop)
-      c = C.primaryBorder
-    else
-      vgradient(fill, C.button, C.button)
-    end
-    if btn.lmtyasOn then c = C.ember end
-    if over and not disabled() then c = C.gold end
-    for _, t in ipairs(edges) do t:SetColorTexture(c[1], c[2], c[3], 1) end
-  end
-
+-- Fill and outline of a button, painted again whenever its state changes.
+local function paintedButton(btn, ember)
+  local over = false
+  local fill = btn:CreateTexture(nil, "BACKGROUND")
+  fill:SetAllPoints(btn)
+  local edges = outline(btn)
   local hover = btn:CreateTexture(nil, "HIGHLIGHT")
   hover:SetAllPoints(btn)
   hover:SetColorTexture(1, 0.75, 0.4, 0.08)
+
+  local function paint()
+    local enabled = not btn.IsEnabled or btn:IsEnabled() ~= false
+    local filled = ember and enabled
+    vgradient(fill, filled and C.primaryBottom or C.button, filled and C.primaryTop or C.button)
+    local c = not enabled and C.edgeSubtle or ember and C.primaryBorder or C.edge
+    if btn.lmtyasOn then c = C.ember end
+    if over and enabled then c = C.gold end
+    for _, t in ipairs(edges) do t:SetColorTexture(c[1], c[2], c[3], 1) end
+  end
 
   -- The ember look means "this is public": rehearsal takes it off the Send button.
   if ember then
@@ -437,6 +414,26 @@ function Style.Button(btn, kind)
   paint()
 end
 
+-- kind: "primary" is filled, at most one per window; "normal" has a thin outline; "secondary" is
+-- only its text.
+function Style.Button(btn, kind)
+  if btn.lmtyasStyled then return end
+  btn.lmtyasStyled = true
+  btn.lmtyasKind = kind
+  local secondary = kind == "secondary"
+  -- White on a button: gold is for titles and for what is chosen.
+  btn:SetNormalFontObject(secondary and Style.fonts.secondary or GameFontHighlight)
+  btn:SetHighlightFontObject(GameFontHighlight)
+  btn:SetDisabledFontObject(GameFontDisable)
+  if not btn:GetFontString() then
+    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    fs:SetPoint("CENTER")
+    btn:SetFontString(fs)
+  end
+  btn:SetPushedTextOffset(0, -1)
+  if not secondary then paintedButton(btn, kind == "primary") end
+end
+
 -- A tab: text with a count after it, gold and underlined when it is the chosen one. big: for the
 -- pages of the main window.
 function Style.Tab(parent, big)
@@ -458,8 +455,6 @@ function Style.Tab(parent, big)
   return b
 end
 
--- Tooltip on hover. titleFn/bodyFn are strings or functions evaluated at hover time (nil allowed).
--- Works while the frame is disabled; registers once per frame.
 -- Gold title and white body, in the game's tooltip or in one that a menu hands out.
 function Style.TooltipLines(tooltip, title, body)
   if title then tooltip:AddLine(title, GOLD.r, GOLD.g, GOLD.b) end
@@ -480,6 +475,8 @@ function Style.Text(parent, font, opts)
   return fs
 end
 
+-- Tooltip on hover. titleFn/bodyFn are strings or functions evaluated at hover time (nil allowed).
+-- Works while the frame is disabled; registers once per frame.
 function Style.Tooltip(frame, titleFn, bodyFn, anchor)
   if frame.lmtyasTip then return end
   frame.lmtyasTip = true

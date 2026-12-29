@@ -35,3 +35,8 @@ status: complete
 
 ## After the first look in the game
 - The owner did not find Details: the button stood to the right, and the fields opened to the left and pushed the text down. The right half of Write is now two tabs, Preview and Details, and nothing moves.
+
+## The last of the tidying
+- `Style.Button`, the Settings page of the game, `BuildPreview` and its rows are split. The measures of the Write page have names.
+- Tests and tools hold no plan numbers either.
+- `tools/check_static.py`, also in CI, stops functions over 60 lines in the addon and plan numbers in comments.

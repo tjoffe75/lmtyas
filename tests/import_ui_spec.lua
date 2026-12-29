@@ -249,7 +249,7 @@ WowStub.Click(I.saveButton)
 T.eq(ns.Player:State().pos, 1, "cursor restarted when its line is gone")
 T.eq(notices[#notices], "changed", "changed notice fired")
 
--- Metadata fields (D-11, D-13)
+-- Metadata fields
 do
   local function pickTone(v) I.meta.tone = v end
   SlashCmdList.LMTYAS("import")
@@ -321,7 +321,7 @@ do
   T.eq(I.zoneBox:GetText(), "", "fields cleared after save")
 end
 
--- Insert example (D-06..D-08) and Save reasons (D-16)
+-- Insert example and Save reasons
 do
   local function tip(btn)
     WowStub.Enter(btn)
@@ -380,7 +380,7 @@ do
   T.eq(ns.Player:State().storyId, cid, "replaced story stays loaded")
 end
 
--- Drafts are kept apart from edits (04.3 D-03, D-04)
+-- Drafts are kept apart from edits
 do
   local function put(f)
     typeSource(f.source)
@@ -577,7 +577,7 @@ do
   ns.Own.Delete(id)
 end
 
--- Foldable details (04.4 D-11 to D-13)
+-- Foldable details
 do
   local C = ns.Copy
   local btn = I.detailsButton
@@ -667,7 +667,7 @@ do
   WowStub.Click(I.cancelButton)
 end
 
--- Window titles and unknown suits (04.4 D-10, D-14)
+-- Window titles and unknown suits
 do
   local function title() return I.frame.TitleText:GetText() end
   local function saveNew(name, suits)
@@ -724,7 +724,7 @@ do
   WowStub.Click(I.cancelButton)
 end
 
--- Copied stories and backups (04.7 plan 03) ------------------------------------------------
+-- Copied stories and backups ------------------------------------------------
 do
   local C, Own, Share = ns.Copy, ns.Own, ns.Share
   if I.frame:IsShown() then I.frame:Hide() end

@@ -1,4 +1,4 @@
-"""Static checks: TOC sanity, Bindings XML, forbidden-API scan (stdlib only)."""
+"""Static checks: TOC sanity, Bindings XML, forbidden-API scan, tidy code (stdlib only)."""
 import pathlib
 import re
 import sys
@@ -21,6 +21,12 @@ SEND_FILES = {"Core/Sender.lua"}
 CONTROL = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 # Not shipped. Folders that start with a dot are skipped too.
 SKIP_DIRS = {"Dev", "tests", "tools", "dist", "types"}
+
+# A longer function does more than one thing: give its parts names of their own.
+MAX_FUNCTION_LINES = 60
+# Numbers from the planning notes mean nothing to a reader of the code: say why instead.
+PLAN_ID = re.compile(r"(?<![\w-])(?:D|WR|SC|CR|IN|LIB|CONT|T)-\d|\(0?4\.\d")
+FUNCTION = re.compile(r"\bfunction\b")
 
 
 def strip_comments(src):
@@ -98,8 +104,39 @@ def check(root, allowed, send_files):
     return errs, files
 
 
+def long_functions(src):
+    """(first line, length) of each function at the left margin that is too long."""
+    out, start = [], None
+    for n, line in enumerate(strip_comments(src).splitlines(), 1):
+        if line[:1].strip() == "":
+            continue
+        if start and line.startswith("end"):
+            if n - start + 1 > MAX_FUNCTION_LINES:
+                out.append((start, n - start + 1))
+            start = None
+        elif FUNCTION.search(line) and not re.search(r"\bend\b", line):
+            start = n
+    return out
+
+
+def check_tidy(root, files):
+    """Length of the functions in the shipped files, and plan numbers in every Lua and Python file."""
+    errs = []
+    for f in files:
+        for n, length in long_functions((root / f).read_text(encoding="utf-8")):
+            errs.append(f"{f}:{n}: function of {length} lines (at most {MAX_FUNCTION_LINES})")
+    extra = {p.relative_to(root).as_posix() for d in ("Dev", "tests", "tools") for s in ("*.lua", "*.py")
+             for p in (root / d).rglob(s) if not any(x.startswith(".") for x in p.relative_to(root).parts)}
+    for f in sorted(set(files) | extra):
+        for n, line in enumerate((root / f).read_text(encoding="utf-8").splitlines(), 1):
+            if PLAN_ID.search(line):
+                errs.append(f"{f}:{n}: plan number")
+    return errs
+
+
 def main():
     errs, files = check(ROOT, ALLOWED, SEND_FILES)
+    errs += check_tidy(ROOT, files)
     for e in errs:
         print(e)
     print(f"check_static: {len(files)} files, {len(errs)} errors")

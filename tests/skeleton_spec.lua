@@ -58,7 +58,7 @@ WowStub.printed = {}
 slash("nonsense")
 T.eq(WowStub.printed[1], ns.Copy.unknownCommand, "unknown text")
 
--- WR-05: subcommand is case-insensitive, arguments keep their case
+-- The subcommand is case-insensitive, arguments keep their case
 local got
 ns.SlashHandlers.echoargs = function(rest) got = rest end
 slash("EchoArgs u:MyStory")

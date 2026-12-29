@@ -97,5 +97,38 @@ class CheckStaticTest(unittest.TestCase):
         self.assertEqual(files, want)
 
 
+class TidyTest(unittest.TestCase):
+    def tidy(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp).resolve()
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            return tool.check_tidy(root, [f for f in files if f.startswith("Core/")])
+
+    def body(self, lines, head="local function f()"):
+        return head + "\n" + "  x()\n" * (lines - 2) + "end\n"
+
+    def test_a_function_may_be_as_long_as_the_limit(self):
+        self.assertEqual(self.tidy({"Core/A.lua": self.body(tool.MAX_FUNCTION_LINES)}), [])
+
+    def test_a_longer_function_is_named_by_its_first_line(self):
+        n = tool.MAX_FUNCTION_LINES + 1
+        for head in ("local function f()", "function A:B()", 'x:SetScript("OnClick", function()'):
+            errs = self.tidy({"Core/A.lua": "local a = 1\n" + self.body(n, head)})
+            self.assertEqual(errs, [f"Core/A.lua:2: function of {n} lines (at most {n - 1})"])
+
+    def test_tests_and_tools_may_have_long_functions(self):
+        self.assertEqual(self.tidy({"tests/a_spec.lua": self.body(200)}), [])
+
+    def test_plan_numbers_are_found_everywhere(self):
+        for text in ("-- why (" + "D" + "-07)", "-- " + "WR" + "-01: why", "-- why (" + "04" + ".4)"):
+            for f in ("Core/A.lua", "tests/a_spec.lua", "tools/a.py", "Dev/P.lua"):
+                self.assertEqual(self.tidy({f: "\n" + text + "\n"}), [f"{f}:2: plan number"])
+
+    def test_other_words_with_numbers_are_fine(self):
+        self.assertEqual(self.tidy({"Core/A.lua": "-- UTF-8, 0.4 s, version 1.60.1, a-1\n"}), [])
+
+
 if __name__ == "__main__":
     unittest.main()

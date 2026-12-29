@@ -1,4 +1,4 @@
-"""Verbatim check: bundled story text against the wiki pages it cites (D-09, CONT-03).
+"""Verbatim check: bundled story text against the wiki pages it cites.
 
 Wiki text is CC BY-SA, so no bundled story may copy it. Every text of a story (base
 lines, variants, choices, background) is compared against the cited pages. Any shared

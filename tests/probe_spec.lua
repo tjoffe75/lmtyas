@@ -197,7 +197,7 @@ T.eq(WowStub.printed[1],
   "lmtyas probe: /lmtyas probe [dump | clear | auras | tag <label> | run <case> | armcompartment say|emote|anim]",
   "probe help line")
 
--- effects on the character (04.7)
+-- effects on the character
 WowStub.printed = {}
 WowStub.state.auras = { [1229739] = "Welcoming Campfire" }
 slash("probe auras")

@@ -39,7 +39,7 @@ do
   T.ok(has(hover(h), "body only"), "nil title allowed")
 end
 
--- Nav buttons carry words and say nothing is sent (04.3 D-14).
+-- Nav buttons carry words and say nothing is sent.
 T.eq(UI.prevButton:GetText(), "Back", "back label")
 T.eq(UI.skipButton:GetText(), "Skip", "skip label")
 for _, k in ipairs({ "finishedFull", "tipSkipFinished" }) do
@@ -108,7 +108,7 @@ do
 end
 T.ok(has(hover(UI.counterHit), "Line "), "counter tooltip")
 
--- The key on Send: visible without hovering, live, and never at the label's expense (04.3 D-13).
+-- The key on Send: visible without hovering, live, and never at the label's expense.
 do
   local P, B = ns.Player, WowStub.bindings
   local keyText, label = UI.sendKeyText, UI.sendButton:GetFontString()
@@ -322,7 +322,7 @@ do
   T.ok(rawget(ns.Sheet.frame, "_strata") == nil, "docked sheet sets no strata of its own")
 end
 
--- Status copy: every short message fits one line (D-18).
+-- Status copy: every short message fits one line.
 do
   local shorts = { Copy.ready, Copy.finished, Copy.finishedSkipped, Copy.restarted, Copy.skipped, Copy.jumped,
     Copy.editDiscarded, Copy.editKept, Copy.editTooLong, Copy.unconfirmed, Copy.late }

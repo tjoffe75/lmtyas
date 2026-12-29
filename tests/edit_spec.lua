@@ -167,7 +167,7 @@ T.eq(P:GetOverride(3), "Come closer, friends.", "uncommitted text dropped")
 T.eq(UI.statusText:GetText(), Copy.editDiscarded, "discard is announced")
 T.eq(#WowStub.calls, calls0, "still no chat calls")
 
--- WR-01: extents depend on cursor/override, so a non-load refresh and EDIT_CHANGED must
+-- Extents depend on cursor/override, so a non-load refresh and EDIT_CHANGED must
 -- recompute extents (FullUpdate) AND re-run initializers (ReinitializeFrames).
 local full1, re1 = rawget(UI.list, "_full") or 0, rawget(UI.list, "_reinit") or 0
 P:SetOverride(5, "Another improvised line.")

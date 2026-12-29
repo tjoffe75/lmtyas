@@ -1,8 +1,8 @@
 """Build lmtyas release / dev zips (stdlib only).
 
 Usage: python tools/build.py [--dev] [--root PATH]
-Release strips #@do-not-package@ blocks and ships an allowlist only (D-19).
---dev keeps those blocks and Dev/ files (D-20).
+Release strips #@do-not-package@ blocks and ships an allowlist only.
+--dev keeps those blocks and Dev/ files.
 """
 import argparse
 import pathlib

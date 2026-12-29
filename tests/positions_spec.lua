@@ -150,7 +150,7 @@ T.ok(cdb.positions["b:starter"] ~= nil, "newest kept")
 T.eq(cdb.positions["old1"], nil, "then the oldest dated entry")
 T.ok(cdb.positions["old3"] ~= nil, "newer dated entries kept")
 
--- ===== A story that cannot be read keeps its place (SC-2) =====
+-- ===== A story that cannot be read keeps its place =====
 do
   local GOOD, BROKEN = "l1\nl2\nl3\nl4\nl5\nl6\nl7", "/moonwalk"
   LMTYAS_DB, LMTYAS_CharDB = nil, nil

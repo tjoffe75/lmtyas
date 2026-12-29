@@ -77,7 +77,7 @@ T.eq(UI.counterText:GetText(), "1 / " .. SN, "counter 1")
 T.eq(UI.statusText:GetText(), C.ready, "ready status")
 T.eq(UI.sendButton:GetText(), "Send next line", "send label")
 
--- Row phases and colours: cursor on row 2 with the opening note as lead (D-07a)
+-- Row phases and colours: cursor on row 2 with the opening note as lead
 local frames = WowStub.InitRows(UI.list)
 colorIs(frames[2].Text, NORMAL_FONT_COLOR, "current row gold")
 T.eq(frames[2].Highlight:IsShown(), true, "current highlight shown")
@@ -158,11 +158,11 @@ end
 ns.Library["t:flags"] = nil
 P:Load(ns.DEFAULT_STORY_ID)
 
--- No story / finished states never error (WR-02)
+-- No story / finished states never error
 UI:Refresh({ index = 1, total = 0, sendableTotal = 0, pos = 0, finished = false, rows = {} }, nil, nil)
 UI:Refresh(P:State(), nil, nil)
 
--- Constants (IN-04)
+-- Constants
 T.eq(UI.DEFAULT_W, 440, "DEFAULT_W")
 T.eq(UI.DEFAULT_H, 430, "DEFAULT_H")
 T.eq(UI.MIN_W, 360, "MIN_W")

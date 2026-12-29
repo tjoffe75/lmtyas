@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Texts live in Core/Copy.lua only (SC-5): every key that is used exists, every key is used, and
+-- Texts live in Core/Copy.lua only: every key that is used exists, every key is used, and
 -- the UI files hold no texts of their own.
 LMTYAS_DB = nil
 LMTYAS_CharDB = nil

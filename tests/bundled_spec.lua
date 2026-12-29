@@ -7,7 +7,7 @@ WowStub.Fire("ADDON_LOADED", "lmtyas")
 local S = ns.Story
 local Voice = ns.Voice
 
--- Offline review rules for bundled lore stories (D-07, D-09, D-10, CONT-01..03).
+-- Offline review rules for bundled lore stories.
 -- A bundled lore story has an id starting with "b:" and is not the starter.
 
 local HEADINGS = { "Names", "Places", "Facts", "If asked...", "Sources" }
@@ -44,7 +44,7 @@ local function checkLore(story)
     end
   end
 
-  -- Length per telling (CONT-01)
+  -- Length per telling
   local lo, hi = S.PathRange(story)
   if lo < MIN_LINES then bad("shortest telling has " .. lo .. " sendable lines (min " .. MIN_LINES .. ")") end
   if hi > MAX_LINES then bad("longest telling has " .. hi .. " sendable lines (max " .. MAX_LINES .. ")") end
@@ -80,7 +80,7 @@ local function checkLore(story)
   end
   if not anyVariant then bad("no line has a race or faction variant") end
 
-  -- Metadata (CONT-02, CONT-03)
+  -- Metadata
   local meta = story.meta
   if type(meta) ~= "table" then
     bad("missing meta")
@@ -283,10 +283,10 @@ if EXPECTED_LORE >= 2 then
       if node.choice then branching = true end
     end
   end
-  T.ok(branching, "at least one lore story has a choice (CONT-04)")
+  T.ok(branching, "at least one lore story has a choice")
 end
 
--- ===== Every shipped story registers (WR-01) =====
+-- ===== Every shipped story registers =====
 T.eq(#S.loadFailures, 0, "no shipped story failed to register")
 local shipped = 0
 for id in pairs(ns.Library) do

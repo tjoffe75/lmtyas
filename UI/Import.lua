@@ -10,6 +10,10 @@ ns.Import = Import
 local PAD = 12
 local TOP = -ns.Style.BAR_H - 10
 local BUTTON_W, BUTTON_H = 100, 24
+-- The page has two halves under the title row, above the row of buttons.
+local BODY_TOP, BODY_BOTTOM = TOP - 34, 64
+local LEFT_END, RIGHT_START = -24, 8 -- from the middle of the window
+local SUMMARY_H = 50 -- above the preview
 local LINE_W, BADGE_W = 34, 58
 local ROW_MIN, ROW_VPAD, MSG_H = 18, 6, 13
 local SCROLLBAR_W = 20
@@ -35,7 +39,7 @@ titleLabel:SetText(Copy.importTitleLabel)
 Import.titleBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 Import.titleBox:SetHeight(20)
 Import.titleBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 50, TOP)
-Import.titleBox:SetPoint("RIGHT", frame, "TOP", -24, TOP - 10) -- as wide as the text below
+Import.titleBox:SetPoint("RIGHT", frame, "TOP", LEFT_END, TOP - 10) -- as wide as the text below
 Import.titleBox:SetAutoFocus(false)
 ns.Style.Input(Import.titleBox)
 Import.titleBox:SetMaxBytes(ns.Story.TITLE_MAX + 1)
@@ -47,15 +51,15 @@ Import.titleBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() en
 Import.previewButton = ns.Style.Tab(frame)
 Import.detailsButton = ns.Style.Tab(frame)
 for _, b in ipairs({ Import.previewButton, Import.detailsButton }) do b:SetHeight(20) end
-Import.previewButton:SetPoint("TOPLEFT", frame, "TOP", 8, TOP)
+Import.previewButton:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, TOP)
 Import.detailsButton:SetPoint("LEFT", Import.previewButton, "RIGHT", 16, 0)
 Import.previewButton:SetScript("OnClick", function() Import:SetDetailsOpen(false) end)
 Import.detailsButton:SetScript("OnClick", function() Import:SetDetailsOpen(true) end)
 
 local details = CreateFrame("Frame", nil, frame)
 Import.details = details
-details:SetPoint("TOPLEFT", frame, "TOP", 8, TOP - 34)
-details:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, 64)
+details:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, BODY_TOP)
+details:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BODY_BOTTOM)
 local FIELD_X, FIELD_H = 62, 30
 local fieldCount = 0
 -- The next field from the top: its label, and where the field itself goes.
@@ -153,16 +157,16 @@ function Import:Layout()
   for _, w in ipairs({ titleLabel, self.titleBox, self.previewButton, self.detailsButton }) do w:SetShown(one) end
   self.details:SetShown(open)
   for _, w in ipairs({ self.summary, self.preview, self.previewBar }) do w:SetShown(not open) end
-  local top = one and TOP - 34 or TOP
+  local top = one and BODY_TOP or TOP
   self.box:ClearAllPoints()
   self.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
-  self.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -24, 64)
+  self.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", LEFT_END, BODY_BOTTOM)
   self.summary:ClearAllPoints()
-  self.summary:SetPoint("TOPLEFT", frame, "TOP", 8, top)
+  self.summary:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, top)
   self.summary:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
   self.preview:ClearAllPoints()
-  self.preview:SetPoint("TOPLEFT", frame, "TOP", 8, top - 50)
-  self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), 64)
+  self.preview:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, top - SUMMARY_H)
+  self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BODY_BOTTOM)
 end
 
 -- Only shows and hides: the fields keep their values and are saved either way.
@@ -244,141 +248,138 @@ local function countsLine(errors, warnings)
   end))
 end
 
--- Pure: turns a Parse.Run result into preview elements (one per item, problems attached
--- to their line; story-level messages first). Every string is sanitized.
-function Import:BuildPreview(result)
+-- What the preview shows of an item, before it is made plain.
+local ITEM_TEXT = {
+  section = function(it) return "@" .. tostring(it.label or it.text or "") end,
+  option = function(it) return tostring(it.label or it.text or "") .. "  -> @" .. tostring(it.target or "") end,
+  ["goto"] = function(it) return "-> @" .. tostring(it.target or "") end,
+  anim = function(it) return ns.Story.ANIM_NAMES[it.token] or tostring(it.token or "") end,
+}
+
+local function previewRow(it)
   local S = ns.Story
-  local out = {}
-  for _, e in ipairs(result.errors) do
-    if e.line == 0 then out[#out + 1] = { kind = "error", badge = Copy.badgeError, text = S.Sanitize(e.msg), msgs = {} } end
+  local text = ITEM_TEXT[it.kind] and ITEM_TEXT[it.kind](it) or it.text or ""
+  local badge = it.kind == "variant" and Copy.badgeVariant or tostring(it.kind or "body"):upper()
+  local el = { line = it.line, kind = it.kind, badge = badge, msgs = {}, parts = it.parts, text = S.Sanitize(text) }
+  if S.IsSpoken(it.kind) then
+    local parts = it.parts or 1
+    el.flagLevel, el.flag = S.ByteFlag({ kind = it.kind, split = parts > 1, part = 1, parts = parts }, el.text)
   end
-  for _, w in ipairs(result.warnings) do
-    if w.line == 0 then out[#out + 1] = { kind = "warning", badge = Copy.badgeWarning, text = S.Sanitize(w.msg), msgs = {} } end
-  end
-  local byLine = {}
-  -- Of a line and its [Race] lines, the one that this teller tells is marked and the others are dim.
+  return el
+end
+
+-- Of a line and its [Race] lines, the one that this teller tells is marked and the others are dim.
+-- Give it every row in order, and settle() after the last one.
+local function voiceMarker()
   local voice = ns.Voice.Context()
-  local base, told
-  local rank = 0
+  local base, told, rank
   local function settle()
-    if told and told ~= base then
-      told.flag, told.flagLevel, base.dim = Copy.importYou, "you", true
-    end
+    if told and told ~= base then told.flag, told.flagLevel, base.dim = Copy.importYou, "you", true end
     base, told, rank = nil, nil, 0
   end
-  for _, it in ipairs(result.items) do
-    if it.line ~= 0 then
-      local badge = it.kind == "variant" and Copy.badgeVariant or tostring(it.kind or "body"):upper()
-      local el = { line = it.line, kind = it.kind, badge = badge, msgs = {}, parts = it.parts }
-      local text = it.text or ""
-      if it.kind == "section" then
-        text = "@" .. tostring(it.label or it.text or "")
-      elseif it.kind == "option" then
-        text = tostring(it.label or it.text or "") .. "  -> @" .. tostring(it.target or "")
-      elseif it.kind == "goto" then
-        text = "-> @" .. tostring(it.target or "")
-      elseif it.kind == "anim" then
-        text = S.ANIM_NAMES[it.token] or tostring(it.token or "")
-      end
-      el.text = S.Sanitize(text)
-      if S.IsSpoken(it.kind) then
-        local level, label = S.ByteFlag({
-          kind = it.kind, split = (it.parts or 1) > 1, part = 1, parts = it.parts or 1,
-        }, el.text)
-        el.flagLevel, el.flag = level, label
-        settle()
-        base, told = el, el
-      elseif it.kind == "variant" and base then
-        el.text = ns.Style.GOLD_CODE .. it.who .. ":|r" .. el.text:sub(#it.who + 2)
-        el.dim = true
-        for _, key in ipairs(it.keys) do
-          local r = key == voice.race and 2 or key == voice.faction and 1 or 0
-          if r > rank then
-            told.dim = true
-            told, rank, el.dim = el, r, false
-          end
+  local function see(it, el)
+    if ns.Story.IsSpoken(it.kind) then
+      settle()
+      base, told = el, el
+    elseif it.kind == "variant" and base then
+      el.text = ns.Style.GOLD_CODE .. it.who .. ":|r" .. el.text:sub(#it.who + 2)
+      el.dim = true
+      for _, key in ipairs(it.keys) do
+        local r = key == voice.race and 2 or key == voice.faction and 1 or 0
+        if r > rank then
+          told.dim = true
+          told, rank, el.dim = el, r, false
         end
       end
+    end
+  end
+  return see, settle
+end
+
+-- Pure: turns a Parse.Run result into preview elements: what concerns the whole story, then one for
+-- each item with its problems. Every string is sanitized.
+function Import:BuildPreview(result)
+  local out, byLine = {}, {}
+  local function problem(kind, m)
+    out[#out + 1] = { line = m.line ~= 0 and m.line or nil, kind = kind, msgs = {}, text = ns.Story.Sanitize(m.msg),
+      badge = kind == "error" and Copy.badgeError or Copy.badgeWarning }
+  end
+  local found = { { "error", result.errors }, { "warning", result.warnings } }
+  for _, f in ipairs(found) do
+    for _, m in ipairs(f[2]) do if m.line == 0 then problem(f[1], m) end end
+  end
+  local see, settle = voiceMarker()
+  for _, it in ipairs(result.items) do
+    if it.line ~= 0 then
+      local el = previewRow(it)
+      see(it, el)
       out[#out + 1] = el
       byLine[it.line] = el
     end
   end
   settle()
-  local function attach(list, sev)
-    for _, m in ipairs(list) do
-      if m.line ~= 0 then
-        local el = byLine[m.line]
-        if el and el.kind ~= "error" then
-          el.msgs[#el.msgs + 1] = { sev = sev, msg = S.Sanitize(m.msg) }
-        elseif not el then
-          out[#out + 1] = { line = m.line, kind = sev, badge = sev == "error" and Copy.badgeError or Copy.badgeWarning,
-            text = S.Sanitize(m.msg), msgs = {} }
-        end
+  for _, f in ipairs(found) do
+    for _, m in ipairs(f[2]) do
+      local el = byLine[m.line]
+      if m.line ~= 0 and not el then
+        problem(f[1], m)
+      elseif el and el.kind ~= "error" then -- an error row is its own message
+        el.msgs[#el.msgs + 1] = { sev = f[1], msg = ns.Story.Sanitize(m.msg) }
       end
     end
   end
-  attach(result.errors, "error")
-  attach(result.warnings, "warning")
   return out
 end
 
-Import.view:SetElementInitializer("Button", function(row, el)
-  if not row.lmtyasInit then
-    row.lmtyasInit = true
-    row.Num = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    row.Num:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -4)
-    row.Num:SetWidth(LINE_W)
-    row.Num:SetJustifyH("RIGHT")
-    row.Badge = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    row.Badge:SetPoint("TOPLEFT", row, "TOPLEFT", LINE_W + 4, -4)
-    row.Badge:SetWidth(BADGE_W)
-    row.Badge:SetJustifyH("LEFT")
-    row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", LINE_W + BADGE_W + 8, -4)
-    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
-    row.Text:SetWordWrap(true)
-    row.Text:SetJustifyH("LEFT")
-    row.Text:SetJustifyV("TOP")
-    row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
-    row.Flag:SetJustifyH("RIGHT")
-    row.Msg = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    row.Msg:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", LINE_W + BADGE_W + 8, 2)
-    row.Msg:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
-    row.Msg:SetWordWrap(true)
-    row.Msg:SetJustifyH("LEFT")
-    ns.Style.HoverWash(row)
+local TEXT_X = LINE_W + BADGE_W + 8
+
+local function buildRow(row)
+  row.lmtyasInit = true
+  row.Num = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  row.Num:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -4)
+  row.Num:SetWidth(LINE_W)
+  row.Num:SetJustifyH("RIGHT")
+  row.Badge = ns.Style.Text(row, "GameFontNormalSmall", { width = BADGE_W })
+  row.Badge:SetPoint("TOPLEFT", row, "TOPLEFT", LINE_W + 4, -4)
+  row.Text = ns.Style.Text(row, "GameFontHighlight", { wrap = true })
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", TEXT_X, -4)
+  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -4)
+  row.Text:SetJustifyV("TOP")
+  row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+  row.Flag:SetJustifyH("RIGHT")
+  row.Msg = ns.Style.Text(row, "GameFontHighlightSmall", { wrap = true })
+  row.Msg:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", TEXT_X, 2)
+  row.Msg:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 2)
+  ns.Style.HoverWash(row)
+end
+
+local TEXT_COLORS = { error = RED, warning = ORANGE, note = ns.Style.NOTE_COLOR, section = GRAY, choice = GRAY }
+
+local function textColor(el)
+  if el.dim then return ns.Style.DIM_COLOR end
+  return TEXT_COLORS[el.kind] or HIGHLIGHT_FONT_COLOR
+end
+
+local function messageColor(el)
+  for _, m in ipairs(el.msgs) do
+    if m.sev == "error" then return RED end
   end
+  return ORANGE
+end
+
+Import.view:SetElementInitializer("Button", function(row, el)
+  if not row.lmtyasInit then buildRow(row) end
   row.Num:SetText(el.line and tostring(el.line) or "")
   setColor(row.Num, GRAY)
   row.Badge:SetText(el.badge)
+  setColor(row.Badge, el.kind == "error" and RED or ns.Style.BADGE_COLORS[el.kind] or NORMAL_FONT_COLOR)
   row.Text:SetText(el.text)
-  local c = HIGHLIGHT_FONT_COLOR
-  if el.kind == "error" then
-    c = RED
-  elseif el.kind == "warning" then
-    c = ORANGE
-  elseif el.kind == "note" then
-    c = ns.Style.NOTE_COLOR
-  elseif el.dim then
-    c = ns.Style.DIM_COLOR
-  elseif el.kind == "section" or el.kind == "choice" then
-    c = GRAY
-  end
-  setColor(row.Text, c)
-  setColor(row.Badge, (el.kind == "error") and RED or ns.Style.BADGE_COLORS[el.kind] or NORMAL_FONT_COLOR)
-  if el.flag then
-    row.Flag:SetText(el.flag)
-    setColor(row.Flag, el.flagLevel == "you" and NORMAL_FONT_COLOR or el.flagLevel == "warn" and ORANGE or RED)
-  else
-    row.Flag:SetText("")
-  end
-  local worst
-  for _, m in ipairs(el.msgs) do
-    if m.sev == "error" then worst = "error" elseif not worst then worst = "warning" end
-  end
+  setColor(row.Text, textColor(el))
+  row.Flag:SetText(el.flag or "")
+  setColor(row.Flag, el.flagLevel == "you" and NORMAL_FONT_COLOR or el.flagLevel == "warn" and ORANGE or RED)
   row.Msg:SetText(messages(el))
-  setColor(row.Msg, el.msgColor or worst == "error" and RED or ORANGE)
+  setColor(row.Msg, el.msgColor or messageColor(el))
 end)
 
 Import.view:SetElementExtentCalculator(function(_, el)

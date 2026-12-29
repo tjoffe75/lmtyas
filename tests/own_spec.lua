@@ -163,7 +163,7 @@ do
   T.eq(LMTYAS_DB.storySeq, 0, "negative storySeq reset")
 end
 
--- ===== Metadata (D-13) and Duplicate (D-21, D-23) =====
+-- ===== Metadata and Duplicate =====
 do
   -- old record without meta
   LMTYAS_DB.stories = { ["u:1"] = { id = "u:1", title = "Old", source = "Hi", created = 1, modified = 1 } }

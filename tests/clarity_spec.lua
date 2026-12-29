@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Row hints and the end of a story (04.4 plan 01).
+-- Row hints and the end of a story.
 LMTYAS_DB = nil
 LMTYAS_CharDB = nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")

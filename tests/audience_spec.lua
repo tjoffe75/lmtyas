@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Replies from the audience in the prompter (04.6 plan 01).
+-- Replies from the audience in the prompter.
 LMTYAS_DB = { schema = 1, ui = { showReplies = "yes" } }
 LMTYAS_CharDB = nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
@@ -193,7 +193,7 @@ P:StartRehearsal()
 T.eq(#strip(), 0, "and none in rehearsal")
 T.eq(bottom(), 0, "nothing taken")
 size(360, 380)
-T.eq(#strip(), 3, "rehearsal with room: shown (D-11)")
+T.eq(#strip(), 3, "rehearsal with room: shown")
 P:StopRehearsal()
 size(420, 380)
 

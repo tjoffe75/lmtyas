@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Core/Util.lua: the small helpers that several files share (SC-6).
+-- Core/Util.lua: the small helpers that several files share.
 local U = ns.Util
 T.ok(type(U) == "table", "ns.Util exists")
 if type(U) ~= "table" then return T.failures() end

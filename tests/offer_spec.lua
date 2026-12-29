@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- The offer at the fire (04.7 plan 01).
+-- The offer at the fire.
 LMTYAS_DB = { schema = 1, ui = { showOffer = "yes" } }
 LMTYAS_CharDB = nil
 WowStub.now = 1000
@@ -192,7 +192,7 @@ T.eq(box:IsShown(), false, "off during the three seconds")
 setting:SetValue(true)
 T.eq(atNewFire(), true, "on again")
 
--- hidden, missing and failing client functions: no box and no error (D-07)
+-- hidden, missing and failing client functions: no box and no error
 local auras, position, moving = C_UnitAuras, UnitPosition, IsPlayerMoving
 local function fails() error("restricted") end
 st.secret = true

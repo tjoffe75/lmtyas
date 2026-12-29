@@ -177,7 +177,7 @@ ns.DB:Init()
 T.eq(LMTYAS_CharDB.tellAs, "Dwarf", "valid tellAs kept")
 state.race, state.raceName, state.faction = nil, nil, nil
 
--- ===== Validate: variant row count must match base (CR-01) =====
+-- ===== Validate: variant row count must match base =====
 do
   local function mk(body, variants)
     return { id = "b:rowcount", schema = 1, rev = 1, title = "Row count", start = "main", nodes = { main = {
@@ -189,7 +189,7 @@ do
   T.ok(errs[1] and errs[1]:find("different number of rows", 1, true), "row count error reported")
 end
 
--- The check runs for every base text, whatever it starts with (SC-1).
+-- The check runs for every base text, whatever it starts with.
 do
   local function rowErrors(body)
     local _, errs = S.Validate({ id = "b:rowcount", schema = 1, rev = 1, title = "Row count", start = "main", nodes = { main = {

@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- The reading line above Send (04.6 plan 02).
+-- The reading line above Send.
 LMTYAS_DB = { schema = 1, ui = { showPace = 5 } }
 LMTYAS_CharDB = nil
 WowStub.now = 500

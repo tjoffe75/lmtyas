@@ -62,7 +62,7 @@ for _, k in ipairs({ "Begin", "Middle", "End" }) do
   T.eq(bar.Track.Thumb[k]._alpha, 0, "thumb " .. k .. " hidden")
 end
 T.eq(bar.lmtyasStyled, true, "bar with track and thumb is flagged styled")
--- Without template children the bar stays stock and unflagged, so a later call can still skin it (WR-02).
+-- Without template children the bar stays stock and unflagged, so a later call can still skin it.
 local bare = CreateFrame("Frame", nil, UIParent)
 S.ScrollThumb(bare)
 T.eq(bare.lmtyasStyled, nil, "bare bar not flagged")
@@ -71,7 +71,7 @@ bare.Track.Thumb = CreateFrame("Frame", nil, bare.Track)
 S.ScrollThumb(bare)
 T.eq(bare.lmtyasStyled, true, "bare bar skinned on retry")
 
--- Window title bound (WR-01) ------------------------------------------------------
+-- Window title bound ------------------------------------------------------
 local win = CreateFrame("Frame", nil, UIParent)
 win:SetSize(300, 200)
 S.Window(win, "Short")

@@ -478,7 +478,7 @@ do
   T.ok(Lib.selectedId == nil or ns.Own.IsOwnId(Lib.selectedId), "a tab shows one of its own")
   Lib:SetTab("all")
 
-  -- session-only state (D-18)
+  -- session-only state
   Lib.state.q, Lib.state.zone, Lib.state.tone, Lib.state.groupBy = "keep", "Duskwood", "eerie", "tone"
   local function leaks(t, depth)
     if type(t) ~= "table" or depth > 4 then return false end
@@ -712,7 +712,7 @@ do
   Lib.selectedId = nil
 end
 
--- The More menu as a whole (04.4)
+-- The More menu as a whole
 do
   local C = ns.Copy
   local function menu()
@@ -781,7 +781,7 @@ do
   frame:Hide()
 end
 
--- Duplicate and Background (04-05)
+-- Duplicate and Background
 do
   -- The links on the page fit beside each other at the least window width
   local pageW = 620 - math.floor(620 * 0.48) - 1 - 2 * 20

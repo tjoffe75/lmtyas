@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Saved data from another version (SC-3): newer data is never written to, older data is
+-- Saved data from another version: newer data is never written to, older data is
 -- upgraded on a copy.
 LMTYAS_DB = nil
 LMTYAS_CharDB = nil

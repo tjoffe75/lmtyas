@@ -213,7 +213,7 @@ for _, x in ipairs(list) do
 end
 T.ok(brokenEntry ~= nil and brokenEntry.broken ~= nil and brokenEntry.stats == nil, "broken own entry has no stats")
 
--- ===== Figures are computed once per story (SC-7) =====
+-- ===== Figures are computed once per story =====
 do
   local S, Own = ns.Story, ns.Own
   local real = { PathRange = S.PathRange, Stats = S.Stats }

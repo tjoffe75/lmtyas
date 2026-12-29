@@ -9,7 +9,7 @@ local function st() return P:State() end
 local function rec() return LMTYAS_CharDB.resume end
 local function lastPrint() return WowStub.printed[#WowStub.printed] end
 
--- ===== Missing default story (WR-02) =====
+-- ===== Missing default story =====
 do
   local def = ns.Library[ns.DEFAULT_STORY_ID]
   ns.Library[ns.DEFAULT_STORY_ID] = nil

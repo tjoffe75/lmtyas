@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Stories as text (04.7 plans 02 and 03): what is written reads back as the same story, a backup
+-- Stories as text: what is written reads back as the same story, a backup
 -- is planned before it is saved, and nothing is ever overwritten.
 LMTYAS_DB = nil
 LMTYAS_CharDB = nil
@@ -75,7 +75,7 @@ for label, text in pairs({
   T.eq(got[1].fields.mood, nil, label .. ": nothing unknown")
 end
 
--- Not in this form: the old format (D-23)
+-- Not in this form: the old format
 for _, text in ipairs({ "", "\n", "Hello\n[Story] A", "\\[Story] A", "[Storyteller] says", "Story: A" }) do
   T.eq(Share.Read(text), nil, "not this form: " .. text)
 end

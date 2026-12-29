@@ -92,7 +92,7 @@ T.eq(S.DisplayText({ kind = "say", text = "hi" }, "Tjoff"), "hi", "say display")
 T.eq(S.DisplayText({ kind = "note", text = "pause" }, "Tjoff"), "pause", "note display")
 T.eq(S.Sanitize("a|cffb\1c"), "acffbc", "sanitize")
 
--- ===== Split / Walk / ByteFlag / sendable (02-01) =====
+-- ===== Split / Walk / ByteFlag / sendable =====
 T.eq(S.BYTE_WARN, 200, "BYTE_WARN")
 T.eq(S.IsSendable("say"), true, "say sendable")
 T.eq(S.IsSendable("anim"), true, "anim sendable")

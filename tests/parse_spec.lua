@@ -13,7 +13,7 @@ local function line1(res, kind)
 end
 local function main(res) return res.nodes.main.lines end
 
--- D-07 reference example
+-- The reference example
 local ref = [[
 say: Come close, friends.
 *pokes the fire*

@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Tonight and the Next button (04.6 plan 04).
+-- Tonight and the Next button.
 local GHOST = "u:7" -- saved, but cannot be read this session
 LMTYAS_DB = { schema = 1, storySeq = 7, stories = { [GHOST] = "damaged" } }
 LMTYAS_CharDB = {

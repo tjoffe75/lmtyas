@@ -1,4 +1,4 @@
-"""Export registered bundled lore stories for owner review (D-09).
+"""Export registered bundled lore stories for owner review.
 
 Loads the addon under lupa exactly like tools/luatest.py, then writes either a JSON
 array (--json) or one readable Markdown file per story (--md).

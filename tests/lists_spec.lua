@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Stories for the zone, and favourites (04.6 plan 03).
+-- Stories for the zone, and favourites.
 local GHOST = "u:7" -- saved, but cannot be read this session
 LMTYAS_DB = {
   schema = 1, storySeq = 7, stories = { [GHOST] = "damaged" },
