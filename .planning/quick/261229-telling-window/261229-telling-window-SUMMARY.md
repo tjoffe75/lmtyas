@@ -17,3 +17,6 @@ luatest (also release mode), luacheck, check_static, unittest, check_verbatim an
 - The space under a wrapped line: the simulator may measure the text a little too high.
 - The height of the row while editing: the simulator does not lay it out again.
 - The menu, and the title that ends in "..." at the least width.
+
+## Published
+v1.0.0-beta7 on 2026-12-29 (CI run 52501587392), together with 261229-door.
