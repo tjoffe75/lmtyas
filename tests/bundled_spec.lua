@@ -85,7 +85,7 @@ local function checkLore(story)
   if type(meta) ~= "table" then
     bad("missing meta")
   else
-    if meta.author ~= "tjoffe75" then bad("meta.author must be tjoffe75") end
+    if meta.author ~= "Hukos" then bad("meta.author must be Hukos") end
     if not (meta.tone and S.TONE_SET[meta.tone]) then bad("meta.tone not in Story.TONES") end
     if type(meta.zones) ~= "table" or #meta.zones == 0 then bad("meta.zones missing") end
     if not (meta.faction and S.FACTION_SET[meta.faction]) then bad("meta.faction missing or invalid") end
@@ -161,7 +161,7 @@ local function makeGood(count)
   return {
     id = "x:fixture", schema = 1, rev = 1, title = "Fixture Tale", start = "main",
     meta = {
-      author = "tjoffe75", tone = "eerie", zones = { "Duskwood" }, faction = "Alliance",
+      author = "Hukos", tone = "eerie", zones = { "Duskwood" }, faction = "Alliance",
       summary = "A short fixture tale.",
     },
     background = {

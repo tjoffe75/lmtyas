@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Stonemasons' Unpaid Debt",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "The builders who raised Stormwind from the ashes, the nobles who never paid them, and the red bandanas that came of it.",
     zones = { "Westfall", "Stormwind City", "Elwynn Forest" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Stormwind City, rebuilt after the Second War.\nWestfall, poor farmland that is hard to guard.\nMoonbrook, a village above the old mines.\nThe Deadmines, the Brotherhood's hideout.\nSentinel Hill, where Westfall's defenders gather." },
     { heading = "Facts", text = "The Stonemasons rebuilt Stormwind after the Second War.\nThey fell into a dispute with the House of Nobles over their pay.\nThe guild broke apart and its members became the Defias Brotherhood.\nThe Brotherhood took to Westfall and made the Deadmines their base.\nThey wore red bandanas and built a great warship in secret.\nAdventurers sent from Sentinel Hill put an end to their plans in the Classic era." },
     { heading = "If asked...", text = "Were they in the right? \"At the start, perhaps. By the end, I do not think so.\"\nWho started the riot? \"The tale does not agree, and I was not there.\"\nIs the Brotherhood gone? \"Red cloth still turns up in Westfall.\"\nWhy red? \"They said it stood for the blood of the common folk.\"" },
-    { heading = "Sources", text = "Defias Brotherhood - https://warcraft.wiki.gg/wiki/Defias_Brotherhood\nStonemasons Guild - https://warcraft.wiki.gg/wiki/Stonemasons_Guild\nEdwin VanCleef - https://warcraft.wiki.gg/wiki/Edwin_VanCleef\nDeadmines - https://warcraft.wiki.gg/wiki/Deadmines\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Defias Brotherhood - https://warcraft.wiki.gg/wiki/Defias_Brotherhood\nStonemasons Guild - https://warcraft.wiki.gg/wiki/Stonemasons_Guild\nEdwin VanCleef - https://warcraft.wiki.gg/wiki/Edwin_VanCleef\nDeadmines - https://warcraft.wiki.gg/wiki/Deadmines\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

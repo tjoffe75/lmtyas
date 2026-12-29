@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "Hogger of the Riverpaw",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A gnoll chieftain, a bounty at Goldshire and three ways a farm lad might face him. A tavern tale with a grin.",
     zones = { "Elwynn Forest" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Hogger Hill, in the southwest of Elwynn Forest.\nGoldshire, the village at the heart of the forest.\nThe Lion's Pride Inn, where travellers swap stories.\nStormwind, whose marshals set the bounty." },
     { heading = "Facts", text = "Hogger led the Riverpaw gnoll pack on Hogger Hill.\nThe pack raided farms and villages in Elwynn Forest.\nThe Defias Brotherhood is said to have supplied the gnolls with arms and guidance.\nStormwind marshals offered a reward for him; his claw was the proof.\nThe claw was handed to Marshal Dughan, who keeps Goldshire.\nYoung travellers met him early, and many misjudged him." },
     { heading = "If asked...", text = "Is Hogger real? \"As real as the bounty on him.\"\nDid he really win every time? \"They say he was never beaten the same way twice.\"\nWho paid the bounty? \"The marshals of Stormwind, through Marshal Dughan.\"\nAnd the farm lad? \"A figure of the tale. Every village has one.\"" },
-    { heading = "Sources", text = "Hogger - https://warcraft.wiki.gg/wiki/Hogger\nMarshal Dughan - https://warcraft.wiki.gg/wiki/Marshal_Dughan\nGnoll - https://warcraft.wiki.gg/wiki/Gnoll\nDefias Brotherhood - https://warcraft.wiki.gg/wiki/Defias_Brotherhood\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Hogger - https://warcraft.wiki.gg/wiki/Hogger\nMarshal Dughan - https://warcraft.wiki.gg/wiki/Marshal_Dughan\nGnoll - https://warcraft.wiki.gg/wiki/Gnoll\nDefias Brotherhood - https://warcraft.wiki.gg/wiki/Defias_Brotherhood\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

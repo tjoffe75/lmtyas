@@ -14,11 +14,11 @@ end
 local function valid(meta) return #errsOf(meta) == 0 end
 
 -- ===== ValidateMeta =====
-T.ok(valid({ starter = true, author = "tjoffe75", lang = "en" }), "starter meta valid")
+T.ok(valid({ starter = true, author = "Hukos", lang = "en" }), "starter meta valid")
 T.ok(valid({ own = true }), "own meta valid")
 T.ok(valid({
   zones = { "Duskwood" }, faction = "Alliance", tone = "eerie", tags = { "ghost" },
-  suits = { "Human", "Alliance" }, author = "tjoffe75", summary = ("s"):rep(120),
+  suits = { "Human", "Alliance" }, author = "Hukos", summary = ("s"):rep(120),
 }), "full meta valid")
 T.ok(not valid({ tone = "spooky" }), "bad tone")
 T.ok(not valid({ faction = "Scourge" }), "bad faction")

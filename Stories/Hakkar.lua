@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Blood God's Bargain",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A jungle empire, a blood loa and a bargain whose price only grew. A sunken temple, and the fear that it is not over.",
     zones = { "Stranglethorn Vale", "Swamp of Sorrows" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Zul'Gurub, the old stronghold in the jungle.\nStranglethorn Vale, the green land around it.\nThe Temple of Atal'Hakkar, in the Swamp of Sorrows." },
     { heading = "Facts", text = "The Gurubashi once bargained with Hakkar.\nHis hunger for sacrifice grew until they rose against him.\nThe Gurubashi and the Zandalari beat him back long ago.\nExiled Atal'ai priests built a temple to call him back.\nThe temple is now sunken in the swamp.\nGreen dragons, touched by the Nightmare, are said to haunt it.\nThe Corrupted Blood sickness is told here only as a folk legend." },
     { heading = "If asked...", text = "Is Hakkar a god? \"A loa, and trolls will argue about the difference.\"\nIs he gone? \"Beaten once. Beaten is not the same as dead.\"\nWas the sickness real? \"A sickness that walked out of the jungle, so the story goes.\"\nWho stopped the temple rite? \"The dragons, they say, and now they guard the ruins.\"" },
-    { heading = "Sources", text = "Hakkar the Soulflayer - https://warcraft.wiki.gg/wiki/Hakkar_the_Soulflayer\nZul'Gurub - https://warcraft.wiki.gg/wiki/Zul'Gurub\nTemple of Atal'Hakkar - https://warcraft.wiki.gg/wiki/Temple_of_Atal'Hakkar\nAtal'ai - https://warcraft.wiki.gg/wiki/Atal'ai_tribe\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Hakkar the Soulflayer - https://warcraft.wiki.gg/wiki/Hakkar_the_Soulflayer\nZul'Gurub - https://warcraft.wiki.gg/wiki/Zul'Gurub\nTemple of Atal'Hakkar - https://warcraft.wiki.gg/wiki/Temple_of_Atal'Hakkar\nAtal'ai - https://warcraft.wiki.gg/wiki/Atal'ai_tribe\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

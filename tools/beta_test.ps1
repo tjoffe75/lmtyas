@@ -1,12 +1,12 @@
 <#
-Does the file work for the tests in .planning/phases/05-release/05-CHECKLIST-BETA3.md.
+Does the file work for the tests in .planning/phases/05-release/05-CHECKLIST-BETA6.md.
 
   powershell -ExecutionPolicy Bypass -File tools\beta_test.ps1 <step>
 
   status   Show what is installed and which backups exist. Changes nothing.
-  check    Test 1: get the beta3 zip and check what is in it.
+  check    Test 1: get the beta6 zip and check what is in it.
   beta1    Test 2: back up the saved data, then install beta1.
-  beta3    Test 2: replace beta1 with beta3.
+  beta6    Test 2: replace beta1 with beta6.
   fresh    Test 3: move the saved data away, so the next start is a first start.
   restore  Test 14: put the saved data from before the tests back.
 
@@ -14,15 +14,15 @@ Saved data is never deleted: it is copied and compared before it leaves the game
 backup is kept in the work folder. Only the AddOns\lmtyas folder is deleted, and only when the new
 zip has passed its check. Nothing runs while the game is open.
 
-To test the file from CurseForge, download it there and add: -Beta3Zip <path>
+To test the file from CurseForge, download it there and add: -Beta6Zip <path>
 #>
 param(
-  [ValidateSet('status', 'check', 'beta1', 'beta3', 'fresh', 'restore')]
+  [ValidateSet('status', 'check', 'beta1', 'beta6', 'fresh', 'restore')]
   [string]$Step = 'status',
   [string]$Game = 'D:\Blizzard\World of Warcraft\_forever_',
   [string]$Work = '',
   [string]$Beta1Zip = '',
-  [string]$Beta3Zip = '',
+  [string]$Beta6Zip = '',
   [string]$Source = 'https://github.com/tjoffe75/lmtyas/releases/download'
 )
 $ErrorActionPreference = 'Stop'
@@ -38,7 +38,7 @@ $Original = Join-Path $Work 'saved-data-before-tests'
 $Done = Join-Path $Original 'complete.txt'
 $Releases = @{
   'v1.0.0-beta1' = '876f03e418609a4a2d3289d7946a88518762c0f0aa6716610ef91de96065a950'
-  'v1.0.0-beta3' = '53b2eb7303f7cfe4bc491c648ef11339aee33cea50d4574a37e6c448d94898e9'
+  'v1.0.0-beta6' = '' # filled in when beta6 is published
 }
 
 function Stop-Here([string]$Text) { Write-Host "STOPPED: $Text" -ForegroundColor Red; exit 1 }
@@ -164,10 +164,10 @@ switch ($Step) {
     Write-Host "Saved files:  $(@(Get-SavedFile).Count)"
     Write-Host "Work folder:  $Work"
     if (Test-Path -LiteralPath $Work) { Get-ChildItem -LiteralPath $Work | ForEach-Object { Write-Host "  $($_.Name)" } }
-    Write-Host 'Steps: check, beta1, beta3, fresh, restore'
+    Write-Host 'Steps: check, beta1, beta6, fresh, restore'
   }
   'check' {
-    Test-ReleaseZip (Get-ReleaseZip 'v1.0.0-beta3' $Beta3Zip) 'v1.0.0-beta3'
+    Test-ReleaseZip (Get-ReleaseZip 'v1.0.0-beta6' $Beta6Zip) 'v1.0.0-beta6'
     Show-Next 'Look at the file on CurseForge: game version WoW: Forever (1.60.1), type Beta. Then run: beta1'
   }
   'beta1' {
@@ -176,19 +176,19 @@ switch ($Step) {
     Test-ReleaseZip $zip 'v1.0.0-beta1'
     Save-Original
     Install-Release $zip 'v1.0.0-beta1'
-    Show-Next 'Start the game and do the first half of test 2. Quit the game and run: beta3'
+    Show-Next 'Start the game and do the first half of test 2. Quit the game and run: beta6'
   }
-  'beta3' {
+  'beta6' {
     Assert-Game
-    $zip = Get-ReleaseZip 'v1.0.0-beta3' $Beta3Zip
-    Test-ReleaseZip $zip 'v1.0.0-beta3'
+    $zip = Get-ReleaseZip 'v1.0.0-beta6' $Beta6Zip
+    Test-ReleaseZip $zip 'v1.0.0-beta6'
     Save-Original
-    Install-Release $zip 'v1.0.0-beta3'
+    Install-Release $zip 'v1.0.0-beta6'
     Show-Next 'Start the game and finish test 2. Quit the game and run: fresh'
   }
   'fresh' {
     Assert-Game
-    if ((Get-InstalledVersion) -ne 'v1.0.0-beta3') { Stop-Here "Installed: $(Get-InstalledVersion). Run beta3 first." }
+    if ((Get-InstalledVersion) -ne 'v1.0.0-beta6') { Stop-Here "Installed: $(Get-InstalledVersion). Run beta6 first." }
     Save-Original
     Move-SavedAway 'saved-data-from-test-2'
     Show-Next 'Start the game and do tests 3 to 13. Quit the game. Run restore to get your own data back, or keep the new data.'

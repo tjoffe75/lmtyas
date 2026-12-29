@@ -10,7 +10,7 @@ ns.Story.Register({
   title = "The Great Race on the Salt",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "One gnome, one goblin, two rockets and no brakes. Your listeners bet on the winner.",
     zones = { "Thousand Needles", "Tanaris" },
@@ -24,7 +24,7 @@ ns.Story.Register({
     { heading = "Places", text = "The Mirage Raceway, a race track on the salt.\nThe Shimmering Flats, a dried-up lake in the southeast of Thousand Needles.\nTanaris, the desert just to the south." },
     { heading = "Facts", text = "Fizzle and Pozzik built the track to settle whose people build better machines.\nEach made a rocket car and hired a team.\nThere are races every day, and both sides keep changing their cars.\nAlliance and Horde both come to cheer, and there is a lot of betting.\nThe flats are full of craters and wreckage.\nOne goblin car is stuck in a cliff to this day.\nThe race in this tale, with its three endings, is made up." },
     { heading = "If asked...", text = "Who really wins? \"Whoever sells the tickets.\"\nIs it safe? \"For the drivers? No. For you? Also no.\"\nWhy is there a shipwreck in the desert? \"It used to be a lake. The ship was not told.\"\nHas it ever been settled? \"Every day. And then again the next day.\"" },
-    { heading = "Sources", text = "Mirage Raceway - https://warcraft.wiki.gg/wiki/Mirage_Raceway\nShimmering Flats - https://warcraft.wiki.gg/wiki/Shimmering_Flats\nFizzle Brassbolts - https://warcraft.wiki.gg/wiki/Fizzle_Brassbolts\nPozzik - https://warcraft.wiki.gg/wiki/Pozzik\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Mirage Raceway - https://warcraft.wiki.gg/wiki/Mirage_Raceway\nShimmering Flats - https://warcraft.wiki.gg/wiki/Shimmering_Flats\nFizzle Brassbolts - https://warcraft.wiki.gg/wiki/Fizzle_Brassbolts\nPozzik - https://warcraft.wiki.gg/wiki/Pozzik\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

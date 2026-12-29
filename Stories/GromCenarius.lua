@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "Blood in Ashenvale",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "Axes in an old forest, a demigod's anger and a tainted fountain. Told as the orcs tell it, or as the night elves do.",
     zones = { "Ashenvale" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Ashenvale, the great forest of Kalimdor.\nA fountain whose place the tales do not name." },
     { heading = "Facts", text = "After the orcs landed in Kalimdor, the Warsong clan cut timber in Ashenvale.\nNight elves who objected were driven off.\nCenarius, thinking them scouts of the Legion, struck back with treants and night elves.\nThe clan drank from a fountain tainted by Mannoroth's blood.\nThrall had warned them against it.\nThe taint stirred their old rage, and they killed Cenarius.\nThe night elves hardened against the Horde." },
     { heading = "If asked...", text = "Where is the fountain? \"No one tells it, and I will not make it up.\"\nWas Grom a villain? \"A proud man who drank at the wrong well.\"\nWas Cenarius wrong? \"He guarded a forest he thought was under siege.\"\nWhat came after? \"Anger, on both sides, for a long time.\"" },
-    { heading = "Sources", text = "Cenarius - https://warcraft.wiki.gg/wiki/Cenarius\nGrommash Hellscream - https://warcraft.wiki.gg/wiki/Grommash_Hellscream\nMannoroth - https://warcraft.wiki.gg/wiki/Mannoroth\nWarsong clan - https://warcraft.wiki.gg/wiki/Warsong_clan\nAshenvale - https://warcraft.wiki.gg/wiki/Ashenvale\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Cenarius - https://warcraft.wiki.gg/wiki/Cenarius\nGrommash Hellscream - https://warcraft.wiki.gg/wiki/Grommash_Hellscream\nMannoroth - https://warcraft.wiki.gg/wiki/Mannoroth\nWarsong clan - https://warcraft.wiki.gg/wiki/Warsong_clan\nAshenvale - https://warcraft.wiki.gg/wiki/Ashenvale\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

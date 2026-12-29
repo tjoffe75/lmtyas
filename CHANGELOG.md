@@ -1,5 +1,11 @@
 # Let Me Tell You A Story
 
+## 1.0.0-beta6
+
+Changes since beta5. Your stories, settings and keys are kept.
+
+- The stories now show Hukos as their author.
+
 ## 1.0.0-beta5
 
 Changes since beta4. Your stories, settings and keys are kept.

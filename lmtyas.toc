@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Let Me Tell You A Story
 ## Notes: Teleprompter for roleplay storytellers - send your story line by line.
-## Author: tjoffe75
+## Author: Hukos
 ## Version: @project-version@
 ## Category: Roleplay
 ## IconTexture: Interface\Icons\INV_Misc_Book_09

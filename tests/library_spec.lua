@@ -507,7 +507,7 @@ do
     id = "b:det", schema = 1, rev = 1, title = "Detail Tale", start = "main",
     meta = {
       zones = { "Duskwood", "Westfall" }, faction = "Alliance", tone = "eerie", tags = { "ghost", "grief" },
-      suits = { "Human", "Alliance" }, author = "tjoffe75", summary = "A lantern in the dark.",
+      suits = { "Human", "Alliance" }, author = "Hukos", summary = "A lantern in the dark.",
     },
     background = { { heading = "Sources", text = "https://warcraft.wiki.gg/wiki/A\nhttps://warcraft.wiki.gg/wiki/B\nhttps://warcraft.wiki.gg/wiki/C" } },
     nodes = {
@@ -546,7 +546,7 @@ do
   T.eq(det.Text._color.g, NORMAL_FONT_COLOR.g, "in gold")
   local page = Lib.page
   T.eq(page.Title:GetText(), "Detail Tale", "title")
-  T.eq(page.Length:GetText(), "1 min \194\183 3-5 lines \194\183 branching \194\183 by tjoffe75", "length and author")
+  T.eq(page.Length:GetText(), "1 min \194\183 3-5 lines \194\183 branching \194\183 by Hukos", "length and author")
   T.eq(page.Summary:GetText(), "A lantern in the dark.", "summary")
   T.eq(fact("where"), "Duskwood, Westfall", "all zones")
   T.eq(fact("mood"), "Eerie, ghost, grief", "tone and tags")

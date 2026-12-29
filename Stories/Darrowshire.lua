@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Doll of Darrowshire",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "In a ruined village a little girl is still waiting for her father. She does not know why he is late.",
     zones = { "Eastern Plaguelands", "Western Plaguelands" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Darrowshire, a ruined village in the south of the Eastern Plaguelands.\nSorrow Hill, over in the western half of the Plaguelands, where Marlene's ghost waited." },
     { heading = "Facts", text = "Darrowshire was cut off when the Scourge overran Lordaeron.\nSoldiers, militia and paladins defended it, and at first they won.\nCrokford killed Horgus and died of his wounds.\nMarduk tore out Redpath's spirit and turned it against the village.\nNobody in the village was spared.\nPamela's ghost sends travellers to look for a doll, which is in pieces.\nSome tell of travellers who fought the battle again, among ghosts, to free her father." },
     { heading = "If asked...", text = "Does she know that she is dead? \"I did not have the heart to ask. Would you?\"\nWas it her father's fault? \"No. It was done to him.\"\nIs the ending true? \"I was told so by someone who was crying. I believed them.\"\nCan I visit her? \"Yes. Bring the doll.\"" },
-    { heading = "Sources", text = "Pamela Redpath - https://warcraft.wiki.gg/wiki/Pamela_Redpath\nDarrowshire - https://warcraft.wiki.gg/wiki/Darrowshire\nBattle of Darrowshire - https://warcraft.wiki.gg/wiki/Battle_of_Darrowshire\nJoseph Redpath - https://warcraft.wiki.gg/wiki/Joseph_Redpath\nDavil Lightfire - https://warcraft.wiki.gg/wiki/Davil_Lightfire\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Pamela Redpath - https://warcraft.wiki.gg/wiki/Pamela_Redpath\nDarrowshire - https://warcraft.wiki.gg/wiki/Darrowshire\nBattle of Darrowshire - https://warcraft.wiki.gg/wiki/Battle_of_Darrowshire\nJoseph Redpath - https://warcraft.wiki.gg/wiki/Joseph_Redpath\nDavil Lightfire - https://warcraft.wiki.gg/wiki/Davil_Lightfire\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

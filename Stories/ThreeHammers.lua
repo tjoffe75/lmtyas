@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "Three Hammers, One Mountain",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "Three dwarf clans, one empty throne, and a thane so angry that something in the fire heard him.",
     zones = { "Dun Morogh", "Ironforge", "Searing Gorge", "Burning Steppes" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Ironforge, the mountain city in Dun Morogh.\nGrim Batol, the Wildhammers' second home, now cursed.\nBlackrock Mountain, with the Searing Gorge to its north and the Burning Steppes to its south.\nAerie Peak, in the Hinterlands, where the Wildhammers live now.\nThe Thandol Span, the great bridge north of the Wetlands." },
     { heading = "Facts", text = "The war broke out when the old king died, more than two centuries before the orcs came.\nThe Bronzebeards were the largest clan and kept Ironforge.\nThe Wildhammers built Grim Batol. The Dark Irons went south.\nYears later Thaurissan attacked Ironforge while Modgud attacked Grim Batol.\nKhardros killed Modgud, and her dying curse ruined the city.\nThaurissan tried a great spell and called up Ragnaros by mistake.\nThe blast killed him and made Blackrock Mountain. Ragnaros enslaved the clan." },
     { heading = "If asked...", text = "Who started it? \"The Dark Irons, says Ironforge. Ask in Blackrock and you get another answer.\"\nWhy did the king's son not take over? \"The fighting began before he could be crowned.\"\nAre the clans friends now? \"Bronzebeard and Wildhammer, yes. They even built a bridge.\"\nIs Ragnaros still down there? \"Put a hand on the mountain. It is warm.\"" },
-    { heading = "Sources", text = "War of the Three Hammers - https://warcraft.wiki.gg/wiki/War_of_the_Three_Hammers\nModgud - https://warcraft.wiki.gg/wiki/Modgud\nMadoran Bronzebeard - https://warcraft.wiki.gg/wiki/Madoran_Bronzebeard\nKhardros Wildhammer - https://warcraft.wiki.gg/wiki/Khardros_Wildhammer\nBlackrock Mountain - https://warcraft.wiki.gg/wiki/Blackrock_Mountain\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "War of the Three Hammers - https://warcraft.wiki.gg/wiki/War_of_the_Three_Hammers\nModgud - https://warcraft.wiki.gg/wiki/Modgud\nMadoran Bronzebeard - https://warcraft.wiki.gg/wiki/Madoran_Bronzebeard\nKhardros Wildhammer - https://warcraft.wiki.gg/wiki/Khardros_Wildhammer\nBlackrock Mountain - https://warcraft.wiki.gg/wiki/Blackrock_Mountain\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Arithmetic of Gnomeregan",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A city of clever people, an enemy that digs, and a best friend who has done the sums.",
     zones = { "Dun Morogh", "Ironforge" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Gnomeregan, the gnomes' underground city in the west of Dun Morogh.\nIronforge, where the survivors found shelter in Tinker Town.\nUldaman, the old ruin whose digging woke the troggs." },
     { heading = "Facts", text = "Gnomes elect their High Tinker. Mekkatorque won, and Thermaplugg was jealous.\nTroggs broke into the lower city during the Third War.\nThe gnomes told their allies little, since Lordaeron needed help more.\nAfter years of fighting, Thermaplugg proposed gas for the lower levels, and gave false figures.\nHe expected about three in ten gnomes to die, and to be elected after that.\nNearly eight in ten died. Many others were changed.\nThermaplugg was changed too, and rules what is left." },
     { heading = "If asked...", text = "Why did they not ask for help? \"They thought others needed it more. That is the saddest line in the tale.\"\nDoes Mekkatorque know? \"He knows now. He was the one who trusted him.\"\nCan the city be saved? \"The gnomes are working on it. They are always working on it.\"\nWhat is a leper gnome? \"Someone's neighbour. Be gentle when you say it.\"" },
-    { heading = "Sources", text = "Gnomeregan - https://warcraft.wiki.gg/wiki/Gnomeregan\nSicco Thermaplugg - https://warcraft.wiki.gg/wiki/Sicco_Thermaplugg\nGelbin Mekkatorque - https://warcraft.wiki.gg/wiki/Gelbin_Mekkatorque\nTrogg - https://warcraft.wiki.gg/wiki/Trogg\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Gnomeregan - https://warcraft.wiki.gg/wiki/Gnomeregan\nSicco Thermaplugg - https://warcraft.wiki.gg/wiki/Sicco_Thermaplugg\nGelbin Mekkatorque - https://warcraft.wiki.gg/wiki/Gelbin_Mekkatorque\nTrogg - https://warcraft.wiki.gg/wiki/Trogg\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

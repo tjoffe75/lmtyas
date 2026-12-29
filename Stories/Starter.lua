@@ -7,14 +7,14 @@ ns.Story.Register({
   rev = 1,
   title = "Embers and Roads",
   start = "main",
-  meta = { starter = true, author = "tjoffe75", lang = "en" },
+  meta = { starter = true, author = "Hukos", lang = "en" },
   -- Background sheet (D-14): original text drafted for owner review in 02-09.
   background = {
     { heading = "Names", text = "The narrator is unnamed and speaks as \"I\".\nThe lantern has no name.\nThere are no character names to remember." },
     { heading = "Places", text = "The unremembered road, found on no map.\nThe lone lantern at its end.\nNo real Azeroth places appear." },
     { heading = "Facts", text = "An original campfire warm-up, not a lore retelling.\nIt takes about two minutes to tell.\nExpect one question: who lit the lantern?" },
     { heading = "If asked...", text = "Who lit the lantern? \"No one I ever met.\"\nWhere is the road? \"Wherever you stop looking for it.\"\nIs it a true story? \"It is true by the fire.\"" },
-    { heading = "Sources", text = "Original text written for lmtyas by tjoffe75. No outside sources." },
+    { heading = "Sources", text = "Original text written for lmtyas by Hukos. No outside sources." },
   },
   nodes = {
     main = {

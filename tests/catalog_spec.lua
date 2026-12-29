@@ -175,7 +175,7 @@ ns.Story.Register({
   id = "b:cat1", schema = 1, rev = 1, title = "Cat | One", start = "main",
   meta = {
     zones = { "Duskwood" }, tone = "eerie", faction = "Alliance", tags = { "ghost" },
-    suits = { "Human" }, author = "tjoffe75", summary = "A summary",
+    suits = { "Human" }, author = "Hukos", summary = "A summary",
   },
   background = {
     { heading = "Names", text = "x" },

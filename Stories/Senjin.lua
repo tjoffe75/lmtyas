@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Chieftain Who Saw the Ships",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "An old witch doctor dreams of a stranger who will lead his people off a doomed island. The dream leaves one thing out.",
     zones = { "Durotar", "Stranglethorn Vale" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Stranglethorn Vale, the Darkspear's old home.\nThe Darkspear Islands, out by the Maelstrom, now sunk.\nSen'jin Village, on the coast of Durotar.\nThe Echo Isles, just off that coast." },
     { heading = "Facts", text = "Stronger tribes drove the Darkspear out of Stranglethorn.\nOn their islands they were pressed by humans from Kul Tiras and by murlocs who served the Sea Witch.\nSen'jin had a vision of a young orc seer who would lead his people away.\nA storm drove Thrall's ships to the islands.\nMurlocs captured trolls, orcs and humans alike. Thrall broke free, but Sen'jin was given to the Sea Witch.\nHe asked Thrall to take the tribe to safety.\nThe islands sank. The Darkspear joined the Horde." },
     { heading = "If asked...", text = "Did he know he would die? \"He sent his son into the jungle and looked at him for a long time. You decide.\"\nWhat happened to the humans on the island? \"They were not so lucky.\"\nWho holds the Echo Isles? \"Zalazane, last I heard. That is another fire and another night.\"\nIs the Sea Witch dead? \"Nobody has shown me a body.\"" },
-    { heading = "Sources", text = "Sen'jin - https://warcraft.wiki.gg/wiki/Sen'jin\nDarkspear tribe - https://warcraft.wiki.gg/wiki/Darkspear_tribe\nSea Witch - https://warcraft.wiki.gg/wiki/Sea_Witch\nEcho Isles - https://warcraft.wiki.gg/wiki/Echo_Isles\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Sen'jin - https://warcraft.wiki.gg/wiki/Sen'jin\nDarkspear tribe - https://warcraft.wiki.gg/wiki/Darkspear_tribe\nSea Witch - https://warcraft.wiki.gg/wiki/Sea_Witch\nEcho Isles - https://warcraft.wiki.gg/wiki/Echo_Isles\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

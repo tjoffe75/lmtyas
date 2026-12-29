@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Question at the Crossroads",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "An orc asks every traveller the same question. Almost nobody thinks to ask him one back.",
     zones = { "The Barrens" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "The Crossroads, the Horde's busy post in the Barrens.\nThe Gold Road, which runs through the Barrens.\nA small tauren camp, two huts west of the road and south of the Crossroads." },
     { heading = "Facts", text = "Mankrik and Olgra fought quilboar side by side at a small tauren camp.\nShe held three of them alone while he drew others away.\nBoth were overwhelmed. A tauren druid found Mankrik on the Gold Road.\nHe asks travellers at the Crossroads to look for her.\nShe had died at the camp.\nIn Forever, travellers bring back her bone jewellery for a memorial he is building." },
     { heading = "If asked...", text = "Why did he not go himself? \"He was carried in half dead. And I think he was afraid of the answer.\"\nDid he find peace? \"No. He found something to build.\"\nWhat did her jewels look like? \"Polished bone. She wore a lot of it.\"\nIs he still there? \"Go and see. And use her name.\"" },
-    { heading = "Sources", text = "Mankrik - https://warcraft.wiki.gg/wiki/Mankrik\nOlgra - https://warcraft.wiki.gg/wiki/Olgra\nLost in Battle - https://warcraft.wiki.gg/wiki/Lost_in_Battle\nHer Name Is Olgra - https://warcraft.wiki.gg/wiki/Her_Name_Is_Olgra\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Mankrik - https://warcraft.wiki.gg/wiki/Mankrik\nOlgra - https://warcraft.wiki.gg/wiki/Olgra\nLost in Battle - https://warcraft.wiki.gg/wiki/Lost_in_Battle\nHer Name Is Olgra - https://warcraft.wiki.gg/wiki/Her_Name_Is_Olgra\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

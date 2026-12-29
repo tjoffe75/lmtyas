@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Ring of Manor Mistmantle",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A fortune-teller's warning, a dark manor on a hill and a tutor who lost himself to grief. Two tellings of one terrible night.",
     zones = { "Duskwood", "Westfall", "Elwynn Forest" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Darkshire, the gloomy town of Duskwood.\nManor Mistmantle, north of Darkshire.\nThe Moonbrook schoolhouse in Westfall.\nThe Lion's Pride Inn in Goldshire.\nEastvale Logging Camp in Elwynn Forest." },
     { heading = "Facts", text = "Stalvan came from Silverpine Forest and later lived in Stormwind.\nHe taught at Moonbrook and tutored a family.\nA killing with an axe ended that life; the lore itself is unclear on the details.\nHe withdrew to the manor, was consumed by grief and anger, and became undead by unknown means.\nMadame Eva read a threat to Alyssa in the cards and sent travellers after him.\nPapers about him were left in Moonbrook, Goldshire, Stormwind and Eastvale.\nIn the quests his ring ends up with Madame Eva." },
     { heading = "If asked...", text = "Is Stalvan real? \"Real enough that Darkshire still locks its doors.\"\nWhat happened that night? \"Nobody agrees. That is why I tell two versions.\"\nWho is Madame Eva? \"A fortune-teller who reads the cards and trusts them.\"\nIs the manor still dark? \"So they say. I never went close.\"" },
-    { heading = "Sources", text = "Stalvan Mistmantle - https://warcraft.wiki.gg/wiki/Stalvan_Mistmantle\nMadame Eva - https://warcraft.wiki.gg/wiki/Madame_Eva\nManor Mistmantle - https://warcraft.wiki.gg/wiki/Manor_Mistmantle\nThe Legend of Stalvan - https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Stalvan Mistmantle - https://warcraft.wiki.gg/wiki/Stalvan_Mistmantle\nMadame Eva - https://warcraft.wiki.gg/wiki/Madame_Eva\nManor Mistmantle - https://warcraft.wiki.gg/wiki/Manor_Mistmantle\nThe Legend of Stalvan - https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

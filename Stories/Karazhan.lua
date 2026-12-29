@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Tower in Deadwind Pass",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A legend of the last Guardian, the door he helped open, and the tower in the dead pass that closed behind him.",
     zones = { "Deadwind Pass", "Stormwind City" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Deadwind Pass, a gloomy gap in the hills, south of Duskwood.\nKarazhan, Medivh's tower, also called the tower in the dead pass.\nStormwind City, where Medivh once served the king." },
     { heading = "Facts", text = "Medivh was the final keeper of the old guardian line, mages chosen to watch the world.\nHe was born with a dark presence inside him.\nHe helped open the Dark Portal for the Horde.\nHe died during the First War.\nTales disagree on who struck him down; Khadgar and Lothar are named most often.\nHis tower Karazhan closed itself after his death and is said to be haunted." },
     { heading = "If asked...", text = "Was Medivh evil? \"The tale says he was used, and that matters.\"\nWho killed him? \"Two versions, and I will tell you both.\"\nCan you visit the tower? \"The pass is open. I do not advise lingering.\"\nIs it really haunted? \"Ask anyone who has passed it at dusk.\"" },
-    { heading = "Sources", text = "Medivh - https://warcraft.wiki.gg/wiki/Medivh\nKarazhan - https://warcraft.wiki.gg/wiki/Karazhan\nDeadwind Pass - https://warcraft.wiki.gg/wiki/Deadwind_Pass\nKhadgar - https://warcraft.wiki.gg/wiki/Khadgar\nAnduin Lothar - https://warcraft.wiki.gg/wiki/Anduin_Lothar\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Medivh - https://warcraft.wiki.gg/wiki/Medivh\nKarazhan - https://warcraft.wiki.gg/wiki/Karazhan\nDeadwind Pass - https://warcraft.wiki.gg/wiki/Deadwind_Pass\nKhadgar - https://warcraft.wiki.gg/wiki/Khadgar\nAnduin Lothar - https://warcraft.wiki.gg/wiki/Anduin_Lothar\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

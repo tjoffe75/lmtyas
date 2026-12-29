@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Dreamer of the Wailing Caverns",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A druid who hoped to make the Barrens green, and the nightmare that answered him from beneath the howling caves.",
     zones = { "The Barrens" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "The Barrens, a hot dry plain.\nThe Wailing Caverns, in the Northern Barrens south of the Crossroads.\nThe Lushwater Oasis, beside the caves." },
     { heading = "Facts", text = "Naralex hoped the Emerald Dream could bring the Barrens back to forest.\nHe linked himself to the Dream, and the Nightmare overwhelmed him.\nMost of his disciples went mad and took the name Druids of the Fang.\nHe sleeps in the caverns and cannot wake by himself.\nThe caves, the water and the beasts nearby were warped by the Nightmare.\nAdventurers of both factions go to help him." },
     { heading = "If asked...", text = "Why do they call it the Wailing Caverns? \"Wind and steam howl in the tunnels, and it sounds like crying.\"\nIs Naralex a villain? \"No. A hopeful man who reached too far.\"\nCan he be woken? \"The tale says people are trying.\"\nIs the oasis safe? \"The water is, I am told. The caves are not.\"" },
-    { heading = "Sources", text = "Naralex - https://warcraft.wiki.gg/wiki/Naralex\nWailing Caverns - https://warcraft.wiki.gg/wiki/Wailing_Caverns\nDruids of the Fang - https://warcraft.wiki.gg/wiki/Druids_of_the_Fang\nEmerald Nightmare - https://warcraft.wiki.gg/wiki/Emerald_Nightmare\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "Naralex - https://warcraft.wiki.gg/wiki/Naralex\nWailing Caverns - https://warcraft.wiki.gg/wiki/Wailing_Caverns\nDruids of the Fang - https://warcraft.wiki.gg/wiki/Druids_of_the_Fang\nEmerald Nightmare - https://warcraft.wiki.gg/wiki/Emerald_Nightmare\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {

@@ -9,7 +9,7 @@ ns.Story.Register({
   title = "The Two Eyes of the Earth Mother",
   start = "main",
   meta = {
-    author = "tjoffe75",
+    author = "Hukos",
     lang = "en",
     summary = "A tauren myth of the sun and the moon, twin children of the Earth Mother, and the light that kept a brother alive.",
     zones = { "Mulgore" },
@@ -23,7 +23,7 @@ ns.Story.Register({
     { heading = "Places", text = "Mulgore, the tauren homeland of green plains.\nThunder Bluff, where the elders tell the old stories.\nThe sky, where the twins now keep their watch." },
     { heading = "Facts", text = "In tauren myth the Earth Mother made the world a sanctuary for her children.\nAn'she is the sun and Mu'sha the moon.\nThe twins befriended the elements and sparred.\nCorruption spread, and An'she was gravely wounded.\nMu'sha's light kept him alive.\nThe Earth Mother gave herself to hold the shadows back.\nThe twins then took their places in the sky." },
     { heading = "If asked...", text = "Is Mu'sha the same as Elune? \"The night elves might say so. I only guess.\"\nIs it true? \"It is a myth, and myths are true in their own way.\"\nWho told you? \"The elders, at Thunder Bluff, near the fire.\"\nWhy two eyes? \"So the world is never watched by only one.\"" },
-    { heading = "Sources", text = "An'she - https://warcraft.wiki.gg/wiki/An'she\nElune - https://warcraft.wiki.gg/wiki/Elune\nEarth Mother - https://warcraft.wiki.gg/wiki/Earth_Mother\nMulgore - https://warcraft.wiki.gg/wiki/Mulgore\nRetold in original words for lmtyas by tjoffe75." },
+    { heading = "Sources", text = "An'she - https://warcraft.wiki.gg/wiki/An'she\nElune - https://warcraft.wiki.gg/wiki/Elune\nEarth Mother - https://warcraft.wiki.gg/wiki/Earth_Mother\nMulgore - https://warcraft.wiki.gg/wiki/Mulgore\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {
