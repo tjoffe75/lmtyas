@@ -324,13 +324,20 @@ function L:BuildElements()
 end
 
 -- Rows ---------------------------------------------------------------------------
+-- The line the teller stands on, as the prompter counts it, or nil when the story has not begun.
+local function placeText(e)
+  local place = e.position
+  if not place or place.pos <= 0 then return nil end
+  return Copy.progressFmt:format(place.finished and place.pos or place.pos + 1)
+end
+
 -- The line under the title: where and in what mood, and how far a started telling has come.
 local function lineOf(e)
   if e.broken then return Copy.brokenTag .. ": " .. sanitize(e.broken) end
   local parts = {}
   if e.zone1 and e.zone1 ~= "" then parts[#parts + 1] = sanitize(e.zone1) end
   if e.tone and e.tone ~= "" then parts[#parts + 1] = capitalise(sanitize(e.tone)) end
-  if e.position and e.position.pos > 0 then parts[#parts + 1] = Copy.progressFmt:format(e.position.pos) end
+  parts[#parts + 1] = placeText(e)
   return table.concat(parts, DOT)
 end
 
@@ -580,7 +587,7 @@ local function factsOf(e)
     mood = mood,
     side = e.faction and sanitize(e.faction) or "",
     suits = e.explicitSuits and ns.Voice.FormatSuits(e.suits) or Copy.anyone,
-    place = e.position and e.position.pos > 0 and Copy.progressFmt:format(e.position.pos) or "",
+    place = placeText(e) or "",
     sources = e.sources > 0 and tostring(e.sources) or "",
   }
 end
@@ -640,6 +647,15 @@ function L:UpdateDetail()
   self:FitPage()
 end
 
+-- Has the teller begun this story, live or in rehearsal, and not finished it? Then Tell reads Continue.
+function L.Continues(id)
+  if not id or not ns.Library[id] then return false end
+  local state = ns.Player:State()
+  if state.rehearsing and state.storyId == id then return not state.finished end
+  local place = ns.Player:PositionOf(id)
+  return place ~= nil and place.pos > 0 and not place.finished
+end
+
 function L:UpdateButtons()
   local id = self.selectedId
   local registered = id ~= nil and ns.Library[id] ~= nil
@@ -649,6 +665,7 @@ function L:UpdateButtons()
   end
   self.pickButton:SetEnabled(canPick)
   self.tellButton:SetEnabled(registered)
+  self.tellButton:SetText(L.Continues(id) and Copy.continueLabel or Copy.tellLabel)
   local e = self:Selected()
   local broken = e ~= nil and e.broken ~= nil
   self.backgroundButton:SetEnabled(registered and not broken)
@@ -744,7 +761,12 @@ function L:Tell(id, opts)
   if not id or not ns.Library[id] then return end
   local state = ns.Player:State()
   if id == state.storyId then
-    -- Tell means live, also for the story being rehearsed.
+    -- Back to the rehearsal: a rehearsal becomes public only through End rehearsal, or when it is done.
+    if state.rehearsing and not state.finished and not (opts and opts.rehearse) then
+      frame:Hide()
+      ns.UI:Show()
+      return
+    end
     ns.Player.StopRehearsal()
     -- A finished story starts over, as it does when another one is loaded.
     if ns.Player:State().finished and not (opts and opts.rehearse) then return self:DoTell(id) end
@@ -859,11 +881,16 @@ tip(L.clearButton, "tipClearTitle", function() return Copy.tipClearBody end)
 tip(L.importButton, "tipImportTitle", function() return Copy.tipImportBody end)
 Style.Tooltip(L.tellingAsHit, function() return Copy.tipTellingAsTitle end,
   function() return Copy.tipTellingAsBody end)
-tip(L.tellButton, "tipTellTitle", function()
+Style.Tooltip(L.tellButton, function()
+  return L.Continues(L.selectedId) and Copy.tipContinueTitle or Copy.tipTellTitle
+end, function()
   local _, registered, _, broken = selectionInfo()
   if broken then return Copy.tipTellBroken end
   if not registered then return Copy.tipTellNone end
-  return Copy.tipTellBody
+  if not L.Continues(L.selectedId) then return Copy.tipTellBody end
+  local state = ns.Player:State()
+  if state.rehearsing and state.storyId == L.selectedId then return Copy.tipContinueRehearsal end
+  return Copy.tipContinueBody
 end)
 tip(L.moreButton, "moreLabel", function() return Copy.tipMoreBody end)
 tip(L.emptyImport, "tipImportTitle", function() return Copy.tipImportBody end)

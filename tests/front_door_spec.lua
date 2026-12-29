@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Which window the addon opens: the Library to choose, the prompter in the middle of a story.
+-- The addon always opens the Library. A story in progress is selected there, and Tell reads Continue.
 LMTYAS_DB, LMTYAS_CharDB = nil, nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
 
@@ -13,32 +13,42 @@ local ways = {
 local function shown()
   return (UI:IsShown() and "prompter" or "") .. (Lib.frame:IsShown() and "library" or "")
 end
-local function opens(want, label)
+local function opens(button, label)
   for name, press in pairs(ways) do
     UI:Hide()
     Lib.frame:Hide()
     press()
-    T.eq(shown(), want, label .. ", " .. name)
+    T.eq(shown(), "library", label .. ", " .. name)
+    T.eq(Lib.tellButton:GetText(), button, label .. ", " .. name .. ": button")
     press()
     T.eq(shown(), "", label .. ", " .. name .. " again closes")
   end
 end
 
 local _, id = ns.Own.Save("Three", "one\ntwo\nthree")
-opens("library", "nothing told yet")
+opens("Tell", "nothing told yet")
 P:Load(id)
-opens("library", "loaded but not begun")
+opens("Tell", "loaded but not begun")
 P:Next()
-opens("prompter", "in the middle")
+Lib.selectedId = "b:hogger"
+opens("Continue", "in the middle")
+T.eq(Lib.selectedId, id, "the story in progress is selected")
 WowStub.Fire("PLAYER_LOGOUT")
 P:Resume()
-opens("prompter", "in the middle, after logging in again")
+opens("Continue", "in the middle, after logging in again")
+Lib:Open()
+Lib:Select("b:hogger")
+T.eq(Lib.tellButton:GetText(), "Tell", "another story")
+Lib:Select(id)
+WowStub.Click(Lib.tellButton)
+T.eq(shown(), "prompter", "Continue opens the prompter")
+T.eq(P:State().pos, 2, "on the same line")
 P:Restart()
 P.StartRehearsal()
-opens("prompter", "rehearsing from line 1")
+opens("Continue", "rehearsing from line 1")
 P.StopRehearsal()
 while not P:State().finished do P:Skip() end
-opens("library", "finished")
+opens("Tell", "finished")
 
 -- both open: one press closes both
 P:Restart()

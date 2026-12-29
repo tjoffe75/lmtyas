@@ -173,17 +173,16 @@ function LMTYAS_Toggle()
 end
 
 -- The addon's front door: /lmtyas, the minimap button and the AddOn Compartment. It closes what is
--- open. Otherwise a teller in the middle of a story gets it back, and everyone else gets to choose.
+-- open. Otherwise it opens the Library, always, with the story in progress selected.
 function ns.ToggleMain()
   local prompter, library = ns.UI, ns.LibraryUI
   if prompter:IsShown() or library.frame:IsShown() then
     prompter:Hide()
     library.frame:Hide()
-  elseif ns.Player.IsRehearsing() or ns.Player:IsMidStory() then
-    prompter:Show()
-  else
-    library:Open()
+    return
   end
+  local story = ns.Player:State().storyId
+  library:Open(library.Continues(story) and story or nil)
 end
 
 function LMTYAS_OnAddonCompartmentClick(_, buttonName)

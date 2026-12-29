@@ -380,8 +380,17 @@ do
   T.eq(st().pos, 3, "live place was saved")
   P.StartRehearsal()
   Lib:Open()
+  Lib:Select(a)
+  T.eq(Lib.tellButton:GetText(), "Continue", "the rehearsal can go on")
+  T.ok(hover(Lib.tellButton):find(C.tipContinueRehearsal, 1, true) ~= nil, "and the tooltip says it is private")
   Lib:Tell(a)
-  T.eq(P.IsRehearsing(), false, "Tell on the rehearsed story goes live")
+  T.eq(P.IsRehearsing(), true, "Continue never turns a rehearsal public")
+  T.eq(st().pos, 1, "on the rehearsed line")
+  T.ok(UI:IsShown() and not Lib.frame:IsShown(), "prompter in front")
+  while not st().finished do P:Skip() end
+  Lib:Open()
+  Lib:Tell(a)
+  T.eq(P.IsRehearsing(), false, "Tell on a finished rehearsal goes live")
   T.eq(st().pos, 3, "on the live line")
   T.ok(UI:IsShown() and not Lib.frame:IsShown(), "prompter in front")
 

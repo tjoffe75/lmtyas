@@ -109,12 +109,12 @@ T.eq(select(5, rowFor("b:hogger").Text:GetPoint(1)), -6, "above its line")
 P:Load(fox)
 P.Next(); P.Next()
 rows = WowStub.InitRows(Lib.list)
-T.eq(rowFor(fox).Line2:GetText(), "line 2", "progress shown for a started story")
+T.eq(rowFor(fox).Line2:GetText(), "line 3", "progress shown for a started story")
 P:Load("b:starter")
 rows = WowStub.InitRows(Lib.list)
-T.eq(rowFor(fox).Line2:GetText(), "line 2", "progress kept after switching away")
+T.eq(rowFor(fox).Line2:GetText(), "line 3", "progress kept after switching away")
 Lib:Select(fox)
-T.eq(fact("place"), "line 2", "and on the page")
+T.eq(fact("place"), "line 3", "and on the page")
 
 -- Broken own story
 LMTYAS_DB.stories["u:50"] = {
