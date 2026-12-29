@@ -28,7 +28,7 @@ local function updateCounter()
   elseif n >= ns.Story.BYTE_WARN then
     c = ORANGE_FONT_COLOR
   end
-  UI.editCounter:SetTextColor(c.r, c.g, c.b)
+  ns.Util.SetColor(UI.editCounter, c)
 end
 
 function UI:BeginEdit(i)
@@ -39,11 +39,7 @@ function UI:BeginEdit(i)
   self.editSeed = ns.Player:GetOverride(i) or row.text
   self.editBox:SetText(self.editSeed)
   updateCounter()
-  -- FullUpdate recalculates extents but does NOT re-run the row initializer on frames
-  -- already shown (Blizzard ScrollBox.lua: "FullUpdate ... existing frames will [not] be
-  -- reinitialized"), so the row would never place and show the EditBox. Reinitialize too.
-  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
-  self.list:ReinitializeFrames()
+  self:RelayoutRows() -- the row places and shows the box
   self.editBox:SetFocus()
 end
 
@@ -53,8 +49,7 @@ function UI:EndEdit()
   self.editBox:ClearFocus()
   self.editBox:Hide()
   self.editCounter:Hide()
-  self.list:FullUpdate(ScrollBoxConstants.UpdateImmediately)
-  self.list:ReinitializeFrames()
+  self:RelayoutRows()
   ns.Events:Fire("EDIT_ENDED")
 end
 
@@ -66,7 +61,7 @@ local function commitEdit()
   local ok, reason = ns.Player:SetOverride(i, text)
   if ok then
     UI:EndEdit()
-    if ns.Player.IsRehearsing() then
+    if ns.Player:IsRehearsing() then
       UI:SetBaseStatus(Copy.editKeptRehearsal, "neutral")
     else
       UI:SetBaseStatus(Copy.editKept, "neutral", Copy.editKeptFull)

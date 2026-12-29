@@ -46,7 +46,6 @@ Story.ANIM_NAMES = {
 -- The word a story uses, where the client's own token says little.
 local ANIM_WORDS = { TALKEX = "excited", TALKQ = "question" }
 
-local BADGES = { say = "SAY", yell = "YELL", emote = "EMOTE", anim = "ANIM", note = "NOTE", choice = "CHOICE" }
 
 local function isToken(token)
   for _, t in ipairs(Story.ANIM_TOKENS) do
@@ -177,6 +176,36 @@ local function badText(s, max)
   return type(s) ~= "string" or s == "" or #s > max or s:find(BAD_BYTES) ~= nil
 end
 
+-- What the warning for a line that must be split looks like. The parser has its own words for it.
+Story.LONG_TEXT = "text is %d+ bytes %(over"
+
+local function validateVariants(line, where, errors)
+  if not Story.IsSpoken(line.kind) then
+    errors[#errors + 1] = where .. "variants only allowed on say/yell/emote lines"
+    return
+  elseif type(line.variants) ~= "table" then
+    errors[#errors + 1] = where .. "variants must be a table"
+    return
+  end
+  -- Every voice must resolve to the same number of chat rows as the base text, or a
+  -- saved row index would land on a different line after a voice change.
+  local text = line.text
+  local whole = type(text) == "string" and text ~= "" and not text:find(BAD_BYTES)
+  local parts = whole and #Story.Split(text, Story.MAX_BYTES)
+  local found = {}
+  for key, v in pairs(line.variants) do
+    if type(key) ~= "string" or not (ns.Voice and ns.Voice.IsVariantKey(key)) then
+      found[#found + 1] = where .. "unknown variant key " .. Story.Sanitize(tostring(key))
+    elseif badText(v, Story.MAX_BYTES) then
+      found[#found + 1] = where .. "variant '" .. key .. "' must be 1-" .. Story.MAX_BYTES .. " bytes without '|' or control bytes"
+    elseif parts and #Story.Split(v, Story.MAX_BYTES) ~= parts then
+      found[#found + 1] = where .. "variant '" .. key .. "' splits into a different number of rows than the base text"
+    end
+  end
+  table.sort(found)
+  for _, e in ipairs(found) do errors[#errors + 1] = e end
+end
+
 local function validateLines(lines, errors, warnings, prefix)
   for i, line in ipairs(lines) do
     local where = prefix .. "line " .. i .. ": "
@@ -201,35 +230,7 @@ local function validateLines(lines, errors, warnings, prefix)
         warnings[#warnings + 1] = where .. "text is " .. #text .. " bytes (over " .. Story.MAX_BYTES .. ")"
       end
     end
-    if type(line) == "table" and line.variants ~= nil then
-      if not Story.IsSpoken(line.kind) then
-        errors[#errors + 1] = where .. "variants only allowed on say/yell/emote lines"
-      elseif type(line.variants) ~= "table" then
-        errors[#errors + 1] = where .. "variants must be a table"
-      else
-        local verrs = {}
-        for key, v in pairs(line.variants) do
-          if type(key) ~= "string" or not (ns.Voice and ns.Voice.IsVariantKey(key)) then
-            verrs[#verrs + 1] = where .. "unknown variant key " .. Story.Sanitize(tostring(key))
-          elseif badText(v, Story.MAX_BYTES) then
-            verrs[#verrs + 1] = where .. "variant '" .. key .. "' must be 1-" .. Story.MAX_BYTES .. " bytes without '|' or control bytes"
-          end
-        end
-        -- Every voice must resolve to the same number of chat rows as the base text, or a
-        -- saved row index would land on a different line after a voice change (CR-01).
-        if type(line.text) == "string" and line.text ~= "" and not line.text:find(BAD_BYTES) then
-          local base = #Story.Split(line.text, Story.MAX_BYTES)
-          for key, v in pairs(line.variants) do
-            if type(key) == "string" and ns.Voice and ns.Voice.IsVariantKey(key) and not badText(v, Story.MAX_BYTES)
-              and #Story.Split(v, Story.MAX_BYTES) ~= base then
-              verrs[#verrs + 1] = where .. "variant '" .. key .. "' splits into a different number of rows than the base text"
-            end
-          end
-        end
-        table.sort(verrs)
-        for _, e in ipairs(verrs) do errors[#errors + 1] = e end
-      end
-    end
+    if type(line) == "table" and line.variants ~= nil then validateVariants(line, where, errors) end
   end
 end
 
@@ -364,52 +365,38 @@ local function validateChoice(choice, where, nodes, errors)
   end
 end
 
-function Story.Validate(story)
-  local errors, warnings = {}, {}
-  local function fail(msg) errors[#errors + 1] = msg; return false, errors, warnings end
-
-  if type(story) ~= "table" then return fail("story is not a table") end
-  if type(story.id) ~= "string" or story.id == "" then return fail("missing id") end
-  if story.schema ~= Story.SCHEMA then return fail("unsupported schema " .. tostring(story.schema)) end
-  if type(story.title) ~= "string" then return fail("missing title") end
-  if type(story.start) ~= "string" then return fail("missing start") end
+-- What must be right before the rest can be looked at at all. Returns what is wrong, or nil.
+local function validateShape(story)
+  if type(story) ~= "table" then return "story is not a table" end
+  if type(story.id) ~= "string" or story.id == "" then return "missing id" end
+  if story.schema ~= Story.SCHEMA then return "unsupported schema " .. tostring(story.schema) end
+  if type(story.title) ~= "string" then return "missing title" end
+  if type(story.start) ~= "string" then return "missing start" end
   local node = type(story.nodes) == "table" and story.nodes[story.start]
   if type(node) ~= "table" or type(node.lines) ~= "table" then
-    return fail("start node '" .. story.start .. "' missing or has no lines")
+    return "start node '" .. story.start .. "' missing or has no lines"
   end
+end
 
+local function validateNode(story, name, errors, warnings)
   local nodes = story.nodes
-  for k in pairs(nodes) do
-    if type(k) ~= "string" then
-      errors[#errors + 1] = "section name must be a string: " .. tostring(k)
-    end
+  local n, where = nodes[name], "section '" .. name .. "' "
+  if type(n) ~= "table" or type(n.lines) ~= "table" then
+    errors[#errors + 1] = where .. "missing or has no lines"
+    return
   end
-  local names = Story.SortedNodeNames(story)
-  if #names > Story.MAX_NODES then
-    errors[#errors + 1] = "too many sections (" .. #names .. ", max " .. Story.MAX_NODES .. ")"
+  validateLines(n.lines, errors, warnings, name == story.start and "" or where)
+  if n.choice ~= nil and n.next ~= nil then
+    errors[#errors + 1] = where .. "has both a choice and a goto"
   end
-
-  for _, name in ipairs(names) do
-    local n = nodes[name]
-    local where = "section '" .. name .. "' "
-    if type(n) ~= "table" or type(n.lines) ~= "table" then
-      errors[#errors + 1] = where .. "missing or has no lines"
-    else
-      validateLines(n.lines, errors, warnings, name == story.start and "" or where)
-      if n.choice ~= nil and n.next ~= nil then
-        errors[#errors + 1] = where .. "has both a choice and a goto"
-      end
-      if n.choice ~= nil then validateChoice(n.choice, where, nodes, errors) end
-      if n.next ~= nil and (type(n.next) ~= "string" or type(nodes[n.next]) ~= "table") then
-        errors[#errors + 1] = where .. "goto points at missing section '" .. Story.Sanitize(tostring(n.next)) .. "'"
-      end
-    end
+  if n.choice ~= nil then validateChoice(n.choice, where, nodes, errors) end
+  if n.next ~= nil and (type(n.next) ~= "string" or type(nodes[n.next]) ~= "table") then
+    errors[#errors + 1] = where .. "goto points at missing section '" .. Story.Sanitize(tostring(n.next)) .. "'"
   end
+end
 
-  if story.background ~= nil then validateBackground(story.background, errors) end
-  if story.meta ~= nil then Story.ValidateMeta(story.meta, errors) end
-
-  -- Goto-only cycles (choice loops stay legal).
+-- Circles of gotos alone never end. Circles through a choice are allowed.
+local function validateCycles(nodes, names, errors)
   local done = {}
   for _, name in ipairs(names) do
     local onPath, cur = {}, name
@@ -419,14 +406,16 @@ function Story.Validate(story)
         break
       end
       onPath[cur] = true
-      local n = nodes[cur]
-      if n.choice ~= nil then break end
-      cur = n.next
+      if nodes[cur].choice ~= nil then break end
+      cur = nodes[cur].next
     end
     for k in pairs(onPath) do done[k] = true end
   end
+end
 
-  -- Reachability from the start node.
+-- The sections that can be reached from the start: { [name] = true }.
+local function reachable(story)
+  local nodes = story.nodes
   local reached, queue = { [story.start] = true }, { story.start }
   local function visit(t)
     if type(t) == "string" and type(nodes[t]) == "table" and not reached[t] then
@@ -434,10 +423,10 @@ function Story.Validate(story)
       queue[#queue + 1] = t
     end
   end
-  local qi = 1
-  while qi <= #queue do
-    local n = nodes[queue[qi]]
-    qi = qi + 1
+  local i = 1
+  while queue[i] do
+    local n = nodes[queue[i]]
+    i = i + 1
     if type(n.choice) == "table" and type(n.choice.options) == "table" then
       for _, opt in ipairs(n.choice.options) do
         if type(opt) == "table" then visit(opt.target) end
@@ -445,31 +434,53 @@ function Story.Validate(story)
     end
     visit(n.next)
   end
+  return reached
+end
 
+-- Something to say, nothing out of reach, and one common end when branches are meant to meet.
+local function validateReach(story, names, errors, warnings)
+  local reached = reachable(story)
   local sendable, anyNext, terminals = false, false, {}
   for _, name in ipairs(names) do
-    local n = nodes[name]
-    if type(n) == "table" and type(n.lines) == "table" then
-      if reached[name] then
-        for _, line in ipairs(n.lines) do
-          if type(line) == "table" and Story.IsSendable(line.kind) then sendable = true; break end
-        end
-        if n.next ~= nil then anyNext = true end
-        if n.choice == nil and n.next == nil then terminals[#terminals + 1] = name end
-      else
-        warnings[#warnings + 1] = "section '" .. name .. "' is unreachable"
+    local n = story.nodes[name]
+    local ok = type(n) == "table" and type(n.lines) == "table"
+    if ok and not reached[name] then
+      warnings[#warnings + 1] = "section '" .. name .. "' is unreachable"
+    elseif ok then
+      for _, line in ipairs(n.lines) do
+        if type(line) == "table" and Story.IsSendable(line.kind) then sendable = true; break end
       end
+      if n.next ~= nil then anyNext = true end
+      if n.choice == nil and n.next == nil then terminals[#terminals + 1] = name end
     end
   end
-  if not sendable then
-    errors[#errors + 1] = "story has no sendable line"
-  end
-  if anyNext and #terminals >= 2 then
+  if not sendable then errors[#errors + 1] = "story has no sendable line" end
+  if anyNext then
     for i = 2, #terminals do
       warnings[#warnings + 1] = "section '" .. terminals[i] .. "' ends without rejoining"
     end
   end
+end
 
+-- Returns true or false, the errors and the warnings.
+function Story.Validate(story)
+  local broken = validateShape(story)
+  if broken then return false, { broken }, {} end
+  local errors, warnings = {}, {}
+  for k in pairs(story.nodes) do
+    if type(k) ~= "string" then
+      errors[#errors + 1] = "section name must be a string: " .. tostring(k)
+    end
+  end
+  local names = Story.SortedNodeNames(story)
+  if #names > Story.MAX_NODES then
+    errors[#errors + 1] = "too many sections (" .. #names .. ", max " .. Story.MAX_NODES .. ")"
+  end
+  for _, name in ipairs(names) do validateNode(story, name, errors, warnings) end
+  if story.background ~= nil then validateBackground(story.background, errors) end
+  if story.meta ~= nil then Story.ValidateMeta(story.meta, errors) end
+  validateCycles(story.nodes, names, errors)
+  validateReach(story, names, errors, warnings)
   return #errors == 0, errors, warnings
 end
 
@@ -620,10 +631,6 @@ function Story.PathRange(story)
   return minC, maxC
 end
 
-function Story.BadgeFor(kind)
-  return BADGES[kind]
-end
-
 -- Flattens one node into playlist rows: over-long say/emote lines become split rows
 -- (one press each, D-21); notes are rows too (never sent). Text is sanitized (T-02-01).
 local function appendLineRows(rows, node, name, ctx)
@@ -644,12 +651,6 @@ local function appendLineRows(rows, node, name, ctx)
       end
     end
   end
-end
-
-function Story.BuildPlaylist(story, ctx)
-  local rows = {}
-  appendLineRows(rows, story.nodes[story.start], story.start, ctx)
-  return rows
 end
 
 -- Walks the graph from the start node following picks (one per choice, in order).

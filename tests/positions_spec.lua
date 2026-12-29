@@ -28,7 +28,7 @@ T.eq(own1, "u:1", "first own id")
 
 -- Round trip between stories
 P:Load("b:starter")
-P.Next(); P.Next(); P.Next()
+P:Next(); P:Next(); P:Next()
 local starterIndex, starterPos = st().index, st().pos
 T.eq(starterPos, 4, "cursor on line 4 after three lines")
 T.ok(P:Load(own1, { resume = true }), "load own with resume")
@@ -48,7 +48,7 @@ T.eq(st().pos, 1, "fresh pos 1")
 
 -- PositionOf
 P:Load("b:starter")
-P.Next(); P.Next(); P.Next()
+P:Next(); P:Next(); P:Next()
 T.eq(P:PositionOf("b:starter").pos, 3, "PositionOf after three sends")
 T.eq(P:PositionOf(own1).pos, 0, "PositionOf is 0 for a story at line 1")
 T.eq(P:PositionOf("u:99"), nil, "PositionOf untouched id")
@@ -56,7 +56,7 @@ T.eq(P:PositionOf("b:starter").finished, false, "PositionOf finished flag")
 
 -- Branch picks restored
 P:Load(own2)
-P.Next()
+P:Next()
 T.eq(st().choice ~= nil, true, "choice pending")
 T.ok(P:Choose(2).ok, "pick 2")
 local afterPickIndex = st().index
@@ -70,7 +70,7 @@ T.eq(st().picks[1], 2, "pick restored")
 
 -- Finished story restarts
 P:Load(own1)
-for _ = 1, 4 do P.Next() end
+for _ = 1, 4 do P:Next() end
 T.eq(st().finished, true, "story finished")
 T.eq(P:PositionOf(own1).finished, true, "PositionOf finished")
 T.eq(P:PositionOf(own1).pos, 4, "PositionOf finished pos is the total")
@@ -81,7 +81,7 @@ T.eq(st().index, st().firstSendable, "finished story restarts")
 
 -- Invalid records are ignored
 P:Load(own1)
-P.Next(); P.Next()
+P:Next(); P:Next()
 P:Load("b:starter")
 pos()[own1].storyId = "u:2"
 P:Load(own1, { resume = true })
@@ -95,7 +95,7 @@ T.ok(P:Load(own2, { resume = true }), "junk record does not error")
 
 -- Replacing the loaded story keeps the line
 P:Load(own1)
-P.Next(); P.Next()
+P:Next(); P:Next()
 T.eq(st().line.text, "f3", "on f3")
 local okr = ns.Own.Save("Fox Tale", "f0\nf1\nf2\nf3\nf4", own1)
 T.ok(okr, "replaced")
@@ -125,7 +125,7 @@ T.eq(st().storyId, "b:starter", "starter stays loaded")
 -- DB_READY prunes unknown ids but keeps own stories
 local _, own3 = ns.Own.Save("Keeper", "k1\nk2\nk3")
 P:Load(own3)
-P.Next()
+P:Next()
 LMTYAS_CharDB.positions["u:404"] = { storyId = "u:404", fp = 1, index = 1 }
 LMTYAS_CharDB.positions[5] = {}
 ns.DB:Init()
@@ -159,7 +159,7 @@ do
   local function breakStory() LMTYAS_DB.stories[id].source = BROKEN end
   local function tellToFive()
     P:Load(id)
-    for _ = 1, 4 do P.Next() end
+    for _ = 1, 4 do P:Next() end
     T.eq(st().line.text, "l5", "on line 5")
   end
 
@@ -202,7 +202,7 @@ do
   tellToFive()
   breakStory()
   ns.DB:Init()
-  P.Next()
+  P:Next()
   T.eq(LMTYAS_CharDB.resume.storyId, "b:starter", "the told story is resumed next time")
   ns.DB:Init()
   T.eq(st().storyId, "b:starter", "starter resumed")
@@ -224,7 +224,7 @@ do
   -- deleted outside the game: removed at login
   local _, id2 = ns.Own.Save("Short Road", GOOD)
   P:Load(id2)
-  P.Next()
+  P:Next()
   LMTYAS_DB.stories[id2] = nil
   ns.DB:Init()
   T.eq(pos()[id2], nil, "position of a story that is gone is pruned")

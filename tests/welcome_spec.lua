@@ -117,14 +117,14 @@ do
   WowStub.Click(W.starterButton)
   T.eq(shown(), false, "window closes")
   T.eq(P:State().storyId, ns.DEFAULT_STORY_ID, "starter loaded")
-  T.eq(P.IsRehearsing(), true, "in rehearsal")
+  T.eq(P:IsRehearsing(), true, "in rehearsal")
   T.eq(P:State().pos, 1, "at line 1")
   T.eq(UI:IsShown(), true, "prompter shown")
   WowStub.printed = {}
   WowStub.Click(UI.sendButton)
   T.eq(#WowStub.calls, calls, "the first press sends nothing")
   T.ok((WowStub.printed[1] or ""):find("[Rehearsal]", 1, true) ~= nil, "it is shown to the player")
-  P.StopRehearsal()
+  P:StopRehearsal()
 
   -- while telling another story: ask first
   local _, id = ns.Own.Save("In progress", "One.\nTwo.\nThree.")
@@ -138,12 +138,12 @@ do
   T.eq(lastPopup().name, "LMTYAS_SWITCH", "with the usual question")
   T.eq(P:State().storyId, id, "nothing changes until answered")
   T.eq(P:State().pos, 2, "line kept")
-  T.eq(P.IsRehearsing(), false, "still live")
+  T.eq(P:IsRehearsing(), false, "still live")
   StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, lastPopup().data)
   T.eq(P:State().storyId, ns.DEFAULT_STORY_ID, "accepted: starter loaded")
-  T.eq(P.IsRehearsing(), true, "accepted: in rehearsal")
+  T.eq(P:IsRehearsing(), true, "accepted: in rehearsal")
   T.eq(LMTYAS_CharDB.positions[id].index, 2, "the other story keeps its place")
-  P.StopRehearsal()
+  P:StopRehearsal()
   T.eq(#WowStub.calls, calls, "nothing sent")
   ns.Own.Delete(id)
 end

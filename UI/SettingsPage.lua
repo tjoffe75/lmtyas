@@ -39,14 +39,10 @@ end
 
 local function newRow(title, help)
   local row = CreateFrame("Frame", nil, list)
-  row.Label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  row.Label:SetFontObject(Style.fonts.item)
+  row.Label = Style.Text(row, Style.fonts.item)
   row.Label:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -ROW_PAD)
   row.Label:SetText(title)
-  row.Help = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  row.Help:SetFontObject(Style.fonts.small)
-  row.Help:SetJustifyH("LEFT")
-  row.Help:SetWordWrap(true)
+  row.Help = Style.Text(row, Style.fonts.small, { wrap = true })
   row.Help:SetPoint("TOPLEFT", row.Label, "BOTTOMLEFT", 0, -3)
   row.Help:SetText(help)
   local rule = Style.Rule(row)
@@ -57,12 +53,7 @@ local function newRow(title, help)
 end
 
 local function newButton(row, text, kind)
-  local b = CreateFrame("Button", nil, row)
-  Style.Button(b, kind or "normal")
-  b:SetHeight(22)
-  b:SetText(text)
-  Style.FitButton(b, 60)
-  return b
+  return Style.TextButton(row, kind or "normal", text, { minW = 60 })
 end
 
 -- One button for each value; the one that is chosen is lit. They stand from the right edge.

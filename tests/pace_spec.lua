@@ -68,7 +68,7 @@ end
 for _, c in ipairs({
   { "Back", function() P:Prev() end }, { "Skip", function() P:Skip() end }, { "Restart", function() P:Restart() end },
   { "jump", function() P:JumpTo(4) end }, { "load", function() P:Load(ns.DEFAULT_STORY_ID) end },
-  { "rehearse", function() P.StartRehearsal() end },
+  { "rehearse", function() P:StartRehearsal() end },
   { "a dropped line", function() WowStub.RunTimers() end },
 }) do
   filling(c[1])
@@ -76,7 +76,7 @@ for _, c in ipairs({
   T.eq(Pace.part, 0, c[1] .. " clears it")
   T.eq(running(), false, c[1] .. ": nothing runs")
 end
-P.StopRehearsal()
+P:StopRehearsal()
 
 -- a refused press keeps the line before it
 filling("refused")
@@ -104,13 +104,13 @@ T.eq(Pace.part, part, "picking an option keeps it")
 
 -- rehearsal
 P:Load(id)
-P.StartRehearsal()
+P:StartRehearsal()
 calls = #WowStub.calls
 LMTYAS_SendNext()
 at(WowStub.now + 1.75) frame()
 near(Pace.part, 0.5, "works in rehearsal")
 T.eq(#WowStub.calls, calls, "and sends nothing")
-P.StopRehearsal()
+P:StopRehearsal()
 T.eq(Pace.part, 0, "ending the rehearsal clears it")
 
 -- hidden and shown again: where the clock says

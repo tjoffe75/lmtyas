@@ -9,7 +9,7 @@ LMTYAS_CharDB = {
 }
 -- The last session ended on the last line, so the button asks for the next story during login.
 LMTYAS_CharDB.resume = {
-  storyId = "b:naralex", fp = ns.Story.GraphFingerprint(ns.Library["b:naralex"]), index = #ns.Story.BuildPlaylist(ns.Library["b:naralex"]) + 1,
+  storyId = "b:naralex", fp = ns.Story.GraphFingerprint(ns.Library["b:naralex"]), index = #ns.Story.Walk(ns.Library["b:naralex"]) + 1,
 }
 WowStub.now = 100
 WowStub.Fire("ADDON_LOADED", "lmtyas")
@@ -114,7 +114,7 @@ Lib.frame:Hide()
 -- at the saved place
 P:Load(three)
 P:Load(two)
-P.Next()
+P:Next()
 WowStub.Echo("say", "t1")
 Lists.ClearTonight()
 Lists.AddTonight(two)
@@ -136,12 +136,12 @@ P:Skip()
 T.eq(told(one), false, "skipping the last line is not telling it")
 T.eq(UI.sendButton:GetText(), "Next: Two", "and the story just left is not offered")
 P:Load(one)
-P.StartRehearsal()
+P:StartRehearsal()
 P:Next() P:Next()
 T.eq(P:State().finished, true, "rehearsed to the end")
 T.eq(told(one), false, "a rehearsal ticks nothing")
 T.eq(UI.sendButton:GetText(), C.rehearsalDoneLabel, "and offers nothing")
-P.StopRehearsal()
+P:StopRehearsal()
 
 -- the last line was not heard
 WowStub.pendingTimers = {}
@@ -165,21 +165,21 @@ Lists.RemoveTonight(one)
 Lists.AddTonight(one)
 WowStub.pendingTimers = {}
 tellOne(false)
-P.StartRehearsal()
+P:StartRehearsal()
 local label = UI.sendButton:GetText()
 WowStub.RunTimers()
 T.eq(told(one), false, "the tick goes during a rehearsal too")
-T.eq(P.IsRehearsing(), true, "the rehearsal goes on")
+T.eq(P:IsRehearsing(), true, "the rehearsal goes on")
 T.eq(UI.sendButton:GetText(), label, "with its own button")
 WowStub.Echo("say", "o2")
 T.eq(told(one), true, "late echo during the rehearsal")
-P.StopRehearsal()
+P:StopRehearsal()
 
 -- an animation as the last line has no echo
 local _, bow = ns.Own.Save("Bow", "/bow")
 Lists.AddTonight(bow)
 P:Load(bow)
-P.Next()
+P:Next()
 T.eq(told(bow), true, "ends with an animation: told")
 
 -- ===== Long title =====

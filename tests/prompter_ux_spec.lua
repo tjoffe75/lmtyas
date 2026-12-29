@@ -301,9 +301,9 @@ do
   T.eq(UI.progressPart, 0, "nothing told")
   P:Skip()
   T.eq(UI.progressPart, 1 / P:State().sendableTotal, "one line further")
-  P.StartRehearsal()
+  P:StartRehearsal()
   T.eq(UI.progressFill._tex.r, S.C.edge[1], "no ember in rehearsal")
-  P.StopRehearsal()
+  P:StopRehearsal()
   T.eq(UI.progressFill._tex.r, S.C.ember[1], "ember when live")
   while not P:State().finished do P:Skip() end
   T.eq(UI.progressPart, 1, "full at the end")
@@ -362,7 +362,7 @@ do
   local i = P:State().index + 2
   local before = WowStub.Extent(UI.list, i)
   local real = P.RowStatus
-  P.RowStatus = function(n) if n == i then return "failed" end end
+  P.RowStatus = function(_, n) if n == i then return "failed" end end
   local after = WowStub.Extent(UI.list, i)
   P.RowStatus = real
   T.eq(after - before, UI.FLAG_H, "tagged row gains FLAG_H")

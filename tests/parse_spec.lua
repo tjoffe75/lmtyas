@@ -130,8 +130,8 @@ do
   T.ok(has(run(string.rep("a ", 200) .. "\n[Dwarf] Ho.").errors, "Make two lines"), "line above too long")
   T.eq(main(run("say: [Dwarf] Ho."))[1].text, "[Dwarf] Ho.", "say: keeps it as speech")
   local story = ns.Parse.ToStory({ id = "u:1", title = "T", source = "Hi.\n[Dwarf] Ho.", modified = 1 })
-  T.eq(ns.Story.BuildPlaylist(story, { race = "Dwarf" })[1].text, "Ho.", "told by a dwarf")
-  T.eq(ns.Story.BuildPlaylist(story, { race = "Gnome" })[1].text, "Hi.", "and by a gnome")
+  T.eq(ns.Story.Walk(story, {}, { race = "Dwarf" })[1].text, "Ho.", "told by a dwarf")
+  T.eq(ns.Story.Walk(story, {}, { race = "Gnome" })[1].text, "Hi.", "and by a gnome")
 end
 
 -- unclosed star

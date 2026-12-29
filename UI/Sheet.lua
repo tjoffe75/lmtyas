@@ -14,7 +14,7 @@ Sheet.renderedId = nil
 local SHEET_W = Sheet.SHEET_W
 local parent = ns.UI.frame
 
-local GOLD, DIM = "|cffffd100", ns.Style.DIM_CODE
+local GOLD, DIM = ns.Style.GOLD_CODE, ns.Style.DIM_CODE
 
 -- In the usual sections the word to look for starts each line: a name or a place before the first
 -- comma, a question before its answer. It is shown in gold, so it is found at a glance.
@@ -86,14 +86,10 @@ function Sheet.Toggle()
 end
 
 -- In the prompter's title bar, left of Library.
-local button = CreateFrame("Button", nil, parent)
+local button = ns.Style.TextButton(parent, "secondary", Copy.backgroundLabel,
+  { height = ns.UI.HEADER_BUTTON_H, onClick = function() Sheet:Toggle() end })
 Sheet.button = button
-ns.Style.Button(button, "secondary")
-button:SetHeight(ns.UI.HEADER_BUTTON_H)
 button:SetPoint("RIGHT", ns.UI.libraryButton, "LEFT", 0, 0)
-button:SetText(Copy.backgroundLabel)
-ns.Style.FitButton(button)
-button:SetScript("OnClick", function() Sheet:Toggle() end)
 ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -4, 0)
 
 ns.Events:On("CURSOR_CHANGED", function(state)

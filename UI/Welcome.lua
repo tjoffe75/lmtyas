@@ -26,22 +26,13 @@ ns.Style.Movable(frame)
 tinsert(UISpecialFrames, "LMTYASWelcomeFrame")
 frame:Hide()
 
-local function textBlock(font, above, gap)
-  local fs = frame:CreateFontString(nil, "OVERLAY", font)
+local function textBlock(font, above, gap, color)
+  local fs = ns.Style.Text(frame, font, { width = CONTENT_W, wrap = true, color = color })
   if above then
     fs:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -gap)
   else
     fs:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -TOP)
   end
-  fs:SetWidth(CONTENT_W)
-  fs:SetJustifyH("LEFT")
-  fs:SetWordWrap(true)
-  return fs
-end
-
-local function muted(fs)
-  local c = ns.Style.MUTED_COLOR
-  fs:SetTextColor(c.r, c.g, c.b)
   return fs
 end
 
@@ -50,18 +41,15 @@ Welcome.body = textBlock("GameFontHighlight", Welcome.lead, TEXT_GAP)
 Welcome.body:SetSpacing(4)
 
 local function choice(kind, above)
-  local b = CreateFrame("Button", nil, frame)
-  ns.Style.Button(b, kind)
-  b:SetSize(CONTENT_W, Welcome.BUTTON_H)
+  local b = ns.Style.TextButton(frame, kind, nil, { width = CONTENT_W, height = Welcome.BUTTON_H })
   b:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -BLOCK_GAP)
-  local caption = muted(textBlock("GameFontHighlightSmall", b, CAPTION_GAP))
-  return b, caption
+  return b, textBlock("GameFontHighlightSmall", b, CAPTION_GAP, ns.Style.MUTED_COLOR)
 end
 
 Welcome.starterButton, Welcome.starterCaption = choice("primary", Welcome.body)
 Welcome.chooseButton, Welcome.chooseCaption = choice("normal", Welcome.starterCaption)
 Welcome.keyButton, Welcome.keyCaption = choice("normal", Welcome.chooseCaption)
-Welcome.footer = muted(textBlock("GameFontHighlightSmall", Welcome.keyCaption, BLOCK_GAP))
+Welcome.footer = textBlock("GameFontHighlightSmall", Welcome.keyCaption, BLOCK_GAP, ns.Style.MUTED_COLOR)
 
 -- The starter opens in rehearsal, so a new player's first press is never public (D-07). Tell asks
 -- before leaving another story in progress.

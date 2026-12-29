@@ -14,12 +14,8 @@ function Lists.IsFavourite(id)
   return ns.DB.favourites[id] == true
 end
 
-function Lists.HasFavourites()
-  return next(ns.DB.favourites) ~= nil
-end
-
 function Lists.ToggleFavourite(id)
-  if not ns.Player.StoryExists(id) then return end
+  if not ns.Player:StoryExists(id) then return end
   local favourites = ns.DB.favourites
   favourites[id] = not favourites[id] or nil
   changed()
@@ -40,7 +36,7 @@ end
 Lists.PlaceInTonight = placeOf
 
 function Lists.AddTonight(id)
-  if placeOf(id) or not ns.Player.StoryExists(id) then return end
+  if placeOf(id) or not ns.Player:StoryExists(id) then return end
   local list = Lists.Tonight()
   if #list >= Lists.TONIGHT_MAX then
     ns.Print(ns.Copy.tonightFull:format(Lists.TONIGHT_MAX))
@@ -100,12 +96,12 @@ end)
 ns.Events:On("DB_READY", function()
   local favourites = ns.DB.favourites
   for id, on in pairs(favourites) do
-    if on ~= true or not ns.Player.StoryExists(id) then favourites[id] = nil end
+    if on ~= true or not ns.Player:StoryExists(id) then favourites[id] = nil end
   end
   local good, seen = {}, {}
   for _, item in ipairs(Lists.Tonight()) do
     local id = type(item) == "table" and item.id
-    if id and not seen[id] and #good < Lists.TONIGHT_MAX and ns.Player.StoryExists(id) then
+    if id and not seen[id] and #good < Lists.TONIGHT_MAX and ns.Player:StoryExists(id) then
       seen[id] = true
       good[#good + 1] = { id = id, told = item.told == true or nil }
     end
@@ -114,7 +110,7 @@ ns.Events:On("DB_READY", function()
 end)
 
 ns.Events:On("LIBRARY_CHANGED", function(id)
-  if id == nil or ns.Player.StoryExists(id) then return end
+  if id == nil or ns.Player:StoryExists(id) then return end
   if Lists.IsFavourite(id) then
     ns.DB.favourites[id] = nil
     changed()

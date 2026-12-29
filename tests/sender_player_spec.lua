@@ -25,9 +25,9 @@ T.eq(s0.leadStart, 1, "leadStart covers opening note")
 T.eq(s0.pos, 1, "pos 1")
 T.eq(s0.total, #rows, "total")
 T.ok(s0.sendableTotal > 0 and s0.sendableTotal < s0.total, "sendableTotal")
-T.eq(P.RowPhase(1), "lead", "opening note is lead")
-T.eq(P.RowPhase(2), "current", "row 2 current")
-T.eq(P.RowPhase(3), "upcoming", "row 3 upcoming")
+T.eq(P:RowPhase(1), "lead", "opening note is lead")
+T.eq(P:RowPhase(2), "current", "row 2 current")
+T.eq(P:RowPhase(3), "upcoming", "row 3 upcoming")
 
 -- Full walk: exactly sendableTotal presses, one call each
 P:Restart()
@@ -57,13 +57,12 @@ while not P:State().finished do
     T.eq(c.fn, "PerformEmote", "anim fn")
     T.eq(c.args[1], row.token, "anim token")
     T.eq(c.args[2], "none", "anim none")
-    T.eq(Snd.ANIM_TARGET_ARG, "none", "ANIM_TARGET_ARG per probe report")
   end
   if st.index == 7 then
     -- cursor now on row 9 after sending row 7; the note at row 8 is the lead
     T.eq(P:State().index, 9, "cursor on row 9")
-    for i = 1, 7 do T.eq(P.RowPhase(i), "passed", "passed " .. i) end
-    T.eq(P.RowPhase(8), "lead", "note before cursor is lead")
+    for i = 1, 7 do T.eq(P:RowPhase(i), "passed", "passed " .. i) end
+    T.eq(P:RowPhase(8), "lead", "note before cursor is lead")
   end
 end
 T.eq(presses, P:State().sendableTotal, "presses == sendableTotal")
@@ -90,18 +89,11 @@ local function seek(i)
 end
 
 -- NextSendable / PrevSendable
-T.eq(P.NextSendable(0), 2, "NextSendable(0)")
-T.eq(P.NextSendable(7), 9, "NextSendable skips note")
-T.eq(P.NextSendable(#rows), #rows + 1, "NextSendable end")
-T.eq(P.PrevSendable(9), 7, "PrevSendable skips note")
-T.eq(P.PrevSendable(2), nil, "PrevSendable none")
-
--- Anim omit variant
-Snd.ANIM_TARGET_ARG = "omit"
-seek(firstIndex("anim"))
-P:Next()
-T.eq(select("#", unpack(WowStub.calls[1].args)), 1, "omit sends one arg")
-Snd.ANIM_TARGET_ARG = "none"
+T.eq(P:NextSendable(0), 2, "NextSendable(0)")
+T.eq(P:NextSendable(7), 9, "NextSendable skips note")
+T.eq(P:NextSendable(#rows), #rows + 1, "NextSendable end")
+T.eq(P:PrevSendable(9), 7, "PrevSendable skips note")
+T.eq(P:PrevSendable(2), nil, "PrevSendable none")
 
 -- Lockdown
 seek(firstIndex("say"))
@@ -133,7 +125,7 @@ seek(firstIndex("anim"))
 idx = P:State().index
 local rj = P:Next()
 T.eq(rj.ok, true, "anim ok despite false return")
-T.eq(P:State().index, P.NextSendable(idx), "anim advances despite false return")
+T.eq(P:State().index, P:NextSendable(idx), "anim advances despite false return")
 
 -- Throwing PerformEmote is a failure
 seek(firstIndex("anim"))

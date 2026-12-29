@@ -90,13 +90,9 @@ T.eq(S.DisplayText({ kind = "emote", text = "throws a branch on the fire." }, "T
 T.eq(S.DisplayText({ kind = "anim", token = "BOW" }), "Bow", "anim display")
 T.eq(S.DisplayText({ kind = "say", text = "hi" }, "Tjoff"), "hi", "say display")
 T.eq(S.DisplayText({ kind = "note", text = "pause" }, "Tjoff"), "pause", "note display")
-T.eq(S.BadgeFor("note"), "NOTE", "badge note")
-T.eq(S.BadgeFor("say"), "SAY", "badge say")
-T.eq(S.BadgeFor("emote"), "EMOTE", "badge emote")
-T.eq(S.BadgeFor("anim"), "ANIM", "badge anim")
 T.eq(S.Sanitize("a|cffb\1c"), "acffbc", "sanitize")
 
--- ===== Split / BuildPlaylist / ByteFlag / sendable (02-01) =====
+-- ===== Split / Walk / ByteFlag / sendable (02-01) =====
 T.eq(S.BYTE_WARN, 200, "BYTE_WARN")
 T.eq(S.IsSendable("say"), true, "say sendable")
 T.eq(S.IsSendable("anim"), true, "anim sendable")
@@ -129,7 +125,7 @@ T.eq(#sp[1] + #sp[2], 300, "token no loss")
 sp = S.Split("a|b\1c", 255)
 T.eq(sp[1], "abc", "split sanitizes")
 
-local pl = S.BuildPlaylist(mk({
+local pl = S.Walk(mk({
   { kind = "note", text = "n" },
   { kind = "say", text = ("word "):rep(60) },
   { kind = "anim", token = "BOW" },

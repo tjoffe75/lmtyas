@@ -34,12 +34,8 @@ local function textButton(parent, text)
   return Style.TextButton(parent, "secondary", text)
 end
 
-local function newText(parent, font, colour)
-  local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  fs:SetFontObject(font)
-  if colour then ns.Util.SetColor(fs, colour) end
-  fs:SetJustifyH("LEFT")
-  return fs
+local function newText(parent, font, color)
+  return Style.Text(parent, font, { color = color })
 end
 
 -- Title bar ----------------------------------------------------------------------
@@ -136,14 +132,10 @@ L.tellingAsText:SetWordWrap(false)
 L.tellingAsHit:SetScript("OnMouseUp", function() ns.Main.Open("settings") end)
 
 -- Under the hint on an empty Yours tab.
-L.emptyImport = CreateFrame("Button", nil, L.left)
-Style.Button(L.emptyImport, "normal")
-L.emptyImport:SetHeight(24)
-L.emptyImport:SetText(Copy.importStory)
-Style.FitButton(L.emptyImport)
+L.emptyImport = Style.TextButton(L.left, "normal", Copy.importStory,
+  { height = 24, onClick = function() ns.Import:Open() end })
 L.emptyImport:SetPoint("TOPLEFT", L.list, "TOPLEFT", INSET - 1, -36)
 L.emptyImport:SetFrameLevel(L.list:GetFrameLevel() + 20)
-L.emptyImport:SetScript("OnClick", function() ns.Import:Open() end)
 L.emptyImport:Hide()
 
 -- The Filter menu ------------------------------------------------------------------
@@ -550,11 +542,8 @@ L.favouriteButton:SetScript("OnClick", function() ns.Lists.ToggleFavourite(L.sel
 L.backgroundButton = Style.TextButton(page, "normal", Copy.backgroundLabel, PAGE_BUTTON)
 L.backgroundButton:SetPoint("LEFT", L.favouriteButton, "RIGHT", PAGE_GAP, 0)
 
-L.tellButton = CreateFrame("Button", nil, page)
-Style.Button(L.tellButton, "primary")
-L.tellButton:SetSize(96, 28)
+L.tellButton = Style.TextButton(page, "primary", Copy.tellLabel, { height = 28, width = 96 })
 L.tellButton:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
-L.tellButton:SetText(Copy.tellLabel)
 
 -- Edit text, Duplicate and Delete (04.4 D-08). Always enabled, so the reasons can be read.
 L.moreButton = Style.MenuButton(page, "normal", true)
@@ -730,7 +719,7 @@ end
 function L:DoTell(id, opts)
   if not id or not ns.Library[id] then return end
   ns.Player:Load(id, { resume = true })
-  if opts and opts.rehearse then ns.Player.StartRehearsal() end
+  if opts and opts.rehearse then ns.Player:StartRehearsal() end
   frame:Hide()
   ns.UI:Show()
 end
@@ -766,10 +755,10 @@ function L:Tell(id, opts)
       ns.UI:Show()
       return
     end
-    ns.Player.StopRehearsal()
+    ns.Player:StopRehearsal()
     -- A finished story starts over, as it does when another one is loaded.
     if ns.Player:State().finished and not (opts and opts.rehearse) then return self:DoTell(id) end
-    if opts and opts.rehearse then ns.Player.StartRehearsal() end
+    if opts and opts.rehearse then ns.Player:StartRehearsal() end
     frame:Hide()
     ns.UI:Show()
   elseif ns.Player:IsMidStory() then
@@ -838,8 +827,7 @@ function L:FillMore(root)
     local item = root:CreateButton(label, function() run(L, id) end)
     item:SetEnabled(enabled)
     item:SetTooltip(function(tooltip)
-      tooltip:AddLine(label, 1, 0.82, 0)
-      tooltip:AddLine(body, 1, 1, 1, true)
+      Style.TooltipLines(tooltip, label, body)
     end)
   end
   local listed = id ~= nil and ns.Lists.PlaceInTonight(id) ~= nil

@@ -192,7 +192,7 @@ function Own.Duplicate(id, ctx)
   local story = ns.Library[id]
   local src = ns.Parse.Serialize(story, ctx)
   local title = Own.UniqueTitle(story.title .. Own.COPY_SUFFIX)
-  return Own.Save(title, src, nil, ns.Parse.MetaFields(story.meta))
+  return Own.Save(title, src, nil, ns.Story.CleanMeta(story.meta))
 end
 
 function Own.Delete(id)

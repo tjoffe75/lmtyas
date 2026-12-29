@@ -88,10 +88,10 @@ function Voice.SetTellAs(value)
   cdb.tellAs = value
   ns.Events:Fire("VOICE_CHANGED")
   local P = ns.Player
-  if not P or not P.State().storyId then return "saved" end
+  if not P or not P:State().storyId then return "saved" end
   -- Mid-story a reload would clear overrides; the new voice applies at the next load.
-  if P.IsMidStory() then return "deferred" end
-  P.Reload()
+  if P:IsMidStory() then return "deferred" end
+  P:Reload()
   return "reloaded"
 end
 

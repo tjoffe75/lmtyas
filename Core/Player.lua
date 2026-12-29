@@ -96,7 +96,7 @@ local function saveResume()
 end
 
 -- First sendable row index after i, or #rows + 1 (END).
-function Player.NextSendable(i)
+function Player:NextSendable(i)
   local r = rows or {}
   for j = i + 1, #r do
     if isStop(r[j]) then return j end
@@ -105,7 +105,7 @@ function Player.NextSendable(i)
 end
 
 -- Last sendable row index before i, or nil when there is none.
-function Player.PrevSendable(i)
+function Player:PrevSendable(i)
   local r = rows or {}
   for j = math.min(i, #r + 1) - 1, 1, -1 do
     if isStop(r[j]) then return j end
@@ -144,7 +144,7 @@ local function pendingChoiceIndex()
   return nil
 end
 
-function Player.State()
+function Player:State()
   if not story then
     return { index = 1, total = 0, sendableTotal = 0, pos = 0, finished = false, rows = {} }
   end
@@ -165,9 +165,9 @@ function Player.State()
     sendableTotal = sendableTotal,
     pos = finished and sendableTotal or ordinalOf(index),
     line = rows[index],
-    nextLine = rows[Player.NextSendable(index)],
+    nextLine = rows[Player:NextSendable(index)],
     finished = finished,
-    firstSendable = Player.NextSendable(0),
+    firstSendable = Player:NextSendable(0),
     leadStart = leadStartOf(),
     navGen = navGen,
     overrides = overrides,
@@ -177,7 +177,7 @@ function Player.State()
 end
 
 -- passed: before the lead notes; lead: notes directly before the cursor; current; upcoming.
-function Player.RowPhase(i)
+function Player:RowPhase(i)
   if not story then return "upcoming" end
   if i == index then return "current" end
   if i > index then return "upcoming" end
@@ -186,7 +186,7 @@ function Player.RowPhase(i)
 end
 
 -- "failed" when the client refused this line, else nil.
-function Player.RowStatus(i)
+function Player:RowStatus(i)
   return rowStatus[i]
 end
 
@@ -200,7 +200,7 @@ local function loadStory(s, p)
   overrides = {}
   rowStatus = {}
   pending = {}
-  index = Player.NextSendable(0)
+  index = Player:NextSendable(0)
   navGen = navGen + 1
   return consumed
 end
@@ -270,8 +270,18 @@ local function positionRecord(storyId)
   return nil
 end
 
+-- Saves and announces where the cursor landed when a story was put on screen.
+local function announce(notice, cause)
+  local st = Player:State()
+  ns.Events:Fire("CURSOR_CHANGED", st, notice and { notice = notice, pos = st.pos } or nil, cause)
+  if notice == "updated" or notice == "changed" then
+    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
+  end
+  return true
+end
+
 -- opts.resume: continue where this story was left (D-23); a finished story starts over (A5).
-function Player.Load(_, storyId, opts)
+function Player:Load(storyId, opts)
   local s = ns.Library[storyId]
   if not s then return false end
   endRehearsalQuietly()
@@ -287,16 +297,11 @@ function Player.Load(_, storyId, opts)
     loadStory(s)
   end
   saveResume()
-  local st = Player.State()
-  ns.Events:Fire("CURSOR_CHANGED", st, notice and { notice = notice, pos = st.pos } or nil, "load")
-  if notice == "updated" or notice == "changed" then
-    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
-  end
-  return true
+  return announce(notice, "load")
 end
 
 -- The loaded story object was replaced (edited own story): keep the place when possible (D-19).
-function Player.Reload()
+function Player:Reload()
   if not story then return false end
   local s = ns.Library[story.id]
   if not s then return false end
@@ -311,16 +316,11 @@ function Player.Reload()
     loadStory(s)
   end
   saveResume()
-  local st = Player.State()
-  ns.Events:Fire("CURSOR_CHANGED", st, { notice = notice, pos = st.pos }, "resume")
-  if notice == "updated" or notice == "changed" then
-    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
-  end
-  return true
+  return announce(notice, "resume")
 end
 
 -- { pos, finished } of a story's saved reading position (pos = lines told so far), or nil when it has none.
-function Player.PositionOf(_, id)
+function Player:PositionOf(id)
   local r = positionRecord(id)
   if not r then return nil end
   local pos = type(r.pos) == "number" and r.pos >= 0 and r.pos or 0
@@ -332,7 +332,7 @@ end
 
 -- True for a story that is there, also when it could not be read this session: an own story with
 -- a saved record, or a shipped story that failed to register.
-function Player.StoryExists(id)
+function Player:StoryExists(id)
   if type(id) ~= "string" then return false end
   if ns.Library[id] then return true end
   if ns.DB.stories and ns.DB.stories[id] ~= nil then return true end
@@ -344,12 +344,12 @@ end
 
 -- Restores the saved position (D-18). An unreadable story keeps its record: the default story
 -- takes its place on screen, but is not saved until the teller moves in it.
-function Player.Resume(_)
+function Player:Resume()
   endRehearsalQuietly()
   local cdb = ns.DB and ns.DB.charDb
   local r = cdb and cdb.resume
   local notice = "none"
-  local unreadable = type(r) == "table" and Player.StoryExists(r.storyId) and not ns.Library[r.storyId]
+  local unreadable = type(r) == "table" and Player:StoryExists(r.storyId) and not ns.Library[r.storyId]
   if validRecord(r) then
     notice = restore(r)
   else
@@ -358,39 +358,34 @@ function Player.Resume(_)
       -- Default story missing (failed validation / file removed): show the UI's
       -- "No story loaded" state instead of throwing on every login.
       story, rows, index = nil, {}, 1
-      ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "resume")
+      ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, "resume")
       return false
     end
     loadStory(def)
   end
   if not unreadable then saveResume() end
-  local st = Player.State()
-  ns.Events:Fire("CURSOR_CHANGED", st, { notice = notice, pos = st.pos }, "resume")
-  if notice == "updated" or notice == "changed" then
-    ns.Events:Fire("RESUME_NOTICE", notice, st.pos)
-  end
-  return true
+  return announce(notice, "resume")
 end
 
 -- Starts a private run through the loaded story from its first line. The live telling is parked.
-function Player.StartRehearsal()
+function Player:StartRehearsal()
   if not story or live then return false end
   local parked = captureSet()
   loadStory(story)
   live = parked
-  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "rehearse")
+  ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, "rehearse")
   return true
 end
 
 -- Puts the live telling back exactly as it was.
-function Player.StopRehearsal()
+function Player:StopRehearsal()
   if not live then return false end
   endRehearsalQuietly()
-  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "rehearse_end")
+  ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, "rehearse_end")
   return true
 end
 
-function Player.IsRehearsing()
+function Player:IsRehearsing()
   return live ~= nil
 end
 
@@ -401,13 +396,13 @@ local function rehearseLine()
     ok = true, sent = false, rehearsed = true, kind = row.kind, index = index, pos = ordinalOf(index),
     text = ns.Story.Sanitize(overrides[index] or row.text or ""), token = row.token,
   }
-  index = Player.NextSendable(index)
+  index = Player:NextSendable(index)
   ns.Events:Fire("REHEARSED", result)
-  ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "rehearsed")
+  ns.Events:Fire("CURSOR_CHANGED", Player:State(), result, "rehearsed")
   return result
 end
 
-function Player.Next()
+function Player:Next()
   if not story then
     return { ok = false, sent = false, reason = "no_story" }
   end
@@ -430,7 +425,7 @@ function Player.Next()
   if result.ok then
     overrides[acted] = nil
     rowStatus[acted] = nil
-    index = Player.NextSendable(index)
+    index = Player:NextSendable(index)
     -- Anim lines give no echo signal (probe), so only lines with text get a pending record.
     local p
     if ns.Story.IsSpoken(row.kind) then
@@ -444,31 +439,31 @@ function Player.Next()
       if #pending > MAX_PENDING then table.remove(pending, 1) end
     end
     saveResume()
-    ns.Events:Fire("CURSOR_CHANGED", Player.State(), result, "sent")
+    ns.Events:Fire("CURSOR_CHANGED", Player:State(), result, "sent")
     if p then ns.Events:Fire("SEND_PENDING", p) end
     if index > #rows then ns.Events:Fire("STORY_TOLD", story.id, true) end
   else
     rowStatus[acted] = "failed"
-    ns.Events:Fire("SEND_FAILED", Player.State(), result)
+    ns.Events:Fire("SEND_FAILED", Player:State(), result)
   end
   return result
 end
 
-function Player.Restart()
+function Player:Restart()
   if not story then return end
   picks = {}
   rows = ns.Story.Walk(story, picks, voiceCtx)
   overrides = {}
   rowStatus = {}
   pending = {}
-  index = Player.NextSendable(0)
+  index = Player:NextSendable(0)
   navGen = navGen + 1
   saveResume()
-  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, "restart")
+  ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, "restart")
 end
 
 -- Session edit of a say/emote row (D-09..D-11). Text only; the kind never changes.
-function Player.SetOverride(_, i, text)
+function Player:SetOverride(i, text)
   if not story then return false, "no_story" end
   local row = rows[i]
   if not row or not ns.Story.IsSpoken(row.kind) then return false, "not_editable" end
@@ -480,16 +475,11 @@ function Player.SetOverride(_, i, text)
   else
     overrides[i] = text
   end
-  ns.Events:Fire("EDIT_CHANGED", Player.State(), i)
+  ns.Events:Fire("EDIT_CHANGED", Player:State(), i)
   return true
 end
 
-function Player.ClearOverride(_, i)
-  overrides[i] = nil
-  ns.Events:Fire("EDIT_CHANGED", Player.State(), i)
-end
-
-function Player.GetOverride(_, i)
+function Player:GetOverride(i)
   return overrides[i]
 end
 
@@ -498,7 +488,7 @@ local function moveTo(i, cause)
   index = i
   navGen = navGen + 1
   saveResume()
-  ns.Events:Fire("CURSOR_CHANGED", Player.State(), nil, cause)
+  ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, cause)
   return { ok = true, index = index }
 end
 
@@ -523,7 +513,7 @@ local function unpickAt(ci)
 end
 
 -- Picks option n at the pending choice. Pure navigation: never sends (D-10).
-function Player.Choose(_, n)
+function Player:Choose(n)
   if not story then return { ok = false, reason = "no_story" } end
   local ci = pendingChoiceIndex()
   if not ci or type(n) ~= "number" or n ~= math.floor(n) or n < 1 or n > #rows[ci].options then
@@ -532,13 +522,13 @@ function Player.Choose(_, n)
   local label = rows[ci].options[n]
   picks[#picks + 1] = n
   rows = ns.Story.Walk(story, picks, voiceCtx)
-  local r = moveTo(Player.NextSendable(ci), "pick")
+  local r = moveTo(Player:NextSendable(ci), "pick")
   r.option = n
   r.label = label
   return r
 end
 
-function Player.Prev()
+function Player:Prev()
   if not story then return { ok = false, reason = "no_story" } end
   for j = math.min(index, #rows + 1) - 1, 1, -1 do
     local row = rows[j]
@@ -548,24 +538,24 @@ function Player.Prev()
   return { ok = false, reason = "at_start", index = index }
 end
 
-function Player.Skip()
+function Player:Skip()
   if not story then return { ok = false, reason = "no_story" } end
   if index > #rows then return { ok = false, reason = "finished", index = index } end
   if pendingChoiceIndex() then return { ok = false, reason = "choice_pending", index = index } end
-  return moveTo(Player.NextSendable(index), "skip")
+  return moveTo(Player:NextSendable(index), "skip")
 end
 
 -- Where a click on row i puts the cursor: a note leads to the next line, or back when none follows.
 local function landingOf(i)
   if isStop(rows[i]) then return i end
-  local target = Player.NextSendable(i)
-  if target > #rows then target = Player.PrevSendable(i) or target end
+  local target = Player:NextSendable(i)
+  if target > #rows then target = Player:PrevSendable(i) or target end
   return target
 end
 
 -- What JumpTo(i) would change, for the row hints (04.4 D-03): nil when nothing.
 -- { action = "unpick" } or { action = "move", index, pos, choice = true when a choice waits there }.
-function Player.JumpTarget(_, i)
+function Player:JumpTarget(i)
   local row = story and rows[i]
   if not row then return nil end
   if row.kind == "choice" and row.picked then return { action = "unpick" } end
@@ -574,14 +564,15 @@ function Player.JumpTarget(_, i)
   return { action = "move", index = target, pos = ordinalOf(target), choice = rows[target].kind == "choice" }
 end
 
-function Player.JumpTo(_, i)
+function Player:JumpTo(i)
   if not story then return { ok = false, reason = "no_story" } end
   i = math.max(1, math.min(math.floor(tonumber(i) or 1), #rows))
   if rows[i].kind == "choice" and rows[i].picked then return unpickAt(i) end
   return moveTo(landingOf(i), "jump")
 end
 
-function Player.PendingCount()
+-- Lines that were sent and not heard yet. Only the tests ask.
+function Player:PendingCount()
   return #pending
 end
 
@@ -672,19 +663,19 @@ local function confirmEcho(kind, text)
   -- Late echo for a line we rolled back or marked unconfirmed.
   if p.state == "rolledBack" and index == p.idx and p.navGen == navGen then
     rowStatus[p.idx] = nil
-    index = Player.NextSendable(p.idx)
+    index = Player:NextSendable(p.idx)
     saveResume()
-    fire("CURSOR_CHANGED", Player.State(), nil, "late")
+    fire("CURSOR_CHANGED", Player:State(), nil, "late")
     if index > #rows then fire("STORY_TOLD", story.id, true) end
   else
     rowStatus[p.idx] = nil
-    fire("CURSOR_CHANGED", Player.State(), nil, "lateclear")
+    fire("CURSOR_CHANGED", Player:State(), nil, "lateclear")
   end
   return true
 end
 
 -- Own chat echo seen. Returns true when it matched a pending line.
-function Player.ConfirmEcho(_, kind, text)
+function Player:ConfirmEcho(kind, text)
   return withLive(function() return confirmEcho(kind, text) end)
 end
 
@@ -697,43 +688,43 @@ local function echoTimeout(seq)
     end
   end
   if not p or p.state ~= "waiting" or not story then return end
-  if index == Player.NextSendable(p.idx) and p.navGen == navGen then
+  if index == Player:NextSendable(p.idx) and p.navGen == navGen then
     local wasLast = index > #rows
     index = p.idx
     if p.override then overrides[p.idx] = p.override end
     rowStatus[p.idx] = "failed"
     p.state = "rolledBack"
     saveResume()
-    fire("SEND_FAILED", Player.State(),
+    fire("SEND_FAILED", Player:State(),
       { ok = false, sent = false, kind = p.kind, reason = "no_echo", index = p.idx, pos = ordinalOf(p.idx), async = true })
     if wasLast then fire("STORY_TOLD", story.id, false) end
   else
     p.state = "unconfirmed"
     if rowStatus[p.idx] ~= "failed" then rowStatus[p.idx] = "unconfirmed" end
-    fire("SEND_UNCONFIRMED", Player.State(), p)
+    fire("SEND_UNCONFIRMED", Player:State(), p)
   end
 end
 
 -- No echo within ECHO_TIMEOUT. Snap back if the teller has not acted since, else flag it.
-function Player.EchoTimeout(_, seq)
+function Player:EchoTimeout(seq)
   withLive(function() echoTimeout(seq) end)
 end
 
 local function midStory()
   if not story then return false end
   if pendingChoiceIndex() then return true end
-  return index > Player.NextSendable(0) and index <= #rows
+  return index > Player:NextSendable(0) and index <= #rows
 end
 
 -- Mid-story: past the first sendable line and not finished (D-05). During a rehearsal this and
 -- LivePosition answer for the live telling, because that is what switching story would leave.
-function Player.IsMidStory()
+function Player:IsMidStory()
   return withLive(midStory)
 end
 
 -- Position and title of the live telling.
-function Player.LivePosition()
-  local state = withLive(Player.State)
+function Player:LivePosition()
+  local state = withLive(function() return Player:State() end)
   return state and state.pos or 0, state and state.title or ""
 end
 
@@ -741,7 +732,7 @@ ns.Events:On("DB_READY", function()
   local cdb = ns.DB.charDb
   if cdb and type(cdb.positions) == "table" then
     for k in pairs(cdb.positions) do
-      if not Player.StoryExists(k) then cdb.positions[k] = nil end
+      if not Player:StoryExists(k) then cdb.positions[k] = nil end
     end
   end
   Player:Resume()

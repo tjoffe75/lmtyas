@@ -43,12 +43,7 @@ search:HookScript("OnTextChanged", function()
 end)
 
 local function label(owner, font, color)
-  local fs = owner:CreateFontString(nil, "OVERLAY", font)
-  fs:SetWidth(LIST_W - PAD * 2)
-  fs:SetJustifyH("LEFT")
-  fs:SetWordWrap(true)
-  if color then ns.Util.SetColor(fs, color) end
-  return fs
+  return Style.Text(owner, font, { width = LIST_W - PAD * 2, wrap = true, color = color })
 end
 
 local nothing = label(list, "GameFontHighlightSmall", Style.MUTED_COLOR)
@@ -60,12 +55,8 @@ Help.rows, Help.anims, Help.races = {}, {}, {}
 local parts, raceMore = {}, nil -- parts: top to bottom
 
 local function writeButton(owner, text, what, token)
-  local b = CreateFrame("Button", nil, owner)
-  Style.Button(b, "normal")
-  b:SetHeight(20)
-  b:SetText(text)
-  b:SetScript("OnClick", function() Import:Write(what, token) end)
-  return b
+  return Style.TextButton(owner, "normal", text,
+    { height = 20, onClick = function() Import:Write(what, token) end })
 end
 
 local function slashWords(row)

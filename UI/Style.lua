@@ -12,6 +12,7 @@ Style.C = {
   edge = { 0.353, 0.267, 0.157 },
   edgeSubtle = { 0.200, 0.157, 0.106 }, -- lines inside a window
   outline = { 0, 0, 0 },
+  banner = { 0.141, 0.102, 0.063 }, -- behind the words that say this is a rehearsal
   button = { 0.102, 0.080, 0.059 },
   primaryTop = { 0.639, 0.290, 0.086 },
   primaryBottom = { 0.467, 0.188, 0.047 },
@@ -26,7 +27,14 @@ local C = Style.C
 Style.NOTE_COLOR = { r = 0.725, g = 0.671, b = 0.549 }
 Style.MUTED_COLOR = { r = 0.702, g = 0.655, b = 0.573 } -- #b3a792
 Style.DIM_COLOR = { r = 0.561, g = 0.514, b = 0.439 } -- #8f8370, for labels and counts
-Style.DIM_CODE = "|cff8f8370"
+local GOLD = NORMAL_FONT_COLOR
+-- The same colours for a part of a text.
+local function code(c)
+  local function byte(v) return math.floor(v * 255 + 0.5) end
+  return ("|cff%02x%02x%02x"):format(byte(c.r), byte(c.g), byte(c.b))
+end
+Style.DIM_CODE, Style.MUTED_CODE, Style.GOLD_CODE = code(Style.DIM_COLOR), code(Style.MUTED_COLOR), code(GOLD)
+Style.NOTE_CODE = code(Style.NOTE_COLOR)
 Style.BADGE_COLORS = {
   say = { r = 0.702, g = 0.655, b = 0.573 }, -- quiet: most lines are spoken
   yell = { r = 1, g = 0.36, b = 0.33 },
@@ -57,10 +65,6 @@ end
 function Style.ValidateTextSize(v)
   if type(v) == "string" and Style.PRESETS[v] then return v end
   return Style.DEFAULT_TEXT_SIZE
-end
-
-function Style.ValidateFlag(v)
-  return v == true
 end
 
 -- Fonts ------------------------------------------------------------------------
@@ -456,6 +460,26 @@ end
 
 -- Tooltip on hover. titleFn/bodyFn are strings or functions evaluated at hover time (nil allowed).
 -- Works while the frame is disabled; registers once per frame.
+-- Gold title and white body, in the game's tooltip or in one that a menu hands out.
+function Style.TooltipLines(tooltip, title, body)
+  if title then tooltip:AddLine(title, GOLD.r, GOLD.g, GOLD.b) end
+  if body then tooltip:AddLine(body, 1, 1, 1, true) end
+end
+
+-- A text that starts at the left. font: the name of a font of the game, or one of Style.fonts.
+-- opts = { width, wrap, color }.
+function Style.Text(parent, font, opts)
+  opts = opts or {}
+  local named = type(font) == "string"
+  local fs = parent:CreateFontString(nil, "OVERLAY", named and font or "GameFontHighlight")
+  if not named then fs:SetFontObject(font) end
+  fs:SetJustifyH("LEFT")
+  if opts.wrap ~= nil then fs:SetWordWrap(opts.wrap) end
+  if opts.width then fs:SetWidth(opts.width) end
+  if opts.color then ns.Util.SetColor(fs, opts.color) end
+  return fs
+end
+
 function Style.Tooltip(frame, titleFn, bodyFn, anchor)
   if frame.lmtyasTip then return end
   frame.lmtyasTip = true
@@ -468,8 +492,7 @@ function Style.Tooltip(frame, titleFn, bodyFn, anchor)
     local title, body = eval(titleFn), eval(bodyFn)
     if not title and not body then return end
     GameTooltip:SetOwner(self, anchor or "ANCHOR_TOP")
-    if title then GameTooltip:AddLine(title, 1, 0.82, 0) end
-    if body then GameTooltip:AddLine(body, 1, 1, 1, true) end
+    Style.TooltipLines(GameTooltip, title, body)
     GameTooltip:Show()
   end)
   frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -482,14 +505,15 @@ function Style.FitButton(btn, minW, pad)
   btn:SetWidth(math.max(minW or 0, math.ceil(w or 0) + (pad or btn.lmtyasKind == "secondary" and 14 or 24)))
 end
 
--- A button that is as wide as its text. opts = { height = 22, minW, pad, onClick }.
+-- A button with a text, as wide as that text needs. opts = { height = 22, minW, pad, onClick }, or
+-- width for one that keeps its width whatever it says.
 function Style.TextButton(parent, kind, text, opts)
   opts = opts or {}
   local b = CreateFrame("Button", nil, parent)
   Style.Button(b, kind)
   b:SetHeight(opts.height or 22)
   b:SetText(text)
-  Style.FitButton(b, opts.minW, opts.pad)
+  if opts.width then b:SetWidth(opts.width) else Style.FitButton(b, opts.minW, opts.pad) end
   if opts.onClick then b:SetScript("OnClick", opts.onClick) end
   return b
 end
@@ -624,7 +648,7 @@ function Style.Input(eb)
   Style.InputFill(eb)
   eb.lmtyasBorder = innerRing(eb, C.edge, "BORDER")
   eb:HookScript("OnEditFocusGained", function()
-    recolour(eb.lmtyasBorder, 1, 0.82, 0)
+    recolour(eb.lmtyasBorder, GOLD.r, GOLD.g, GOLD.b)
   end)
   eb:HookScript("OnEditFocusLost", function()
     recolour(eb.lmtyasBorder, C.edge[1], C.edge[2], C.edge[3])
@@ -675,7 +699,7 @@ function Style.Dropdown(d)
   fill:SetAllPoints(d)
   fill:SetColorTexture(C.button[1], C.button[2], C.button[3], 1)
   local edges = innerRing(d, C.edge, "BORDER")
-  d:HookScript("OnEnter", function() recolour(edges, 1, 0.82, 0) end)
+  d:HookScript("OnEnter", function() recolour(edges, GOLD.r, GOLD.g, GOLD.b) end)
   d:HookScript("OnLeave", function() recolour(edges, C.edge[1], C.edge[2], C.edge[3]) end)
 end
 

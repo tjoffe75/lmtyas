@@ -11,14 +11,12 @@ end)
 -- Rehearsal lines go to the teller's own chat frame only, always marked and never in the say or
 -- emote colour, so they cannot be taken for a public line (04.3 D-09, D-12).
 local function printRehearsal(text)
-  local c = ns.Style.NOTE_COLOR
-  local function byte(v) return math.floor(v * 255 + 0.5) end
-  print(("|cff%02x%02x%02x"):format(byte(c.r), byte(c.g), byte(c.b)) .. ns.Copy.rehearsalPrefix .. text .. "|r")
+  print(ns.Style.NOTE_CODE .. ns.Copy.rehearsalPrefix .. text .. "|r")
 end
 
 -- Feedback for a key press while the window is hidden.
 local function report(text)
-  if ns.Player.IsRehearsing() then printRehearsal(text) else ns.Print(text) end
+  if ns.Player:IsRehearsing() then printRehearsal(text) else ns.Print(text) end
 end
 
 local function reportPosition()
@@ -31,7 +29,7 @@ local function reportPosition()
 end
 
 local function reportFinished()
-  report(ns.Player.IsRehearsing() and ns.Copy.rehearsalDoneChat or ns.Copy.finishedChat)
+  report(ns.Player:IsRehearsing() and ns.Copy.rehearsalDoneChat or ns.Copy.finishedChat)
 end
 
 ns.Events:On("REHEARSED", function(result)
@@ -155,7 +153,7 @@ StaticPopupDialogs["LMTYAS_RESET"] = {
 
 -- Mid-story restart asks first; shown even with the window hidden. A rehearsal has nothing to lose.
 function LMTYAS_Restart()
-  if not ns.Player.IsRehearsing() and ns.Player:IsMidStory() then
+  if not ns.Player:IsRehearsing() and ns.Player:IsMidStory() then
     ns.Util.Ask("LMTYAS_RESTART")
   else
     ns.Player:Restart()
@@ -163,8 +161,8 @@ function LMTYAS_Restart()
 end
 
 function LMTYAS_ToggleRehearsal()
-  if ns.Player.IsRehearsing() then return ns.Player.StopRehearsal() end
-  return ns.Player.StartRehearsal()
+  if ns.Player:IsRehearsing() then return ns.Player:StopRehearsal() end
+  return ns.Player:StartRehearsal()
 end
 
 -- The key is for the middle of a telling: always the prompter, whatever else is open.

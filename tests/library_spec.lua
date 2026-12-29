@@ -119,7 +119,7 @@ T.eq(select(5, rowFor("b:hogger").Text:GetPoint(1)), -6, "above its line")
 
 -- Progress appears after telling
 P:Load(fox)
-P.Next(); P.Next()
+P:Next(); P:Next()
 rows = WowStub.InitRows(Lib.list)
 T.eq(rowFor(fox).Line2:GetText(), "line 3", "progress shown for a started story")
 P:Load("b:starter")
@@ -192,7 +192,7 @@ T.eq(#WowStub.calls, calls, "Tell sends nothing")
 -- Progress refresh on CURSOR_CHANGED
 rows = WowStub.InitRows(Lib.list)
 local beforeText = rowFor(bell).Line2:GetText()
-P.Next()
+P:Next()
 P:Choose(1)
 rows = WowStub.InitRows(Lib.list)
 T.ok(rowFor(bell).Line2:GetText() ~= beforeText, "list refreshes after a send")
@@ -252,7 +252,7 @@ do
 
   -- mid-story: confirm first
   P:Load(tale)
-  P.Next()
+  P:Next()
   T.eq(P:IsMidStory(), true, "mid-story before switching")
   local popups = #WowStub.popupArgs
   pickRow(other)
@@ -499,7 +499,7 @@ do
   T.eq(Lib:SetTellAs("Orc"), "reloaded", "Tell as Orc applies when idle")
   T.eq(LMTYAS_CharDB.tellAs, "Orc", "Tell as is stored per character")
   P:Load("b:starter")
-  P.Next()
+  P:Next()
   local printed = #WowStub.printed
   T.eq(Lib:SetTellAs("Tauren"), "deferred", "mid-story Tell as is deferred")
   T.eq(LMTYAS_CharDB.tellAs, "Tauren", "deferred value is still saved")
@@ -672,7 +672,7 @@ do
   T.ok((Lib.list._reinit or 0) > reinitBefore, "click reinitialises rows")
   Lib.list.SetDataProvider = realSet
   P:Load("b:starter")
-  P.Next()
+  P:Next()
   for _, row in ipairs(rs) do
     if row.storyId == "b:det" then
       local n = #WowStub.popups

@@ -32,9 +32,6 @@ T.eq(S.ValidateTextSize(5), "normal", "size number")
 T.eq(S.ValidateTextSize("huge"), "normal", "size huge")
 T.eq(S.ValidateTextSize("LARGE"), "normal", "size LARGE")
 
-T.eq(S.ValidateFlag(true), true, "flag true")
-for _, v in ipairs({ false, "yes", 1 }) do T.eq(S.ValidateFlag(v), false, "flag " .. tostring(v)) end
-T.eq(S.ValidateFlag(nil), false, "flag nil")
 
 -- DB_READY validation
 reload({ schema = 1, ui = { opacity = "x", opacityRev = 2, textSize = 5 } })

@@ -91,14 +91,14 @@ LMTYASSendButton:Click()
 arrive()
 do
   local line, before, steps = P:State().index, outgoing(), 0
-  P.StartRehearsal()
+  P:StartRehearsal()
   while not P:State().finished and steps < 200 do
     steps = steps + 1
     if P:State().choice then P:Choose(1) else LMTYASSendButton:Click() end
     arrive()
   end
   check("5: a whole rehearsal sends nothing", steps > 10 and outgoing() == before)
-  P.StopRehearsal()
+  P:StopRehearsal()
   check("5: back on the line from before", P:State().index == line)
   LMTYASSendButton:Click()
   check("5: the next press is public", outgoing() == before + 1)
@@ -143,7 +143,7 @@ do
   P:Restart()
   local i = P:State().index
   check("9: 255 bytes is allowed", P:SetOverride(i, ("a"):rep(255)) ~= false)
-  P:ClearOverride(i)
+  P:SetOverride(i, P:State().rows[i].text)
   UI:BeginEdit(i)
   UI.editBox:SetText(("é"):rep(128))
   UI.editBox:GetScript("OnEnterPressed")(UI.editBox)

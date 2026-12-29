@@ -16,7 +16,7 @@ do
   LMTYAS_CharDB = {}
   ns.DB:Init()
   T.eq(st().storyId, nil, "no story when default missing")
-  T.eq(P.Next().reason, "no_story", "Next refuses with no story")
+  T.eq(P:Next().reason, "no_story", "Next refuses with no story")
   ns.Library[ns.DEFAULT_STORY_ID] = def
   LMTYAS_CharDB = {}
   ns.DB:Init()
@@ -60,32 +60,32 @@ T.eq(rec().kind, "say", "kind saved")
 T.eq(rec().text, rows[5].text, "text saved")
 T.eq(rec().storyId, "b:starter", "storyId saved")
 T.eq(rec().fp, S.Fingerprint(S.LinearLines(ns.Library["b:starter"])), "fp is of linear lines")
-P.Skip()
+P:Skip()
 T.eq(rec().index, 6, "skip saved")
-P.Prev()
+P:Prev()
 T.eq(rec().index, 5, "prev saved")
-local r = P.Next()
+local r = P:Next()
 T.ok(r.ok, "sent")
 T.eq(rec().index, 6, "sent saved")
-P.Restart()
+P:Restart()
 T.eq(rec().index, st().firstSendable, "restart saved")
 P:JumpTo(#rows)
 local last = st().index
-P.Next()
+P:Next()
 T.ok(st().finished, "finished")
 T.eq(rec().index, #rows + 1, "finished saved as #rows+1")
 T.eq(rec().kind, nil, "no kind at finished")
 T.ok(last <= #rows, "sanity")
 
 -- ===== Rollback persistence =====
-P.Restart()
+P:Restart()
 P:JumpTo(3)
 local seqs = {}
 ns.Events:On("SEND_PENDING", function(p) seqs[#seqs + 1] = p end)
-r = P.Next()
+r = P:Next()
 T.ok(r.ok, "say sent")
 local pend = seqs[#seqs]
-T.eq(rec().index, P.NextSendable(3), "after send saved ahead")
+T.eq(rec().index, P:NextSendable(3), "after send saved ahead")
 P:EchoTimeout(pend.seq)
 T.eq(st().index, 3, "rolled back")
 T.eq(rec().index, 3, "rollback persisted")
@@ -95,14 +95,14 @@ T.ok(resumed, "resume ok")
 T.eq(st().index, 3, "resume lands on rolled-back line")
 
 -- Late echo after rollback
-P.Restart()
+P:Restart()
 P:JumpTo(3)
-P.Next()
+P:Next()
 pend = seqs[#seqs]
 P:EchoTimeout(pend.seq)
 T.eq(st().index, 3, "rolled back again")
 T.eq(P:ConfirmEcho("say", pend.text), true, "late echo")
-T.eq(rec().index, P.NextSendable(3), "late echo persisted")
+T.eq(rec().index, P:NextSendable(3), "late echo persisted")
 
 -- ===== Resume: same =====
 local notices, causes = {}, {}
@@ -125,10 +125,10 @@ T.eq(#notices, 0, "no RESUME_NOTICE for same")
 
 -- Overrides and pending do not survive
 P:SetOverride(5, "edited")
-P.Next()
+P:Next()
 resumeWith({ storyId = "b:starter", fp = fpS, index = 5, kind = "say", text = rows[5].text })
 T.eq(P:GetOverride(5), nil, "override cleared")
-T.eq(P.PendingCount(), 0, "pending cleared")
+T.eq(P:PendingCount(), 0, "pending cleared")
 
 -- ===== Resume: updated / changed =====
 local function reg(lines)

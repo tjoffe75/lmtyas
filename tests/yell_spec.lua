@@ -25,7 +25,7 @@ local function send()
 end
 send()
 WowStub.Fire("CHAT_MSG_SAY", "Hold, lads!", UnitName("player"), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, UnitGUID("player"))
-T.eq(P.PendingCount(), 0, "said and heard")
+T.eq(P:PendingCount(), 0, "said and heard")
 local yell = WowStub.InitRows(ns.UI.list)[2].Text._color
 T.eq(ns.UI.sendButton:GetText(), ns.Copy.yellLabel, "the button says that the line is a yell")
 T.eq(yell.g, ns.Style.BADGE_COLORS.yell.g, "and the line is red")
@@ -33,11 +33,11 @@ local call = send()
 T.eq(ns.UI.sendButton:GetText(), ns.Copy.sendLabel, "and is itself again after it")
 T.eq(call.fn, "SendChatMessage", "yelled")
 T.eq(call.args and call.args[2] or call[2], "YELL", "as a yell")
-T.eq(P.PendingCount(), 1, "waits for its echo")
+T.eq(P:PendingCount(), 1, "waits for its echo")
 WowStub.Fire("CHAT_MSG_SAY", "For Khaz Modan!", UnitName("player"), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, UnitGUID("player"))
-T.eq(P.PendingCount(), 1, "a /say with the same words is another line")
+T.eq(P:PendingCount(), 1, "a /say with the same words is another line")
 WowStub.Fire("CHAT_MSG_YELL", "For Khaz Modan!", UnitName("player"), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, UnitGUID("player"))
-T.eq(P.PendingCount(), 0, "heard")
+T.eq(P:PendingCount(), 0, "heard")
 call = send()
 T.eq(call.fn, "PerformEmote", "a new animation")
 T.eq(call.args and call.args[1] or call[1], "CHEER", "with its token")
@@ -52,12 +52,12 @@ T.eq(P:State().rows[2].text, "To arms!", "the line above for everyone else")
 
 -- Rehearsal says how it would be told
 WowStub.prints = {}
-P.StartRehearsal()
+P:StartRehearsal()
 WowStub.calls = {}
 P:Next()
 P:Next()
 T.eq(#WowStub.calls, 0, "nothing is sent")
-P.StopRehearsal()
+P:StopRehearsal()
 
 -- Shared and read back
 local text = ns.Share.Text(Own.Get(id))

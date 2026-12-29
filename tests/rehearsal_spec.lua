@@ -56,9 +56,9 @@ do
   local calls, before = #WowStub.calls, saved()
   ns.UI:Show()
   T.eq(st().rehearsing, false, "live at start")
-  T.eq(P.StartRehearsal(), true, "started")
-  T.eq(P.IsRehearsing() and st().rehearsing, true, "rehearsing")
-  T.eq(P.StartRehearsal(), false, "second start refused")
+  T.eq(P:StartRehearsal(), true, "started")
+  T.eq(P:IsRehearsing() and st().rehearsing, true, "rehearsing")
+  T.eq(P:StartRehearsal(), false, "second start refused")
   WowStub.printed = {}
   local r = P:Next()
   T.ok(r.ok and r.rehearsed and r.sent == false, "rehearsed result")
@@ -91,9 +91,9 @@ do
   T.eq(sends, 0, "the sender is never called")
   T.eq(#WowStub.calls, calls, "a full pass makes no chat call")
   T.ok(same(saved(), before), "saved progress untouched during rehearsal")
-  T.eq(P.PendingCount(), 0, "nothing waits for an echo")
-  T.eq(P.StopRehearsal(), true, "stopped")
-  T.eq(P.StopRehearsal(), false, "second stop refused")
+  T.eq(P:PendingCount(), 0, "nothing waits for an echo")
+  T.eq(P:StopRehearsal(), true, "stopped")
+  T.eq(P:StopRehearsal(), false, "second stop refused")
   T.eq(st().index, 2, "live line back")
   T.ok(same(saved(), before), "saved progress untouched after rehearsal")
   -- and live really sends again
@@ -106,13 +106,13 @@ end
 -- ===== Works where chat is blocked =====
 do
   P:Load(id)
-  P.StartRehearsal()
+  P:StartRehearsal()
   WowStub.state.lockdown, WowStub.state.restricted = true, true
   local r = P:Next()
   WowStub.state.lockdown, WowStub.state.restricted = false, false
   T.ok(r.ok, "rehearses while chat is blocked")
   T.eq(st().rowStatus[2], nil, "no failed mark")
-  P.StopRehearsal()
+  P:StopRehearsal()
 end
 
 -- ===== The live telling comes back exactly =====
@@ -128,7 +128,7 @@ do
   T.eq(s.rowStatus[s.index], "failed", "live row failed")
   local want, before = deepCopy(s), saved()
   local wantPos = s.pos
-  P.StartRehearsal()
+  P:StartRehearsal()
   T.eq(st().index, 2, "rehearsal starts at line 1")
   T.eq(#st().picks, 0, "fresh picks")
   T.eq(P:GetOverride(7), nil, "fresh edits")
@@ -147,7 +147,7 @@ do
   T.eq(title, "Practice", "live title")
   T.eq(st().finished, true, "asking leaves the rehearsal alone")
   T.ok(same(saved(), before), "progress still untouched")
-  P.StopRehearsal()
+  P:StopRehearsal()
   T.ok(same(deepCopy(st()), want), "index, rows, picks, edits and marks are back")
   T.eq(P:GetOverride(2), nil, "the rehearsal edit is gone")
 end
@@ -159,7 +159,7 @@ do
   local function sendThenRehearse()
     P:Load(id)
     P:Next() -- live, line 2
-    P.StartRehearsal()
+    P:StartRehearsal()
     P:Next()
     WowStub.printed = {}
   end
@@ -168,10 +168,10 @@ do
   P:EchoTimeout(seq)
   T.eq(st().index, at, "a live timeout does not move the rehearsal")
   T.eq(st().rowStatus[2], nil, "rehearsal rows unmarked")
-  T.eq(P.IsRehearsing(), true, "still rehearsing")
+  T.eq(P:IsRehearsing(), true, "still rehearsing")
   T.ok(printedHas("lmtyas: " .. C.errorsFull.no_echo), "the teller is told")
   T.eq(LMTYAS_CharDB.resume.index, 2, "saved live position rolled back")
-  P.StopRehearsal()
+  P:StopRehearsal()
   T.eq(st().index, 2, "live cursor is back on the line")
   T.eq(st().rowStatus[2], "failed", "live row marked")
 
@@ -179,19 +179,19 @@ do
   T.eq(P:ConfirmEcho("say", "One."), true, "live echo confirms during rehearsal")
   P:EchoTimeout(seq)
   T.eq(#WowStub.printed, 0, "nothing to report")
-  P.StopRehearsal()
+  P:StopRehearsal()
   T.eq(st().index, 3, "live cursor stays past the line")
-  T.eq(P.PendingCount(), 0, "live pending cleared")
+  T.eq(P:PendingCount(), 0, "live pending cleared")
 
   -- moved on before the timeout: unconfirmed instead
   P:Load(id)
   P:Next()
   P:Skip()
-  P.StartRehearsal()
+  P:StartRehearsal()
   WowStub.printed = {}
   P:EchoTimeout(seq)
   T.ok(printedHas(C.unconfirmedFull:format(1)), "unconfirmed line reported with its number")
-  P.StopRehearsal()
+  P:StopRehearsal()
   T.eq(st().rowStatus[2], "unconfirmed", "live row unconfirmed")
 
   -- an error inside must not leave the two tellings swapped
@@ -203,15 +203,15 @@ do
   P:EchoTimeout(seq)
   P.NextSendable, _G.geterrorhandler = realNext, realHandler
   T.ok(tostring(seen):find("boom", 1, true) ~= nil, "error reported")
-  T.eq(P.IsRehearsing(), true, "still rehearsing after an error")
+  T.eq(P:IsRehearsing(), true, "still rehearsing after an error")
   T.eq(st().index, at, "rehearsal cursor kept after an error")
-  P.StopRehearsal()
+  P:StopRehearsal()
 end
 
 -- ===== Hidden window =====
 do
   P:Load(id)
-  P.StartRehearsal()
+  P:StartRehearsal()
   ns.UI:Hide()
   WowStub.printed = {}
   LMTYAS_SendNext()
@@ -237,7 +237,7 @@ do
   LMTYAS_Restart()
   T.eq(#WowStub.popups, pops, "restart asks nothing in rehearsal")
   T.eq(st().index, 2, "restarted at once")
-  P.StopRehearsal()
+  P:StopRehearsal()
 end
 
 -- ===== Loading ends a rehearsal =====
@@ -245,29 +245,29 @@ do
   P:Load(id)
   P:Next()
   local liveIndex = st().index
-  P.StartRehearsal()
+  P:StartRehearsal()
   T.eq(P:Load("nope"), false, "unknown story refused")
-  T.eq(P.IsRehearsing(), true, "a refused load keeps the rehearsal")
+  T.eq(P:IsRehearsing(), true, "a refused load keeps the rehearsal")
   P:Load(ns.DEFAULT_STORY_ID)
-  T.eq(P.IsRehearsing(), false, "Load ends it")
+  T.eq(P:IsRehearsing(), false, "Load ends it")
   T.eq(LMTYAS_CharDB.positions[id].index, liveIndex, "the live place of the first story is kept")
   P:Load(id, { resume = true })
   T.eq(st().index, liveIndex, "and resumed")
 
-  P.StartRehearsal()
+  P:StartRehearsal()
   P:JumpTo(5)
   ns.Own.Save("Practice", SOURCE .. "\nReally.", id)
-  T.eq(P.IsRehearsing(), false, "editing the story ends it")
+  T.eq(P:IsRehearsing(), false, "editing the story ends it")
   T.eq(st().index, liveIndex, "live place kept through the edit")
 
-  P.StartRehearsal()
+  P:StartRehearsal()
   ns.DB:Init()
-  T.eq(P.IsRehearsing(), false, "a fresh login is live")
+  T.eq(P:IsRehearsing(), false, "a fresh login is live")
 
   P:Load(id)
-  P.StartRehearsal()
+  P:StartRehearsal()
   ns.Own.Delete(id)
-  T.eq(P.IsRehearsing(), false, "deleting the story ends it")
+  T.eq(P:IsRehearsing(), false, "deleting the story ends it")
   T.eq(st().storyId, ns.DEFAULT_STORY_ID, "starter loaded")
 end
 
@@ -365,44 +365,44 @@ do
   P:Load(a)
   P:Next()
   P:Next()
-  P.StartRehearsal()
+  P:StartRehearsal()
   Lib:Open()
   Lib:Tell(b)
   local args = WowStub.popupArgs[#WowStub.popupArgs]
   T.eq(args.name, "LMTYAS_SWITCH", "leaving a live telling asks first")
   T.eq(args.text_arg1, C.switchConfirm:format(3, "Told live"), "the question names the live line")
-  T.eq(P.IsRehearsing(), true, "still rehearsing until answered")
+  T.eq(P:IsRehearsing(), true, "still rehearsing until answered")
   StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, args.data)
-  T.eq(P.IsRehearsing(), false, "switching ends the rehearsal")
+  T.eq(P:IsRehearsing(), false, "switching ends the rehearsal")
   T.eq(st().storyId, b, "other story loaded")
 
   P:Load(a, { resume = true })
   T.eq(st().pos, 3, "live place was saved")
-  P.StartRehearsal()
+  P:StartRehearsal()
   Lib:Open()
   Lib:Select(a)
   T.eq(Lib.tellButton:GetText(), "Continue", "the rehearsal can go on")
   T.ok(hover(Lib.tellButton):find(C.tipContinueRehearsal, 1, true) ~= nil, "and the tooltip says it is private")
   Lib:Tell(a)
-  T.eq(P.IsRehearsing(), true, "Continue never turns a rehearsal public")
+  T.eq(P:IsRehearsing(), true, "Continue never turns a rehearsal public")
   T.eq(st().pos, 1, "on the rehearsed line")
   T.ok(UI:IsShown() and not Lib.frame:IsShown(), "prompter in front")
   while not st().finished do P:Skip() end
   Lib:Open()
   Lib:Tell(a)
-  T.eq(P.IsRehearsing(), false, "Tell on a finished rehearsal goes live")
+  T.eq(P:IsRehearsing(), false, "Tell on a finished rehearsal goes live")
   T.eq(st().pos, 3, "on the live line")
   T.ok(UI:IsShown() and not Lib.frame:IsShown(), "prompter in front")
 
   -- opts.rehearse (used by the welcome window)
   Lib:Tell(a, { rehearse = true })
-  T.eq(P.IsRehearsing(), true, "same story: rehearsal started")
+  T.eq(P:IsRehearsing(), true, "same story: rehearsal started")
   Lib:Tell(b, { rehearse = true })
   args = WowStub.popupArgs[#WowStub.popupArgs]
   StaticPopupDialogs["LMTYAS_SWITCH"].OnAccept({}, args.data)
   T.eq(st().storyId, b, "switched")
-  T.eq(P.IsRehearsing(), true, "rehearsal started after the switch")
-  P.StopRehearsal()
+  T.eq(P:IsRehearsing(), true, "rehearsal started after the switch")
+  P:StopRehearsal()
   ns.Own.Delete(a)
   ns.Own.Delete(b)
 end
@@ -410,14 +410,14 @@ end
 -- ===== No story =====
 do
   local def = ns.DEFAULT_STORY_ID
-  P.StartRehearsal()
+  P:StartRehearsal()
   ns.DEFAULT_STORY_ID = "b:none"
   LMTYAS_CharDB.resume = nil
   P:Resume()
   T.eq(st().storyId, nil, "no story loaded")
-  T.eq(P.StartRehearsal(), false, "cannot rehearse nothing")
+  T.eq(P:StartRehearsal(), false, "cannot rehearse nothing")
   T.eq(LMTYAS_ToggleRehearsal(), false, "toggle refused")
-  T.eq(P.IsRehearsing(), false, "still live")
+  T.eq(P:IsRehearsing(), false, "still live")
   T.eq(WowStub.OpenMenu(UI.menuButton)[1].enabled, false, "toggle disabled")
   T.eq(UI.rehearsalBanner:IsShown(), false, "no banner")
   T.eq(UI.sendButton.lmtyasEmber, true, "ember as in live")

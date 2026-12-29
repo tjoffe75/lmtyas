@@ -44,9 +44,9 @@ WowStub.Click(Lib.tellButton)
 T.eq(shown(), "prompter", "Continue opens the prompter")
 T.eq(P:State().pos, 2, "on the same line")
 P:Restart()
-P.StartRehearsal()
+P:StartRehearsal()
 opens("Continue", "rehearsing from line 1")
-P.StopRehearsal()
+P:StopRehearsal()
 while not P:State().finished do P:Skip() end
 opens("Tell", "finished")
 

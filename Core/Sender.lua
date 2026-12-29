@@ -5,9 +5,6 @@ local _, ns = ...
 local Sender = {}
 ns.Sender = Sender
 
--- Send Design Contract (01-PROBE-REPORT.md): "none" keeps the emote untargeted; omitting names the target.
-Sender.ANIM_TARGET_ARG = "none"
-
 local CHAT_TYPE = { say = "SAY", yell = "YELL", emote = "EMOTE" }
 
 -- Set only while SendChatMessage runs: ADDON_ACTION_BLOCKED fires synchronously inside the call
@@ -50,12 +47,8 @@ function Sender.Send(line)
     if not ns.Story.ANIM_NAMES[token] then
       return { ok = false, sent = false, kind = kind, reason = "invalid", detail = "token not whitelisted" }
     end
-    local pok, ret
-    if Sender.ANIM_TARGET_ARG == "omit" then
-      pok, ret = pcall(C_ChatInfo.PerformEmote, token)
-    else
-      pok, ret = pcall(C_ChatInfo.PerformEmote, token, "none")
-    end
+    -- "none" keeps the emote untargeted. Without it, the emote names whoever the teller has targeted.
+    local pok, ret = pcall(C_ChatInfo.PerformEmote, token, "none")
     if not pok then
       return { ok = false, sent = false, kind = kind, reason = "error", detail = tostring(ret) }
     end

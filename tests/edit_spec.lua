@@ -14,7 +14,7 @@ ns.Events:On("EDIT_CHANGED", function() edits = edits + 1 end)
 -- starter rows: 1 note, 2 emote, 3 say, 4 anim, 5 say, 6 emote, 7 say, 8 note, 9 say ...
 local libText = ns.Library["b:starter"].nodes.main.lines[3].text
 P:JumpTo(3)
-T.eq(P.RowPhase(3), "current", "row 3 current")
+T.eq(P:RowPhase(3), "current", "row 3 current")
 local before = #WowStub.calls
 local ok = P:SetOverride(3, "Hello there, friends.")
 T.ok(ok, "override on say ok")
@@ -51,7 +51,7 @@ T.eq(P:GetOverride(7), nil, "load clears")
 
 -- emote keeps kind
 P:JumpTo(2)
-T.eq(P.RowPhase(2), "current", "row 2 current")
+T.eq(P:RowPhase(2), "current", "row 2 current")
 T.ok(P:SetOverride(2, "grins at the fire."), "emote override ok")
 P:Next()
 T.eq(lastCall().args[2], "EMOTE", "emote kind stays")
@@ -75,12 +75,12 @@ T.eq(okL, false, "long refused")
 T.eq(reasonL, "too_long", "too_long reason")
 T.ok(P:SetOverride(3, "temp"), "set temp")
 edits = 0
-T.ok(P:SetOverride(3, P.State().rows[3].text), "equal to original ok")
+T.ok(P:SetOverride(3, P:State().rows[3].text), "equal to original ok")
 T.eq(P:GetOverride(3), nil, "equal clears override")
 T.eq(edits, 1, "EDIT_CHANGED once on equal-clear")
 P:SetOverride(3, "temp")
 edits = 0
-P:ClearOverride(3)
+P:SetOverride(3, P:State().rows[3].text)
 T.eq(edits, 1, "EDIT_CHANGED once on clear")
 T.eq(P:GetOverride(3), nil, "cleared")
 
@@ -109,7 +109,7 @@ T.eq(UI.editingIndex, 3, "editingIndex set")
 -- In the real client FullUpdate does not re-run initializers; BeginEdit must reinitialize
 -- the shown rows or the EditBox is never placed (UAT bug: Edit did nothing).
 T.ok((rawget(UI.list, "_reinit") or 0) > reinit0, "BeginEdit reinitializes rows")
-T.eq(UI.editBox:GetText(), P.State().rows[3].text, "editbox seeded with row text")
+T.eq(UI.editBox:GetText(), P:State().rows[3].text, "editbox seeded with row text")
 T.eq(WowStub.Extent(UI.list, 3), UI.EDIT_EXTENT, "edit extent")
 
 local function typeText(s)
@@ -189,7 +189,7 @@ do
     return P:GetOverride(1)
   end
   T.eq(typed("The fire.\r\nThe night."), "The fire. The night.", "pasted lines get a space")
-  P:ClearOverride(1)
+  P:SetOverride(1, P:State().rows[1].text)
   T.eq(typed("one t\nwo"), nil, "Enter inside a word does not split it")
 end
 

@@ -31,27 +31,18 @@ frame:SetClampedToScreen(true)
 frame:EnableMouse(true)
 -- Not in UISpecialFrames: Escape belongs to the game here (D-04).
 
-Offer.question = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+Offer.question = ns.Style.Text(frame, "GameFontNormal", { width = CONTENT_W, wrap = true })
 Offer.question:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -PAD)
-Offer.question:SetWidth(CONTENT_W)
-Offer.question:SetJustifyH("LEFT")
-Offer.question:SetWordWrap(true)
 Offer.question:SetText(Copy.offerQuestion)
 
 -- One line: a long title is cut off by the client.
-Offer.tonight = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+Offer.tonight = ns.Style.Text(frame, "GameFontHighlightSmall",
+  { width = CONTENT_W, wrap = false, color = ns.Style.MUTED_COLOR })
 Offer.tonight:SetPoint("TOPLEFT", Offer.question, "BOTTOMLEFT", 0, -LINE_GAP)
-Offer.tonight:SetWidth(CONTENT_W)
-Offer.tonight:SetJustifyH("LEFT")
-Offer.tonight:SetWordWrap(false)
-ns.Util.SetColor(Offer.tonight, ns.Style.MUTED_COLOR)
 
 local function button(kind, corner, x, text, tip)
-  local b = CreateFrame("Button", nil, frame)
-  ns.Style.Button(b, kind)
-  b:SetSize((CONTENT_W - GAP) / 2, Offer.BUTTON_H)
+  local b = ns.Style.TextButton(frame, kind, text, { width = (CONTENT_W - GAP) / 2, height = Offer.BUTTON_H })
   b:SetPoint(corner, frame, corner, x, PAD)
-  b:SetText(text)
   ns.Style.Tooltip(b, nil, function() return tip end)
   return b
 end

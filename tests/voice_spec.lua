@@ -132,7 +132,7 @@ T.eq(S.GraphFingerprint(story), S.GraphFingerprint(plain), "fingerprint ignores 
 
 -- ===== Player: load, Tell as reload, defer, resume across voices =====
 T.ok(S.Register(fixture()), "fixture registered")
-local function text(i) return P.State().rows[i].text end
+local function text(i) return P:State().rows[i].text end
 
 LMTYAS_CharDB = {}
 state.race, state.raceName, state.faction = "Dwarf", "Dwarf", "Alliance"
@@ -148,10 +148,10 @@ T.eq(text(3), "horde three", "horde variant shown")
 T.eq(V.SetTellAs("Murloc"), "invalid", "invalid tellAs")
 T.eq(LMTYAS_CharDB.tellAs, "Orc", "invalid left value alone")
 
-local r1 = P.Next()
-local r2 = P.Next()
+local r1 = P:Next()
+local r2 = P:Next()
 T.ok(r1.ok and r2.ok, "two lines sent")
-T.ok(P.IsMidStory(), "mid-story")
+T.ok(P:IsMidStory(), "mid-story")
 T.eq(V.SetTellAs("neutral"), "deferred", "deferred mid-story")
 T.eq(LMTYAS_CharDB.tellAs, "neutral", "deferred value stored")
 T.eq(text(3), "horde three", "visible text unchanged mid-story")
@@ -161,12 +161,12 @@ T.eq(text(3), "base three", "next load uses new voice")
 -- Resume across voices
 LMTYAS_CharDB.tellAs = "Dwarf"
 P:Load("b:voicefix")
-for _ = 1, 3 do T.ok(P.Next().ok, "send as dwarf") end
-local idx = P.State().index
+for _ = 1, 3 do T.ok(P:Next().ok, "send as dwarf") end
+local idx = P:State().index
 LMTYAS_CharDB.tellAs = "Orc"
 ns.DB:Init()
-T.eq(P.State().storyId, "b:voicefix", "resumed fixture")
-T.eq(P.State().index, idx, "same row index under another voice")
+T.eq(P:State().storyId, "b:voicefix", "resumed fixture")
+T.eq(P:State().index, idx, "same row index under another voice")
 
 -- DB init validation
 LMTYAS_CharDB = { tellAs = 42 }

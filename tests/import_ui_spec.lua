@@ -360,7 +360,7 @@ do
   typeSource("b1\nb2\n/bow")
   typeTitle("Telling C")
   ns.Player:Load(a)
-  ns.Player.Next()
+  ns.Player:Next()
   local pos, popups = ns.Player:State().pos, #WowStub.popupArgs
   WowStub.Click(I.saveButton)
   T.eq(ns.LibraryUI.selectedId, ns.Own.FindByTitle("Telling C"), "saved and chosen")
@@ -371,7 +371,7 @@ do
   -- replacing the loaded story: no popup
   local cid = ns.Own.FindByTitle("Telling C")
   ns.Player:Load(cid)
-  ns.Player.Next()
+  ns.Player:Next()
   I:Open(cid)
   rawType("c1\nc2\nc3\n/bow")
   popups = #WowStub.popupArgs

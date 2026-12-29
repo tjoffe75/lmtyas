@@ -59,8 +59,7 @@ UI.menuButton = ns.Style.MenuButton(frame, "secondary", false, function(_, root)
     local item = root:CreateButton(label, run)
     item:SetEnabled(story)
     item:SetTooltip(function(tooltip)
-      tooltip:AddLine(label, 1, 0.82, 0)
-      tooltip:AddLine(story and body or Copy.tipRestartNoStory, 1, 1, 1, true)
+      ns.Style.TooltipLines(tooltip, label, story and body or Copy.tipRestartNoStory)
     end)
   end
   local rehearsing = story and state.rehearsing
@@ -78,13 +77,9 @@ ns.Style.HoverWash(UI.menuButton)
 ns.Style.Tooltip(UI.menuButton, function() return Copy.tipMenuTitle end,
   function() return Copy.tipMenuBody end)
 
-UI.libraryButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(UI.libraryButton, "secondary")
-UI.libraryButton:SetHeight(UI.HEADER_BUTTON_H)
+UI.libraryButton = ns.Style.TextButton(frame, "secondary", Copy.libraryLabel,
+  { height = UI.HEADER_BUTTON_H, onClick = function() ns.LibraryUI:Toggle() end })
 UI.libraryButton:SetPoint("RIGHT", UI.menuButton, "LEFT", -2, 0)
-UI.libraryButton:SetText(Copy.libraryLabel)
-ns.Style.FitButton(UI.libraryButton)
-UI.libraryButton:SetScript("OnClick", function() ns.LibraryUI:Toggle() end)
 ns.Style.Tooltip(UI.libraryButton, function() return Copy.tipLibraryTitle end,
   function() return Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
 
@@ -148,10 +143,7 @@ UI.statusText:SetJustifyH("LEFT")
 UI.statusText:SetWordWrap(false)
 UI.statusText:SetMaxLines(1)
 -- Hover for the full explanation; motion only, so the window still drags.
-UI.statusHit = CreateFrame("Frame", nil, frame)
-UI.statusHit:SetAllPoints(UI.statusText)
-UI.statusHit:SetMouseClickEnabled(false)
-UI.statusHit:SetMouseMotionEnabled(true)
+UI.statusHit = hitFrame(UI.statusText)
 ns.Style.Tooltip(UI.statusHit, nil, function()
   return UI.statusFull or (UI.statusText:IsTruncated() and UI.statusText:GetText()) or nil
 end, "ANCHOR_BOTTOM")
@@ -187,7 +179,7 @@ UI.sendButton:SetPoint("RIGHT", UI.skipButton, "LEFT", -UI.BUTTON_GAP, 0)
 
 -- The bound key beside the Send label (04.3 D-13), so the teller need not hover to find it.
 UI.sendKeyText = UI.sendButton:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-UI.sendKeyText:SetTextColor(ns.Style.MUTED_COLOR.r, ns.Style.MUTED_COLOR.g, ns.Style.MUTED_COLOR.b)
+ns.Util.SetColor(UI.sendKeyText, ns.Style.MUTED_COLOR)
 UI.sendKeyText:SetWordWrap(false)
 UI.sendKeyText:SetPoint("LEFT", UI.sendButton:GetFontString(), "RIGHT", UI.KEY_GAP, 0)
 UI.sendKeyText:Hide()
@@ -216,7 +208,7 @@ do
   ns.Style.Tooltip(UI.prevButton, function() return Copy.tipPrevTitle end, function()
     local state = ns.Player:State()
     if noStory(state) then return Copy.tipRestartNoStory end
-    if ns.Player.PrevSendable(state.index) == nil then return Copy.tipPrevAtStart end
+    if ns.Player:PrevSendable(state.index) == nil then return Copy.tipPrevAtStart end
     return Copy.tipPrevBody
   end)
   ns.Style.Tooltip(UI.skipButton, function() return Copy.tipSkipTitle end, function()
@@ -269,7 +261,7 @@ do
   local fill = banner:CreateTexture(nil, "BACKGROUND", nil, 1)
   fill:SetPoint("TOPLEFT", banner, "TOPLEFT", 1, -1)
   fill:SetPoint("BOTTOMRIGHT", banner, "BOTTOMRIGHT", -1, 1)
-  fill:SetColorTexture(0.141, 0.102, 0.063, 1)
+  fill:SetColorTexture(ns.Style.C.banner[1], ns.Style.C.banner[2], ns.Style.C.banner[3], 1)
   UI.bannerTitle = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   UI.bannerTitle:SetPoint("LEFT", banner, "LEFT", 8, 0)
   UI.bannerTitle:SetText(Copy.bannerTitle)
@@ -289,8 +281,7 @@ do
   UI.endButton:SetScript("OnClick", function() LMTYAS_ToggleRehearsal() end)
   ns.Style.Tooltip(UI.endButton, function() return Copy.endRehearsalLabel end,
     function() return Copy.tipEndRehearsalBody end)
-  local c = ns.Style.MUTED_COLOR
-  UI.bannerText:SetTextColor(c.r, c.g, c.b)
+  ns.Util.SetColor(UI.bannerText, ns.Style.MUTED_COLOR)
   banner:Hide()
 end
 
@@ -326,7 +317,7 @@ local setColor = ns.Util.SetColor
 
 -- Only the current row with text can be edited (D-09, D-11).
 local function isEditable(i, r)
-  return r ~= nil and ns.Story.IsSpoken(r.kind) and ns.Player.RowPhase(i) == "current"
+  return r ~= nil and ns.Story.IsSpoken(r.kind) and ns.Player:RowPhase(i) == "current"
 end
 
 -- Text shown for a choice row (prompt, plus the picked label once resolved) or an option element.
@@ -355,7 +346,7 @@ local function look(element)
   local color = KIND_COLORS[r.kind] or HIGHLIGHT_FONT_COLOR
   if r.kind == "choice" then
     -- The question to ask now stands out as much as a line to say; its answers below are gold.
-    if not r.picked and ns.Player.RowPhase(element.index) == "current" then
+    if not r.picked and ns.Player:RowPhase(element.index) == "current" then
       return choiceText(r), fonts.current, HIGHLIGHT_FONT_COLOR
     end
     return choiceText(r), fonts.row, color
@@ -369,7 +360,7 @@ local function look(element)
   end
   if r.kind == "note" then text = Copy.noteFmt:format(text) end
   if override then text = text .. " " .. Copy.editedTag end
-  if ns.Player.RowPhase(element.index) == "current" then
+  if ns.Player:RowPhase(element.index) == "current" then
     -- Gold is the line to say now; a yell stays red, because it is heard far away.
     return text, fonts.current, r.kind == "yell" and color or NORMAL_FONT_COLOR
   end
@@ -386,92 +377,73 @@ local function rowHint(row)
   return target.choice and Copy.hintChoice or Copy.hintMove:format(target.pos)
 end
 
--- Row initializer: the line's number, its text, a rule under it, byte flag and a highlight for the
--- current row. A line that wraps has one number and no rule inside, so it never looks like two.
-UI.view:SetElementInitializer("Button", function(row, element)
-  if not row.lmtyasInit then
-    row.lmtyasInit = true
-    row.Num = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    row.Num:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X, -UI.ROW_PAD)
-    row.Num:SetJustifyH("RIGHT")
-    row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.Text:SetWordWrap(true)
-    row.Text:SetJustifyH("LEFT")
-    row.Text:SetJustifyV("TOP")
-    row.Tag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    row.Tag:SetWordWrap(false)
-    row.Tag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
-    row.Tag:SetJustifyH("RIGHT")
-    row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    row.Flag:SetJustifyH("RIGHT")
-    row.EditButton = CreateFrame("Button", nil, row)
-    ns.Style.Button(row.EditButton, "normal")
-    row.EditButton:SetSize(UI.EDIT_W, UI.EDIT_H)
-    row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -UI.ROW_PAD + 1)
-    row.EditButton:SetText(Copy.editLabel)
-    row.EditButton:SetScript("OnClick", function()
-      if row.dataIndex then UI:BeginEdit(row.dataIndex) end
-    end)
-    ns.Style.Tooltip(row.EditButton, function() return Copy.tipEditTitle end,
-      function() return Copy.tipEditBody end)
-    local rule = ns.Style.Rule(row)
-    rule:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
-    rule:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
-    row.Highlight = ns.Style.Glow(row)
-    ns.Style.HoverWash(row)
-    row:HookScript("OnEnter", function(self)
-      local text = rowHint(self)
-      if text then UI:ShowHint(self, text) end
-    end)
-    row:HookScript("OnLeave", function(self) UI:HideHint(self) end)
-    -- Clicking a row only moves the cursor; it never sends (D-03).
-    row:RegisterForClicks("LeftButtonUp")
-    row:SetScript("OnClick", function(self)
-      if self.optionIndex then
-        LMTYAS_Choose(self.optionIndex)
-      elseif self.dataIndex then
-        ns.Player:JumpTo(self.dataIndex)
-      end
-    end)
-  end
-
-  UI:HideHint(row) -- the row may be reused for another line under the pointer
-  -- Every call: a text-size change reflows reinitialized rows.
-  local text, font, color = look(element)
-  row.Text:SetFontObject(font)
-  row.Text:SetText(text)
-  setColor(row.Text, color)
-  row.Num:SetFontObject(ns.Style.fonts.badge)
+-- The parts of a row, made once: the line's number, its text, a rule under it, byte flag, tag and a
+-- highlight for the current row. A line that wraps has one number and no rule inside, so it never
+-- looks like two.
+local function buildRow(row)
+  row.lmtyasInit = true
+  row.Num = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  row.Num:SetPoint("TOPLEFT", row, "TOPLEFT", UI.ROW_X, -UI.ROW_PAD)
   row.Num:SetWidth(UI.NUM_W)
-  row.dataIndex = element.index
-  row.optionIndex = element.option
-  row.Text:ClearAllPoints()
-  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", textX(), -UI.ROW_PAD)
-  if element.option then
-    -- Tail option row (D-09): numbered, clickable, never sends (D-10).
-    row.Num:SetText(tostring(element.option))
-    setColor(row.Num, NORMAL_FONT_COLOR)
-    row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -UI.ROW_PAD)
-    row.EditButton:Hide()
-    row.Text:Show()
-    row.Highlight:Show()
-    row.Flag:SetText("")
-    row.Tag:SetText("")
-    row:SetAlpha(1)
-    return
-  end
-  local r = element.row
-  local phase = ns.Player.RowPhase(element.index)
-  -- The same number as in the counter and the status line. Notes and choices are never sent.
-  row.Num:SetText(element.pos and tostring(element.pos) or "")
-  setColor(row.Num, ns.Style.DIM_COLOR)
+  row.Num:SetJustifyH("RIGHT")
+  row.Text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  row.Text:SetWordWrap(true)
+  row.Text:SetJustifyH("LEFT")
+  row.Text:SetJustifyV("TOP")
+  row.Tag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  row.Tag:SetWordWrap(false)
+  row.Tag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
+  row.Tag:SetJustifyH("RIGHT")
+  row.Flag = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  row.Flag:SetJustifyH("RIGHT")
+  row.EditButton = CreateFrame("Button", nil, row)
+  ns.Style.Button(row.EditButton, "normal")
+  row.EditButton:SetSize(UI.EDIT_W, UI.EDIT_H)
+  row.EditButton:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -UI.ROW_PAD + 1)
+  row.EditButton:SetText(Copy.editLabel)
+  row.EditButton:SetScript("OnClick", function()
+    if row.dataIndex then UI:BeginEdit(row.dataIndex) end
+  end)
+  ns.Style.Tooltip(row.EditButton, function() return Copy.tipEditTitle end,
+    function() return Copy.tipEditBody end)
+  local rule = ns.Style.Rule(row)
+  rule:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+  rule:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
+  row.Highlight = ns.Style.Glow(row)
+  ns.Style.HoverWash(row)
+  row:HookScript("OnEnter", function(self)
+    local text = rowHint(self)
+    if text then UI:ShowHint(self, text) end
+  end)
+  row:HookScript("OnLeave", function(self) UI:HideHint(self) end)
+  -- Clicking a row only moves the cursor; it never sends.
+  row:RegisterForClicks("LeftButtonUp")
+  row:SetScript("OnClick", function(self)
+    if self.optionIndex then
+      LMTYAS_Choose(self.optionIndex)
+    elseif self.dataIndex then
+      ns.Player:JumpTo(self.dataIndex)
+    end
+  end)
+end
 
-  local editing = element.index == UI.editingIndex
-  local editable = isEditable(element.index, r)
-  if editable and not editing then row.EditButton:Show() else row.EditButton:Hide() end
-  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", editable and -(UI.EDIT_W + 10) or -4, -UI.ROW_PAD)
+-- An answer to the question above it: numbered, and a click picks it.
+local function showOption(row, element)
+  row.Num:SetText(tostring(element.option))
+  setColor(row.Num, NORMAL_FONT_COLOR)
+  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -UI.ROW_PAD)
+  row.EditButton:Hide()
+  row.Text:Show()
+  row.Highlight:Show()
+  row.Flag:SetText("")
+  row.Tag:SetText("")
+  row:SetAlpha(1)
+end
+
+-- Puts the one edit box in the row that is edited, and takes it away from a row that no longer is.
+local function placeEditor(row, editing)
+  row.Text:SetShown(not editing)
   if editing then
-    row.Text:Hide()
     UI.editBox:SetParent(row)
     UI.editBox:ClearAllPoints()
     UI.editBox:SetPoint("TOPLEFT", row, "TOPLEFT", textX(), -UI.ROW_PAD)
@@ -481,46 +453,69 @@ UI.view:SetElementInitializer("Button", function(row, element)
     UI.editCounter:ClearAllPoints()
     UI.editCounter:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
     UI.editCounter:Show()
-  else
-    row.Text:Show()
-    if UI.editBox:GetParent() == row then
-      UI.editBox:Hide()
-      UI.editCounter:Hide()
-    end
+  elseif UI.editBox:GetParent() == row then
+    UI.editBox:Hide()
+    UI.editCounter:Hide()
   end
-  -- A waiting choice is a question to the audience; its options below are what is lit.
-  row.Highlight:SetShown(phase == "current" and r.kind ~= "choice")
-  -- Player rowStatus "failed" (D-16): a refused line stays current and is shown red.
-  local rowStatus = ns.Player.RowStatus(element.index)
-  if rowStatus == "failed" then
-    setColor(row.Text, RED_FONT_COLOR)
-    setColor(row.Tag, RED_FONT_COLOR)
-    row.Tag:SetText(Copy.tagNotSent)
-  elseif rowStatus == "unconfirmed" then
-    -- Echo never arrived but the teller moved on: the line's fate is unknown (D-17).
-    setColor(row.Text, ORANGE_FONT_COLOR)
-    setColor(row.Tag, ORANGE_FONT_COLOR)
-    row.Tag:SetText(Copy.tagUnconfirmed)
-  else
-    row.Tag:SetText("")
-  end
-  -- Tag first (rightmost), then the byte flag to its left.
+end
+
+-- failed: the line was refused and is still the current one. unconfirmed: the teller moved on, but
+-- nobody can tell whether it was heard.
+local STATUS_TAGS = {
+  failed = { text = Copy.tagNotSent, color = RED_FONT_COLOR },
+  unconfirmed = { text = Copy.tagUnconfirmed, color = ORANGE_FONT_COLOR },
+}
+
+-- The tag stands at the right, and the byte flag to the left of it.
+local function showMarks(row, level, label)
+  local tag = STATUS_TAGS[ns.Player:RowStatus(row.dataIndex)]
+  row.Tag:SetText(tag and tag.text or "")
   row.Flag:ClearAllPoints()
-  if row.Tag:GetText() ~= "" then
+  if tag then
+    setColor(row.Text, tag.color)
+    setColor(row.Tag, tag.color)
     row.Flag:SetPoint("BOTTOMRIGHT", row.Tag, "BOTTOMLEFT", -4, 0)
   else
     row.Flag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 4)
   end
-  row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
-
-  local level, label = ns.Story.ByteFlag(r, ns.Player:GetOverride(element.index))
-  if editing then level = nil end
-  if level == "warn" then
-    setColor(row.Flag, ORANGE_FONT_COLOR)
-  elseif level then
-    setColor(row.Flag, RED_FONT_COLOR)
-  end
+  if level then setColor(row.Flag, level == "warn" and ORANGE_FONT_COLOR or RED_FONT_COLOR) end
   row.Flag:SetText(level and label or "")
+end
+
+local function showLine(row, element)
+  local i, r = element.index, element.row
+  local phase = ns.Player:RowPhase(i)
+  -- The same number as in the counter and the status line. Notes and choices are never sent.
+  row.Num:SetText(element.pos and tostring(element.pos) or "")
+  setColor(row.Num, ns.Style.DIM_COLOR)
+  local editing, editable = i == UI.editingIndex, isEditable(i, r)
+  row.EditButton:SetShown(editable and not editing)
+  row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", editable and -(UI.EDIT_W + 10) or -4, -UI.ROW_PAD)
+  placeEditor(row, editing)
+  -- A waiting choice is a question to the audience; its options below are what is lit.
+  row.Highlight:SetShown(phase == "current" and r.kind ~= "choice")
+  row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
+  if editing then
+    showMarks(row) -- the editor has its own counter
+  else
+    showMarks(row, ns.Story.ByteFlag(r, ns.Player:GetOverride(i)))
+  end
+end
+
+UI.view:SetElementInitializer("Button", function(row, element)
+  if not row.lmtyasInit then buildRow(row) end
+  UI:HideHint(row) -- the row may be reused for another line under the pointer
+  -- Every call: a text-size change reflows reinitialized rows.
+  local text, font, color = look(element)
+  row.Text:SetFontObject(font)
+  row.Text:SetText(text)
+  setColor(row.Text, color)
+  row.Num:SetFontObject(ns.Style.fonts.badge)
+  row.dataIndex = element.index
+  row.optionIndex = element.option
+  row.Text:ClearAllPoints()
+  row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", textX(), -UI.ROW_PAD)
+  if element.option then showOption(row, element) else showLine(row, element) end
 end)
 
 UI.view:SetElementExtentCalculator(function(_, element)
@@ -534,7 +529,7 @@ UI.view:SetElementExtentCalculator(function(_, element)
   local h = math.max(UI.ROW_MIN, (UI.measure:GetStringHeight() or 0) + 2 * UI.ROW_PAD)
   if not r or r.kind == "choice" then return h end
   if editable then h = math.max(h, UI.EDIT_H + 2 * UI.ROW_PAD - 2) end
-  if ns.Story.ByteFlag(r, ns.Player:GetOverride(element.index)) or ns.Player.RowStatus(element.index) then
+  if ns.Story.ByteFlag(r, ns.Player:GetOverride(element.index)) or ns.Player:RowStatus(element.index) then
     h = h + UI.FLAG_H
   end
   return h
@@ -554,9 +549,8 @@ local covered
 function UI:SetStatus(text, colorKey, full)
   covered = nil
   self.statusFull = full
-  local c = COLORS[colorKey] or COLORS.neutral
   self.statusColor = colorKey or "neutral"
-  self.statusText:SetTextColor(c.r, c.g, c.b)
+  setColor(self.statusText, COLORS[colorKey] or COLORS.neutral)
   self.statusText:SetText(text or "")
 end
 
@@ -566,9 +560,8 @@ function UI:ShowHint(row, text)
   else
     covered = { row = row, text = self.statusText:GetText(), color = self.statusColor, full = self.statusFull }
   end
-  local c = ns.Style.MUTED_COLOR
   self.statusFull = nil
-  self.statusText:SetTextColor(c.r, c.g, c.b)
+  setColor(self.statusText, ns.Style.MUTED_COLOR)
   self.statusText:SetText(text)
 end
 
@@ -663,30 +656,21 @@ function UI:ShowMode(rehearsing, offersNext, cause)
   return true
 end
 
--- Renders the prompter from Player state. Status copy is set only when cause is given.
-function UI:Refresh(state, result, cause)
-  if not state or not state.storyId then
-    self.titleText:SetText(Copy.noStoryTitle)
-    self.counterText:SetText("")
-    self.progressPart = 0
-    self:DrawProgress()
-    self.sendButton:SetEnabled(false)
-    self.prevButton:SetEnabled(false)
-    self.skipButton:SetEnabled(false)
-    self:ShowMode(false, false)
-    self:UpdateSendKey()
-    self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
-    return
-  end
-
-  local rehearsing = state.rehearsing == true
-  local moved = self:ShowMode(rehearsing, state.finished and not rehearsing, cause)
-  self.titleText:SetText(state.title)
-  self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
-  self.progressPart = state.finished and 1 or math.max(0, state.pos - 1) / math.max(1, state.sendableTotal)
+function UI:ShowNoStory()
+  self.titleText:SetText(Copy.noStoryTitle)
+  self.counterText:SetText("")
+  self.progressPart = 0
   self:DrawProgress()
+  self.sendButton:SetEnabled(false)
+  self.prevButton:SetEnabled(false)
+  self.skipButton:SetEnabled(false)
+  self:ShowMode(false, false)
+  self:UpdateSendKey()
+  self:SetStatus(Copy.errors.no_story, "error", Copy.noStoryBody)
+end
 
-  -- Option elements are tail elements after the pending choice row (never in the middle).
+-- What the list shows: the lines so far, and after a waiting choice its options.
+local function listElements(state)
   local elements, number = {}, 0
   for i, row in ipairs(state.rows) do
     local sendable = ns.Story.IsSendable(row.kind)
@@ -698,96 +682,117 @@ function UI:Refresh(state, result, cause)
       elements[#elements + 1] = { index = state.choice.index, option = k, label = label }
     end
   end
-  if cause == "load" or cause == "restart" or cause == "resume" or cause == "pick" or cause == "unpick"
-    or cause == "rehearse" or cause == "rehearse_end" or self.elementCount ~= #elements then
+  return elements
+end
+
+-- After these the rows may be others, also when there are as many as before.
+local NEW_ROWS = { load = true, restart = true, resume = true, pick = true, unpick = true, rehearse = true, rehearse_end = true }
+
+function UI:ShowRows(state, cause)
+  local elements = listElements(state)
+  if NEW_ROWS[cause] or self.elementCount ~= #elements then
     self.elementCount = #elements
     self.list:SetDataProvider(CreateDataProvider(elements))
   else
     self:RelayoutRows()
   end
+end
 
+function UI:ShowButtons(state)
+  local rehearsing = state.rehearsing
+  local label, enabled
   if state.choice then
-    self.sendButton:SetText(Copy.pickLabel)
-    self.sendButton:SetEnabled(false)
+    label, enabled = Copy.pickLabel, false
   elseif state.finished then
-    self.sendButton:SetText(rehearsing and Copy.rehearsalDoneLabel or self:EndLabel())
-    self.sendButton:SetEnabled(not rehearsing)
+    label, enabled = rehearsing and Copy.rehearsalDoneLabel or self:EndLabel(), not rehearsing
   else
-    self.sendButton:SetText(rehearsing and Copy.rehearseLineLabel or self:SendLabel(state))
-    self.sendButton:SetEnabled(true)
+    label, enabled = rehearsing and Copy.rehearseLineLabel or self:SendLabel(state), true
   end
+  self.sendButton:SetText(label)
+  self.sendButton:SetEnabled(enabled)
   self:UpdateSendKey()
-  self.prevButton:SetEnabled(ns.Player.PrevSendable(state.index) ~= nil)
+  self.prevButton:SetEnabled(ns.Player:PrevSendable(state.index) ~= nil)
   self.skipButton:SetEnabled(not state.finished)
+end
 
-  if rehearsing and state.finished and (cause == "rehearsed" or cause == "skip") then
-    UI:SetBaseStatus(Copy.rehearsalFinished, "finished")
-  elseif cause == "rehearse" or (rehearsing and cause == "restart") then
-    UI:SetBaseStatus(Copy.rehearsalStart, "neutral")
-  elseif cause == "rehearsed" then
-    UI:SetBaseStatus(Copy.rehearsedLine:format(result.pos), "neutral")
-  elseif cause == "rehearse_end" then
-    UI:SetBaseStatus(state.finished and Copy.rehearsalEndedDone or Copy.rehearsalEnded:format(state.pos), "neutral")
-  elseif cause == "prev" then
-    UI:SetBaseStatus(Copy.movedBack:format(state.pos), "neutral")
-  elseif cause == "skip" then
-    if state.finished then
-      self:ShowFinished()
-    else
-      UI:SetBaseStatus(Copy.skipped:format(state.pos), "neutral")
-    end
-  elseif cause == "jump" then
-    UI:SetBaseStatus(Copy.jumped:format(state.pos), "neutral")
-  elseif cause == "load" then
-    UI:SetBaseStatus(Copy.ready, "neutral", Copy.readyFull)
-  elseif cause == "resume" then
+local function ready() return Copy.ready, "neutral", Copy.readyFull end
+
+-- What the status line says after each cause: text, colour and full text. Nothing: it stays.
+local STATUS = {
+  load = ready,
+  sent = function(state, result)
+    if state.finished then return Copy.finished, "finished", Copy.finishedFull end
+    local said = Copy.sent[result.kind]:format(result.pos)
+    return said, "neutral", said .. Copy.sentMore
+  end,
+  prev = function(state) return Copy.movedBack:format(state.pos) end,
+  jump = function(state) return Copy.jumped:format(state.pos) end,
+  skip = function(state)
+    if not state.finished then return Copy.skipped:format(state.pos) end
+    if state.rehearsing then return Copy.rehearsalFinished, "finished" end
+    return Copy.finishedSkipped, "finished", Copy.finishedFull
+  end,
+  restart = function(state) return state.rehearsing and Copy.rehearsalStart or Copy.restarted end,
+  resume = function(state, result)
     local notice = result and result.notice
-    if notice == "same" then
-      UI:SetBaseStatus(Copy.resumed:format(state.pos), "neutral")
-    elseif notice == "updated" then
-      UI:SetBaseStatus(Copy.resumeUpdated:format(state.pos), "neutral")
-    elseif notice == "changed" then
-      UI:SetBaseStatus(Copy.resumeChanged, "neutral")
-    else
-      UI:SetBaseStatus(Copy.ready, "neutral", Copy.readyFull)
-    end
-  elseif cause == "restart" then
-    UI:SetBaseStatus(Copy.restarted, "neutral")
-  elseif cause == "sent" then
-    if state.finished then
-      UI:SetBaseStatus(Copy.finished, "finished", Copy.finishedFull)
-    else
-      local said = Copy.sent[result.kind]:format(result.pos)
-      UI:SetBaseStatus(said, "neutral", said .. Copy.sentMore)
-    end
-  elseif cause == "late" then
+    if notice == "same" then return Copy.resumed:format(state.pos) end
+    if notice == "updated" then return Copy.resumeUpdated:format(state.pos) end
+    if notice == "changed" then return Copy.resumeChanged end
+    return ready()
+  end,
+  late = function(state)
     local n = state.finished and state.pos or state.pos - 1
-    UI:SetBaseStatus(Copy.late:format(n), "neutral", Copy.lateFull:format(n))
-  elseif cause == "pick" and not state.choice then
-    -- The event fires before Choose fills result.option, so read the newest picked choice row.
+    return Copy.late:format(n), "neutral", Copy.lateFull:format(n)
+  end,
+  pick = function(state)
+    -- The event comes before Choose has filled in result.option, so look for the last answer.
     for i = #state.rows, 1, -1 do
       local r = state.rows[i]
-      if r.kind == "choice" and r.picked then
-        UI:SetBaseStatus(Copy.picked:format(r.picked, r.options[r.picked]), "neutral")
-        break
-      end
+      if r.kind == "choice" and r.picked then return Copy.picked:format(r.picked, r.options[r.picked]) end
     end
-  elseif cause == nil then
-    self:SetStatus(lastStatus.text, lastStatus.color, lastStatus.full)
-  end
-  -- A waiting choice outranks the per-cause message (D-09).
-  if state.choice and cause ~= nil and cause ~= "failed" and cause ~= "unconfirmed" and cause ~= "late"
-    and cause ~= "lateclear" then
-    UI:SetBaseStatus(Copy.choiceStatus, "neutral")
-  end
+  end,
+  rehearse = function() return Copy.rehearsalStart end,
+  rehearsed = function(state, result)
+    if state.finished then return Copy.rehearsalFinished, "finished" end
+    return Copy.rehearsedLine:format(result.pos)
+  end,
+  rehearse_end = function(state)
+    return state.finished and Copy.rehearsalEndedDone or Copy.rehearsalEnded:format(state.pos)
+  end,
+}
 
+-- What was heard or not matters more than a waiting choice.
+local ECHO_CAUSES = { failed = true, unconfirmed = true, late = true, lateclear = true }
+
+function UI:ShowCause(state, result, cause)
+  if cause == nil then
+    self:SetStatus(lastStatus.text, lastStatus.color, lastStatus.full)
+  elseif state.choice and not ECHO_CAUSES[cause] then
+    self:SetBaseStatus(Copy.choiceStatus, "neutral")
+  elseif STATUS[cause] then
+    local text, color, full = STATUS[cause](state, result)
+    if text then self:SetBaseStatus(text, color or "neutral", full) end
+  end
+end
+
+-- Renders the prompter from Player state. The status line changes only when a cause is given.
+function UI:Refresh(state, result, cause)
+  if not state or not state.storyId then return self:ShowNoStory() end
+  local moved = self:ShowMode(state.rehearsing == true, state.finished and not state.rehearsing, cause)
+  self.titleText:SetText(state.title)
+  self.counterText:SetText(state.pos .. " / " .. state.sendableTotal .. (state.choice and "+" or ""))
+  self.progressPart = state.finished and 1 or math.max(0, state.pos - 1) / math.max(1, state.sendableTotal)
+  self:DrawProgress()
+  self:ShowRows(state, cause)
+  self:ShowButtons(state)
+  self:ShowCause(state, result, cause)
   -- Relayout also scrolls; it is needed when the banner changed the list's height.
   if moved then self:Relayout() else self:ScrollToCurrent(state) end
 end
 
 -- The end was reached without sending the last line, or Send was pressed there again.
 function UI:ShowFinished()
-  if ns.Player.IsRehearsing() then
+  if ns.Player:IsRehearsing() then
     UI:SetBaseStatus(Copy.rehearsalFinished, "finished")
   else
     UI:SetBaseStatus(Copy.finishedSkipped, "finished", Copy.finishedFull)

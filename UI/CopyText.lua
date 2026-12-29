@@ -21,11 +21,9 @@ frame:SetPoint("CENTER")
 ns.Style.Movable(frame)
 tinsert(UISpecialFrames, "LMTYASCopyTextFrame")
 
-CopyText.help = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+CopyText.help = ns.Style.Text(frame, "GameFontHighlight", { wrap = true })
 CopyText.help:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP)
 CopyText.help:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
-CopyText.help:SetJustifyH("LEFT")
-CopyText.help:SetWordWrap(true)
 
 local box = CreateFrame("Frame", nil, frame, "ScrollingEditBoxTemplate")
 CopyText.box = box
@@ -41,13 +39,7 @@ if ScrollUtil and ScrollUtil.RegisterScrollBoxWithScrollBar and box:GetScrollBox
 end
 
 local function button(text, onClick)
-  local b = CreateFrame("Button", nil, frame)
-  ns.Style.Button(b, "normal")
-  b:SetHeight(BUTTON_H)
-  b:SetText(text)
-  ns.Style.FitButton(b, 100)
-  b:SetScript("OnClick", onClick)
-  return b
+  return ns.Style.TextButton(frame, "normal", text, { height = BUTTON_H, minW = 100, onClick = onClick })
 end
 
 local parts, part = {}, 1

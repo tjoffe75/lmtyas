@@ -58,7 +58,7 @@ local function useEverything()
   ns.Import.frame._scripts.OnDragStop(ns.Import.frame)
   ns.SlashHandlers.minimap()
   P:Load("b:starter")
-  P.Next()
+  P:Next()
   ns.Voice.SetTellAs("Dwarf")
   WowStub.Fire("PLAYER_ENTERING_WORLD", true, false)
   ns.UI:Hide()
@@ -94,7 +94,7 @@ do
   T.eq(WowStub.printed[1], "lmtyas: this character's reading positions are from a newer version of lmtyas. They are left unchanged, and changes to them are not saved.", "character message")
   local ok, id = ns.Own.Save("Kept", "Hi")
   P:Load("b:starter")
-  P.Next()
+  P:Next()
   T.ok(ok and LMTYAS_DB.stories[id] ~= nil, "story saved")
   T.ok(same(char, char0), "newer character data unchanged")
 
@@ -102,7 +102,7 @@ do
   local db0 = copy(db)
   login(db, {})
   P:Load("b:starter")
-  P.Next()
+  P:Next()
   T.eq(LMTYAS_CharDB.resume.storyId, "b:starter", "character data is saved as usual")
   T.ok(same(db, db0), "newer account data unchanged")
 end
@@ -158,7 +158,7 @@ do
   T.ok(#WowStub.errors == 1 and WowStub.errors[1]:find("boom", 1, true) ~= nil, "failed upgrade: error reported")
   T.eq(#WowStub.printed, 1, "failed upgrade: one message")
   T.eq(WowStub.printed[1], "lmtyas: saved data could not be updated. It is left unchanged, and changes you make now are not saved.", "failed upgrade: message")
-  P.Next()
+  P:Next()
   T.ok(same(char, char0), "failed upgrade: still unchanged after telling")
   DB.SCHEMA, DB.STEPS = schema, stepsWere
 end

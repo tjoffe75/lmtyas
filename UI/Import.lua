@@ -193,27 +193,18 @@ Import.status:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
 Import.status:SetPoint("RIGHT", frame, "RIGHT", -(PAD * 2 + BUTTON_W * 2), 0)
 Import.status:SetJustifyH("LEFT")
 
-Import.cancelButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(Import.cancelButton, "normal")
-Import.cancelButton:SetSize(BUTTON_W, BUTTON_H)
+Import.cancelButton = ns.Style.TextButton(frame, "normal", Copy.cancelLabel,
+  { width = BUTTON_W, height = BUTTON_H, onClick = function() Import:Cancel() end })
 Import.cancelButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD + 8)
-Import.cancelButton:SetText(Copy.cancelLabel)
-Import.cancelButton:SetScript("OnClick", function() Import:Cancel() end)
 
-Import.saveButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(Import.saveButton, "primary")
-Import.saveButton:SetSize(BUTTON_W, BUTTON_H)
+Import.saveButton = ns.Style.TextButton(frame, "primary", Copy.saveLabel,
+  { width = BUTTON_W, height = BUTTON_H, onClick = function() Import:Save() end })
 Import.saveButton:SetPoint("RIGHT", Import.cancelButton, "LEFT", -8, 0)
-Import.saveButton:SetText(Copy.saveLabel)
 Import.saveButton:SetEnabled(false)
-Import.saveButton:SetScript("OnClick", function() Import:Save() end)
 
 -- Insert example sits left of Save; the status line stops before it.
-Import.insertButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(Import.insertButton, "secondary")
-Import.insertButton:SetHeight(BUTTON_H)
-Import.insertButton:SetWidth(BUTTON_W)
-Import.insertButton:SetText(Copy.insertExampleLabel)
+Import.insertButton = ns.Style.TextButton(frame, "secondary", Copy.insertExampleLabel,
+  { width = BUTTON_W, height = BUTTON_H })
 Import.insertButton:SetPoint("RIGHT", Import.saveButton, "LEFT", -8, 0)
 Import.status:ClearAllPoints()
 Import.status:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", PAD, PAD)
@@ -228,12 +219,8 @@ Import.insertButton:SetScript("OnClick", function()
 end)
 
 -- Only while an own story is changed: the way to a new one.
-Import.newButton = CreateFrame("Button", nil, frame)
-ns.Style.Button(Import.newButton, "secondary")
-Import.newButton:SetHeight(20)
-Import.newButton:SetText(Copy.newLabel)
-ns.Style.FitButton(Import.newButton)
-Import.newButton:SetScript("OnClick", function() Import:Open() end)
+Import.newButton = ns.Style.TextButton(frame, "secondary", Copy.newLabel,
+  { height = 20, onClick = function() Import:Open() end })
 ns.Style.Tooltip(Import.newButton, Copy.newLabel, Copy.tipNewBody)
 Import.newButton:Hide()
 
@@ -296,7 +283,7 @@ function Import:BuildPreview(result)
         settle()
         base, told = el, el
       elseif it.kind == "variant" and base then
-        el.text = "|cffffd100" .. it.who .. ":|r" .. el.text:sub(#it.who + 2)
+        el.text = ns.Style.GOLD_CODE .. it.who .. ":|r" .. el.text:sub(#it.who + 2)
         el.dim = true
         for _, key in ipairs(it.keys) do
           local r = key == voice.race and 2 or key == voice.faction and 1 or 0

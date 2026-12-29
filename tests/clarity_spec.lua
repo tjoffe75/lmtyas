@@ -143,12 +143,12 @@ do
   UI.editingIndex = nil
 
   -- in rehearsal
-  P.StartRehearsal()
+  P:StartRehearsal()
   frames = WowStub.InitRows(UI.list)
   WowStub.Enter(frames[4])
   T.eq(status(), C.hintMove:format(2), "hints in rehearsal")
   WowStub.Leave(frames[4])
-  P.StopRehearsal()
+  P:StopRehearsal()
 
   for _, k in ipairs({ "hintMove", "hintChoice", "hintPick", "hintRepick" }) do
     T.ok(#(C[k]:gsub("%%d", "99")) <= 44, k .. " is short enough for the status line")
@@ -268,18 +268,18 @@ do
 
   -- rehearsal
   P:Load(id)
-  P.StartRehearsal()
+  P:StartRehearsal()
   P:Next()
   P:Next()
   button("rehearsal done", C.rehearsalDoneLabel, false, false, false)
   LMTYAS_SendNext()
   T.eq(status(), C.rehearsalFinished, "key at the end of a rehearsal")
-  P.StopRehearsal()
+  P:StopRehearsal()
   button("live again", C.sendLabel, true, true, true)
   P:JumpTo(2)
   P:Skip()
-  P.StartRehearsal()
-  P.StopRehearsal()
+  P:StartRehearsal()
+  P:StopRehearsal()
   button("ended on a finished story", "Choose next story", true, false, false)
 
   -- no story

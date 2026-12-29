@@ -220,6 +220,7 @@ do
   for i = 1, #a do if a[i].kind ~= b[i].kind or a[i].text ~= b[i].text then same = false end end
   T.ok(same, "copy rows equal")
   T.eq(LMTYAS_DB.stories[nid2].meta.summary, origStory.meta.summary, "a copy keeps what the story is about")
+  T.eq(ns.Library[nid2].meta.summary, origStory.meta.summary, "the Library says what the copy is about")
   T.eq(LMTYAS_DB.stories[nid2].meta.author, nil, "but is not signed by its author")
   local _, nid3 = O.Duplicate("b:starter", nil)
   T.eq(LMTYAS_DB.stories[nid3].title, origTitle .. " (copy) (2)", "second copy suffix")
