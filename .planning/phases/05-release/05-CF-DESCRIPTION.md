@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta7. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta8. Not on the page yet: the text there is the one for beta7. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -38,18 +38,19 @@ This is what the people around the fire see:
 
 ## What you can do
 
-- **Tell line by line.** One press sends one line as `/say`, an emote or an animation such as `/bow`. You can hide the window and tell the whole story with a key.
+- **Tell line by line.** One press sends one line as `/say`, `/yell`, an emote or an animation such as `/bow`. You can hide the window and tell the whole story with a key.
 - **Stay in control.** Go back, skip, or change a line just before you say it. Your place in every story is remembered.
 - **Rehearse in private.** Practise a story from start to end. Only you see the lines.
 - **Let the audience choose.** Stories can branch, so your listeners decide what happens next.
 - **Start right away.** Fifteen stories are included: a short starter story and fourteen original retellings of Azeroth lore, from Hogger to the Plaguelands. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
-- **Write your own.** Type or paste a story, or duplicate an included one and change it.
+- **Write your own.** Type or paste a story, or duplicate an included one and change it. Help beside your text has a button for everything a story can hold, with 35 animations to pick from.
+- **Sound like who you are.** A line can have its own version for a dwarf, a troll or the whole Horde, and the right one is said by itself.
 - **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
 - **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
-- **Find a story for the place.** Stories set in the zone you are in come first, and you can star your favourites.
+- **Find the right story.** Search titles, places, moods and the words of the stories. Stories set in the zone you are in come first, and you can star your favourites.
 - **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
 - **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
-- **Share and back up.** Copy one of your own stories, or all of them, as text. Paste it into Import to get everything back. Nothing is overwritten.
+- **Share and back up.** Copy one of your own stories, or all of them, as text. Paste it into Write to get everything back. Nothing is overwritten.
 
 ## Your first story
 
@@ -61,7 +62,7 @@ To use a key instead, open the menu in the window (the three dots) and choose **
 
 ## Write your own story
 
-One line of text is one line of the story. Open `/lmtyas import` and write:
+One line of text is one line of the story. Open `/lmtyas`, choose **Write** and write:
 
 ```
 Come close, friends.
@@ -97,7 +98,7 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order, once beta4 is published, since they show its new stories:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. For beta8, pictures 2 and 5 are new:
 
 | File | Title | Description |
 |------|-------|-------------|
