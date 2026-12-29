@@ -19,7 +19,6 @@ local frame = CreateFrame("Frame", "LMTYASWelcomeFrame", UIParent)
 Welcome.frame = frame
 -- Same strata as the prompter and Blizzard's SettingsPanel, so Key Bindings can come in front.
 frame:SetFrameStrata("HIGH")
-frame:SetToplevel(true)
 ns.Style.Window(frame, Copy.welcomeTitle)
 frame:SetSize(Welcome.W, 340)
 frame:SetPoint("CENTER", 0, 120)

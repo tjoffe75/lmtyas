@@ -45,8 +45,7 @@ UI.offersNext = false
 -- SettingsPanel, so clicking either window brings it to the front. The docked Background sheet is
 -- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
 frame:SetFrameStrata("HIGH")
-frame:SetToplevel(true)
-ns.Style.Window(frame, "") -- the bar holds the title of the story, see titleText
+ns.Style.Window(frame, "", true) -- the bar holds the title of the story, see titleText
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H)
 frame:SetPoint("CENTER", 0, 120)
 frame:SetMovable(true)

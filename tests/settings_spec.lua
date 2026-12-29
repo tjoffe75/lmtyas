@@ -20,7 +20,7 @@ T.eq(sl.options.minValue, 70, "slider min")
 T.eq(sl.options.maxValue, 100, "slider max")
 T.eq(sl.options.steps, 5, "slider step")
 T.eq(sl.options._fmt.fn(80), "80%", "label formatter")
-T.eq(sl.tooltip, "Changes the window background only. Text and buttons stay fully visible.", "slider tooltip")
+T.eq(sl.tooltip, ns.Copy.opacityHelp, "slider tooltip")
 
 T.eq(p.getValue(), 95, "getter default")
 p.setValue(40)

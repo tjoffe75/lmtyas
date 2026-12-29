@@ -244,12 +244,13 @@ function Style.FitTitle(frame)
   if max > 0 and w > max then text:SetWidth(max) end
 end
 
--- Fill and a thin edge, without a title bar.
-function Style.Panel(frame)
+-- Fill and a thin edge, without a title bar. Solid, so that a window hides what is behind it. Only
+-- the prompter and its sheet are seeThrough: they follow the background opacity in the settings.
+function Style.Panel(frame, seeThrough)
   frame.Bg = frame:CreateTexture(nil, "BACKGROUND")
   frame.Bg:SetAllPoints(frame)
-  frame.Bg:SetColorTexture(C.fill[1], C.fill[2], C.fill[3], Style.opacity)
-  Style.fills[#Style.fills + 1] = frame.Bg
+  frame.Bg:SetColorTexture(C.fill[1], C.fill[2], C.fill[3], seeThrough and Style.opacity or 1)
+  if seeThrough then Style.fills[#Style.fills + 1] = frame.Bg end
   ring(frame, 0, 1, C.edge, "BORDER")
   ring(frame, 1, 1, C.outline, "BORDER")
 end
@@ -263,11 +264,17 @@ function Style.AnyWindowVisible()
   return false
 end
 
-function Style.Window(frame, title)
+function Style.Window(frame, title, seeThrough)
   if frame.lmtyasStyled then return end
-  Style.Panel(frame)
+  Style.Panel(frame, seeThrough)
   windows[#windows + 1] = frame
-  frame:HookScript("OnShow", function() ns.Events:Fire("WINDOW_SHOWN") end)
+  -- The window opened or clicked last is in front, whole. A docked panel follows its window.
+  local own = frame:GetParent() == UIParent
+  if own then frame:SetToplevel(true) end
+  frame:HookScript("OnShow", function()
+    if own then frame:Raise() end
+    ns.Events:Fire("WINDOW_SHOWN")
+  end)
 
   -- Title bar: the title to the left, a line under it.
   local barLine = Style.Rule(frame)

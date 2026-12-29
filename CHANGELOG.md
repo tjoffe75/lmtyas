@@ -4,6 +4,7 @@
 
 - **Help while you write:** Import has a Help panel beside the window with everything a story can hold. Click a line to put it in your text, where it works.
 - **Clearer mistakes:** a line that does not work now says what to write instead, and an answer or a jump that leads nowhere is marked on its own line.
+- **Windows no longer show through each other:** the window you open or click comes to the front and hides what is behind it. Background opacity now changes the prompter and its Background sheet only.
 - Insert example now shows every animation, exact speech and the background sheet.
 
 ## 1.0.0-beta7

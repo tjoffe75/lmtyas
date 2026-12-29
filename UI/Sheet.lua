@@ -41,7 +41,7 @@ end
 local frame = CreateFrame("Frame", "LMTYASSheetFrame", parent)
 Sheet.frame = frame
 frame:SetWidth(SHEET_W)
-ns.Style.Window(frame, Copy.backgroundLabel)
+ns.Style.Window(frame, Copy.backgroundLabel, true)
 frame:Hide()
 
 local TOP = -ns.Style.BAR_H - 10

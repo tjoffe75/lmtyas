@@ -5,6 +5,12 @@ local _, ns = ...
 local Util = {}
 ns.Util = Util
 
+-- Asks in the client's own popup, in front of our windows: they share its strata.
+function Util.Ask(...)
+  local popup = StaticPopup_Show(...)
+  if popup then popup:Raise() end
+end
+
 function Util.Trim(s)
   return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end

@@ -16,7 +16,6 @@ CopyText.frame = frame
 frame:Hide()
 ns.Style.Window(frame, Copy.copyAsText)
 frame:SetFrameStrata("DIALOG")
-frame:SetToplevel(true)
 frame:SetSize(CopyText.W, CopyText.H)
 frame:SetPoint("CENTER")
 frame:SetMovable(true)
@@ -111,6 +110,7 @@ local function open(title, help, texts)
   CopyText.help:SetText(help)
   parts, part = texts, 1
   frame:Show()
+  frame:Raise() -- it may be open already
   showPart()
 end
 

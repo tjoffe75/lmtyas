@@ -95,7 +95,7 @@ function ns.ResetAll()
     ns.Print(ns.Copy.resetCombat)
     return
   end
-  StaticPopup_Show("LMTYAS_RESET")
+  ns.Util.Ask("LMTYAS_RESET")
 end
 
 ns.SlashHandlers.reset = function() ns.ResetAll() end

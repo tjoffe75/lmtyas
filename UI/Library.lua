@@ -718,6 +718,7 @@ end
 
 function L:Open(id)
   frame:Show()
+  frame:Raise() -- it may be open already
   if id then self:Select(id) else self:Refresh(true) end
 end
 
@@ -783,7 +784,7 @@ end
 -- Asks before leaving the story in progress for story `id` (shared with Import save).
 function L:OfferSwitch(id, opts)
   local pos, title = ns.Player:LivePosition()
-  StaticPopup_Show("LMTYAS_SWITCH", Copy.switchConfirm:format(pos, sanitize(title)), nil,
+  ns.Util.Ask("LMTYAS_SWITCH", Copy.switchConfirm:format(pos, sanitize(title)), nil,
     { id = id, rehearse = opts and opts.rehearse })
 end
 
@@ -794,7 +795,7 @@ end
 function L:Delete(id)
   local record = id and ns.Own.IsOwnId(id) and ns.Own.Get(id)
   if not record then return end
-  StaticPopup_Show("LMTYAS_DELETE", Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
+  ns.Util.Ask("LMTYAS_DELETE", Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
 end
 
 -- Copies a bundled story into the teller's own stories (in their voice) and opens it for editing.

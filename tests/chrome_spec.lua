@@ -91,7 +91,6 @@ T.ok(ns.UI.editBox.lmtyasFill ~= nil, "inline edit fill")
 local Lib, Imp = ns.LibraryUI, ns.Import
 for _, f in ipairs({ LMTYASLibraryFrame, LMTYASImportFrame }) do
   T.eq(f.lmtyasStyled, true, "window styled")
-  T.ok(inFills(f.Bg), "window Bg in fills")
   T.ok(f.CloseButton ~= nil, "window close button")
 end
 T.eq(LMTYASImportFrame.TitleText:GetText(), "New story", "import title")
@@ -128,8 +127,25 @@ for _, r in ipairs(rows) do
 end
 T.ok(checked > 0, "library rows checked")
 
-T.eq(#S.fills, 9, "eight windows and the offer share fills")
+-- Only the prompter and its sheet are seen through. The rest hide what is behind them.
 S.SetOpacity(0.75)
-for _, bg in ipairs(S.fills) do T.eq(bg._tex.a, 0.75, "all fills follow opacity") end
+T.eq(#S.fills, 2, "two fills follow the opacity")
+T.eq(ns.UI.frame.Bg._tex.a, 0.75, "the prompter")
+T.eq(ns.Sheet.frame.Bg._tex.a, 0.75, "and its sheet")
+for name, f in pairs({
+  library = Lib.frame, import = Imp.frame, help = ns.WriteHelp.frame, welcome = ns.Welcome.frame,
+  offer = _G.LMTYASOfferFrame, copy = _G.LMTYASCopyTextFrame,
+}) do T.eq(f.Bg._tex.a, 1, name .. " is solid") end
+
+-- The window opened or clicked last is in front
+for name, f in pairs({ library = Lib.frame, import = Imp.frame, prompter = ns.UI.frame, welcome = ns.Welcome.frame }) do
+  T.ok(f:IsToplevel(), name .. " comes forward when clicked")
+end
+T.eq(ns.WriteHelp.frame:IsToplevel(), false, "a docked panel follows its window")
+Lib:Open()
+Imp:Open()
+T.eq(WowStub.raised, Imp.frame, "opened in front")
+Lib:Open()
+T.eq(WowStub.raised, Lib.frame, "also when it was open already")
 
 return T.failures()

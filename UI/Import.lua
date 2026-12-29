@@ -724,7 +724,7 @@ function Import:Save()
   local other = ns.Own.FindByTitle(title)
   if other and other ~= self.editingId then
     data.otherId = other
-    StaticPopup_Show("LMTYAS_TITLE_CLASH", Copy.titleClash:format(ns.Story.Sanitize(title)), nil, data)
+    ns.Util.Ask("LMTYAS_TITLE_CLASH", Copy.titleClash:format(ns.Story.Sanitize(title)), nil, data)
     return
   end
   self:Commit("direct", data)
@@ -753,6 +753,7 @@ function Import:Open(storyId, opts)
   if fold then self:SetDetailsOpen(false) end
   self:UpdateDetails()
   frame:Show()
+  frame:Raise() -- it may be open already
   ns.Style.FitButton(self.insertButton, BUTTON_W)
   self:Refresh()
   frame.TitleText:SetText(self.plan and Copy.importMany or title)

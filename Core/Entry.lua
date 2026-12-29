@@ -156,7 +156,7 @@ StaticPopupDialogs["LMTYAS_RESET"] = {
 -- Mid-story restart asks first; shown even with the window hidden. A rehearsal has nothing to lose.
 function LMTYAS_Restart()
   if not ns.Player.IsRehearsing() and ns.Player:IsMidStory() then
-    StaticPopup_Show("LMTYAS_RESTART")
+    ns.Util.Ask("LMTYAS_RESTART")
   else
     ns.Player:Restart()
   end

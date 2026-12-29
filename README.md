@@ -105,7 +105,7 @@ Original work.
 
 Open them from the menu in the window or `/lmtyas settings`.
 
-- **Background opacity:** 70 to 100 percent.
+- **Background opacity:** how much you see through the prompter and its Background sheet, 70 to 100 percent. The other windows are always solid.
 - **Text size.**
 - **Tell as:** which race or faction the stories are told as. Auto uses your character.
 - **Minimap button:** show or hide it.

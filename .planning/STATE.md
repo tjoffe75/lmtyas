@@ -125,7 +125,8 @@ None yet.
 | 261229-look | A calmer look, and a Library with two pages (approved and tested in the game) | 2026-12-29 | see git log | [261229-cleaner-look](./quick/261229-cleaner-look/) |
 | 261229-tell | A calmer telling window: numbered lines, one menu (approved and tested in the game) | 2026-12-29 | see git log | [261229-telling-window](./quick/261229-telling-window/) |
 | 261229-door | The addon always opens the Library; Continue goes back to a story in progress (approved and tested in the game) | 2026-12-29 | see git log | [261229-front-door](./quick/261229-front-door/) |
-| 261229-help | Help beside the writing window, and clearer mistakes; not yet tested in the game | 2026-12-29 | see git log | [261229-write-help](./quick/261229-write-help/) |
+| 261229-help | Help beside the writing window, and clearer mistakes (tested in the game) | 2026-12-29 | see git log | [261229-write-help](./quick/261229-write-help/) |
+| 261229-solid | Windows are solid and the last one opened or clicked is in front; not yet tested in the game | 2026-12-29 | see git log | [261229-solid-windows](./quick/261229-solid-windows/) |
 
 ## Deferred Items
 
