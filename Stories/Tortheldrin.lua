@@ -1,0 +1,67 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Prince Tortheldrin and Immol'thar (Feralas). Original wording; facts
+-- from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:tortheldrin",
+  schema = 1,
+  rev = 1,
+  title = "One Chair Less at Dinner",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "In a ruined city a prince and his friends dine every night on the same thing. They will never grow old. There are fewer of them, though.",
+    zones = { "Feralas" },
+    faction = "Neutral",
+    tone = "eerie",
+    tags = { "dire maul", "highborne", "demon", "dinner", "hunger" },
+    suits = { "NightElf", "Alliance", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Prince Tortheldrin, lord of Eldre'Thalas.\nImmol'thar, a demon held behind five pylons.\nThe Shen'dralar, the last of the city's elves.\nThe librarian, an invented figure of the tale." },
+    { heading = "Places", text = "Dire Maul in Feralas, once called Eldre'Thalas.\nThe Athenaeum, its library." },
+    { heading = "Facts", text = "After the Well of Eternity was lost, the elves there sickened for want of magic.\nThe prince trapped a demon, and they lived on its power. It made them immortal.\nWhen the demon grew weak, he had many of his own people killed, so that there was enough for the rest.\nSpirits of the dead still ask travellers for justice." },
+    { heading = "If asked...", text = "Did they know? \"I think that they counted the plates, and said nothing.\"\nHow many are left? \"A handful, in the library. They keep the door shut.\"\nWhat is the demon like? \"All eyes and teeth. And thin. I was almost sorry for it.\"" },
+    { heading = "Sources", text = "Prince Tortheldrin - https://warcraft.wiki.gg/wiki/Prince_Tortheldrin\nImmol'thar - https://warcraft.wiki.gg/wiki/Immol'thar\nDire Maul - https://warcraft.wiki.gg/wiki/Dire_Maul\nShen'dralar - https://warcraft.wiki.gg/wiki/Shen'dralar\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Good manners from start to finish. The horror must never raise its voice." },
+        { kind = "emote", text = "spreads an invisible napkin on their lap, and smooths it." },
+        { kind = "say", text = "Good evening. Do sit down. There are always enough chairs." },
+        { kind = "say", text = "Somewhere in the forest of Feralas a table is laid, with silver on it, and tall glasses. And in the finest of the chairs sits a prince, and he smiles. He has smiled for seven thousand years." },
+        { kind = "say", text = "They used to live on magic there, he and his friends. Then it ran out. Oh, they were ill! They lay about on their sofas, and their hair fell out. It was dreadful to look at." },
+        { kind = "say", text = "So the prince found something to eat." },
+        { kind = "emote", text = "lifts the lid from an invisible dish, and leans back a little from what is under it." },
+        { kind = "say", text = "He caught a demon. A great soft thing, full of eyes. He put five pillars round it, and it could not get out. And they each drew up a chair, and they put out their hands." },
+        { kind = "say", text = "And it was delicious. The colour came back into their cheeks. They found that they did not grow old. We shall never have to get up from this table, said the prince. And everybody laughed.", variants = {
+          NightElf = "And it was delicious. They found that they did not grow old. They were our own kin, you know. We gave that hunger up, and wept over it. They found something to eat.",
+        } },
+        { kind = "note", text = "Raise a glass. Wait until a few of the listeners have done so too." },
+        { kind = "emote", text = "raises a glass to each side of the circle." },
+        { kind = "say", text = "So they dined. A hundred years. A thousand. The thing behind the pillars screamed at first, and then it moaned. And then one hardly heard it. You can get used to anything, if there is music." },
+        { kind = "say", text = "But if you eat of the same dish for six thousand years, it does get smaller." },
+        { kind = "say", text = "There was an evening when the prince put out his hand, and it was not quite enough. He did not say anything. He looked down the long table. He was counting." },
+        { kind = "emote", text = "looks round the circle, from one to the next, with a friendly nod for each." },
+        { kind = "note", text = "Count them with your eyes. Take your time. Smile." },
+        { kind = "say", text = "The next evening there was one chair less." },
+        { kind = "say", text = "Nobody spoke of it. One would not. Somebody moved up a little, so that there was no gap. It was really more comfortable like that. And there was a bit more for everyone." },
+        { kind = "say", text = "And in a week there was another one." },
+        { kind = "say", text = "There was an old librarian who sat near the end. She had known the man next to her for four thousand years. They used to do riddles together. She turned round to ask him something, and there was the wall." },
+        { kind = "say", text = "Has anyone seen, she said. And they all looked at her. And the prince looked at her, with his kind eyes. And she said: has anyone seen my spoon?" },
+        { kind = "emote", text = "laughs politely, and dabs at the corner of their mouth." },
+        { kind = "say", text = "She did not come to dinner after that. She stayed in the library, with a few of the others, behind a very thick door. She grew hungry. And she grew old, and she was glad about it." },
+        { kind = "note", text = "The voice drops the politeness here, only a little." },
+        { kind = "say", text = "The dead ones are still about. They stand in the hallways in their evening clothes. If you go there, they will pluck at your sleeve. They want to know what they did wrong. They had been so careful." },
+        { kind = "say", text = "There are ogres all over the place now, and the trees have gone bad. But some people came back from there who had looked in through a window. They had seen the table." },
+        { kind = "say", text = "The candles were lit. The silver was polished. And at the end of all that white cloth sat the prince, bolt upright, and smiled. There was only his own chair left. And there was plenty for him." },
+        { kind = "emote", text = "folds up the invisible napkin, and lays it beside the plate." },
+        { kind = "say", text = "That thing behind the pillars must be nearly gone by now. And he has got nobody else to look at but his own hands." },
+        { kind = "say", text = "Well. I am so glad that you could come. What a full circle we are tonight." },
+        { kind = "emote", text = "looks round, and counts them once more." },
+      },
+    },
+  },
+})

@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Moira Bronzebeard and Emperor Thaurissan (Burning Steppes). Original
+-- wording; facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:moira",
+  schema = 1,
+  rev = 1,
+  title = "Three Tellings of Princess Moira",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A princess was stolen and put under a spell. So her father says. The guard tells it another way. Then there is hers.",
+    zones = { "Burning Steppes", "Ironforge" },
+    faction = "Neutral",
+    tone = "tragic",
+    tags = { "dark iron", "ironforge", "princess", "blackrock", "love" },
+    suits = { "Dwarf", "Alliance", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Moira Bronzebeard, the only child of the King of Ironforge.\nMagni Bronzebeard, her father.\nDagran Thaurissan, Emperor of the Dark Irons.\nKharan Mighthammer, the one guard who lived.\nRagnaros, the lord of fire who holds the Dark Irons as slaves." },
+    { heading = "Places", text = "Ironforge, the city under the mountain.\nShadowforge City, deep in Blackrock Mountain." },
+    { heading = "Facts", text = "She was taken in the Burning Steppes on her way to help Lakeshire.\nHer father had always wished for a son, and people knew it.\nThe guard came to believe that the emperor had put a spell on her.\nMagni sent a party to kill the emperor. They did.\nShe would not come home. She is carrying the emperor's child, heir to both thrones." },
+    { heading = "If asked...", text = "So was it a spell? \"Her father needs it to be one. I would leave him that.\"\nWill the child rule Ironforge? \"By law, yes. Say that quietly in Ironforge.\"\nWhich telling is true? \"Which one did you believe while you were hearing it?\"" },
+    { heading = "Sources", text = "Moira Thaurissan - https://warcraft.wiki.gg/wiki/Moira_Thaurissan\nDagran Thaurissan - https://warcraft.wiki.gg/wiki/Dagran_Thaurissan\nMagni Bronzebeard - https://warcraft.wiki.gg/wiki/Magni_Bronzebeard\nKharan Mighthammer - https://warcraft.wiki.gg/wiki/Kharan_Mighthammer\nThe Princess's Surprise - https://warcraft.wiki.gg/wiki/The_Princess's_Surprise\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Three speakers, three voices. The father is heavy, the guard is nervous, she is quite calm. Move to a new place for each." },
+        { kind = "emote", text = "draws three lines in the ash with one finger." },
+        { kind = "say", text = "I will tell you one story, and I will tell it three times. It is always the same one. Listen to what moves." },
+        { kind = "note", text = "First, the king. Sit heavily, and speak to your own hands." },
+        { kind = "say", text = "This is how a father tells it, in Ironforge, late, when the forges have been banked. My girl was stolen from me, he says." },
+        { kind = "say", text = "She rode out to help some humans. She had a good heart. They fell on her in the Steppes, those Dark Iron dogs, and they dragged her down to their black city." },
+        { kind = "say", text = "And their emperor put a spell on her, so that she smiled at him. My own daughter. So I sent heroes. I said: kill that sorcerer, and bring my child home.", variants = {
+          Dwarf = "And their emperor put a spell on her, so that she smiled at him. A Bronzebeard! So I sent for heroes. I said: kill that sorcerer, and bring my child home.",
+        } },
+        { kind = "say", text = "And they killed him. But the spell did not break. It does happen, the wise men say. It can take a while. And so he waits." },
+        { kind = "emote", text = "wipes out the first line." },
+        { kind = "note", text = "The guard next. Get up, and keep glancing at the door." },
+        { kind = "say", text = "That was one. Now, there was a guard who was taken with her, and he lived. He tells it when he has been drinking. He tells it to the wall." },
+        { kind = "say", text = "They put us in cells, he says. I heard them come for her, and I thought: now it begins. I put my hands over my ears. And there was nothing. There was only talking." },
+        { kind = "say", text = "He would come and stand outside her door, and she called him names. They were good ones. And he laughed. I had not known that he could." },
+        { kind = "say", text = "Night after night. They talked about roads. About bread. About what to do with a people who are slaves to a fire. He asked her what she thought." },
+        { kind = "note", text = "Slow down for the next line. The guard does not like what he is saying." },
+        { kind = "say", text = "And she did not answer for a bit. I served that family for twenty years, he says. I had never heard anybody ask her that." },
+        { kind = "say", text = "It must have been a spell. I told the king that it was a spell. I had to tell him something, had I not?" },
+        { kind = "emote", text = "wipes out the second line." },
+        { kind = "note", text = "Now her. Sit up straight. No tears, and no hurry." },
+        { kind = "say", text = "That leaves one. She does not tell it at all. But some of those heroes saw her stand there, and they told me what she said. The rest you can work out." },
+        { kind = "say", text = "When I was born, my father asked if it was a boy. They say that he took it very well." },
+        { kind = "say", text = "He taught me to fight. He never taught me to rule. I found him once in the throne room, looking at the crown, and then at me. And he sighed. He was a kind man. He did not know that I saw." },
+        { kind = "say", text = "And then I was a prisoner in the worst place under the world. And my jailer said: there are forty thousand people here in chains, and I do not know how to free them. Do you?" },
+        { kind = "say", text = "I had an answer. It took me three hours. He wrote it down." },
+        { kind = "note", text = "That is where she fell in love. Do not point it out." },
+        { kind = "say", text = "I could have gone home. There was a door. Nobody ever asks me about the door." },
+        { kind = "emote", text = "looks at the last line in the ash." },
+        { kind = "say", text = "And one evening some people came in, with my father's seal on their belts, and they were very brave. They killed my husband on the steps. And then they turned round to me, and they smiled.", variants = {
+          Horde = "And one evening some people came in, who had been sent, and they were very brave. They killed my husband on the steps. Then they turned to me and told me I was free.",
+        } },
+        { kind = "say", text = "You are safe now, they said." },
+        { kind = "note", text = "Silence. Look at the listeners as she looked at them." },
+        { kind = "say", text = "Tell my father that he will have an heir at last, she said. It will be a Dark Iron. If it is a boy, he may even be pleased." },
+        { kind = "say", text = "And that was the message they brought him. The king heard it, and sat down. He was quiet for a long time. And then he said: the poor child. How strong that spell must be." },
+        { kind = "emote", text = "holds a finger over the last line, and does not wipe it out." },
+        { kind = "say", text = "There you have it, three times. Everyone in it loved her. There was only one who asked her a question." },
+      },
+    },
+  },
+})

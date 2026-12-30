@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Nathanos Marris, later Blightcaller (Eastern Plaguelands). Original
+-- wording; facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:nathanos",
+  schema = 1,
+  rev = 1,
+  title = "The Lamp at Marris Stead",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A farmer's boy became the only human ranger lord there ever was. He is still at the farm. Do not knock.",
+    zones = { "Eastern Plaguelands" },
+    faction = "Horde",
+    tone = "tragic",
+    tags = { "ranger", "sylvanas", "plague", "forsaken", "farm" },
+    suits = { "Scourge", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Nathanos Marris, a human ranger. Today he is called the Blightcaller.\nSylvanas Windrunner, ranger-general of the high elves, now the Banshee Queen.\nRamstein the Gorger, a thing sewn together from corpses." },
+    { heading = "Places", text = "Marris Stead, a farm in the Eastern Plaguelands.\nStratholme, the burning city to the north." },
+    { heading = "Facts", text = "No other human has ever been made a ranger lord. Many elves were against it.\nRamstein killed him at his own house when the plague came.\nHe rose as a mindless servant of the Lich King.\nSylvanas had broken free herself. She searched for him, and freed him.\nHe is her champion, and he has gone back to his old farm." },
+    { heading = "If asked...", text = "Did they love each other? \"He would shoot you for asking. So would she.\"\nIs he dangerous? \"The Alliance sends people to that farm. It does not send them twice.\"\nWas he a kind man? \"Never. I did not say that he was kind.\"" },
+    { heading = "Sources", text = "Nathanos Blightcaller - https://warcraft.wiki.gg/wiki/Nathanos_Blightcaller\nMarris Stead - https://warcraft.wiki.gg/wiki/Marris_Stead\nSylvanas Windrunner - https://warcraft.wiki.gg/wiki/Sylvanas_Windrunner\nRamstein the Gorger - https://warcraft.wiki.gg/wiki/Ramstein_the_Gorger\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Two people who never say what they feel. You must not say it for them either." },
+        { kind = "emote", text = "cups one hand as if around the flame of a small lamp." },
+        { kind = "say", text = "There is a farm in the dead lands with a lamp in the window. If you see it, friend, thank it for the warning, and walk round." },
+        { kind = "say", text = "A boy grew up there, and he could shoot. That is the whole of it, at first. Crows, mostly. Then apples. Then the stalks of apples." },
+        { kind = "say", text = "He was not pleasant. He was right about everything and he told you so. But in the army nobody minds that, if you are the reason they are alive." },
+        { kind = "say", text = "One day he was creeping about in the forest, watching trolls. And he saw that the trolls were watching something, too. They were watching two elves." },
+        { kind = "anim", token = "POINT" },
+        { kind = "say", text = "He had three arrows, and there were more than three trolls. I am told that the elves only heard the first one fall." },
+        { kind = "say", text = "One of those elves was Sylvanas Windrunner. She looked at the dead, and then at this muddy farmhand. She said: your stance is dreadful." },
+        { kind = "say", text = "And he said: you are welcome." },
+        { kind = "note", text = "Let them smile. There is not much more of that to come." },
+        { kind = "say", text = "So she took him home with her, and taught him to stand. He was a human in the forest of the elves. They smelled him before they saw him. They told him that." },
+        { kind = "say", text = "And when she was made ranger-general, she named him ranger lord. The whole court was against it. There had never been a human one. There has not been one since.", variants = {
+          Alliance = "And when she was made ranger-general, she named him ranger lord. The whole court was against it. We had one man in all of history in that rank, and he was hers.",
+        } },
+        { kind = "say", text = "What was there between them? I have asked. People look at their hands. She came to the farm once, I know that, before the war. She stayed the night." },
+        { kind = "emote", text = "shields the invisible flame a little more closely." },
+        { kind = "say", text = "Then the plague came down the road. He had a good bow and a stone house. And there came a thing up to the door that had been sewn together out of his neighbours." },
+        { kind = "say", text = "It was called Ramstein. And that was the end of Nathanos Marris." },
+        { kind = "note", text = "Say it flat. Then close your hand, as if the lamp went out." },
+        { kind = "emote", text = "closes their hand." },
+        { kind = "say", text = "You know how it was in those days. Nobody was allowed to stay dead. He got up again. He walked, and he ate, and I will not say what he ate." },
+        { kind = "say", text = "There was nothing left inside him, not even his name. But far down, under all of it, there was one thing that stayed awake. She will come." },
+        { kind = "say", text = "It was a foolish thing to believe. She was dead as well, by then. They had killed her in front of her own city, and made her into a scream." },
+        { kind = "say", text = "And she got loose. She was free, and she had a kingdom to build out of ruins. She had ten thousand people who did not know what they were.", variants = {
+          Scourge = "And she got loose, and then she freed us. You were there, some of you. We did not know what we were. She had ten thousand of us to look after.",
+        } },
+        { kind = "say", text = "And in the middle of all that she sent out her rangers. They were to find one man. Not a general. Not a wizard. A farmer, with a bad temper." },
+        { kind = "say", text = "They found him in a ditch. He did not know her. He came at her with his teeth. It took a good many arrows to hold him still." },
+        { kind = "note", text = "Speak quietly here. She does not raise her voice." },
+        { kind = "say", text = "And she knelt down in the filth and said his name. She said it until he answered." },
+        { kind = "emote", text = "opens their hand again, slowly, as if there were a light in it." },
+        { kind = "say", text = "I do not know what he said. But I have a guess. I think he told her that she was late." },
+        { kind = "say", text = "He is her champion now. He has hunted that sewn thing all over the plaguelands, for months, until it hid behind the walls of Stratholme. It is afraid of him." },
+        { kind = "say", text = "And when he is not hunting he goes back to the farm. The roof is gone. Nothing will grow. The heroes come up the road to kill him, and they stay there." },
+        { kind = "say", text = "They wonder in Stormwind what he is guarding. There is no gold. There is no army. It is a dead man, in a dead house, on a dead field." },
+        { kind = "emote", text = "lifts the cupped hand, and sets the lamp down on an invisible window sill." },
+        { kind = "say", text = "She knows the way there. That is all that I can think of." },
+      },
+    },
+  },
+})

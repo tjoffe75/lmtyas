@@ -1,0 +1,70 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the Shal'nan and the flight of the Skyborne (Feralas, Zephras Isle).
+-- Original wording; facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:veiled_one",
+  schema = 1,
+  rev = 1,
+  title = "The Face Behind the Golden Mask",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A rebel with no name and no face led his people out of a cruel city and asked the wind for a home. The wind said yes.",
+    zones = { "Feralas", "Zephras Isle" },
+    faction = "Neutral",
+    tone = "heroic",
+    tags = { "skyborne", "rebellion", "wind", "zephras", "mask" },
+    suits = { "Skyborne", "NightElf" },
+  },
+  background = {
+    { heading = "Names", text = "The Shal'nan, or Veiled One, who led the rebels.\nPrince Tortheldrin, ruler of Eldre'Thalas.\nThe wind spirits, who gave the rebels a home.\nThe Skyborne, the people who came of them." },
+    { heading = "Places", text = "Eldre'Thalas in Feralas, called Dire Maul today.\nEldre'narr, once a harbour on the west coast.\nZephras Isle, which flies in the realm of air." },
+    { heading = "Facts", text = "The prince planned to draw power from a world of demons. Those who spoke against it died in one night.\nThe rebels stormed his sanctum on the eve of the ritual. Only the Shal'nan came out of that room alive.\nThe soldiers at the harbour were told to kill them, but let them take the ships.\nThe wind spirits lifted an island out of the world for them.\nHe gave up power once his people could rule themselves.\nThe spirits have since vanished, and he as well. The isle is breaking apart." },
+    { heading = "If asked...", text = "What was his name? \"I have never met anyone who knew it.\"\nWhat happened in the sanctum? \"He never spoke of it. He would look out of the window.\"\nWhere did he go? \"Nobody knows. Nobody knows where the winds went either.\"" },
+    { heading = "Sources", text = "Skyborne - https://warcraft.wiki.gg/wiki/Skyborne\nZephras Isle - https://warcraft.wiki.gg/wiki/Zephras_Isle\nPrince Tortheldrin - https://warcraft.wiki.gg/wiki/Prince_Tortheldrin\nDire Maul - https://warcraft.wiki.gg/wiki/Dire_Maul\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Hold one hand in front of your face at the start and at the end. It is the only prop you need." },
+        { kind = "emote", text = "covers their face with one open hand, and looks out between the fingers." },
+        { kind = "say", text = "If you do not know my face, who am I? I could be anyone here. I could be you. Remember that. A prince once lost a city to that thought." },
+        { kind = "say", text = "In the forest of Feralas there is a ruin full of ogres. It was a city of the elves, and the finest library in the world, and it was hungry." },
+        { kind = "say", text = "The elves there had lived on magic, as you live on bread. When the great Well was lost, the bread was gone. They sat in their lovely halls and shook." },
+        { kind = "say", text = "So their prince had an idea. There were other worlds, he said, with plenty of power in them. He would open a small door. Only a small one." },
+        { kind = "say", text = "Some people remembered what had come through the last door. They stood up and said so, politely, with their names and their titles." },
+        { kind = "emote", text = "lets the hand sink from their face." },
+        { kind = "say", text = "By morning they were dead. Whole families, down to the cradles. It took him one night, and the next day the city was very quiet." },
+        { kind = "note", text = "Quiet here as well. Then lift your hand to your face again." },
+        { kind = "say", text = "And then somebody walked through the market in a mask. It was gold, and quite smooth. No mouth, no smile, no name." },
+        { kind = "say", text = "You cannot kill a man's family when you do not know who he is. You cannot buy him or shame him. They called him the Veiled One.", variants = {
+          Skyborne = "You cannot kill a man's family when you do not know who he is. We call him the Shal'nan. My grandmother lowered her voice to say it.",
+        } },
+        { kind = "say", text = "A tower fell down that the prince had only just built. A guard forgot to lock a gate. Somebody laughed at the prince in the street, and nobody had seen who." },
+        { kind = "say", text = "It went on until the night before the door was to be opened. After that it would be too late for masks. So they stormed the place, all of them together." },
+        { kind = "say", text = "I cannot tell you what happened in that last room. The spell broke, and things came out of the cracks. Many went in. One came out." },
+        { kind = "emote", text = "is silent, with the hand still raised." },
+        { kind = "say", text = "He never told anyone. People asked him for the rest of his days, and he would grow quiet, and look out at the sky." },
+        { kind = "note", text = "Let the pace pick up now. They are running." },
+        { kind = "say", text = "They ran west, with children on their shoulders. The harbour had its orders. No rebel was to leave that quay alive." },
+        { kind = "say", text = "And the soldiers stood in two lines, with their spears, and looked straight ahead. They did not see a thing. Ship after ship was stolen under their noses." },
+        { kind = "anim", token = "SALUTE" },
+        { kind = "say", text = "But the prince had ships too, and faster ones. The rebels came to an island, and behind them the whole sea was full of sails." },
+        { kind = "say", text = "They had no walls, no magic to speak of, and no friends. All they had was a steady wind. So he took off his shoes, they say, and asked it for help." },
+        { kind = "say", text = "And the wind thought about it. And then the ground shook, and the water fell away from the shore. The prince's captains saw an island go up into the clouds." },
+        { kind = "emote", text = "raises one flat hand slowly, high above the fire." },
+        { kind = "say", text = "It never came down again. They lived up there for thousands of years, out of the world, with spirits for neighbours. They built, and planted, and had grandchildren." },
+        { kind = "say", text = "He led them for as long as they needed it. And then one day he stood up at a feast, and said: you do not need a master. Choose for yourselves." },
+        { kind = "say", text = "I have known good rebels, friends. I have known a few good kings. I have only heard of one who was both, and then went home for supper.", variants = {
+          Horde = "I have known good rebels, and I follow one. But to win it all, and lay it down again, and go home for supper? That is rare in any people.",
+        } },
+        { kind = "say", text = "He is gone now. The spirits are gone, too. The island is coming down in pieces, and its people walk among us, blinking at the size of the ground." },
+        { kind = "say", text = "They ask me sometimes if I think he will come back. I tell them what I tell you. How would we know?" },
+        { kind = "emote", text = "covers their face with one hand once more, and looks round at everyone in turn." },
+        { kind = "say", text = "He could be anyone here." },
+      },
+    },
+  },
+})

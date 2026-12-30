@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Queen Azshara and the drowning of her city (Azshara). Original wording;
+-- facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:azshara",
+  schema = 1,
+  rev = 1,
+  title = "How High the Water Came",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "The loveliest queen who ever lived held a ball at the end of the world. The water had not been invited.",
+    zones = { "Azshara" },
+    faction = "Neutral",
+    tone = "mythic",
+    tags = { "queen", "sundering", "naga", "sea", "pride" },
+    suits = { "NightElf", "Alliance", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Queen Azshara, who ruled the night elves ten thousand years ago.\nThe Highborne, her nobles.\nThe dark lord, Sargeras, whom she waited for.\nThe naga, whom you may have met on the beach.\nThe girl with the towels, an invented figure of the tale." },
+    { heading = "Places", text = "Zin-Azshari, the city that was named after her.\nAzshara, the coast that bears her name today." },
+    { heading = "Facts", text = "Her people loved her more than any queen before or since.\nShe called in the demons, to make the world clean of all who were less than perfect.\nThe Well of Eternity fell in on itself, and the sea took her city.\nSomething in the deep made her an offer. She and her nobles became the naga." },
+    { heading = "If asked...", text = "Who made the offer? \"Something old. I do not say its name so close to water.\"\nIs she still alive? \"The naga still bow when they swim past certain places.\"\nWas she really so beautiful? \"Everyone who could have denied it was in love.\"" },
+    { heading = "Sources", text = "Queen Azshara - https://warcraft.wiki.gg/wiki/Queen_Azshara\nZin-Azshari - https://warcraft.wiki.gg/wiki/Zin-Azshari\nGreat Sundering - https://warcraft.wiki.gg/wiki/Great_Sundering\nNaga - https://warcraft.wiki.gg/wiki/Naga\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Show the water with a flat hand: at the ankle, the knee, the waist, the throat. The queen never looks at it." },
+        { kind = "emote", text = "lays one flat hand on the ground, and looks at it with some interest." },
+        { kind = "say", text = "Is it damp here, or is it only me? Never mind. I want to tell you about a ball." },
+        { kind = "say", text = "There was once a queen with eyes of gold. When she came into a room people forgot what they had been saying. They named the city after her. It had been called after the moon, before." },
+        { kind = "say", text = "They did not have to, you understand. They wanted to. Beggars wept when she drove past, and went home happy. I do not think that she ever once heard the word no.", variants = {
+          NightElf = "They did not have to, you understand. They wanted to. Our own grandmothers wept when she drove past, and went home happy. We do not like to be reminded of that.",
+        } },
+        { kind = "say", text = "So she looked at the world out of her window, one day, and she found that there was something wrong with it. It was full of people who were not her." },
+        { kind = "note", text = "Say it as if it were quite reasonable." },
+        { kind = "say", text = "And she met somebody, through the Well, who felt the same. A great dark lord, far away among the stars. He would come, he said, and tidy up. And she sent for her dressmaker." },
+        { kind = "say", text = "That is how the end of the world began. She was not angry with anybody. She was expecting a guest." },
+        { kind = "say", text = "Outside, people were dying at the gates and calling her name. They thought that it was all a mistake. If only the queen knew! She heard them. She had the windows closed. They spoiled the music." },
+        { kind = "emote", text = "lifts the flat hand to the height of an ankle." },
+        { kind = "say", text = "The floor is wet, Majesty, said a girl with some towels. And the queen said: then dance." },
+        { kind = "say", text = "You see, there were some out there who had gone for the Well. It was coming apart. The sky was the wrong colour. And the sea, which had always kept its distance, had started to walk." },
+        { kind = "emote", text = "lifts the hand to the knee." },
+        { kind = "say", text = "The nobles looked at their shoes. They looked at her. She sat there with her chin on her hand. Not one of them wanted to be the first to mention it." },
+        { kind = "say", text = "One of the towers went. You could see it through the glass. It lay down quite slowly, like a tired horse. What was that, she said. It was nothing, Majesty." },
+        { kind = "emote", text = "lifts the hand to the waist." },
+        { kind = "note", text = "Faster now, and still polite. The violins go on." },
+        { kind = "say", text = "They danced with the water round their hips. Silk is very heavy when it is wet. The candles went out from the bottom up. And the girl with the towels had stopped, and she just stood there and held them." },
+        { kind = "say", text = "Majesty, said the oldest of the lords. He was up to his chest in it. I believe that he is not coming." },
+        { kind = "emote", text = "lifts the hand to the throat, and holds it there." },
+        { kind = "say", text = "And do you know, she had not thought of that." },
+        { kind = "note", text = "Hold everything still. Then let the hand go up over your head, and lower your voice until it is almost gone." },
+        { kind = "emote", text = "raises the flat hand slowly above their own head." },
+        { kind = "say", text = "It is quiet, down there. The whole city sank with its lamps on. She sank with it, with her hair all round her. And for the first time in her life nobody was looking." },
+        { kind = "say", text = "And then somebody was. It was something that lay on the bottom, and it had been there since before there were queens. It said: I could save you. You would have to serve." },
+        { kind = "say", text = "Me? said the queen. With the last of her air." },
+        { kind = "say", text = "They bargained, those two, while her people were drowning. I would give a lot to know what was said. It is told that she did not beg. It is told that the thing was rather impressed." },
+        { kind = "say", text = "And her beautiful nobles began to scream. They had room for it, all at once. They had gills." },
+        { kind = "emote", text = "draws one finger slowly down each side of their neck." },
+        { kind = "say", text = "So that is what comes up on the beach there, on moonless nights. Scales, and claws, and too many arms. Take a good look before you run. Some of them still hold their heads as if there were a crown on them.", variants = {
+          Horde = "So that is what comes up on the beach, when our ships lie off that coast. Scales, and claws. Take a good look before you strike. Some of them still curtsey.",
+        } },
+        { kind = "say", text = "And that coast has her name. It is red with leaves, and nobody lives there. She has everything that she wanted. There is a kingdom with no one in it who is not hers." },
+        { kind = "say", text = "I do sometimes think about the girl with the towels. There is no song about her. But I should like to know if she was the only one there who was looking at the door." },
+        { kind = "emote", text = "wipes one hand dry on their coat, and moves a little further from the dark." },
+      },
+    },
+  },
+})

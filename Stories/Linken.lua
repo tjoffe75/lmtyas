@@ -1,0 +1,67 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Linken of Un'Goro (Un'Goro Crater). Original wording; facts from the
+-- cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:linken",
+  schema = 1,
+  rev = 1,
+  title = "The Hero Who Forgot",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A small hero with a sword crosses the world to face his last great foe. He is quite sure of it. He just cannot remember who.",
+    zones = { "Un'Goro Crater" },
+    faction = "Neutral",
+    tone = "humorous",
+    tags = { "gnome", "sword", "quest", "ungoro", "memory" },
+    suits = { "Gnome", "Alliance", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Linken, a gnome warrior with a bump on his head.\nJ.D. Collie, a gnome who studies crystals.\nBlazerunner, a fire elemental.\nThe young lady, an invented figure of the tale." },
+    { heading = "Places", text = "Un'Goro Crater, full of very large lizards.\nMarshal's Refuge, a camp of scholars.\nFire Plume Ridge, the volcano in the middle." },
+    { heading = "Facts", text = "Linken came to fight Blazerunner and win back the Golden Flame for his homeland.\nHis raft was wrecked, he hit his head, and he forgot everything.\nOthers had his sword tempered, and a silver totem made to break the elemental's shield.\nWhen he remembered at last, he said that the hero was no longer him.\nHe let the traveller finish the quest, with the advice to take friends along." },
+    { heading = "If asked...", text = "Where is his homeland? \"He said it so sadly that I did not ask again.\"\nDid he get the Golden Flame? \"He did. Somebody else carried it down.\"\nWhat was the gift? \"A boomerang. It came back. So did he, in a way.\"" },
+    { heading = "Sources", text = "Linken - https://warcraft.wiki.gg/wiki/Linken\nJ.D. Collie - https://warcraft.wiki.gg/wiki/J.D._Collie\nLinken's Sword - https://warcraft.wiki.gg/wiki/Linken's_Sword\nLinken's Memory - https://warcraft.wiki.gg/wiki/Linken's_Memory\nIt's Dangerous to Go Alone - https://warcraft.wiki.gg/wiki/It's_Dangerous_to_Go_Alone\nBlazerunner - https://warcraft.wiki.gg/wiki/Blazerunner\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Play the forgetting. Stop in the middle of sentences, and look around as if somebody might help." },
+        { kind = "emote", text = "jumps up, points an invisible sword at the dark, and freezes." },
+        { kind = "say", text = "Ha! At last we meet, you, you. No. Give me a moment. It was on the tip of my tongue." },
+        { kind = "say", text = "That is how he greeted me. Linken. He was about this high, he had a green cap on, and he was the bravest person I have ever met." },
+        { kind = "say", text = "He had been on a quest, you see. A long one, with maps. He had crossed deserts for it. This crater was the very last step." },
+        { kind = "say", text = "And ten yards from the shore his raft hit a rock. And the rock hit Linken. And when he sat up, there was a nice breeze, and nothing else in his head at all." },
+        { kind = "anim", token = "PONDER" },
+        { kind = "say", text = "So there he stood, in Un'Goro, the most dangerous hole in the world. There are lizards in there as tall as a church. And he waved at them.", variants = {
+          Gnome = "So there he stood, one of our own, in the most dangerous hole in the world. There are lizards in there as tall as a church. And he waved at them.",
+        } },
+        { kind = "say", text = "He remembered only one thing. Somebody had once told him to go up the mountain. So he went up. By luck there was a camp there, and tea." },
+        { kind = "note", text = "The tale now belongs to the poor soul who tries to help him." },
+        { kind = "say", text = "One day a young lady came by, a decent sort, with an axe. She had found his boat, and his bag. Is this yours, she asked him." },
+        { kind = "say", text = "He looked in the bag. My sword! he cried. I must have it tempered! There is a woman who can do that. She lives in the snow." },
+        { kind = "say", text = "Well, she thought, it is on my way. It was not on her way. It was at the other end of the world. She went there and back, and she lost a toe." },
+        { kind = "emote", text = "holds out both hands, as if giving someone a sword." },
+        { kind = "say", text = "Here is your sword, she said. And how it shone! Linken's eyes filled with tears. It is ready, he said. At last. What was it for?" },
+        { kind = "note", text = "Look at the listeners as she must have looked at him. Take your time." },
+        { kind = "say", text = "She breathed in through her nose. She went and asked the others in the camp. And one of them said: when he came he was muttering about a totem." },
+        { kind = "say", text = "So she went to a cursed forest for the totem. And to a pirate cove, where one had to fight a pond. It was angry, she told me. It was an angry pond." },
+        { kind = "say", text = "She put the totem in his hand. Silver, it was. It hummed. And then, all at once, his back grew straight, and you saw what he had been." },
+        { kind = "emote", text = "stands up very straight, and lays one hand on their heart." },
+        { kind = "say", text = "Blazerunner, he said. A thing of fire, up there on the ridge. It stole a flame from my home. I have come across the world to take it back." },
+        { kind = "say", text = "She waited for him to pick up his shield. The whole camp waited. The sun was going down behind the volcano. It was like a painting." },
+        { kind = "say", text = "And he looked at the sword, and he looked at her boots. They had been good boots once. And he counted, I think, all the places they had been." },
+        { kind = "note", text = "Drop the comedy for these next lines. He means every word." },
+        { kind = "say", text = "No, he said. I was a hero, a while ago. But somebody has been doing it for me, all this time, while I drank tea. It is your quest. It has been for months." },
+        { kind = "say", text = "She did not know what to say. She told me that she cried a bit. And then she took up the totem, and turned to go up that burning hill." },
+        { kind = "say", text = "Wait! he called after her. There is one more thing! It is very important!" },
+        { kind = "emote", text = "opens their mouth, lifts one finger, and frowns." },
+        { kind = "note", text = "Hold it. The whole circle should think that he has forgotten again." },
+        { kind = "say", text = "Do not go alone, he said. It is dangerous. Take somebody with you." },
+        { kind = "say", text = "And that, friends, is the best advice that anyone was ever given by a gnome with a bump on his head. It is why I like a full circle." },
+      },
+    },
+  },
+})

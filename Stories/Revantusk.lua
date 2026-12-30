@@ -1,0 +1,73 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the Revantusk tribe and the Vilebranch (The Hinterlands). Original
+-- wording; facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:revantusk",
+  schema = 1,
+  rev = 1,
+  title = "The Smallest Tribe on the Shore",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "Everyone else walked out on a promise. One small tribe kept it, and paid for it. A tale with a line for all to say together.",
+    zones = { "The Hinterlands" },
+    faction = "Horde",
+    tone = "heroic",
+    tags = { "forest troll", "horde", "vilebranch", "promise", "hakkar" },
+    suits = { "Troll", "Orc", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Elder Torntusk and Primal Torntusk, who lead the tribe together.\nThe Vilebranch, a much larger tribe of forest trolls.\nVile Priestess Hexx, who serves the Blood God.\nHakkar, the Blood God." },
+    { heading = "Places", text = "Revantusk Village, on the coast.\nJintha'Alor, the terraced city of the Vilebranch." },
+    { heading = "Facts", text = "The forest trolls fought for the old Horde. When it lost, all but the Revantusk turned away.\nThey hid by the sea, and later made a pact with Thrall.\nThe Vilebranch raided them at midnight and took their elder to be sacrificed.\nFighters of the Horde climbed Jintha'Alor, killed Hexx and brought him back." },
+    { heading = "If asked...", text = "How many are they? \"Fewer than you would think, from the noise.\"\nWhy did they stay loyal? \"They said that they would. They do not see the difficulty.\"\nAre the Vilebranch still there? \"Oh yes. That is why there is work at the village.\"" },
+    { heading = "Sources", text = "Revantusk - https://warcraft.wiki.gg/wiki/Revantusk\nElder Torntusk - https://warcraft.wiki.gg/wiki/Elder_Torntusk\nPrimal Torntusk - https://warcraft.wiki.gg/wiki/Primal_Torntusk\nVilebranch - https://warcraft.wiki.gg/wiki/Vilebranch\nJintha'Alor - https://warcraft.wiki.gg/wiki/Jintha'Alor\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "The circle has a line: \"And they are still here.\" Teach it to them first. Lift your hand each time you want it." },
+        { kind = "emote", text = "beats two sticks together, slowly, until everybody is listening." },
+        { kind = "say", text = "I need your help with this one. When I lift my hand, you say: and they are still here. Shall we try it? Do not be shy. They are not." },
+        { kind = "note", text = "Practise it once or twice. Praise them, whatever comes." },
+        { kind = "emote", text = "lifts one hand high." },
+        { kind = "say", text = "Good. Now. The old Horde came to the forest trolls and made them a promise. Fight for us, and you shall have your kingdom back. And all the tribes said yes." },
+        { kind = "say", text = "You know how that went. The Horde was beaten. No kingdom. And the tribes went home, and spat on the ground, and said: that is what an orc's word is worth.", variants = {
+          Orc = "You know how that went. We were beaten, and we broke our word to them. The tribes went home, and spat on the ground. I cannot say that they were wrong.",
+        } },
+        { kind = "say", text = "Only one did not. It was the smallest. The Revantusk. We said that we were with them, they told the others. Nobody said: until it gets hard." },
+        { kind = "say", text = "So the others threw them out." },
+        { kind = "emote", text = "lifts one hand high." },
+        { kind = "say", text = "They had no city. They had no walls. They went down to the sea, where the forest stops. They built their huts there, with their backs to the water, and began to catch fish." },
+        { kind = "say", text = "The Vilebranch live up on the mountain. They have a city there that goes up in steps, as high as the clouds. There are thousands of them, and they serve a god who drinks." },
+        { kind = "say", text = "And they looked down, and they saw a few cooking fires on the beach. And they thought: how handy." },
+        { kind = "note", text = "Lower your voice. The raid comes at night." },
+        { kind = "say", text = "They came at midnight, without a drum. You heard the first scream, and then there was fire. The Revantusk fought with spears, and with paddles, and with a frying pan." },
+        { kind = "emote", text = "beats the two sticks together, fast, and stops dead." },
+        { kind = "say", text = "In the morning they counted. There were huts gone. There were friends gone. And they had taken the elder. Torntusk himself, out of his bed." },
+        { kind = "emote", text = "lifts one hand, but only halfway." },
+        { kind = "note", text = "They will say it more quietly now. Let them." },
+        { kind = "say", text = "His mate came out in front of what was left. Primal Torntusk. She did not weep. She asked: who can still stand? And most of them stood up. Some of them had to lean on each other.", variants = {
+          Troll = "His mate came out in front of what was left. Our people say that you could have struck a spark on her. She asked: who can still stand? And most of them stood up.",
+        } },
+        { kind = "say", text = "Her spies came back. He was alive. He was in a cage, at the very top of all those steps. They were saving him for a feast day. The god likes them old, it is said." },
+        { kind = "say", text = "She had perhaps forty who could fight. There were three thousand on the mountain. So she did a thing that had not been done in that forest for a generation." },
+        { kind = "say", text = "She sent for the Horde." },
+        { kind = "say", text = "And I should tell you that the other tribes had laughed at her for that. You wait for orcs, they said. You will wait until the sea dries up." },
+        { kind = "note", text = "A long pause. Look toward the dark, as if down a road." },
+        { kind = "say", text = "And they came up the road." },
+        { kind = "anim", token = "ROAR" },
+        { kind = "say", text = "It was no army. A few fighters, dusty, from the other side of the world. An orc, a tauren, somebody dead. They took off their packs and asked: which mountain?" },
+        { kind = "say", text = "They went up that city step by step. There were drums on every terrace. And on the last one stood the priestess, with the knife in her hand, and the cage was already open." },
+        { kind = "say", text = "I will not say that it was pretty. But she was the one who fell down all those stairs." },
+        { kind = "say", text = "He could hardly walk. They carried him down to the beach on a door. And his mate looked him up and down and said: you are thin. That is all she said. She held on to his sleeve until the evening." },
+        { kind = "say", text = "The mountain is still there, and it is still full. They will come again. And there are still only a few small fires down on that beach, at the edge of everything." },
+        { kind = "emote", text = "lifts one hand high, and looks round at all of them." },
+        { kind = "note", text = "Wait for it. It should be loud." },
+        { kind = "say", text = "When you next give somebody your word, friends, and then it gets hard, think of them. It is not so difficult. You only have to go on standing where you said that you would." },
+      },
+    },
+  },
+})

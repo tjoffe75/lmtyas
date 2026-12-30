@@ -1,0 +1,73 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Daelin and Jaina Proudmoore (Dustwallow Marsh). Original wording; facts
+-- from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:proudmoore",
+  schema = 1,
+  rev = 1,
+  title = "Daughter of the Admiral",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "He crossed an ocean to save his daughter, and she had to choose who needed saving. A tale from Theramore that nobody tells happily.",
+    zones = { "Dustwallow Marsh", "Durotar" },
+    faction = "Neutral",
+    tone = "tragic",
+    tags = { "jaina", "theramore", "sea", "war", "father" },
+    suits = { "Human", "Orc", "Alliance", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Daelin Proudmoore, Lord Admiral of Kul Tiras.\nJaina, his daughter, ruler of Theramore.\nDerek, his eldest son, killed in the Second War.\nThrall, Warchief of the Horde.\nRexxar, a wanderer who fought for the Horde." },
+    { heading = "Places", text = "Theramore, an island city off Dustwallow Marsh.\nKul Tiras, a kingdom of sailors far across the sea." },
+    { heading = "Facts", text = "Dragons with orc riders burned the Third Fleet, and Derek with it.\nJaina led survivors over the sea, and made a peace with Thrall.\nHer father came to find her, and began a war on the Horde at once.\nShe helped the Horde to get past his ships.\nThrall offered him peace again. He refused, and Rexxar killed him.\nMany in Kul Tiras have never forgiven her." },
+    { heading = "If asked...", text = "Was she right? \"Ask me after another drink. Then ask me again tomorrow.\"\nWas he a bad man? \"No. That is why it is a sad story.\"\nWhat does she say herself? \"They say that she still keeps his hat.\"" },
+    { heading = "Sources", text = "Daelin Proudmoore - https://warcraft.wiki.gg/wiki/Daelin_Proudmoore\nJaina Proudmoore - https://warcraft.wiki.gg/wiki/Jaina_Proudmoore\nRexxar - https://warcraft.wiki.gg/wiki/Rexxar\nTheramore - https://warcraft.wiki.gg/wiki/Theramore\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "There may be listeners from both sides. Do not decide for them who was right." },
+        { kind = "emote", text = "looks out into the dark as if there were a sea there." },
+        { kind = "say", text = "If you had a daughter, and she was lost at the far end of the world, how many ships would you send?" },
+        { kind = "say", text = "He sent all of them. I should like you to remember that. Whatever else you hear tonight, he sent every ship he had, and he came himself." },
+        { kind = "say", text = "Daelin Proudmoore was Lord Admiral of Kul Tiras. A big man, with a voice for bad weather. He had two things he loved more than the sea." },
+        { kind = "say", text = "The first was his son Derek. The boy had a ship of his own, in the war. There were dragons, and there were orcs on the dragons. It took no time at all." },
+        { kind = "emote", text = "closes their eyes for a moment." },
+        { kind = "say", text = "The Admiral watched the smoke. After that he had a place in him where nothing grew. He called it duty. You could hear the wind in it." },
+        { kind = "say", text = "The second was Jaina. Clever Jaina, with ink on her nose. When the plague came to Lordaeron she took everyone who would listen, and sailed west." },
+        { kind = "say", text = "Nobody at home knew if she had arrived. For a father that is a kind of drowning. You do it every night." },
+        { kind = "note", text = "Slow, up to here. Then change your voice. Now we go across the sea." },
+        { kind = "say", text = "But she had arrived. She had built a city on a rock. And she had done something that nobody had ever done before. She had made friends with the orcs.", variants = {
+          Orc = "But she had arrived, and she had built a city on a rock. And she had done what no human had done before. She had sat down and talked with us.",
+        } },
+        { kind = "say", text = "It was not a soft thing. They had stood side by side against the end of the world, she and Thrall. She knew his people. Some of them told her jokes." },
+        { kind = "say", text = "And one morning there were sails. White sails, from one end of the sky to the other, with the anchor of her house on them." },
+        { kind = "emote", text = "rises halfway, shading their eyes with one hand." },
+        { kind = "say", text = "She ran down to the quay. She was the ruler of a city, and she ran like a girl. He picked her up off the ground. Both of them were laughing." },
+        { kind = "note", text = "Let them be happy for one more breath." },
+        { kind = "say", text = "And over her shoulder he saw an orc." },
+        { kind = "say", text = "He was a guest. He had come to ask her about soldiers who were burning villages on the coast. And she understood, then, whose soldiers they were." },
+        { kind = "say", text = "Father, she said, they are not the same ones. They have changed. And he looked at her so gently. They have fooled you, he said. I am here now." },
+        { kind = "emote", text = "puts out one hand, as if to pat a child on the head, and draws it back." },
+        { kind = "say", text = "He took her city from her that same day. He used her harbour, and her walls. He was going to make the world safe for her, down to the last orc." },
+        { kind = "say", text = "She could have wept, or shouted. She did both. And then she sat up all night with a map. In the morning she sent word to the other side." },
+        { kind = "say", text = "This is how you get past his ships, she wrote. She had learned about ships on his knee." },
+        { kind = "note", text = "This is the turning point. Do not hurry on." },
+        { kind = "say", text = "She asked for one thing. Spare my people, if you can. She did not write the other thing. Thrall read it all the same." },
+        { kind = "say", text = "And they tried. The Warchief himself called up to him: we do not want this. The old man heard an orc shout. That was all he heard. He drew his sword.", variants = {
+          Horde = "And we tried. The Warchief himself called up to him: we do not want this. The old man heard an orc shout. That was all he heard. He drew his sword.",
+        } },
+        { kind = "say", text = "He died on his feet. He was brave to the end. I have heard orcs say so who were there. They took no pleasure in it." },
+        { kind = "say", text = "She came up the steps when it was quiet. She sat down on the stones beside him. Why did you not listen, she said. She said it as you do to a child." },
+        { kind = "emote", text = "is silent, and looks at the fire." },
+        { kind = "say", text = "The half-breed who had killed him was still standing there. Remember him as he was, he told her. A proud warrior. It was kindly meant. There was nothing better to say." },
+        { kind = "say", text = "She kept the peace. It has held, more or less, for years. There are people alive tonight, on both sides of this fire, who would not be." },
+        { kind = "say", text = "And in Kul Tiras they have a song about her. It is a good tune. I will not sing it here. She has heard it." },
+        { kind = "say", text = "I have turned it over many times, and I have never got it to lie flat. He came to save her. She saved everyone she could. There was only one she could not." },
+        { kind = "emote", text = "looks out toward the dark again, and listens to the water that is not there." },
+      },
+    },
+  },
+})

@@ -1,0 +1,67 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the Agamand family (Tirisfal Glades). Original wording; facts from the
+-- cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:agamand",
+  schema = 1,
+  rev = 1,
+  title = "A Letter from the Mills",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "The storyteller has found an old letter from a besieged mill, and reads it aloud. The writer hopes that it arrives.",
+    zones = { "Tirisfal Glades" },
+    faction = "Horde",
+    tone = "eerie",
+    tags = { "letter", "scourge", "mills", "brothers", "siege" },
+    suits = { "Scourge", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Thurman Agamand, the elder son, tall and gentle.\nDevlin, his younger brother, sharp and strange.\nGregor, their father.\nYvette Farthing, whom Thurman loved.\nColeman Farthing, her father, who worked at the mills." },
+    { heading = "Places", text = "Agamand Mills, in the hills of Tirisfal.\nBrill, the town below." },
+    { heading = "Facts", text = "When the Scourge came the family stayed to defend the mills, and asked their workers to stay as well.\nDevlin killed two watchmen and let the dead in while the others slept.\nA third of the defenders died that night, and the rest did not last long.\nThurman wrote to Yvette before the end.\nThe family still walks there. Coleman Farthing has become Forsaken, and he wants them destroyed." },
+    { heading = "If asked...", text = "Is this the real letter? \"It is what I remember of it. The real one is in worse shape.\"\nDid she get it? \"It was found in the grass. So, no.\"\nWhy did Devlin do it? \"Thurman lay awake over that, too.\"" },
+    { heading = "Sources", text = "Agamand Mills - https://warcraft.wiki.gg/wiki/Agamand_Mills\nThurman Agamand - https://warcraft.wiki.gg/wiki/Thurman_Agamand\nDevlin Agamand - https://warcraft.wiki.gg/wiki/Devlin_Agamand\nColeman Farthing - https://warcraft.wiki.gg/wiki/Coleman_Farthing\nGregor Agamand - https://warcraft.wiki.gg/wiki/Gregor_Agamand\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Hold a sheet of paper if you have one. Read as he would have read it to himself, quite evenly." },
+        { kind = "emote", text = "unfolds a brittle piece of paper, and turns it toward the light." },
+        { kind = "say", text = "This was lying in the grass, near the old mills in Tirisfal. I should have left it there. I think that it is for somebody. So let us at least read it aloud for him.", variants = {
+          Scourge = "This was lying in the grass, near the old mills. You know the ones. You may have known the hand, once. I think it is for somebody. So let us read it aloud for him.",
+        } },
+        { kind = "note", text = "From here you are Thurman." },
+        { kind = "say", text = "My dear Yvette. I am writing this in the loft of the third mill. The wind is good tonight. It seems a shame that there is nothing to grind." },
+        { kind = "say", text = "You were right, and I ought to have come with you. I say that first, so that you need not read on to find it." },
+        { kind = "say", text = "Father has built a wall of flour sacks. It is a good wall. Your own father has the watch at the east side. He told a joke at supper. I will not write it down for you." },
+        { kind = "say", text = "We can see them from up here. They do not make camp. They do not light fires. They stand in the barley, in rows, as if somebody had sown them." },
+        { kind = "emote", text = "looks up from the page for a moment, toward the dark, then finds the line again." },
+        { kind = "say", text = "Devlin says that we shall all die. He has said so every day at breakfast. You know how he is. Mother has told him to eat his egg." },
+        { kind = "say", text = "I have tried to talk to him. When we were small he used to take things apart to see why they moved. Beetles. A clock. He never could put them together again, and he would not let me help." },
+        { kind = "say", text = "Tonight he was kind to me. He asked if I was tired. He said that he would see to the lamps. I thought: it has taken a siege, but I have got a brother." },
+        { kind = "note", text = "Turn the sheet over. The handwriting is worse on this side." },
+        { kind = "emote", text = "turns the page, and holds it closer." },
+        { kind = "say", text = "Later. I am sorry about the hand. It is not mine, I think. The blood, I mean. I am quite well." },
+        { kind = "say", text = "There were two men at the gate. He had known them all his life. They let him come close. He opened up, and he stood aside, very politely, like a boy who holds the door in church." },
+        { kind = "say", text = "Most of us were asleep." },
+        { kind = "note", text = "Lower the paper. Breathe. Then go on." },
+        { kind = "say", text = "We drove them out. There are not enough of us left now for all the walls. I saw him, across the yard. I called to him. He looked at me as he used to look at the clock." },
+        { kind = "say", text = "I do not know what they promised him. I hope that it was something large. I could not bear it if it was only that they listened." },
+        { kind = "say", text = "They are at the doors below. Father is shouting to the men, and he uses their first names. I have one good chair against the hatch, and your ribbon." },
+        { kind = "emote", text = "runs one finger along the last lines, more slowly." },
+        { kind = "say", text = "Do not come back here, Yvette. Not to bury us. Not to look. If you see me on the road one day, and I lift my hand to you, run. It will not be to wave." },
+        { kind = "say", text = "It would have been a stone house, with a blue door. I had asked about the price. I wanted you to know that I had asked." },
+        { kind = "note", text = "You are yourself again. Fold the page along its old creases." },
+        { kind = "emote", text = "folds the letter up, very small." },
+        { kind = "say", text = "It does not end. There is a line down from the last word, as if somebody had pulled at his arm." },
+        { kind = "say", text = "The mills still turn. You can see them from the road, all of them, turning, and nobody has mended a sail in years. And something tall goes round and round in the yard." },
+        { kind = "say", text = "Her father is among the Forsaken now. He wants them burned, the whole family. He has never forgiven them for asking him to stay. And he has never told anyone here if she got away." },
+        { kind = "say", text = "So I carry it with me. I ask in each town. If any of you are called Yvette, or if you knew one, with a ribbon missing, please come and see me, when the others have gone to bed." },
+        { kind = "emote", text = "holds out the folded letter to the circle, waits, and puts it back in their coat." },
+      },
+    },
+  },
+})

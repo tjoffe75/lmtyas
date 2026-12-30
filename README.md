@@ -48,7 +48,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 
 ## Bundled stories
 
-- A short starter story plus 29 original retellings of Azeroth lore, from the Barrens to the Plaguelands. Some take three minutes, one takes nine.
+- A short starter story plus 59 original retellings of Azeroth lore, from the Barrens to the Plaguelands. Some take three minutes, a few take eight or nine.
 - The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. Filter narrows the list, and Pick for me chooses a story.
 - All has its stories on shelves. Sort them by Region, People, Mood or Length, or choose A-Z for one plain list. Click a shelf to open or close it. The Library remembers your choice, and a search looks on every shelf.
 - Library, Write and Settings are pages of one window. The tabs at the top take you from one to another.

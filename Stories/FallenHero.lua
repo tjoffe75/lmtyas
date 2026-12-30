@@ -1,0 +1,73 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the Fallen Hero of the Horde (Swamp of Sorrows, Blasted Lands).
+-- Original wording; facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:fallen_hero",
+  schema = 1,
+  rev = 1,
+  title = "The Order That Never Came",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "An officer waits at the edge of the swamp for his orders. He has been dead for some time. He is still on duty.",
+    zones = { "Swamp of Sorrows", "Blasted Lands" },
+    faction = "Horde",
+    tone = "heroic",
+    tags = { "ghost", "soldier", "demon", "orders", "swamp" },
+    suits = { "Orc", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "The Fallen Hero, an officer of the Horde. He does not say what he was called.\nKirith, his lieutenant.\nRazelikh the Defiler, a demon lord.\nThe Swamp Talker, chief of a tribe of murlocs." },
+    { heading = "Places", text = "Stonard, the Horde's outpost in the swamp.\nThe Blasted Lands, red and dead, to the south." },
+    { heading = "Facts", text = "He was sent to watch the demons in the Blasted Lands. He sent a runner to ask for orders.\nOrders were sent, but murlocs ambushed the soldiers who carried them.\nThe orders would have saved nineteen men. Their wording is made up for this tale.\nAfter weeks of waiting he marched in. His men were captured and tortured, and their souls were enslaved.\nHe fled, went back for them, and was beaten to death. He stands by the road and warns people.\nTravellers found the lost orders in the swamp." },
+    { heading = "If asked...", text = "What did the orders say? \"Come home.\"\nIs he always there? \"By the last tree on the left. You will want to stand up straight.\"\nWere his men freed? \"Some of them. He knows the number.\"" },
+    { heading = "Sources", text = "Fallen Hero of the Horde - https://warcraft.wiki.gg/wiki/Fallen_Hero_of_the_Horde\nThe Swamp Talker - https://warcraft.wiki.gg/wiki/The_Swamp_Talker\nA Tale of Sorrow - https://warcraft.wiki.gg/wiki/A_Tale_of_Sorrow\nThe Missing Orders - https://warcraft.wiki.gg/wiki/The_Missing_Orders\nFall From Grace - https://warcraft.wiki.gg/wiki/Fall_From_Grace\nKirith the Damned - https://warcraft.wiki.gg/wiki/Kirith_the_Damned\nRazelikh the Defiler - https://warcraft.wiki.gg/wiki/Razelikh_the_Defiler\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Sit like a soldier. He reports; he does not complain. Cut a notch in a stick for each week, if you have one." },
+        { kind = "emote", text = "stands up straight, with both hands behind their back, and looks at the horizon." },
+        { kind = "say", text = "Halt. That is what he says to you. You come out of the swamp, on the road south, and there is an orc by the last tree. You can see the tree through him." },
+        { kind = "say", text = "State your business, he says. And you do. You will be surprised how quickly you do it." },
+        { kind = "say", text = "Beyond this point the ground is red, he says, and nothing grows. There are demons. I advise you to turn back. I did not.", variants = {
+          Orc = "Beyond this point the ground is red, he says. There are demons. I advise you to turn back, brother. I did not.",
+        } },
+        { kind = "say", text = "If you have the time, he will report. He has reported to everybody who ever came along that road. I will give it to you as he gave it to me." },
+        { kind = "note", text = "From here on, his voice. Short sentences. No feelings, unless they slip through." },
+        { kind = "say", text = "I was given a company. They were good ones. We were to cross the border, find out what was there, and send word. We found out. It took a day." },
+        { kind = "say", text = "I sent a runner back to Stonard. I wrote: it is worse than we thought. I wrote: advance, or withdraw? And we dug in, and we waited for the answer." },
+        { kind = "emote", text = "takes out a stick, and cuts one notch in it." },
+        { kind = "say", text = "One week. The answer had not come. Roads are bad in the swamp. I told the men so." },
+        { kind = "emote", text = "cuts a second notch." },
+        { kind = "say", text = "Two weeks. We could see fires in the south. Something had begun to walk round the camp at night, and it called us by our names. I doubled the watch." },
+        { kind = "say", text = "My lieutenant was Kirith. He could make a stone laugh. He said: perhaps they have sent us a poem, sir, and are still looking for the rhyme." },
+        { kind = "emote", text = "cuts a third notch, more slowly." },
+        { kind = "say", text = "Three weeks. The food was gone. I knew what an officer does. He obeys. And if there is no order, he decides. I had been trained for that. I decided." },
+        { kind = "note", text = "A pause. He has stood beside this moment ever since." },
+        { kind = "say", text = "I said: forward." },
+        { kind = "say", text = "I will be brief. There was a demon lord by the name of Razelikh. He did not kill us. I had counted on it that he would kill us." },
+        { kind = "say", text = "They took the men one at a time. They wanted the souls out whole. I could hear which of them it was. I had known them all by their voices. That is part of the job." },
+        { kind = "emote", text = "looks straight ahead, and for a while does not go on." },
+        { kind = "say", text = "Kirith was a long time about it. And what they made of him has four legs, and it does not laugh." },
+        { kind = "say", text = "I got out. I could hear them behind me, all the way to the border. So I turned round and went back for them. I was alone. That was not a good decision either." },
+        { kind = "note", text = "Let the soldier drop for one breath. Then you are yourself again." },
+        { kind = "say", text = "They beat him until he was dead. And he got up, and straightened his belt, and took up his post by that tree. You can see the road from Stonard there. The order might still come." },
+        { kind = "say", text = "Now, somebody did go and look for that order. It had been sent. It had been sent on the second day. And there was a tribe of murlocs in the swamp who thought that the messenger looked tasty." },
+        { kind = "say", text = "It lay in the mud for years, in its leather case, with the seal still on it. They brought it to him. He could not hold it. So they had to read it out." },
+        { kind = "say", text = "It was two lines long. Well done, it said. Bring them home." },
+        { kind = "note", text = "Do not add anything to that. Count to five." },
+        { kind = "emote", text = "salutes, very slowly, and holds the salute." },
+        { kind = "say", text = "I asked if he would rest now. He knew what he had wanted to know. And he looked at me as if I had said something in a foreign language." },
+        { kind = "say", text = "You heard the order, he said. Bring them home. I have nineteen men still out there.", variants = {
+          Horde = "You heard the order, he said. Bring them home. I have nineteen of ours still out there. And then he looked at my axe, and at me.",
+        } },
+        { kind = "say", text = "So he stands by that road and he asks everyone who comes. Can you fight? Are you going south? He gives them the names. And now and then somebody does come back, and says one of those names, and says: free." },
+        { kind = "emote", text = "takes the stick, and smooths out one of the notches with a thumb." },
+        { kind = "say", text = "He nods. He says: noted. And if there is nobody else about, you can see him look up the road. Only for a moment. Just as if somebody had walked past him, on the way home, and made a joke." },
+      },
+    },
+  },
+})

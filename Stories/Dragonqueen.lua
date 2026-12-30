@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the freeing of Alexstrasza at Grim Batol (Wetlands). Original wording;
+-- facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:dragonqueen",
+  schema = 1,
+  rev = 1,
+  title = "The Night the Mountain Opened",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "The queen of the red dragons was chained in a dead dwarven mountain. A wizard with a bad name went to fetch her out.",
+    zones = { "Wetlands" },
+    faction = "Alliance",
+    tone = "heroic",
+    tags = { "dragon", "grim batol", "wildhammer", "rescue" },
+    suits = { "Dwarf", "Human", "Alliance" },
+  },
+  background = {
+    { heading = "Names", text = "Alexstrasza, queen of the red dragons.\nNekros, the one-legged orc who kept her.\nRhonin, a reckless human wizard.\nVereesa Windrunner, a ranger of the high elves.\nFalstad Wildhammer, a gryphon rider.\nKorialstrasz, the queen's mate, who walked as the elf Krasus.\nDeathwing, the black dragon." },
+    { heading = "Places", text = "Grim Batol, a mountain above the Wetlands." },
+    { heading = "Facts", text = "The Dragonmaw orcs held her with a golden disc called the Demon Soul.\nWhen she would not eat, Nekros broke one of her eggs.\nThey made her children fly to war for them.\nDeathwing attacked the orcs because he wanted the eggs for himself.\nShe broke loose in the chaos, and ate Nekros. The disc was destroyed." },
+    { heading = "If asked...", text = "Are the red dragons still there? \"They guard the mountain. Do not camp under it.\"\nWas Rhonin a hero? \"Afterwards. Beforehand, nobody wanted to sit next to him.\"\nWhat of Deathwing? \"He got away. He had not planned to stay for long.\"" },
+    { heading = "Sources", text = "Battle of Grim Batol - https://warcraft.wiki.gg/wiki/Battle_of_Grim_Batol\nAlexstrasza - https://warcraft.wiki.gg/wiki/Alexstrasza\nNekros Skullcrusher - https://warcraft.wiki.gg/wiki/Nekros_Skullcrusher\nRhonin - https://warcraft.wiki.gg/wiki/Rhonin\nFalstad Wildhammer - https://warcraft.wiki.gg/wiki/Falstad_Wildhammer\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "This is an adventure. Keep it moving, and let people cheer when she breaks loose." },
+        { kind = "emote", text = "draws the outline of a mountain in the air with one hand." },
+        { kind = "say", text = "If you go by Grim Batol on a clear night, you may see something red turn above the peak. Do not run. They are only counting you." },
+        { kind = "say", text = "I shall tell you why they watch that place. The mountain was dwarven once, and then it was empty. And then some orcs moved in, and brought a guest.", variants = {
+          Dwarf = "I shall tell you why they watch that place. It was a Wildhammer hall once, and then it was cursed and empty. And then some orcs moved in, and brought a guest.",
+        } },
+        { kind = "say", text = "Her name was Alexstrasza. She was the queen of the red dragons, and as old as the hills. They had her by the neck, in a chain." },
+        { kind = "say", text = "How do you chain a thing like that? With a little gold plate, no bigger than a saucer. When the orc Nekros held it up, she burned from the inside." },
+        { kind = "say", text = "He had one leg, that Nekros, and he took no joy in the work. I would almost say that he was tired. But he was very thorough." },
+        { kind = "note", text = "The next part is cruel. Tell it quickly and plainly." },
+        { kind = "say", text = "She stopped eating. She meant to die, and be done with it. So he brought in one of her eggs, and let her look at it. And then he dropped it." },
+        { kind = "say", text = "After that she ate. And when her children were grown they were saddled, and sent out to burn towns. If they refused, he held up the plate again." },
+        { kind = "emote", text = "closes one hand hard around nothing." },
+        { kind = "say", text = "Now, she had a husband. He went to every power in the world. He went on his knees. They were sorry for him. It was too dangerous, they said." },
+        { kind = "say", text = "So he did what you do when great folk will not help. He looked for somebody foolish. And he found a wizard by the name of Rhonin." },
+        { kind = "anim", token = "LAUGH" },
+        { kind = "say", text = "You will find his portrait in fine halls these days. Back then he was red-haired and rude, and people had died of his last good idea." },
+        { kind = "say", text = "With him came an elf with a bow, who did not trust him. And a dwarf on a gryphon, who trusted nobody without feathers. He hit things with a hammer.", variants = {
+          Dwarf = "With him came an elf with a bow, who did not trust him. And Falstad Wildhammer, on a gryphon! You see that they did have one sensible person.",
+        } },
+        { kind = "say", text = "That was the army. Three people and a bird. They went off to rob the last great clan of orcs of the most precious thing it had." },
+        { kind = "note", text = "Count them on your fingers, and look doubtful." },
+        { kind = "say", text = "And who was waiting for them there? Something worse. A black dragon had heard about those eggs too, and he did not want to free anybody." },
+        { kind = "say", text = "The orcs had begun to move her. They had the wagons out on the road, with the eggs in straw. And the clouds tore open, and down he came. Deathwing." },
+        { kind = "emote", text = "throws both arms wide, and looks up." },
+        { kind = "say", text = "Picture it. The road is on fire. Orcs are running, and gryphons are diving, and the hill dwarves come out of their holes to join in. Nobody is in charge." },
+        { kind = "say", text = "And Nekros, hopping about in the smoke, drags out his gold plate, and turns round to hold her down." },
+        { kind = "say", text = "But he had to look for her. That was all it took. One breath. For the first time in years nobody was hurting her." },
+        { kind = "note", text = "Stop here. Let them see it coming." },
+        { kind = "say", text = "She stood up." },
+        { kind = "say", text = "They say that you could hear the chain break as far away as the sea. She looked down at the orc, and he looked up at her. He had time to say one word, perhaps." },
+        { kind = "say", text = "And she ate him." },
+        { kind = "anim", token = "CHEER" },
+        { kind = "say", text = "Then she turned to the black dragon. And the others came, the ones who had said that it was too dangerous. Shame will do that, if you give it time." },
+        { kind = "say", text = "Rhonin got hold of the plate, and broke it to bits. It was the only thing he ever broke that nobody shouted at him for." },
+        { kind = "say", text = "So that is what they are guarding, when they circle up there. It is not gold. It is an empty room with a broken chain in it." },
+        { kind = "emote", text = "lets one hand turn slowly, high above the fire." },
+        { kind = "say", text = "She could have burned the whole world for what was done to her. I think about that. She counted her children, and took them home." },
+      },
+    },
+  },
+})

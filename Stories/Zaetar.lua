@@ -1,0 +1,73 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Zaetar and Theradras (Desolace). Original wording; facts from the cited
+-- warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:zaetar",
+  schema = 1,
+  rev = 1,
+  title = "Why Nothing Grows in Desolace",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A keeper of the forest was sent to stop the thief who had killed the land. He looked at her, and forgot what he had come for.",
+    zones = { "Desolace" },
+    faction = "Neutral",
+    tone = "mythic",
+    tags = { "desolace", "centaur", "cenarius", "love", "earth" },
+    suits = { "Tauren", "NightElf" },
+  },
+  background = {
+    { heading = "Names", text = "Zaetar, first son of Cenarius.\nRemulos, his handsome brother.\nTheradras, a princess of the earth.\nThe five khans, first of the centaur." },
+    { heading = "Places", text = "Mashan'she, a green land once. We call it Desolace.\nMaraudon, the caves where Zaetar lies." },
+    { heading = "Facts", text = "Tauren shamans heard whispers under the ground and thought that it was the Earth Mother.\nThey woke Theradras. She drank the life of the land to grow strong.\nZaetar came to imprison her, and loved her instead.\nTheir children were the centaur. He could not hide his horror, and they killed him.\nShe keeps his body and his spirit in her caves. Green things grow only there." },
+    { heading = "If asked...", text = "Are the centaur sorry? \"They say so. It is the holiest place they have.\"\nDid she love him? \"She has not let go of him for a thousand years. You may call that what you like.\"\nWhat does Cenarius say? \"He was never asked. She is afraid that he might be.\"" },
+    { heading = "Sources", text = "Zaetar - https://warcraft.wiki.gg/wiki/Zaetar\nPrincess Theradras - https://warcraft.wiki.gg/wiki/Princess_Theradras\nMaraudon - https://warcraft.wiki.gg/wiki/Maraudon\nRemulos - https://warcraft.wiki.gg/wiki/Remulos\nDesolace - https://warcraft.wiki.gg/wiki/Desolace\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "A dark myth about parents and children. Old and slow. Let the dry places stay dry." },
+        { kind = "emote", text = "picks up a dead twig, and turns it round and round between two fingers." },
+        { kind = "say", text = "Have you ever crossed Desolace? Grey hills. Bones. You walk for three days, and the only thing that moves is what wants to eat you." },
+        { kind = "say", text = "It was green once. The tauren had a name for it, Mashan'she. They say that the grass there sang when you walked through it.", variants = {
+          Tauren = "It was green once. Our name for it is Mashan'she. The old people say that the grass there sang when you walked through it.",
+        } },
+        { kind = "say", text = "And the grief of it is that nobody meant any harm. It began with a prayer." },
+        { kind = "say", text = "The shamans were listening to the ground, as they do. And one night the ground answered. A woman's voice, very faint, from very far below." },
+        { kind = "say", text = "They wept for joy. It is the Earth Mother, they said. She is speaking to us! And they called back to her, and called, until she woke." },
+        { kind = "emote", text = "snaps the twig in two." },
+        { kind = "say", text = "It was not the Earth Mother." },
+        { kind = "note", text = "Let that sit. Then speak more quietly." },
+        { kind = "say", text = "She was Theradras, a daughter of the stone. She had slept since the world was young, and she woke up thin and hungry. So she ate." },
+        { kind = "say", text = "She drank the rivers first. Then the green went out of the leaves, all the way to the sea. It took one night. In the morning the birds did not know where to sit." },
+        { kind = "say", text = "Now, far away, in the green dream where the forest spirits live, somebody felt it go. He was Zaetar, the eldest son of Cenarius." },
+        { kind = "say", text = "He had a brother, Remulos, who was tall and splendid. Everyone said so. They always added that Zaetar was very clever. You know how that is said." },
+        { kind = "anim", token = "SHRUG" },
+        { kind = "say", text = "So when the world cried out, he thought: this one is mine. I will go down and bind the thief, and my father will look up when I come in." },
+        { kind = "say", text = "He went down through the dead hills to her cave with a chain of living vines. And there she sat, with all that stolen spring inside her." },
+        { kind = "say", text = "Think of it. Every flower of a whole country, burning in one creature, in the dark. No one had ever told him that she would be beautiful." },
+        { kind = "emote", text = "opens both hands slowly, as if warming them at something other than the fire." },
+        { kind = "say", text = "And she looked at him, and she did not add anything about how clever he was." },
+        { kind = "note", text = "A small smile here is allowed. It is the last one." },
+        { kind = "say", text = "Stay with me, she said. You make things grow, and I have all this life. Together we could put it back. And he believed her. He may even have been right." },
+        { kind = "say", text = "His brother came and begged him. This is against everything we are, he said. Zaetar told him to go home. They never spoke again." },
+        { kind = "say", text = "They had children. I want you to imagine him waiting outside. He was a lord of growing things. He must have thought that they would have flowers in their hair." },
+        { kind = "emote", text = "looks down, as if at a cradle, and very slowly draws back." },
+        { kind = "say", text = "Five of them, with hooves, and hard little fists. They screamed as soon as they had breath. They were already fighting. They were the first of the centaur.", variants = {
+          Horde = "Five of them, with hooves, and hard little fists. They screamed as soon as they had breath. You have fought their grandchildren, so I need say no more.",
+        } },
+        { kind = "say", text = "And they looked up at him, as any child looks up. They wanted to see what they were. They saw it in his face." },
+        { kind = "note", text = "This is the heart of it. Wait before you go on." },
+        { kind = "say", text = "He tried to hide it. He put out his hand to them. But children always know. And these ones were very strong." },
+        { kind = "say", text = "When it was done they ran to their mother, to show her. And she made a sound that brought down half the mountain. Then they understood. It was too late." },
+        { kind = "say", text = "They wept. They swore that they would honour him for ever. They made a holy place of the cave where he lies, and they will kill you if you go near it." },
+        { kind = "say", text = "She has never let him go, not even his spirit. She is afraid of what his father would say. So she sits there in the dark, and holds him." },
+        { kind = "emote", text = "lays the two halves of the twig side by side near the fire." },
+        { kind = "say", text = "And this is the strange thing. In all that grey land there is one green place. There are ferns, and a waterfall, and flowers I have no name for." },
+        { kind = "say", text = "It is his grave. He is still doing it, you see. He makes things grow. It was the only thing that he was ever for, and nobody told him that it was enough." },
+      },
+    },
+  },
+})

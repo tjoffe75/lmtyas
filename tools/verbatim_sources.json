@@ -90,6 +90,47 @@
       "https://warcraft.wiki.gg/wiki/Ogre_Thieves_(Classic)",
       "https://warcraft.wiki.gg/wiki/Zombie_Juice_(Classic)",
       "https://warcraft.wiki.gg/wiki/Duskwood"
+    ],
+    "b:chens_keg": [
+      "https://warcraft.wiki.gg/wiki/Chen's_Empty_Keg_(quest)"
+    ],
+    "b:rite_of_vision": [
+      "https://warcraft.wiki.gg/wiki/Rite_of_Vision_(2)",
+      "https://warcraft.wiki.gg/wiki/Rite_of_Vision_(3)",
+      "https://warcraft.wiki.gg/wiki/The_Plains_Vision"
+    ],
+    "b:test_of_faith": [
+      "https://warcraft.wiki.gg/wiki/Test_of_Faith_(quest)"
+    ],
+    "b:yenniku": [
+      "https://warcraft.wiki.gg/wiki/Saving_Yenniku",
+      "https://warcraft.wiki.gg/wiki/Speaking_with_Nezzliok",
+      "https://warcraft.wiki.gg/wiki/Speaking_with_Gan'zulah"
+    ],
+    "b:jarven": [
+      "https://warcraft.wiki.gg/wiki/Return_to_Marleth",
+      "https://warcraft.wiki.gg/wiki/Guarded_Thunderbrew_Barrel"
+    ],
+    "b:maybell": [
+      "https://warcraft.wiki.gg/wiki/Speak_with_Gramma",
+      "https://warcraft.wiki.gg/wiki/Note_to_William",
+      "https://warcraft.wiki.gg/wiki/Collecting_Kelp"
+    ],
+    "b:moira": [
+      "https://warcraft.wiki.gg/wiki/The_Princess_Saved?"
+    ],
+    "b:oox": [
+      "https://warcraft.wiki.gg/wiki/Find_OOX-17/TN!",
+      "https://warcraft.wiki.gg/wiki/Rescue_OOX-17/TN!"
+    ],
+    "b:prestor": [
+      "https://warcraft.wiki.gg/wiki/Stormwind_City"
+    ],
+    "b:zaetar": [
+      "https://warcraft.wiki.gg/wiki/Centaur"
+    ],
+    "b:fitzsimmons": [
+      "https://warcraft.wiki.gg/wiki/Wetlands"
     ]
   },
   "allow": []
