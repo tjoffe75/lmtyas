@@ -23,7 +23,7 @@ background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
 background:SetSize(20, 20)
 background:SetPoint("CENTER", button, "CENTER", 0, 1)
 local icon = button:CreateTexture(nil, "ARTWORK")
-icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+icon:SetTexture("Interface\\AddOns\\lmtyas\\Media\\icon") -- drawn in tools/icon
 icon:SetSize(20, 20)
 icon:SetPoint("CENTER", button, "CENTER", 0, 1)
 local border = button:CreateTexture(nil, "OVERLAY")
