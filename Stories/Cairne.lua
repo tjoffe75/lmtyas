@@ -1,0 +1,75 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Cairne Bloodhoof and the road to Mulgore (Mulgore). Original wording;
+-- facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:cairne",
+  schema = 1,
+  rev = 1,
+  title = "Counting the Wagons",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "An old chieftain counts his people every evening, and every evening there are fewer. Then strangers come up from the sea.",
+    zones = { "Mulgore", "The Barrens" },
+    faction = "Horde",
+    tone = "heroic",
+    tags = { "cairne", "tauren", "thrall", "journey", "mulgore" },
+    suits = { "Tauren", "Orc", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Cairne Bloodhoof, chieftain of the Bloodhoof tribe.\nThrall, who had just brought the orcs over the sea.\nBaine, Cairne's son.\nThe centaur, who hunted the tauren across the plains." },
+    { heading = "Places", text = "The Barrens, the dry plains where the tauren wandered.\nMulgore, green plains behind a ring of mountains.\nThunder Bluff, the city on the mesas." },
+    { heading = "Facts", text = "The tauren were nomads, and the centaur were close to wiping them out.\nCairne saw Thrall fight centaur, and was drawn to these strangers.\nThrall's orcs guarded the tauren caravan across the Barrens to Mulgore.\nCairne later came to Stonetalon to repay the debt, and pledged his people to the Horde.\nThe tauren built Thunder Bluff, their first city." },
+    { heading = "If asked...", text = "Did he really count the wagons? \"That part is mine. But every chieftain on the road counts something.\"\nWhy did the orcs help? \"They wanted to know the way to an oracle. And they had been hunted too.\"\nWhere is Cairne now? \"On the highest rise in Thunder Bluff. He likes the view.\"" },
+    { heading = "Sources", text = "Cairne Bloodhoof - https://warcraft.wiki.gg/wiki/Cairne_Bloodhoof\nMulgore - https://warcraft.wiki.gg/wiki/Mulgore\nThunder Bluff - https://warcraft.wiki.gg/wiki/Thunder_Bluff\nTauren - https://warcraft.wiki.gg/wiki/Tauren\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "A warm story with a steady pace, like walking. The counting comes back three times." },
+        { kind = "emote", text = "sets a row of small stones on the ground, one after another, and counts them under their breath." },
+        { kind = "say", text = "Before the tauren had a city, they had wagons. And they had an old chieftain who counted them every evening.", variants = {
+          Tauren = "Before we had a city, we had wagons. And we had an old chieftain who counted them every evening. You know his name.",
+        } },
+        { kind = "say", text = "Cairne Bloodhoof. He would walk along the line at sunset with one hand on each wagon, as if they were cattle. His people thought it a sweet habit." },
+        { kind = "say", text = "It was not a sweet habit. He was finding out how many were left." },
+        { kind = "emote", text = "takes away two of the stones." },
+        { kind = "say", text = "They had always wandered. You follow the herds, you follow the rain, and you sing on the way. It is a good life, unless somebody is following you." },
+        { kind = "say", text = "And somebody was. The centaur had been killing tauren for longer than anyone could remember. They took the herds first, and then the wells, and then the slow ones." },
+        { kind = "say", text = "Cairne was strong still, but he was not young. He knew of a place. Green, he told the children, with mountains all round it like two hands." },
+        { kind = "emote", text = "cups both hands together." },
+        { kind = "say", text = "But it lay on the far side of the Barrens. And he could count. There were too many centaur on the road, and too few tauren." },
+        { kind = "note", text = "Pause. Take away one more stone." },
+        { kind = "say", text = "Then one morning there was dust in the east, and the noise of a fight. The old chieftain went to look." },
+        { kind = "say", text = "They were strangers. Green ones, from over the sea. They were up to their necks in centaur, and they seemed to be enjoying themselves.", variants = {
+          Orc = "They were strangers. They were us. We were up to our necks in centaur, and I am told that we seemed to be enjoying ourselves.",
+        } },
+        { kind = "anim", token = "ROAR" },
+        { kind = "say", text = "He waited, politely, until it was over. Then he walked down to the young one with the hammer, and said that that had been well done." },
+        { kind = "say", text = "The young one was Thrall. He had crossed an ocean because a prophet told him to, and he had no idea where he was. He asked for directions." },
+        { kind = "anim", token = "LAUGH" },
+        { kind = "say", text = "Now, those two could have been enemies by noon. Two armed peoples meet on a dry plain, and there is only so much water. It usually goes one way." },
+        { kind = "say", text = "But the old one saw a people with no home. And the young one saw a people being hunted. Each of them knew what he was looking at." },
+        { kind = "say", text = "So they struck a bargain. You tell us where the oracle is, said Thrall. And we will walk beside your wagons." },
+        { kind = "say", text = "And they did. All across the Barrens, with the centaur coming at them from both sides, day after day. Tauren in the middle, orcs round the outside." },
+        { kind = "emote", text = "places the stones that were taken away in a ring around the others." },
+        { kind = "say", text = "They say that at sunset on the first day the old chieftain walked along the line, counting. And he got to the end, and stood there, and went back, and counted again." },
+        { kind = "note", text = "Let them guess it. Someone usually does." },
+        { kind = "say", text = "There were as many as there had been that morning." },
+        { kind = "say", text = "And so one day the mountains opened, and there it was. Mulgore. Grass to your knees, and cold water, and nobody shooting at them.", variants = {
+          Tauren = "And so one day the mountains opened, and there it was. Mulgore. Our grandmothers sat down in the grass and would not get up again.",
+        } },
+        { kind = "say", text = "The bargain was finished. They all shook hands, and the orcs marched off to find their oracle. That is where a lesser tale would end." },
+        { kind = "say", text = "But some days later, on a cold mountain in Stonetalon, Thrall heard heavy feet behind him. It was Cairne. He had brought his warriors." },
+        { kind = "say", text = "You walked with us, the old one said. Now we walk with you. And they have done so ever since." },
+        { kind = "emote", text = "moves the two groups of stones together with the side of one hand." },
+        { kind = "say", text = "They have a city these days, up on the high mesas, with bridges, and drums in the evening. You can see half the world from there." },
+        { kind = "say", text = "The wagons do not go anywhere now. But I have heard that he still walks along the edge at sunset, and looks down at all those fires, and moves his lips." },
+        { kind = "say", text = "I asked someone if he was praying. No, they said. He is counting. It just takes him a good deal longer now." },
+        { kind = "anim", token = "NOD" },
+      },
+    },
+  },
+})

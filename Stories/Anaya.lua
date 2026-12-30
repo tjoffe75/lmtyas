@@ -1,0 +1,71 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Cerellean Whiteclaw and Anaya Dawnrunner (Darkshore). Original wording;
+-- facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:anaya",
+  schema = 1,
+  rev = 1,
+  title = "What Cerellean Could Not Do",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A druid slept for thousands of years to forget one face. Then he took a walk along the coast, and there she was.",
+    zones = { "Darkshore" },
+    faction = "Alliance",
+    tone = "tragic",
+    tags = { "love", "night elf", "ghost", "darkshore" },
+    suits = { "NightElf", "Alliance" },
+  },
+  background = {
+    { heading = "Names", text = "Cerellean Whiteclaw, a night elf druid.\nAnaya Dawnrunner, whom he loved.\nMalfurion Stormrage, whom the druids followed into sleep." },
+    { heading = "Places", text = "Auberdine, the harbour town of Darkshore.\nAmeth'Aran, a ruined town of the old elven empire.\nThe Well of Eternity, whose end broke the world." },
+    { heading = "Facts", text = "Anaya died when Ameth'Aran fell, some ten thousand years ago.\nCerellean followed Malfurion into the long sleep, and dreamed of her.\nAfter he woke, he found her spirit in the ruins.\nHe could not strike her himself, so he asked a stranger to free her.\nThe stranger brought back her pendant. Her spirit came to him once, to say goodbye." },
+    { heading = "If asked...", text = "Did she blame him? \"No. She thanked him. I think blame would have been easier to carry.\"\nWhy would she not pass on by herself? \"That whole town is full of the ones who could not.\"\nWhat became of the pendant? \"He has it. I did not ask to see it.\"" },
+    { heading = "Sources", text = "Cerellean Whiteclaw - https://warcraft.wiki.gg/wiki/Cerellean_Whiteclaw\nAnaya Dawnrunner - https://warcraft.wiki.gg/wiki/Anaya_Dawnrunner\nAmeth'Aran - https://warcraft.wiki.gg/wiki/Ameth'Aran\nFor Love Eternal - https://warcraft.wiki.gg/wiki/For_Love_Eternal\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "A quiet love story. Take it slowly, and do not play the sorrow. The facts are sad enough." },
+        { kind = "emote", text = "draws their cloak closer, although the fire is warm." },
+        { kind = "say", text = "How long would you wait for somebody? You may answer honestly. A year? Ten? I ask because I know of one who holds the record." },
+        { kind = "say", text = "On the dock at Auberdine there was an elf named Cerellean. A druid. He would look at the sea, and people walked around him.", variants = {
+          NightElf = "Some of you have seen Cerellean on the dock at Auberdine. We are used to old sorrow, so we walked around him.",
+        } },
+        { kind = "say", text = "When he was young he loved a woman called Anaya. This was before the world broke. There was one land then, and one great shining Well." },
+        { kind = "say", text = "She lived in Ameth'Aran. Lovely place, they say. White towers, a market, temples to the moon. A queen's favourite town." },
+        { kind = "say", text = "Then came the war, and the demons, and the end of the Well. He was somewhere else that day. He heard about it afterwards." },
+        { kind = "note", text = "Small pause. \"Somewhere else\" is the wound in this story." },
+        { kind = "say", text = "Somebody told him that the town was gone. The towers, the market. The people in it." },
+        { kind = "say", text = "So he did what druids do. He lay down under the earth with the others, and went to sleep. It was their duty. In his case, it was also a mercy." },
+        { kind = "emote", text = "smooths the ground beside them with one hand." },
+        { kind = "say", text = "He slept through kingdoms. He slept while mountains wore down. And there was one face in his dreams, all that time, and it did not wear down." },
+        { kind = "say", text = "When they woke him at last he was no good for much. He wandered. His feet took him along the coast, under the big trees, and nobody stopped him." },
+        { kind = "say", text = "And one day the trees opened, and there were white stones in the grass. He knew the street." },
+        { kind = "emote", text = "stops, and swallows." },
+        { kind = "say", text = "She was standing in it." },
+        { kind = "note", text = "Count to four before you go on." },
+        { kind = "say", text = "She was pale as breath on a window. She did not know him. Most of the time she did not even know that she was dead." },
+        { kind = "say", text = "Now, I have heard people say: but that is a gift. He found her! He could go and see her every day." },
+        { kind = "say", text = "Think about it longer. She had been in that street for ten thousand years. Every night the sky fell on her again. That was what he had found." },
+        { kind = "say", text = "He understood what she needed. Someone would have to take a blade to that poor ghost and cut her loose." },
+        { kind = "say", text = "He was a druid. He had lived through the end of a world. And he stood there with his hands hanging, and could not lift them." },
+        { kind = "emote", text = "looks down at both hands, and turns them over." },
+        { kind = "say", text = "So he went back to the dock and he waited. And when a stranger came by with a sword and a decent face, he asked." },
+        { kind = "say", text = "Imagine being that stranger. Go to the ruins, please. Find my love. She will not hurt you much. Be quick.", variants = {
+          Horde = "Imagine being that stranger. I would not have wanted that errand, and I have fought elves. Find my love, he says. Be quick.",
+        } },
+        { kind = "say", text = "It was done. The stranger returned with a pendant, and put it into his hand, and had nothing to say. What would you say?" },
+        { kind = "say", text = "And then, on the dock, among the crates and the ropes, she was there. Just for a moment. And this time she knew him." },
+        { kind = "note", text = "Drop your voice so far that they must lean in." },
+        { kind = "say", text = "He asked if she hated him for it. After all that time, that was the thing he asked." },
+        { kind = "say", text = "She told him that he had set her free, and that she loved him more for it. Then the wind came in off the water, and he was alone with the crates." },
+        { kind = "emote", text = "opens an empty hand toward the sea, or where the sea might be." },
+        { kind = "say", text = "I have thought a good deal about those two. Ten thousand years of waiting, and they had about as long together as it takes to lace a boot." },
+        { kind = "say", text = "I asked an old priestess if it was worth it. She did not even look up from her work. She said: ask him. He would do it again." },
+      },
+    },
+  },
+})

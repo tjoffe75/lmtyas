@@ -274,7 +274,7 @@ for _, id in ipairs(ids) do
 end
 
 -- Raised when stories are added.
-local EXPECTED_LORE = 14
+local EXPECTED_LORE = 29
 T.ok(#ids >= EXPECTED_LORE, "lore story count " .. #ids .. " >= " .. EXPECTED_LORE)
 if EXPECTED_LORE >= 2 then
   local branching = false
@@ -292,7 +292,7 @@ local shipped = 0
 for id in pairs(ns.Library) do
   if id:sub(1, 2) == "b:" then shipped = shipped + 1 end
 end
-T.eq(shipped, 15, "starter plus 14 lore stories registered")
+T.eq(shipped, EXPECTED_LORE + 1, "the starter and the lore stories are registered")
 
 -- A failing story is recorded and surfaced as a broken Library row
 T.ok(S.Register({ id = "b:broken", title = "Broken" }) == false, "invalid story refused")

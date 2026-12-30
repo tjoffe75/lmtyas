@@ -1,0 +1,72 @@
+local _, ns = ...
+
+-- Bundled lore retelling: the growing of Teldrassil (Teldrassil). Original wording; facts from
+-- the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:teldrassil",
+  schema = 1,
+  rev = 1,
+  title = "The Tree That Nobody Blessed",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "The night elves lost eternity, and one proud druid thought he could grow them a new one. It is a very large tree.",
+    zones = { "Teldrassil", "Darnassus" },
+    faction = "Alliance",
+    tone = "mythic",
+    tags = { "world tree", "druid", "fandral", "darnassus", "pride" },
+    suits = { "NightElf", "Alliance" },
+  },
+  background = {
+    { heading = "Names", text = "Fandral Staghelm, who led the druids in Malfurion's absence.\nMalfurion Stormrage, lost in the Emerald Dream.\nNordrassil, the old World Tree.\nNozdormu, the bronze dragon who is lord of time.\nThe gardener, an invented figure of the tale." },
+    { heading = "Places", text = "Teldrassil, a tree in the Veiled Sea off Kalimdor.\nDarnassus, the elven city in its crown.\nDarkshore, the coast facing it." },
+    { heading = "Facts", text = "Nordrassil gave the night elves immortality. It was lost at the end of the Third War.\nFandral persuaded the ancients of Darkshore that it was time to grow a new tree.\nThe name of the tree means Crown of the Earth.\nThe dragons did not bless it. Nozdormu found the wish arrogant.\nThe elves did not get their immortality back.\nFurbolgs and grell on the tree have gone mad, and sea beasts come ashore in Darkshore to die." },
+    { heading = "If asked...", text = "What is wrong with the tree? \"Nobody knows. That is what frightens them.\"\nWould Malfurion have grown it? \"You will find elves who are quite sure he would not.\"\nHow big is it? \"There are lakes on it.\"" },
+    { heading = "Sources", text = "Teldrassil - https://warcraft.wiki.gg/wiki/Teldrassil\nFandral Staghelm - https://warcraft.wiki.gg/wiki/Fandral_Staghelm\nNordrassil - https://warcraft.wiki.gg/wiki/Nordrassil\nDarnassus - https://warcraft.wiki.gg/wiki/Darnassus\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Begin lightly, like gardening talk. The worry comes in slowly." },
+        { kind = "emote", text = "digs a small hole in the ground with one finger, and drops an acorn into it." },
+        { kind = "say", text = "Has anybody here planted a tree? Then you know how it goes. You put it in the ground, and then you wait to find out what you have done." },
+        { kind = "say", text = "This is about the largest tree that anyone ever planted, and about the people who are still waiting to find out." },
+        { kind = "say", text = "You know that the night elves did not use to die. Not of years, anyway. There was a tree on a mountain, and dragons had blessed it.", variants = {
+          NightElf = "You know that my people did not use to die. Not of years, anyway. There was a tree on a mountain, and dragons had blessed it.",
+        } },
+        { kind = "say", text = "Then the demons came for that tree. The elves let it burn with all its power, to win the war. And they did win it." },
+        { kind = "say", text = "And next morning they were mortal. Think about that. You save the world, you wash your face, and there is a grey hair." },
+        { kind = "note", text = "Wait for a smile, then go on more seriously." },
+        { kind = "say", text = "Most of them bore it with grace. They said that the price was high and that it had been worth paying." },
+        { kind = "say", text = "But there was one among the druids, Fandral Staghelm, who had already lost more than he could stand. He looked at the bill, and he would not pay it." },
+        { kind = "say", text = "His teacher would have talked to him. But Malfurion lay asleep, and nobody could wake him. So Fandral sat down in the teacher's chair." },
+        { kind = "emote", text = "straightens their back, and lifts their chin rather high." },
+        { kind = "say", text = "We grew one tree, he said. We can grow another. And he said it so often, and so well, that even the old walking trees of Darkshore nodded." },
+        { kind = "say", text = "They planted it out in the sea. All of them sang to it, the elves and the ancients. And up it came." },
+        { kind = "anim", token = "STAND" },
+        { kind = "say", text = "It came up like a mountain in a hurry. There are forests on its branches. There are lakes. There is a whole city, up there in the leaves." },
+        { kind = "say", text = "They gave it a name that means the Crown of the Earth. And they put on their best clothes, and waited for the dragons to come and bless it." },
+        { kind = "emote", text = "looks up at the sky with a hopeful face, and keeps looking." },
+        { kind = "note", text = "Hold this for as long as it is funny, and then a little longer." },
+        { kind = "say", text = "No dragons came." },
+        { kind = "say", text = "They say that the lord of time was asked, straight out, to give the elves their long lives back. He told them that it was pride to ask." },
+        { kind = "say", text = "So they had a very big tree. And every one of them was still going to die." },
+        { kind = "anim", token = "SIT" },
+        { kind = "say", text = "Now, they are sensible people. They moved in. They hung up their lanterns. You make the best of a house, even if it was built for the wrong reason.", variants = {
+          Dwarf = "Now, they moved in, as you do. My people know this well. You make the best of a hall, even if it was dug for the wrong reason.",
+        } },
+        { kind = "say", text = "I spoke to a woman who keeps a garden up there. She loves that tree. She was very careful to tell me so, before she told me the rest." },
+        { kind = "say", text = "She said the furbolgs near her used to trade honey with her. Good neighbours. Then one spring they looked at her as if she were meat." },
+        { kind = "say", text = "She said there are small things in the roots that laugh at night. And down on the beach at Darkshore, the great sea turtles crawl up on the sand to die." },
+        { kind = "say", text = "They are swimming away from something, she said. And there is only one thing out there to swim away from." },
+        { kind = "emote", text = "brushes some earth over the acorn, then stops." },
+        { kind = "say", text = "I asked her what the druids say. She said that Fandral says the tree is well. He says it often, and he says it so beautifully." },
+        { kind = "say", text = "Then she went back to her weeding. What else can you do? You cannot dig up a thing like that and look at the roots." },
+        { kind = "say", text = "So if you plant something tonight, ask yourself what you want from it. If it is shade for your grandchildren, go ahead." },
+        { kind = "emote", text = "pats the ground, not quite sure about it." },
+        { kind = "say", text = "But if you want it to give back what you have lost, I should leave the acorn in your pocket. It grows all the same. That is the trouble. It grows." },
+      },
+    },
+  },
+})

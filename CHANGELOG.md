@@ -5,6 +5,8 @@
 Changes since beta11. Your stories, settings and keys are kept.
 
 - **Shelves in the Library:** the stories on All stand on shelves you open and close with a click. Sort them by Region, People, Mood or Length, or choose A-Z for one plain list as before. Your choice and your open shelves are remembered, and a search looks on every shelf. This takes the place of Group by in the Filter menu.
+- **Fifteen new stories:** thirty in all. Bar the Door in Pyrewood, The First Morning in Deathknell, Listen in the Empty Hall (King Terenas), What Cerellean Could Not Do, The Stag Who Chased the Moon, The Tree That Nobody Blessed (Teldrassil), The Girl Who Wrote to the Orc (Taretha and Thrall), The Cup He Would Not Drink (Durotan), Counting the Wagons (Cairne), How to Ring for a Monster (Gahz'rilla), Eight Handfuls of Oats (Old Blanchy), The Book That Blew Away (Hemet Nesingwary), The Man Who Does Not Like Fishing (Nat Pagle), The Last Lamp in Uldaman, and A Few Small Errands for a Lonely Man (Abercrombie).
+- **Shorter and longer:** four of the new stories take about three minutes and one takes nine. In two of them your listeners choose what happens.
 
 ## 1.0.0-beta11
 

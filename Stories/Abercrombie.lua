@@ -1,0 +1,70 @@
+local _, ns = ...
+
+-- Bundled lore retelling: Abercrombie the Embalmer and Stitches (Duskwood). Original wording;
+-- facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:abercrombie",
+  schema = 1,
+  rev = 1,
+  title = "A Few Small Errands for a Lonely Man",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "A helpful young traveller runs errands for a hermit in Duskwood. Thread, liquor, ribs. It is all quite innocent.",
+    zones = { "Duskwood" },
+    faction = "Alliance",
+    tone = "humorous",
+    tags = { "duskwood", "abomination", "darkshire", "black humour" },
+    suits = { "Human", "Alliance" },
+  },
+  background = {
+    { heading = "Names", text = "Abercrombie, a hermit, also called the Embalmer.\nEliza, his dead wife.\nMadame Eva, the fortune teller of Darkshire.\nBlind Mary, a ghost with lovely hair.\nLord Ello Ebonlocke, mayor of Darkshire.\nStitches, the present.\nThe helpful young man, an invented figure of the tale." },
+    { heading = "Places", text = "Raven Hill Cemetery, with Abercrombie's shack beside it.\nDarkshire, the last lit town in Duskwood." },
+    { heading = "Facts", text = "Abercrombie was a kindly alchemist until his wife died.\nHe gave her his own heart by dark magic. She rose, hungry, and he had to keep her buried.\nHe asked travellers for ghost hair thread, zombie juice, ghoul ribs and a crate held by ogres.\nHe sent them to the mayor with a note.\nFrom all this he had sewn an abomination, and it walked on Darkshire.\nThe Night Watch and some travellers brought it down." },
+    { heading = "If asked...", text = "What did the note say? \"Nothing you would want read aloud after supper.\"\nWas he always like that? \"No. He was kind, once. I think he still believes he is.\"\nWhat became of the young man? \"He helps at the stables now. He asks a lot of questions first.\"" },
+    { heading = "Sources", text = "Abercrombie - https://warcraft.wiki.gg/wiki/Abercrombie\nStitches - https://warcraft.wiki.gg/wiki/Stitches\nEliza - https://warcraft.wiki.gg/wiki/Eliza\nBlind Mary - https://warcraft.wiki.gg/wiki/Blind_Mary\nMadame Eva - https://warcraft.wiki.gg/wiki/Madame_Eva\nGhoulish Effigy - https://warcraft.wiki.gg/wiki/Ghoulish_Effigy\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "Your listeners will understand long before the young man does. Never let on that you know. Be proud of him." },
+        { kind = "emote", text = "warms both hands at the fire, and smiles fondly." },
+        { kind = "say", text = "People say that nobody helps his neighbour any more. I should like to tell you about a very helpful young man, and about Duskwood." },
+        { kind = "say", text = "He was on the road past Raven Hill when he saw a light. An old man had a hut there, right by the graveyard. Quite alone. It would break your heart." },
+        { kind = "say", text = "Abercrombie, he was called. Such good manners. Come in, come in, he said. I get so few visitors, and they are hardly ever able to talk." },
+        { kind = "note", text = "Say that last part as if there were nothing odd in it." },
+        { kind = "say", text = "The old man had a little hobby. He sewed. And would you believe it, he had run out of thread!" },
+        { kind = "say", text = "So the young man went all the way to Darkshire for it. The fortune teller there had to make it specially. It is spun from the hair of a ghost." },
+        { kind = "say", text = "You might say, is that not rather unusual thread? And the young man did say so. It is very strong, said Abercrombie. It has to hold a good deal.", variants = {
+          Dwarf = "You might say, is that not rather unusual thread? The young man did say so. It is very strong, said Abercrombie. A dwarf would have left then.",
+        } },
+        { kind = "emote", text = "sews a few large stitches in the air, and bites off the thread." },
+        { kind = "say", text = "Then the nights turned cold, and he fancied something to drink. Would the boy mind? There is a bottle at the inn that they call zombie juice." },
+        { kind = "say", text = "The innkeeper blew the dust off it. He said that nobody ever asks for that. The young man said that it was for a friend." },
+        { kind = "anim", token = "NOD" },
+        { kind = "say", text = "Next it was bones. Ribs, to be exact, from ghouls. He was plagued by ghouls, poor man, and he meant to make a scarecrow, to frighten them away." },
+        { kind = "say", text = "How many ribs does a scarecrow need, asked the young man. Seven, said Abercrombie, quick as anything. He had clearly thought about it." },
+        { kind = "say", text = "There was a box of tools as well, which some ogres had walked off with. I will not trouble you with the ogres. The tools were mostly saws." },
+        { kind = "emote", text = "counts on their fingers: thread, a bottle, ribs, saws. Frowns a little, then shrugs it off." },
+        { kind = "note", text = "By now somebody will be groaning. Look at them kindly, and go on." },
+        { kind = "say", text = "And all this time the old man was so grateful! He talked about his wife. Eliza. I gave her my heart, he said. The young man thought that was beautiful." },
+        { kind = "say", text = "He asked if he might meet her. Not before supper, said Abercrombie." },
+        { kind = "say", text = "On the last day there was a letter to deliver. It was for the mayor in Darkshire. I have made something for him, said the old man. A present. A surprise." },
+        { kind = "say", text = "So off went our friend, whistling, with the letter in his hand. And something was walking on the road behind him, a long way back. Something heavy." },
+        { kind = "emote", text = "thumps one fist on the ground, slowly. Once. Twice." },
+        { kind = "say", text = "The mayor of Darkshire is a serious man. He opened the letter, and he read it, and the young man says that he had never seen a face lose its colour so fast." },
+        { kind = "say", text = "And the mayor said: who helped him?" },
+        { kind = "note", text = "Leave the longest silence of the evening here." },
+        { kind = "anim", token = "SHY" },
+        { kind = "say", text = "They called it Stitches. It had the thread, and it had the ribs. It came down the road through every lantern of the Night Watch, and it was hungry." },
+        { kind = "say", text = "They stopped it in the end, right by the houses. It took all of them. The young man fought at the front, I am told, and he said sorry with every blow.", variants = {
+          Alliance = "They stopped it in the end, right by the houses. It took all of the Night Watch. Our young man fought at the front, and said sorry with every blow.",
+        } },
+        { kind = "say", text = "So I do not want you to lose heart, friends. Be good to your neighbours. Help the old and the lonely. It is what holds us all together." },
+        { kind = "emote", text = "tugs on an invisible thread, to see if it will hold." },
+        { kind = "say", text = "But when they tell you what it is for, do listen to the answer." },
+      },
+    },
+  },
+})

@@ -50,6 +50,46 @@
     ],
     "b:mirage_raceway": [
       "https://warcraft.wiki.gg/wiki/Thousand_Needles"
+    ],
+    "b:pyrewood": [
+      "https://warcraft.wiki.gg/wiki/Worgen",
+      "https://warcraft.wiki.gg/wiki/Silverpine_Forest"
+    ],
+    "b:first_morning": [
+      "https://warcraft.wiki.gg/wiki/Tirisfal_Glades"
+    ],
+    "b:anaya": [
+      "https://warcraft.wiki.gg/wiki/Auberdine"
+    ],
+    "b:teldrassil": [
+      "https://warcraft.wiki.gg/wiki/Darkshore"
+    ],
+    "b:taretha": [
+      "https://warcraft.wiki.gg/wiki/Orgrim_Doomhammer"
+    ],
+    "b:durotan": [
+      "https://warcraft.wiki.gg/wiki/Gul'dan",
+      "https://warcraft.wiki.gg/wiki/Alterac_Valley"
+    ],
+    "b:cairne": [
+      "https://warcraft.wiki.gg/wiki/The_Barrens"
+    ],
+    "b:gahzrilla": [
+      "https://warcraft.wiki.gg/wiki/Sandfury"
+    ],
+    "b:nat_pagle": [
+      "https://warcraft.wiki.gg/wiki/Theramore"
+    ],
+    "b:last_gnome": [
+      "https://warcraft.wiki.gg/wiki/Archaedas",
+      "https://warcraft.wiki.gg/wiki/Gnome"
+    ],
+    "b:abercrombie": [
+      "https://warcraft.wiki.gg/wiki/Ghoulish_Effigy_(Classic)",
+      "https://warcraft.wiki.gg/wiki/Ghost_Hair_Thread_(Classic)",
+      "https://warcraft.wiki.gg/wiki/Ogre_Thieves_(Classic)",
+      "https://warcraft.wiki.gg/wiki/Zombie_Juice_(Classic)",
+      "https://warcraft.wiki.gg/wiki/Duskwood"
     ]
   },
   "allow": []

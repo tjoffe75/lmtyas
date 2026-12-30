@@ -44,7 +44,7 @@ do
       if e.author ~= "Hukos" then others[#others + 1] = e.title end
     end
   end
-  check("3: the Library has the starter story and 14 retellings", bundled == 15)
+  check("3: the Library has the starter story and 29 retellings", bundled == 30)
   check("3: all are by Hukos " .. table.concat(others, ", "), #others == 0)
 end
 L.frame:Hide()

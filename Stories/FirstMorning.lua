@@ -1,0 +1,71 @@
+local _, ns = ...
+
+-- Bundled lore retelling: waking as Forsaken in Deathknell (Tirisfal Glades). Original wording;
+-- facts from the cited warcraft.wiki.gg pages.
+ns.Story.Register({
+  id = "b:first_morning",
+  schema = 1,
+  rev = 1,
+  title = "The First Morning in Deathknell",
+  start = "main",
+  meta = {
+    author = "Hukos",
+    lang = "en",
+    summary = "You open your eyes in a crypt, and a tired man with a shovel is annoyed with you. A Forsaken tale of a second life.",
+    zones = { "Tirisfal Glades" },
+    faction = "Horde",
+    tone = "eerie",
+    tags = { "forsaken", "undead", "deathknell", "freedom" },
+    suits = { "Scourge", "Horde" },
+  },
+  background = {
+    { heading = "Names", text = "Mordo, the undertaker of Deathknell.\nSarvis, the shadow priest in the chapel.\nSylvanas Windrunner, the Dark Lady.\nThe Lich King, whose will the Scourge obeys.\nThe Mindless Ones, the dead who never woke." },
+    { heading = "Places", text = "Deathknell, a small village in a valley of Tirisfal Glades.\nThe crypt and the graves on the hill, and the chapel below.\nThe Undercity, under the ruins of Lordaeron." },
+    { heading = "Facts", text = "The Lich King's power weakened after the Third War, and many undead got their minds back.\nSylvanas gathered them. They call themselves the Forsaken.\nIn Deathknell, Mordo tends those who wake, and sends them to Sarvis in the chapel.\nThe dead who do not wake are burned.\nThe Mindless Ones hold part of the village. The Scarlet Crusade hunts every undead." },
+    { heading = "If asked...", text = "Do they all wake? \"No. Mordo has a fire for the others.\"\nDo they remember who they were? \"Some of it. Often the wrong parts.\"\nWho chose the name Deathknell? \"Nobody seems to know. It had another once.\"" },
+    { heading = "Sources", text = "Deathknell - https://warcraft.wiki.gg/wiki/Deathknell\nUndertaker Mordo - https://warcraft.wiki.gg/wiki/Undertaker_Mordo\nShadow Priest Sarvis - https://warcraft.wiki.gg/wiki/Shadow_Priest_Sarvis\nRude Awakening - https://warcraft.wiki.gg/wiki/Rude_Awakening\nForsaken - https://warcraft.wiki.gg/wiki/Forsaken\nRetold in original words for lmtyas by Hukos." },
+  },
+  nodes = {
+    main = {
+      lines = {
+        { kind = "note", text = "This one is told to one listener. Pick somebody, and speak to them as \"you\" all the way through." },
+        { kind = "emote", text = "looks around the circle, and settles on one face." },
+        { kind = "say", text = "You, there. Do me a kindness and shut your eyes. I want to wake you up properly." },
+        { kind = "say", text = "It is cold. That is the first thing. But it does not trouble you, and that is the second thing, and it is much worse." },
+        { kind = "say", text = "You are lying on stone. Somebody nearby is shovelling and grumbling. Now open your eyes." },
+        { kind = "anim", token = "TALK" },
+        { kind = "say", text = "There is a man with a lantern. Well, he was a man. He looks at you as if you were late for work." },
+        { kind = "say", text = "His name is Mordo. He keeps the crypt. He tells you he had almost given up on you, and you see that there is a fire behind him." },
+        { kind = "emote", text = "tilts their head toward the campfire, and says nothing for a moment." },
+        { kind = "say", text = "So you were nearly firewood. Good morning." },
+        { kind = "note", text = "Let them laugh here. It gets quieter from now on." },
+        { kind = "say", text = "You look down at your hands. You know them. You also know that hands should not look like that." },
+        { kind = "say", text = "Then it comes back, in pieces. A kitchen. A song. A bell, and people running. And after the bell, a voice." },
+        { kind = "say", text = "The voice was not yours. It told you where to walk, and you walked. It told you what to do when you got there.", variants = {
+          Scourge = "The voice was not ours. We all remember it. It told us where to walk, and what to do when we got there.",
+        } },
+        { kind = "say", text = "How long? You do not know. Whom did you meet on the way? You had better not ask that on the first morning." },
+        { kind = "emote", text = "holds one hand close to the flames, and does not draw it back." },
+        { kind = "say", text = "But listen now. Listen as hard as you can. Where that voice used to be, there is nothing at all." },
+        { kind = "note", text = "Leave a real silence. Five seconds, if you dare." },
+        { kind = "say", text = "That is what freedom sounds like, in Deathknell. It is only quiet. Many of them weep when they notice it, or try to." },
+        { kind = "say", text = "Mordo has seen it before. He points up the steps with his shovel. There is a priest in the chapel, he says. Go and talk to him." },
+        { kind = "anim", token = "POINT" },
+        { kind = "say", text = "So you go out, into that grey light they have in Tirisfal, and down the hill. And there are others standing about in the village." },
+        { kind = "say", text = "They sway a little. You call out to them. They do not turn round. Their voice is still talking, you see. They are still listening to it." },
+        { kind = "say", text = "They are called the Mindless Ones, and one of them is wearing a coat you know." },
+        { kind = "emote", text = "rubs one sleeve between finger and thumb." },
+        { kind = "say", text = "In the chapel a priest named Sarvis tells you the rest. There is a queen. She broke loose as well, and she keeps a place for your kind." },
+        { kind = "say", text = "He tells you that the living will kill you if they can, and that the Scourge wants you back. He does not say that it will be all right.", variants = {
+          Alliance = "He tells you that the living will kill you if they can. I am sorry to say that he is right. I have met the living.",
+        } },
+        { kind = "say", text = "Then he asks for your name. And that is the whole tale, really, that one small moment in a cold chapel." },
+        { kind = "say", text = "Because nobody has asked you that for years. And you open your mouth, not sure at all that anything will be there." },
+        { kind = "note", text = "Look at your listener, and wait." },
+        { kind = "say", text = "So, my friend. Who were you?" },
+        { kind = "emote", text = "waits, and does not look away." },
+        { kind = "say", text = "Whatever you answered, that is who walks out of the chapel. The dead do not get many mornings. I should make something of this one." },
+      },
+    },
+  },
+})
