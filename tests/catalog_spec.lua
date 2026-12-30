@@ -4,7 +4,7 @@ LMTYAS_DB = nil
 LMTYAS_CharDB = nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
 
-local C, Copy = ns.Catalog, ns.Copy
+local C = ns.Catalog
 
 local function mk(id, title, o)
   o = o or {}
@@ -65,18 +65,15 @@ T.eq(ids(C.Filter({ hum, plain }, { mine = true }, orcCtx)), "b:p", "mine drops 
 T.eq(#C.Filter({ hum, plain }, { mine = true }, {}), 1, "mine under neutral keeps only unrestricted")
 T.eq(#C.Filter({ hum, plain }, { mine = false }, orcCtx), 2, "mine off keeps all")
 
--- ===== Group: none =====
+-- ===== Order =====
 local own1 = mk("u:1", "Zeta Own", { own = true })
 local own2 = mk("u:2", "Alpha Own", { own = true })
 local bB = mk("b:b", "beta", {})
 local bA = mk("b:a", "Alpha", {})
 local bA2 = mk("b:a2", "Alpha", {})
-local g = C.Group({ own1, own2, bB, bA2, bA }, "none", "all")
-T.eq(#g, 1, "one group")
-T.eq(g[1].header, nil, "without a header")
-T.eq(ids(g[1].items), "b:a,b:a2,u:2,b:b,u:1", "by lowercase title then id")
-T.eq(ids(C.Group({ own1, own2 }, "none", "own")[1].items), "u:1,u:2", "own stories keep the input order")
-T.eq(#C.Group({}, "none", "all")[1].items, 0, "no stories")
+T.eq(ids(C.Sort({ own1, own2, bB, bA2, bA }, "all")), "b:a,b:a2,u:2,b:b,u:1", "by lowercase title then id")
+T.eq(ids(C.Sort({ own1, own2 }, "own")), "u:1,u:2", "own stories keep the input order")
+T.eq(#C.Sort({}, "all"), 0, "no stories")
 
 -- ===== Tabs =====
 do
@@ -91,54 +88,7 @@ do
   T.eq(ids(C.InTab(three, "tonight", {})), "t1,t3", "Tonight")
   T.eq(ids(C.InTab(three, "favourites", {})), "t2", "Favourites")
   T.eq(ids(C.InTab(three, "own", {})), "t2", "Yours")
-  for _, by in ipairs({ "none", "zone", "tone" }) do
-    T.eq(ids(C.Group({ t1, t3 }, by, "tonight")[1].items), "t3,t1", "Tonight keeps the teller's order: " .. by)
-  end
-end
-
--- ===== Group: zone / tone / faction =====
-local a = mk("a", "A", { zones = { "Westfall", "Duskwood" }, tone = "tragic", faction = "Horde" })
-local b = mk("b", "B", { zones = { "Duskwood" }, tone = "eerie", faction = "Alliance" })
-local c = mk("c", "C", { tone = "eerie" })
-local d = mk("d", "D", { zones = { "Ashenvale" }, tone = "mythic", faction = "Neutral" })
-local set = { a, b, c, d }
-g = C.Group(set, "zone")
-T.eq(g[1].header, "Ashenvale", "zone groups sorted")
-T.eq(g[2].header, "Duskwood", "zone uses zones[1] only (b)")
-T.eq(g[3].header, "Westfall", "story a sits under its first zone")
-T.eq(g[#g].header, Copy.unspecified, "unspecified zone last")
-T.eq(#g, 4, "four zone groups")
-g = C.Group(set, "tone")
-T.eq(g[1].header, "Eerie", "tone follows Story.TONES order, capitalised")
-T.eq(g[2].header, "Tragic", "tragic second")
-T.eq(g[3].header, "Mythic", "mythic after tragic per TONES order")
-T.eq(#g, 3, "no empty tone groups and no unspecified without need")
-g = C.Group(set, "faction")
-T.eq(g[1].header, "Alliance", "faction order Alliance")
-T.eq(g[2].header, "Horde", "faction order Horde")
-T.eq(g[3].header, "Neutral", "faction order Neutral")
-T.eq(g[4].header, Copy.unspecified, "unspecified faction last")
-
--- ===== Union rule =====
-local function multiset(groups)
-  local seen, n = {}, 0
-  for _, gr in ipairs(groups) do
-    for _, e in ipairs(gr.items) do
-      seen[e.id] = (seen[e.id] or 0) + 1
-      n = n + 1
-    end
-  end
-  return seen, n
-end
-local universe = { a, b, c, d, own1, bB }
-for _, by in ipairs({ "none", "zone", "tone", "faction" }) do
-  local seen, n = multiset(C.Group(universe, by, "all"))
-  T.eq(n, #universe, "union size for " .. by)
-  local once = true
-  for _, e in ipairs(universe) do
-    if seen[e.id] ~= 1 then once = false end
-  end
-  T.ok(once, "every entry exactly once for " .. by)
+  T.eq(ids(C.Sort({ t1, t3 }, "tonight")), "t3,t1", "Tonight keeps the teller's order")
 end
 
 -- ===== Pick =====
@@ -153,7 +103,10 @@ local picked = C.Pick(cands)
 T.ok(picked == "p1" or picked == "p2", "default rng works and never picks broken")
 
 -- ===== Zones =====
-local zl = C.Zones({ a, b, d, c })
+local zl = C.Zones({
+  mk("a", "A", { zones = { "Westfall", "Duskwood" } }), mk("b", "B", { zones = { "Duskwood" } }),
+  mk("d", "D", { zones = { "Ashenvale" } }), mk("c", "C"),
+})
 T.eq(table.concat(zl, ","), "Ashenvale,Duskwood,Westfall", "zones sorted unique")
 
 -- ===== Minutes / LengthText =====

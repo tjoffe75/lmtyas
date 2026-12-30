@@ -1,5 +1,11 @@
 # Let Me Tell You A Story
 
+## Unreleased
+
+Changes since beta11. Your stories, settings and keys are kept.
+
+- **Shelves in the Library:** the stories on All stand on shelves you open and close with a click. Sort them by Region, People, Mood or Length, or choose A-Z for one plain list as before. Your choice and your open shelves are remembered, and a search looks on every shelf. This takes the place of Group by in the Filter menu.
+
 ## 1.0.0-beta11
 
 Changes since beta10. Your stories, settings and keys are kept.

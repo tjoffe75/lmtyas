@@ -23,6 +23,7 @@ Core\Parse.lua
 Core\Write.lua
 Core\Voice.lua
 Core\Catalog.lua
+Core\Shelves.lua
 Stories\Starter.lua
 Stories\Stalvan.lua
 Stories\Hogger.lua

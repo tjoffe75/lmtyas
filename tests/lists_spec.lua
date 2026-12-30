@@ -8,6 +8,7 @@ LMTYAS_DB = {
 }
 LMTYAS_CharDB = nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
+ns.Shelves.SetBy("title") -- one plain list; tests/shelves_spec.lua has the shelves
 
 local Lib, Lists, Cat, C, P = ns.LibraryUI, ns.Lists, ns.Catalog, ns.Copy, ns.Player
 local function key(t)
@@ -138,17 +139,10 @@ do
   T.eq(row.Minutes:IsShown(), false, "in place of the minutes")
   WowStub.Leave(row)
   T.eq(row.Minutes:IsShown(), true, "which come back")
-  Lib.state.groupBy = "zone"
-  Lib:Refresh()
-  local header = WowStub.InitRows(Lib.list)[1]
-  WowStub.Enter(header)
-  T.eq(header.Star:IsShown(), false, "headers have none")
-  -- a row that is used again for a header
-  Lib.view._init(row, { header = "x" })
+  -- a row that is used again for a shelf
+  Lib.view._init(row, { shelf = "x", name = "X", open = true, count = 3 })
   T.eq(row.Star:IsShown(), false, "a reused row drops it")
-  T.eq(row.Minutes:IsShown(), false, "and the minutes")
-  Lib.state.groupBy = "none"
-  Lib:Refresh()
+  T.eq(row.Minutes:GetText(), 3, "and has its number of stories for the minutes")
 end
 
 -- the tab

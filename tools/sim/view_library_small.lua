@@ -11,7 +11,7 @@ local position = ns.Player.PositionOf
 ns.Player.PositionOf = function() return { pos = 12 } end
 ns.Own.Save(("Longest "):rep(7) .. "end", "a\nb")
 L:Refresh(true)
-for _, e in ipairs(L.elements) do
+for _, e in ipairs(L.filteredEntries) do
   L.selectedId = e.id
   L:UpdateButtons()
   local room = L.tonightButton:GetBottom() - L.tellButton:GetTop()

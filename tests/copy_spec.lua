@@ -88,13 +88,12 @@ end
 -- Menus were built once at load, without saved data; opened after login they are complete.
 WowStub.Fire("ADDON_LOADED", "lmtyas")
 local filter = WowStub.OpenMenu(L.filterButton)
-T.eq(#filter, 5, "Filter has three filters, a tick and Group by")
+T.eq(#filter, 4, "Filter has three filters and a tick")
 local zones = filter[1].items
 T.ok(#zones > 4, "the Zone menu lists zones")
 T.ok(zones[1].text == C.anyZone and zones[#zones].text == C.unspecified, "between Any zone and Unspecified")
 T.eq(#WowStub.OpenMenu(L.moreButton), 6, "More has six items")
 T.eq(#WowStub.OpenMenu(UI.menuButton), 5, "the prompter's menu has five items")
 for _, token in ipairs(ns.Story.ANIM_TOKENS) do T.ok(C.animActions[token] ~= nil, "a text for " .. token) end
-T.eq(#filter[5].items, 4, "Group by has four items")
 
 return T.failures()

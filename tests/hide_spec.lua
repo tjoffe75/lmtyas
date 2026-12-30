@@ -8,6 +8,7 @@ LMTYAS_DB = {
 }
 LMTYAS_CharDB = { schema = 1, tonight = { { id = HOGGER }, { id = STALVAN } } }
 WowStub.Fire("ADDON_LOADED", "lmtyas")
+ns.Shelves.SetBy("title") -- one plain list; tests/shelves_spec.lua has the shelves
 
 local Lib, Lists, C = ns.LibraryUI, ns.Lists, ns.Copy
 

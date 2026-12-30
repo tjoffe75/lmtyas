@@ -13,6 +13,7 @@ LMTYAS_CharDB.resume = {
 }
 WowStub.now = 100
 WowStub.Fire("ADDON_LOADED", "lmtyas")
+ns.Shelves.SetBy("title") -- one plain list; tests/shelves_spec.lua has the shelves
 T.eq(ns.Player:State().finished, true, "login at the end of a story")
 T.eq(#WowStub.errors, 0, "a damaged list is cleaned before it is used")
 
@@ -229,7 +230,7 @@ do
   T.eq(rows[1].Down:IsEnabled(), true, "first: down works")
   T.eq(rows[3].Down:IsEnabled(), false, "last: down is grey")
   -- a reused row
-  Lib.view._init(rows[2], { header = "x" })
+  Lib.view._init(rows[2], { hint = "x" })
   T.ok(not rows[2].Tick:IsShown() and rows[2].Text._alpha == 1, "a reused row is clean")
 
   Lib.selectedId = one
@@ -266,11 +267,12 @@ do
   T.eq(rowOf(two).Number:GetText(), "2.", "numbers from the whole list")
   Lib:ClearFilters()
 
-  -- Group by does not touch the order
-  Lib.state.groupBy = "zone"
+  -- shelves are for All
+  ns.Shelves.SetBy("region")
   Lib:Refresh(true)
-  T.eq(Lib.elements[1].id, "b:hogger", "no headers on Tonight")
-  Lib.state.groupBy = "none"
+  T.eq(Lib.elements[1].id, "b:hogger", "no shelves on Tonight")
+  T.eq(Lib.views:IsShown(), false, "nor a way to sort them")
+  ns.Shelves.SetBy("title")
 
   -- More
   Lib:SetTab("all")

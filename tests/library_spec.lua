@@ -3,6 +3,7 @@ local _, ns = ...
 LMTYAS_DB = nil
 LMTYAS_CharDB = nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
+ns.Shelves.SetBy("title") -- one plain list; tests/shelves_spec.lua has the shelves
 
 local Lib = ns.LibraryUI
 local P = ns.Player
@@ -137,7 +138,8 @@ LMTYAS_DB.stories["u:50"] = {
   id = "u:50", title = "Cracked", source = "Hi\n-> @nowhere", created = 1, modified = 1,
 }
 ns.DB:Init()
-els = Lib:BuildElements()
+Lib:Refresh()
+els = Lib.elements
 local brokenAt = elementIndex(els, function(e) return e.id == "u:50" end)
 T.ok(brokenAt ~= nil and els[brokenAt].broken ~= nil, "broken story listed with its error")
 Lib:Refresh()
@@ -235,6 +237,7 @@ T.eq(p, "TOPLEFT", "valid anchor restored")
 T.eq(x, 30, "valid x restored")
 LMTYAS_DB = { schema = 1, ui = { library = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, w = 480, h = 420 } } }
 ns.DB:Init()
+ns.Shelves.SetBy("title")
 T.eq(frame:GetWidth() .. "x" .. frame:GetHeight(), "620x520", "a size from before the two pages grows to the least one")
 
 -- Only the one explicit Player.Next above sent anything
@@ -366,17 +369,10 @@ do
     for _, v in ipairs(list) do if v == id then return true end end
     return false
   end
-  local function headers()
-    local out = {}
-    for _, e in ipairs(Lib.elements) do if e.header then out[#out + 1] = e.header end end
-    return table.concat(out, ",")
-  end
 
   Lib:Open()
   Lib:SetTab("all")
   Lib:ClearFilters()
-  T.eq(Lib.state.groupBy, "none", "no grouping by default")
-  T.eq(headers(), "", "and so no headers")
   T.eq(Lib.clearButton:IsShown(), false, "nothing to clear")
 
   -- search
@@ -403,20 +399,19 @@ do
   T.eq(Lib.lastPickId, nil, "pick with no match does nothing")
 
   -- clear
-  Lib.state.q, Lib.state.zone, Lib.state.faction, Lib.state.mine, Lib.state.groupBy = "x", "Z", "Horde", true, "zone"
+  Lib.state.q, Lib.state.zone, Lib.state.faction, Lib.state.mine = "x", "Z", "Horde", true
   Lib.searchBox._text = "x"
   Lib:UpdateFilterLabel()
   T.eq(Lib.filterButton:GetText(), "Filter (4)", "all four counted")
   WowStub.Click(Lib.clearButton)
   local s = Lib.state
   T.ok(s.q == "" and s.zone == nil and s.tone == nil and s.faction == nil and s.mine == false, "Clear resets search and filters")
-  T.eq(s.groupBy, "zone", "clear keeps groupBy")
+  T.eq(ns.Shelves.By(), "title", "clear keeps the shelves")
   T.eq(Lib.searchBox:GetText(), "", "clear empties the search box")
   T.eq(Lib.clearButton:IsShown(), false, "and Clear goes")
   T.ok(#storyIds(Lib.elements) > 1, "clear restores the full list")
-  filter("Group by", "None").pick()
 
-  -- filters and grouping with real metadata
+  -- filters with real metadata
   ns.Story.Register({
     id = "b:t-eerie", schema = 1, rev = 1, title = "Zed Ghost", start = "main",
     meta = { zones = { "Duskwood" }, tone = "eerie", faction = "Alliance", suits = { "Dwarf" } },
@@ -432,16 +427,6 @@ do
     T.eq(table.concat(storyIds(Lib.elements), ","), "b:t-eerie", f[1] .. " keeps one story")
     Lib:ClearFilters()
   end
-  local total = #storyIds(Lib.elements)
-  for _, g in ipairs({ { "Zone", "Duskwood,Westfall," }, { "Tone", "Eerie," }, { "Faction", "Alliance,Neutral," } }) do
-    filter("Group by", g[1]).pick()
-    T.eq(#storyIds(Lib.elements), total, "every story appears once by " .. g[1])
-    if g[1] == "Zone" then
-      T.ok(headers():find("Duskwood", 1, true) and headers():find("Westfall", 1, true), "zones as headers")
-    end
-    T.ok(headers():find(ns.Copy.unspecified, 1, true), "and Unspecified by " .. g[1])
-  end
-  filter("Group by", "None").pick()
 
   -- only for my race or faction
   WowStub.state.race, WowStub.state.raceName, WowStub.state.faction = "Dwarf", "Dwarf", "Alliance"
@@ -482,11 +467,11 @@ do
   Lib:SetTab("all")
 
   -- session-only state
-  Lib.state.q, Lib.state.zone, Lib.state.tone, Lib.state.groupBy = "keep", "Duskwood", "eerie", "tone"
+  Lib.state.q, Lib.state.zone, Lib.state.tone = "keep", "Duskwood", "eerie"
   local function leaks(t, depth)
     if type(t) ~= "table" or depth > 4 then return false end
     for k, v in pairs(t) do
-      if k == "q" or k == "zone" or k == "tone" or k == "groupBy" or k == "mine" or k == "tab" then return true end
+      if k == "q" or k == "zone" or k == "tone" or k == "mine" or k == "tab" then return true end
       if leaks(v, depth + 1) then return true end
     end
     return false
@@ -495,7 +480,6 @@ do
   Lib:Refresh()
   T.ok(not leaks(LMTYAS_DB, 0), "filter state is not in LMTYAS_DB")
   T.ok(not leaks(LMTYAS_CharDB, 0), "filter state is not in LMTYAS_CharDB")
-  Lib.state.groupBy = "none"
   Lib:ClearFilters()
 
   -- Tell as
@@ -638,23 +622,12 @@ do
   T.ok(Lib.tellingAsText:GetText():find(C.tellingAsAuto, 1, true) ~= nil, "telling as auto marker")
 
   -- rows
-  Lib.state.groupBy = "zone"
   Lib:Refresh()
   local spyCalls = 0
   local realSet = Lib.list.SetDataProvider
   Lib.list.SetDataProvider = function(...) spyCalls = spyCalls + 1 return realSet(...) end
   local rs = WowStub.InitRows(Lib.list)
-  for i, row in ipairs(rs) do
-    local header = Lib.elements[i].header ~= nil
-    T.eq(WowStub.Extent(Lib.list, i), header and 26 or 40, "row height")
-    if header then
-      local was = Lib.selectedId
-      T.eq(row.Line2:GetText(), "", "header has no line 2")
-      WowStub.Click(row)
-      T.eq(Lib.selectedId, was, "headers are not selectable")
-    end
-  end
-  T.ok(Lib.elements[1].header ~= nil, "there were headers")
+  T.eq(WowStub.Extent(Lib.list, 1), 40, "row height")
   local reinitBefore = Lib.list._reinit or 0
   for _, row in ipairs(rs) do
     if row.storyId == "b:starter" then
@@ -685,12 +658,6 @@ do
       T.eq(#WowStub.popups, n + 1, "one popup")
     end
   end
-  local hdrRow = rs[1]
-  hdrRow.isHeaderOrHint = true
-  local n = #WowStub.popups
-  hdrRow:GetScript("OnDoubleClick")(hdrRow)
-  T.eq(#WowStub.popups, n, "header double-click does nothing")
-  Lib.state.groupBy = "none"
 
   -- tooltips
   local function tipBody(btn)

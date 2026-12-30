@@ -9,8 +9,10 @@ ns.LibraryUI = L
 local Style = ns.Style
 local GOLD, WHITE, RED = NORMAL_FONT_COLOR, HIGHLIGHT_FONT_COLOR, RED_FONT_COLOR
 local DOT = " \194\183 "
-local HEADER_H, HINT_H, STORY_H = 26, 48, 40
+local SHELF_H, HINT_H, STORY_H = 30, 48, 40
 local TABS_H = 30
+local LIST_Y = 42 -- the list starts here, under the search
+local VIEWS_H = 24 -- the row that says how the shelves are sorted
 local INSET = 14 -- text in the left pane starts here, under the window title
 local PAGE_PAD = 20
 local FOOT_H = 28
@@ -22,8 +24,9 @@ ns.Main.Page("library", frame, function() L:Open() end)
 
 L.selectedId = nil
 -- Session-only view state: never written to SavedVariables.
-L.state = { tab = "all", q = "", zone = nil, tone = nil, faction = nil, mine = false, groupBy = "none", hidden = false }
+L.state = { tab = "all", q = "", zone = nil, tone = nil, faction = nil, mine = false, hidden = false }
 L.lastPickId = nil
+L.revealed = nil -- a shelf that is open only because the story on the page stands on it
 
 local function sanitize(s)
   return ns.Story.Sanitize(tostring(s or ""))
@@ -43,22 +46,25 @@ L.pickButton = textButton(frame, Copy.pickForMe)
 L.pickButton:SetPoint("RIGHT", frame.CloseButton, "LEFT", -4, 0)
 
 -- Tabs ---------------------------------------------------------------------------
-L.tabs = {}
-do
-  local before
-  for _, t in ipairs(ns.Catalog.TABS) do
-    local b = Style.Tab(frame)
-    b:SetHeight(TABS_H)
-    if before then
-      b:SetPoint("LEFT", before, "RIGHT", 18, 0)
-    else
-      b:SetPoint("TOPLEFT", frame, "TOPLEFT", INSET, -Style.BAR_H - 1)
-    end
-    b:SetScript("OnClick", function() L:SetTab(t.key) end)
-    Style.Tooltip(b, Copy.tabs[t.key], Copy.tipTabs[t.key])
-    L.tabs[t.key] = b
-    before = b
+-- Tabs side by side, by key. The caller places the first one.
+local function tabRow(parent, keys, height, gap, names, tips, onClick)
+  local row, before = {}, nil
+  for _, key in ipairs(keys) do
+    local b = Style.Tab(parent)
+    b:SetHeight(height)
+    if before then b:SetPoint("LEFT", before, "RIGHT", gap, 0) end
+    b:SetScript("OnClick", function() onClick(key) end)
+    Style.Tooltip(b, names[key], tips[key])
+    row[key], before = b, b
   end
+  return row
+end
+
+do
+  local keys = {}
+  for i, t in ipairs(ns.Catalog.TABS) do keys[i] = t.key end
+  L.tabs = tabRow(frame, keys, TABS_H, 18, Copy.tabs, Copy.tipTabs, function(key) L:SetTab(key) end)
+  L.tabs[keys[1]]:SetPoint("TOPLEFT", frame, "TOPLEFT", INSET, -Style.BAR_H - 1)
   local rule = Style.Rule(frame)
   rule:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -Style.BAR_H - 1 - TABS_H)
   rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -Style.BAR_H - 1 - TABS_H)
@@ -102,12 +108,24 @@ Style.Input(L.searchBox)
 Style.SearchHint(L.searchBox, Copy.searchHint)
 -- HookScript keeps the template's own clear-button and hint handling.
 L.searchBox:HookScript("OnTextChanged", function(self)
-  L.state.q = self:GetText() or ""
+  local q = self:GetText() or ""
+  if q == L.state.q then return end -- the client also calls this when nothing was typed
+  L.state.q = q
   L:Refresh(true)
 end)
 
+-- How the stories are put on shelves. Only All has them: the other tabs are short lists.
+L.views = CreateFrame("Frame", nil, L.left)
+L.views:SetPoint("TOPLEFT", L.left, "TOPLEFT", INSET, -38)
+L.views:SetPoint("TOPRIGHT", L.left, "TOPRIGHT", 0, -38)
+L.views:SetHeight(VIEWS_H)
+L.viewTabs = tabRow(L.views, ns.Shelves.VIEWS, VIEWS_H, 14, Copy.shelfViews, Copy.tipShelfViews, function(by)
+  ns.Shelves.SetBy(by)
+  L:Refresh(true)
+end)
+L.viewTabs[ns.Shelves.VIEWS[1]]:SetPoint("TOPLEFT", L.views, "TOPLEFT", 0, 0)
+
 L.list = CreateFrame("Frame", nil, L.left, "WowScrollBoxList")
-L.list:SetPoint("TOPLEFT", L.left, "TOPLEFT", 1, -42)
 L.list:SetPoint("BOTTOMRIGHT", L.left, "BOTTOMRIGHT", -14, FOOT_H)
 L.scrollBar = CreateFrame("EventFrame", nil, L.left, "MinimalScrollBar")
 L.scrollBar:SetPoint("TOPLEFT", L.list, "TOPRIGHT", 3, 0)
@@ -160,8 +178,6 @@ local function factionValues()
   return out
 end
 
-local GROUPS = { { Copy.groupNone, "none" }, { Copy.groupZone, "zone" }, { Copy.groupTone, "tone" }, { Copy.groupFaction, "faction" } }
-
 local function set(field, value)
   L.state[field] = value
   L:Refresh(true)
@@ -171,7 +187,7 @@ end
 local function choices(root, name, field, values)
   local now
   for _, v in ipairs(values) do
-    if v[2] == L.state[field] and v[2] ~= nil and v[2] ~= "none" then now = v[1] end
+    if v[2] == L.state[field] and v[2] ~= nil then now = v[1] end
   end
   local sub = root:CreateButton(now and name .. ": " .. now or name)
   for _, v in ipairs(values) do
@@ -192,7 +208,6 @@ L.filterButton:SetupMenu(function(_, root)
   choices(root, Copy.filterTone, "tone", filterValues(Copy.anyTone, toneValues()))
   choices(root, Copy.filterFaction, "faction", filterValues(Copy.anyFaction, factionValues()))
   root:CreateCheckbox(Copy.onlyMine, function() return L.state.mine end, function() set("mine", not L.state.mine) end)
-  choices(root, Copy.groupByLabel, "groupBy", GROUPS)
   if ns.Lists.AnyHidden() then
     root:CreateCheckbox(Copy.showHidden, function() return L.state.hidden end,
       function() set("hidden", not L.state.hidden) end)
@@ -209,8 +224,12 @@ local function filterCount()
   return n
 end
 
+local function searching()
+  return (L.state.q or ""):match("%S") ~= nil
+end
+
 local function filterActive()
-  return (L.state.q or ""):match("%S") ~= nil or filterCount() > 0
+  return searching() or filterCount() > 0
 end
 
 function L:UpdateFilterLabel()
@@ -268,7 +287,7 @@ function L:PickForMe()
   if not id then return end
   self.selectedId = id
   self.lastPickId = id
-  self:Refresh()
+  self:Refresh(true)
   self:ScrollToStory(id)
 end
 
@@ -286,8 +305,8 @@ local function emptyHint(tab, zone)
   return Copy.emptyOwn
 end
 
--- The chosen tab, filtered and flattened into header / hint / story elements.
-function L:BuildElements()
+-- Reads the chosen tab: what matches the search and the filters, on its shelves.
+function L:ReadTab()
   local ctx = ns.Voice.Context()
   self.zone = GetZoneText()
   ctx.zone = self.zone
@@ -303,16 +322,44 @@ function L:BuildElements()
     if t.key == tab then filtered = match end
   end
   self.filteredEntries = filtered
-  if #filtered == 0 then
+  self.groups = tab == "all" and ns.Shelves.Group(filtered, ns.Shelves.By())
+    or { { items = ns.Catalog.Sort(filtered, tab) } }
+end
+
+-- Every listed story in order, also those on closed shelves: run(entry, shelf key or nil). Stops at
+-- the first true.
+local function eachStory(run)
+  for _, g in ipairs(L.groups) do
+    for _, e in ipairs(g.items) do
+      if run(e, g.key) then return end
+    end
+  end
+end
+
+-- The rows: shelves with the stories of the open ones, or a hint. A search looks on all shelves, so
+-- while there is one they are open and cannot be closed.
+function L:Rows()
+  local tab = self.state.tab
+  if #self.filteredEntries == 0 then
     if self.totals[tab] == 0 then return { { hint = emptyHint(tab, self.zone) } } end
     return { { hint = self.counts.all > 0 and Copy.noMatchHereFmt:format(self.counts.all) or Copy.noMatch } }
   end
-  local elements = {}
-  for _, g in ipairs(ns.Catalog.Group(filtered, self.state.groupBy, tab)) do
-    if g.header then elements[#elements + 1] = { header = g.header, key = g.key } end
-    for _, e in ipairs(g.items) do elements[#elements + 1] = e end
+  local rows, all = {}, searching()
+  for _, g in ipairs(self.groups) do
+    local open = g.key == nil or all or g.key == self.revealed or ns.Shelves.IsOpen(g.key)
+    if g.key then
+      rows[#rows + 1] = { shelf = g.key, name = g.name, count = #g.items, open = open, fixed = all }
+    end
+    for _, e in ipairs(open and g.items or {}) do rows[#rows + 1] = e end
   end
-  return elements
+  return rows
+end
+
+function L:ToggleShelf(row)
+  if row.fixed then return end
+  if row.open and self.revealed == row.shelf then self.revealed = nil end
+  ns.Shelves.SetOpen(row.shelf, not row.open)
+  self:Refresh()
 end
 
 -- Rows ---------------------------------------------------------------------------
@@ -361,12 +408,12 @@ end
 
 local function placeControls(row)
   local e = row.entry
-  local story = not row.isHeaderOrHint
+  local story = e.id ~= nil
   -- On Tonight the chosen row keeps them: its page has no buttons for the order.
   local hot = story and (row.over or (L.state.tab == "tonight" and e.id == L.selectedId))
-  row.Minutes:SetShown(story and not hot)
+  row.Minutes:SetShown(not hot)
   local x = -6
-  if story and not hot then x = x - 6 - math.ceil(row.Minutes:GetStringWidth()) end
+  if not hot then x = x - 6 - math.ceil(row.Minutes:GetStringWidth()) end
   for _, b in ipairs(row.controls) do
     local on = hot and (not b.fits or b.fits(e)) or (story and b == row.Star and e.favourite == true)
     b:SetShown(on)
@@ -377,21 +424,25 @@ local function placeControls(row)
     end
   end
   -- A title with no line under it stands in the middle.
-  local top = e.header and -9 or (story and row.line == "") and -13 or -6
+  local top = e.shelf and -8 or (story and row.line == "") and -13 or -6
   row.Text:ClearAllPoints()
   row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", row.textX, top)
   row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", x - 2, top)
 end
 
--- Tonight's own marks: the number or a tick before the title.
-local NUMBER_W = 22
+-- What stands before the title: on Tonight the number or a tick, on a shelf the sign that it is open.
+-- Stories on a shelf stand in under its name.
+local MARK_W = 22
 
-local function placeTonight(row, e)
+local function placeMarks(row, e)
+  row.Open:SetShown(e.shelf ~= nil and e.open)
+  row.Closed:SetShown(e.shelf ~= nil and not e.open)
   local told = e.told == true and L.state.tab == "tonight"
   local number = e.tonight ~= nil and L.state.tab == "tonight"
   row.Tick:SetShown(told)
   row.Number:SetText(number and not told and e.tonight .. "." or "")
-  row.textX = number and INSET - 1 + NUMBER_W or INSET - 1
+  local marked = number or e.shelf ~= nil or (e.id ~= nil and L.groups[1].key ~= nil)
+  row.textX = marked and INSET - 1 + MARK_W or INSET - 1
   local alpha = (told or e.hidden) and 0.5 or 1
   row.Text:SetAlpha(alpha)
   row.Line2:SetAlpha(alpha)
@@ -427,22 +478,31 @@ local function buildRow(row)
   row.Minutes:SetPoint("RIGHT", row, "RIGHT", -8, 0)
   row.Number = newText(row, Style.fonts.small, Style.DIM_COLOR)
   row.Number:SetPoint("LEFT", row, "LEFT", INSET - 1, 0)
-  row.Tick = CreateFrame("Frame", nil, row)
-  row.Tick:SetSize(Style.GLYPH, Style.GLYPH)
-  row.Tick:SetPoint("LEFT", row, "LEFT", INSET - 5, 0)
-  Style.Glyph(row.Tick, "tick")
+  for key, kind in pairs({ Tick = "tick", Open = "down", Closed = "right" }) do
+    local mark = CreateFrame("Frame", nil, row)
+    mark:SetSize(Style.GLYPH, Style.GLYPH)
+    mark:SetPoint("LEFT", row, "LEFT", INSET - 5, 0)
+    Style.Glyph(mark, kind)
+    row[key] = mark
+  end
   row.Highlight = Style.Glow(row)
   row.Wash = Style.HoverWash(row)
   row:RegisterForClicks("LeftButtonUp")
   row:SetScript("OnClick", function(self)
-    if self.storyId then
+    if self.entry.shelf then
+      L:ToggleShelf(self.entry)
+    elseif self.storyId then
       L.selectedId = self.storyId
       L.list:ReinitializeFrames()
       L:UpdateButtons()
     end
   end)
   row:SetScript("OnDoubleClick", function(self)
-    if self.storyId and not self.isHeaderOrHint then L:Tell(self.storyId) end
+    if self.entry.shelf then
+      L:ToggleShelf(self.entry) -- the second of two quick clicks
+    elseif self.storyId then
+      L:Tell(self.storyId)
+    end
   end)
   buildControls(row)
   watchPointer(row)
@@ -455,32 +515,32 @@ L.view:SetElementInitializer("Button", function(row, e)
   end
   row.entry = e
   row.storyId = e.id
-  row.isHeaderOrHint = (e.header or e.hint) and true or false
   row.over = row:IsMouseOver() == true
   row.Star:SetOn(e.favourite == true)
-  row.Minutes:SetText(e.id and ns.Catalog.MinutesText(e) or "")
-  row.line = row.isHeaderOrHint and "" or lineOf(e)
-  placeTonight(row, e)
+  row.Minutes:SetText(e.id and ns.Catalog.MinutesText(e) or e.count or "")
+  row.line = e.id and lineOf(e) or ""
+  placeMarks(row, e)
   placeControls(row)
-  row.Wash:SetAlpha(row.isHeaderOrHint and 0 or 1)
-  row.Text:SetFontObject(row.isHeaderOrHint and Style.fonts.small or Style.fonts.item)
+  row.Wash:SetAlpha((e.id or e.shelf and not e.fixed) and 1 or 0)
+  row.Text:SetFontObject(e.hint and Style.fonts.small or Style.fonts.item)
   row.Text:SetWordWrap(e.hint ~= nil)
-  if row.isHeaderOrHint then
-    row.Text:SetText(e.header or e.hint)
-    row.Line2:SetText("")
-    ns.Util.SetColor(row.Text, e.header and Style.DIM_COLOR or Style.MUTED_COLOR)
-    row.Highlight:Hide()
-    return
-  end
-  local chosen = e.id == L.selectedId
-  row.Text:SetText(sanitize(e.title))
+  row.Text:SetText(e.hint or e.name or sanitize(e.title))
   row.Line2:SetText(row.line)
-  ns.Util.SetColor(row.Text, e.broken and RED or chosen and GOLD or WHITE)
+  local chosen = e.id ~= nil and e.id == L.selectedId
   row.Highlight:SetShown(chosen)
+  local color = WHITE
+  if e.broken then
+    color = RED
+  elseif chosen or e.chosen then
+    color = GOLD
+  elseif not e.id then
+    color = Style.MUTED_COLOR
+  end
+  ns.Util.SetColor(row.Text, color)
 end)
 
 L.view:SetElementExtentCalculator(function(_, e)
-  if e.header then return HEADER_H end
+  if e.shelf then return SHELF_H end
   if e.hint then return HINT_H end
   return STORY_H
 end)
@@ -686,26 +746,37 @@ function L:UpdateButtons()
   end
 end
 
--- The page always shows a story of the list: the chosen one, else the one in the prompter, else the first.
-local function keepSelection(elements)
-  local loaded = ns.Player:State().storyId
-  local first, inPrompter
-  for _, e in ipairs(elements) do
-    if e.id and e.id == L.selectedId then return end
-    if e.id and e.id == loaded then inPrompter = e.id end
-    first = first or e.id
-  end
-  L.selectedId = inPrompter or first
+-- The page always shows a story of the list: the chosen one, else the one in the prompter, else the
+-- first. Returns the shelf it stands on.
+local function keepSelection()
+  local wanted, loaded = L.selectedId, ns.Player:State().storyId
+  local id, shelf, rank = nil, nil, 0
+  eachStory(function(e, key)
+    local r = e.id == wanted and 3 or e.id == loaded and 2 or 1
+    if r > rank then id, shelf, rank = e.id, key, r end
+    return r == 3
+  end)
+  L.selectedId = id
+  return shelf
 end
 
--- fromTop: the teller changed what is listed. Otherwise the list stays where it was scrolled.
+-- fromTop: the teller changed what is listed, and the shelf of the story on the page opens. Otherwise
+-- the list stays where it was scrolled, and a closed shelf with that story has its name in gold.
 function L:Refresh(fromTop)
-  local elements = self:BuildElements()
-  keepSelection(elements)
+  self:ReadTab()
+  local shelf = keepSelection()
+  if fromTop then self.revealed = shelf end
+  local elements = self:Rows()
+  for _, e in ipairs(elements) do
+    if e.shelf then e.chosen = e.shelf == shelf and not e.open end
+  end
   self.elements = elements
   self.list:SetDataProvider(CreateDataProvider(elements), not fromTop and ScrollBoxConstants.RetainScrollPosition or nil)
   local tab = self.state.tab
   for key, b in pairs(self.tabs) do b:Set(Copy.tabs[key], self.counts[key], key == tab) end
+  for key, b in pairs(self.viewTabs) do b:Set(Copy.shelfViews[key], 0, key == ns.Shelves.By()) end
+  self.views:SetShown(tab == "all")
+  self.list:SetPoint("TOPLEFT", self.left, "TOPLEFT", 1, tab == "all" and -LIST_Y - VIEWS_H or -LIST_Y)
   self.clearListButton:SetShown(tab == "tonight" and self.totals.tonight > 0)
   self.emptyImport:SetShown(tab == "own" and self.totals.own == 0)
   self:UpdateFilterLabel()
@@ -810,18 +881,20 @@ function L:Delete(id)
   ns.Util.Ask("LMTYAS_DELETE", Copy.deleteConfirm:format(sanitize(record.title)), nil, { id = id })
 end
 
--- The story below `id` in the list, or the one above when it is the last.
+-- The story below `id` on its shelf, or the one above when it is the last there. Next to look are the
+-- shelves around it.
 local function neighbour(id)
-  local above, found
-  for _, e in ipairs(L.elements) do
+  local near, nearShelf, shelf, found
+  eachStory(function(e, key)
     if e.id == id then
-      found = true
-    elseif e.id then
-      if found then return e.id end
-      above = e.id
+      found, shelf = true, key
+      return
     end
-  end
-  return above
+    if found and near and nearShelf == shelf and key ~= shelf then return true end
+    near, nearShelf = e.id, key
+    return found
+  end)
+  return near
 end
 
 -- What the button beside More does: deletes an own story, hides a bundled one or shows it again.

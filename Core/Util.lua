@@ -37,6 +37,13 @@ function Util.SplitList(text)
   return out
 end
 
+function Util.Contains(list, value)
+  for _, v in ipairs(list) do
+    if v == value then return true end
+  end
+  return false
+end
+
 function Util.Capitalise(s)
   return (s:sub(1, 1):upper() .. s:sub(2))
 end

@@ -38,7 +38,7 @@ end
 L:Open()
 do
   local bundled, others = 0, {}
-  for _, e in ipairs(L.elements) do
+  for _, e in ipairs(L.filteredEntries) do
     if e.id:sub(1, 2) == "b:" then -- a dev build has test stories too
       bundled = bundled + 1
       if e.author ~= "Hukos" then others[#others + 1] = e.title end

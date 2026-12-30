@@ -1,11 +1,12 @@
 local _, ns = ...
 
--- Library catalog: pure entry building, search, filters, grouping, suits and Pick for me.
+-- Library catalog: pure entry building, search, filters, order, suits and Pick for me.
 -- No frames, no SavedVariables and no chat: UI/Library.lua renders what this returns.
 local Catalog = {}
 ns.Catalog = Catalog
 
 Catalog.UNSPECIFIED = "__unspecified"
+local trim, contains = ns.Util.Trim, ns.Util.Contains
 local QUERY_MAX = 60
 local SECONDS_PER_LINE = 13 -- A4: average pace of a told line
 
@@ -155,22 +156,13 @@ function Catalog.Entries(ctx, withHidden)
   return marked(out, withHidden)
 end
 
-local function hasValue(list, v)
-  for _, x in ipairs(list) do
-    if x == v then return true end
-  end
-  return false
-end
-
 -- Explicit suits must name the teller's race or faction; no explicit suits suits everyone.
 function Catalog.Suits(entry, ctx)
   if not entry.explicitSuits then return true end
   ctx = ctx or {}
-  return (ctx.race ~= nil and hasValue(entry.suits, ctx.race))
-    or (ctx.faction ~= nil and hasValue(entry.suits, ctx.faction))
+  return (ctx.race ~= nil and contains(entry.suits, ctx.race))
+    or (ctx.faction ~= nil and contains(entry.suits, ctx.faction))
 end
-
-local trim = ns.Util.Trim
 
 local LONG_WORD = 4 -- shorter words are in almost every story, so they are not looked for in its lines
 
@@ -211,7 +203,7 @@ function Catalog.Filter(entries, state, ctx)
       if state.zone == Catalog.UNSPECIFIED then
         ok = #(e.zones or {}) == 0
       else
-        ok = hasValue(e.zones or {}, state.zone)
+        ok = contains(e.zones or {}, state.zone)
       end
     end
     if ok then ok = matchesChoice(state.tone, e.tone) end
@@ -239,72 +231,17 @@ function Catalog.Zones(entries)
   return out
 end
 
-local capitalise = ns.Util.Capitalise
-
--- Buckets entries by a single-valued key, ordered by `order`, with Unspecified last.
-local function bucketGroups(entries, keyOf, order, headerOf, prefix)
-  local Copy = ns.Copy
-  local buckets, unspecified = {}, {}
-  for _, e in ipairs(entries) do
-    local k = keyOf(e)
-    if k == nil then
-      unspecified[#unspecified + 1] = e
-    else
-      buckets[k] = buckets[k] or {}
-      table.insert(buckets[k], e)
-    end
-  end
-  local groups = {}
-  for _, k in ipairs(order(buckets)) do
-    table.sort(buckets[k], byTitle)
-    groups[#groups + 1] = { header = headerOf(k), key = prefix .. k, items = buckets[k] }
-  end
-  if #unspecified > 0 then
-    table.sort(unspecified, byTitle)
-    groups[#groups + 1] = { header = Copy.unspecified, key = prefix .. Catalog.UNSPECIFIED, items = unspecified }
-  end
-  return groups
-end
-
-local function fixedOrder(list)
-  return function(buckets)
-    local out = {}
-    for _, k in ipairs(list) do
-      if buckets[k] then out[#out + 1] = k end
-    end
-    -- Values outside the fixed list (hand-edited data) still appear, sorted.
-    local extra = {}
-    local known = {}
-    for _, k in ipairs(list) do known[k] = true end
-    for k in pairs(buckets) do
-      if not known[k] then extra[#extra + 1] = k end
-    end
-    table.sort(extra)
-    for _, k in ipairs(extra) do out[#out + 1] = k end
-    return out
-  end
-end
-
-local function sortedOrder(buckets)
-  local out = {}
-  for k in pairs(buckets) do out[#out + 1] = k end
-  table.sort(out, function(a, b)
-    if a:lower() ~= b:lower() then return a:lower() < b:lower() end
-    return a < b
-  end)
-  return out
-end
-
-local function zoneKey(name)
+-- A zone's name as it is compared.
+function Catalog.ZoneKey(name)
   return trim(tostring(name or "")):lower()
 end
 
 -- Any of a story's zones counts, not only the first.
 function Catalog.InZone(entry, zone)
-  local want = zoneKey(zone)
+  local want = Catalog.ZoneKey(zone)
   if want == "" then return false end
   for _, z in ipairs(entry.zones or {}) do
-    if zoneKey(z) == want then return true end
+    if Catalog.ZoneKey(z) == want then return true end
   end
   return false
 end
@@ -330,28 +267,16 @@ function Catalog.InTab(entries, key, ctx)
   return out
 end
 
--- Orders the stories of a tab in groups. Tonight keeps the teller's order whatever groupBy says.
--- Without groupBy there is one group with no header: by title, or newest first for own stories.
--- Every entry appears exactly once.
-function Catalog.Group(entries, groupBy, tab)
-  if tab ~= "tonight" then
-    if groupBy == "zone" then
-      return bucketGroups(entries, function(e) return e.zone1 end, sortedOrder, function(k) return k end, "zone:")
-    elseif groupBy == "tone" then
-      return bucketGroups(entries, function(e) return e.tone end, fixedOrder(ns.Story.TONES), capitalise, "tone:")
-    elseif groupBy == "faction" then
-      return bucketGroups(entries, function(e) return e.faction end, fixedOrder(ns.Story.FACTIONS),
-        function(k) return k end, "faction:")
-    end
-  end
-  local items = {}
-  for i, e in ipairs(entries) do items[i] = e end
+-- The stories of a tab in the order they are listed: Tonight in the teller's order, own stories newest
+-- first as they come, the rest by title.
+function Catalog.Sort(entries, tab)
+  local items = { unpack(entries) }
   if tab == "tonight" then
     table.sort(items, function(a, b) return a.tonight < b.tonight end)
   elseif tab ~= "own" then
     table.sort(items, byTitle)
   end
-  return { { items = items } }
+  return items
 end
 
 -- Can Pick for me choose it?
