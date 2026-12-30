@@ -22,7 +22,7 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 - **Summary:** A teleprompter for roleplayers: tell campfire stories line by line, in character, one press at a time.
 - **Game:** World of Warcraft
 - **Flavor:** WoW: Forever
-- **Category:** Roleplay
+- **Category:** Camping, with Roleplay as an additional one
 - **License:** MIT (code). Story text is CC BY-NC 4.0, see `Stories/LICENSE`.
 - **Source:** https://github.com/tjoffe75/lmtyas
 
