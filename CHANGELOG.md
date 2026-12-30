@@ -1,5 +1,13 @@
 # Let Me Tell You A Story
 
+## 1.0.0-beta14
+
+Changes since beta13. Your stories, settings and keys are kept.
+
+- **Fifteen stories for the dungeon door:** 75 stories in all. Each new one takes about three minutes and is told outside a dungeon, from Ragefire Chasm to Stratholme and the new ones of Forever, such as the Hall of Thanes and Alcaz Prison. They end at the door and do not give away the way through.
+- **Find a story by dungeon:** the Library has a new view, Dungeon, with shelves by level. A story shows the name of its dungeon, a search finds it, and Nearby lists the stories of a dungeon first. Eleven older stories have their dungeon too. Your own story gets one when you write the dungeon's name as one of its zones.
+- **Tell without emotes:** the Emotes button beside the line counter passes over every emote and animation, so that Send goes to the next spoken line. The same choice is in Settings as Send emotes. It holds for all stories until you change it.
+
 ## 1.0.0-beta13
 
 Changes since beta12. Your stories, settings and keys are kept.

@@ -27,6 +27,7 @@ The first time you log in, a welcome window offers three ways to begin: try the 
 - Every line has a number and a thin rule under it, and the line to say now is larger. White is spoken, orange is an emote and pale gold is an animation.
 - Back, Skip and Restart move through the story without sending anything. Restart is in the menu. They have key bindings too.
 - Click a line to move there. Point at it first, and the status line tells you what the click does. A click never sends anything.
+- Emotes, beside the line counter, leaves out every emote and animation when it is off. They turn grey, and Send goes to the next spoken line. The choice holds for all stories.
 - You can edit a line before sending it, or improvise. Edit line changes it for this telling only. To keep a change, choose Edit in Write in the menu, or Make my own copy for a bundled story.
 - Stories can branch. When a choice appears, press Choose option 1 to 9 (button or key) to pick a path.
 - Your place in a story is remembered, so you can resume later.
@@ -48,12 +49,12 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 
 ## Bundled stories
 
-- A short starter story plus 59 original retellings of Azeroth lore, from the Barrens to the Plaguelands. Some take three minutes, a few take eight or nine.
+- A short starter story plus 74 original retellings of Azeroth lore, from the Barrens to the Plaguelands. Some take three minutes, a few take eight or nine. Many are made to be told at the door of a dungeon.
 - The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. Filter narrows the list, and Pick for me chooses a story.
-- All has its stories on shelves. Sort them by Region, People, Mood or Length, or choose A-Z for one plain list. Click a shelf to open or close it. The Library remembers your choice, and a search looks on every shelf.
+- All has its stories on shelves. Sort them by Region, Dungeon, People, Mood or Length, or choose A-Z for one plain list. Click a shelf to open or close it. The Library remembers your choice, and a search looks on every shelf.
 - Library, Write and Settings are pages of one window. The tabs at the top take you from one to another.
 - The prompter takes the place of that window while you tell, and stays small so that you see the fire. Library at its top left takes you back, and your line is kept. A strip at the top of every page then says which story you are telling, and Return goes back to it. If you press your Send key on a page, the first press only returns to the story; the next one sends.
-- Nearby shows the stories set in the zone you are in.
+- Nearby shows the stories set in the zone or dungeon you are in, those of a dungeon first. Your own story belongs to a dungeon when you write its name as one of the zones.
 - Click the star on a story to make it a favourite. The Favourites tab shows them. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
 - Delete removes one of your own stories, after asking you. Hide takes a bundled story off the list, for all your characters. Filter > Show hidden stories lists the hidden ones, and Show again brings one back.
@@ -113,6 +114,7 @@ Choose Settings at the top of the window or type `/lmtyas settings`. The same se
 - **Background opacity:** how much you see through the prompter and its Background sheet, 70 to 100 percent. Settings shows how it looks. The other windows are always solid.
 - **Text size.**
 - **Tell as:** which race or faction the stories are told as. Auto uses your character.
+- **Send emotes:** off leaves out the emotes and animations of every story. The Emotes button in the prompter does the same.
 - **Minimap button:** show or hide it.
 - **Show replies from nearby players** and **Show reading time:** on from the start.
 - **Offer a story at a campfire:** on from the start.

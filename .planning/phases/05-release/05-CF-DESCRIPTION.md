@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta13. On the page since 2026-12-30. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta14. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -34,7 +34,7 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 >
 > **Aldren says:** Come in close, friends. The night is long and the fire is kind.
 
-**60 stories included** · **Your audience needs no addon** · **Nothing is sent without your press**
+**75 stories included** · **Your audience needs no addon** · **Nothing is sent without your press**
 
 ---
 
@@ -42,6 +42,7 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 - **One press, one line.** Speech, yells, emotes and animations such as `/bow`. Hide the window and tell the whole story with a key, if you like.
 - **Always in control.** Go back, skip, or change a line just before you say it. Your place in every story is remembered.
+- **Only want to speak?** Turn the emotes off with one click, and every story is told without them.
 - **Rehearse in private.** Practise from start to end. Only you see the lines.
 - **Hear your audience.** What nearby players say and do shows above the buttons.
 
@@ -49,9 +50,11 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 ![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2549/26/2_library-png.png)
 
-Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 59 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine.
+Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 74 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine.
 
-Find one by region, people, mood or length, or see the stories set in the zone you are in. Put a few on your **Tonight** list, and the next one is a click away.
+**Waiting for the group outside a dungeon?** Most dungeons have a story to tell at the door. Fifteen of them take about three minutes and do not give away the way through.
+
+Find one by region, dungeon, people, mood or length, or see the stories set in the zone you are in. Put a few on your **Tonight** list, and the next one is a click away.
 
 ## Your listeners decide
 
@@ -110,12 +113,12 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, `2_library.png` again for beta11 and beta12, and `1`, `3` and `4` for beta13:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, `2_library.png` again for beta11 and beta12, `1`, `3` and `4` for beta13, and `1` to `4` for beta14:
 
 | File | Title | Description |
 |------|-------|-------------|
 | `1_prompter.png` | Tell it line by line | One press says the next line, in character. |
-| `2_library.png` | Sixty stories to begin with | Funny, sad and eerie tales of Azeroth. |
+| `2_library.png` | 75 stories to begin with | Funny, sad and eerie tales of Azeroth. |
 | `3_choice.png` | Let the audience choose | Stories can branch, and your listeners decide. |
 | `4_background.png` | Know your story | Names, places and answers beside you. |
 | `5_import.png` | Write your own | Plain text in, a story out. |
