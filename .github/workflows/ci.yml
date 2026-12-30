@@ -31,16 +31,20 @@ jobs:
         run: python tools/luatest.py --release
       - name: Static checks
         run: python tools/check_static.py
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: tools/.cache
           key: verbatim-${{ hashFiles('tools/verbatim_sources.json', 'Stories/*.lua') }}
           restore-keys: verbatim-
-      # If runner access to warcraft.wiki.gg proves blocked or
-      # flaky (exit 2 SETUP), push/PR runs switch to `--self-test` and the online
-      # run gates only the tag path.
+      # The wiki limits how often we may ask. The check waits when it is told to.
       - name: Verbatim lore check
         run: python tools/check_verbatim.py
+      # Also after a failure, so that the next run does not fetch the same pages again.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: always()
+        with:
+          path: tools/.cache
+          key: verbatim-${{ hashFiles('tools/verbatim_sources.json', 'Stories/*.lua') }}-${{ github.run_id }}
       - name: Packager dry run
         uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2
         with:

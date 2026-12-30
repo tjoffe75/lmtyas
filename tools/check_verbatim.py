@@ -16,6 +16,8 @@ import json
 import pathlib
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -26,6 +28,8 @@ CACHE = TOOLS / ".cache"
 CONFIG = TOOLS / "verbatim_sources.json"
 API = "https://warcraft.wiki.gg/api.php"
 USER_AGENT = "lmtyas-review/1.0"
+WAITS = (15, 30, 60, 60, 60)  # seconds, when the wiki asks us to slow down
+LONGEST_WAIT = 120
 FAIL_N = 6
 WARN_N = 4
 
@@ -106,6 +110,31 @@ def cache_path(title):
     return CACHE / (hashlib.sha1(title.encode("utf-8")).hexdigest() + ".txt")
 
 
+class Refused(Exception):
+    """The wiki still says "too many requests" after all the waiting."""
+
+
+def read_url(req, sleep=time.sleep):
+    """The body of a request. Waits as long as the server asks when it says 429."""
+    for wait in WAITS + (None,):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429:
+                raise
+            asked = exc.headers.get("Retry-After", "")
+        if wait is None:
+            break
+        if asked.isdigit():
+            wait = max(wait, int(asked))
+        if wait > LONGEST_WAIT:
+            break
+        print(f"the wiki asks us to slow down: waiting {wait} s", flush=True)
+        sleep(wait)
+    raise Refused("the wiki refuses more requests for now; run again later (fetched pages are kept)")
+
+
 def fetch_page(title, offline):
     path = cache_path(title)
     if path.exists():
@@ -118,8 +147,9 @@ def fetch_page(title, offline):
     }, quote_via=urllib.parse.quote)
     req = urllib.request.Request(f"{API}?{query}", headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = json.loads(read_url(req).decode("utf-8"))
+    except Refused:
+        raise
     except Exception as exc:  # noqa: BLE001
         raise LookupError(f"fetch failed for {title}: {exc}") from exc
     pages = (data.get("query") or {}).get("pages") or {}
@@ -189,6 +219,9 @@ def main(argv=None):
             except LookupError as exc:
                 print(f"{rec['id']}: SETUP {exc}")
                 setup_error = True
+            except Refused as exc:
+                print(f"{rec['id']}: SETUP {exc}")
+                return 2
         if setup_error:
             status = max(status, 2)
             continue
