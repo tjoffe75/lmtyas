@@ -7,12 +7,12 @@ For v1.0.0-beta13. On the page since 2026-12-30. Paste it with the editor set to
 ## Why it is written this way
 
 - The first sentence says what the player gets. The summary is one sentence and does not repeat the description (CurseForge policy).
-- It says the most important things early: the audience needs no addon, and sixty stories are included.
-- Show before explaining: two real lines from the starter story come before the feature list.
-- Features are short lines with the benefit in bold, not button names. No walls of text.
+- A large picture comes first: `1_prompter.png` is starred (Feature Media) on the Media tab. The other four stand in the text, one for each subject, so none is shown twice.
+- Two real lines from the starter story and three facts come before the features.
+- One subject at a time, with the benefit first. Details that the addon itself teaches are left out.
 - A first story in three steps, then limits stated openly under "Good to know".
 - Links and license come last (CurseForge policy: outside links at the bottom).
-- Screenshots go in the project's Images tab, best one first.
+- **When a picture is replaced, its address in the text must be changed too**, before the old one is deleted. Star the first picture again if it is the one replaced.
 
 Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https://blog.curseforge.com/how-to-pass-moderation-review-on-curseforge-2/, https://support.curseforge.com/en/support/solutions/articles/9000197279.
 
@@ -28,67 +28,75 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 ## Description (paste into CurseForge, Markdown)
 
-**Tell a story at the campfire without typing a word.** Let Me Tell You A Story is a teleprompter for roleplayers: the whole story is in front of you, and each press of a button or key says the next line in character. You set the pace. Your audience needs no addon.
-
-This is what the people around the fire see:
+**Tell a story at the campfire without typing a word.** The whole story is in front of you, and each press of a button or key says the next line in character. You set the pace.
 
 > *Aldren leans closer to the flames and warms both hands.*
 >
 > **Aldren says:** Come in close, friends. The night is long and the fire is kind.
 
-## What you can do
+**60 stories included** · **Your audience needs no addon** · **Nothing is sent without your press**
 
-- **Tell line by line.** One press sends one line as `/say`, `/yell`, an emote or an animation such as `/bow`. You can hide the window and tell the whole story with a key.
-- **Stay in control.** Go back, skip, or change a line just before you say it. To keep a change, the menu opens the story in Write at that line. Look in the Library in the middle of a story, and one click takes you back to your line. Your place in every story is remembered.
-- **Rehearse in private.** Practise a story from start to end. Only you see the lines.
-- **Let the audience choose.** Stories can branch, so your listeners decide what happens next.
-- **Start right away.** Sixty stories are included: a short starter story and 59 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
-- **Write your own.** Type or paste a story, or duplicate an included one and change it. Help beside your text has a button for everything a story can hold, with 35 animations to pick from. What you have not saved is still there after you log out.
-- **Sound like who you are.** A line can have its own version for a dwarf, a troll or the whole Horde, and the right one is said by itself.
-- **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
-- **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
-- **Find the right story.** Stories stand on shelves by region, people, mood or length. Search titles, places, moods and the words of the stories. Stories set in the zone you are in come first, and you can star your favourites and hide the ones you do not tell.
-- **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
-- **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
-- **Share and back up.** Copy one of your own stories, or all of them, as text. Paste it into Write to get everything back. Nothing is overwritten.
+---
 
-## Your first story
+## Tell it in your own rhythm
 
-1. Type `/lmtyas`, or click the minimap button. The first time you log in, a welcome window helps you begin.
-2. Choose a story in the Library and press **Tell**.
-3. Press **Send next line**. That is all.
+- **One press, one line.** Speech, yells, emotes and animations such as `/bow`. Hide the window and tell the whole story with a key, if you like.
+- **Always in control.** Go back, skip, or change a line just before you say it. Your place in every story is remembered.
+- **Rehearse in private.** Practise from start to end. Only you see the lines.
+- **Hear your audience.** What nearby players say and do shows above the buttons.
 
-To use a key instead, open the menu in the window (the three dots) and choose **Key bindings**. No keys are set from the start.
+## A tale for every fire
 
-## Write your own story
+![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2549/26/2_library-png.png)
 
-One line of text is one line of the story. Open `/lmtyas`, choose **Write** and write:
+Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 59 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine.
+
+Find one by region, people, mood or length, or see the stories set in the zone you are in. Put a few on your **Tonight** list, and the next one is a click away.
+
+## Your listeners decide
+
+![A question in a story, with three answers to pick from](https://media.forgecdn.net/attachments/2549/862/3_choice-png.png)
+
+Some stories stop and ask. Put the question to the fire, press the answer they shout, and the story goes their way.
+
+## Ready when somebody asks
+
+![The prompter with the background sheet beside it](https://media.forgecdn.net/attachments/2549/865/4_background-png.png)
+
+Every included story has a background sheet with names, places and sources, right beside your lines.
+
+## Add your own tales
+
+![The Write page, with text, preview and help](https://media.forgecdn.net/attachments/2541/103/5_import-png.png)
+
+One line of text is one line of the story:
 
 ```
 Come close, friends.
 *pokes the fire*
-# A note to yourself. It is never sent.
 ? Which tale do they want?
 -> The drowned bell @bell
 -> The red fox @fox
-
-@bell
-They say a bell still rings under the lake...
-
-@fox
-A fox once outwitted a whole village...
 ```
 
-Plain text is said, `*text*` is an emote, and `->` gives the audience a choice. A preview shows mistakes before you save, and long lines are split for you. **Insert example** fills in a longer story that explains the rest.
+Help beside your text has a button for everything a story can hold, and a preview shows mistakes before you save. Give a line its own version for a dwarf, a troll or the whole Horde. Share a story with a friend by copying it as text.
+
+---
+
+## Your first story
+
+1. Type `/lmtyas`, or click the minimap button.
+2. Choose a story and press **Tell**.
+3. Press **Send next line**. That is all.
+
+To use a key instead, open the menu in the window (the three dots) and choose **Key bindings**.
 
 ## Good to know
 
-- Made for WoW: Forever only.
-- Nothing is sent by itself. No timer and no automation ever sends a line: one press is at most one chat message.
-- Replies from nearby players are shown for 30 seconds and never saved. You can turn them off in Settings.
-- Bundled stories and all menus are in English. Your own stories can be in any language your chat can show.
-- Quit the game before you install or update. A `/reload` is not enough.
-- `/lmtyas help` lists all commands.
+- Made for WoW: Forever only. Quit the game before you install or update.
+- No timer and no automation ever sends a line. One press is at most one chat message.
+- Included stories and menus are in English. Your own stories can be in any language your chat can show.
+- Replies from nearby players are never saved.
 
 ## Feedback and license
 
