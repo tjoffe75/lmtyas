@@ -1,5 +1,15 @@
 # Let Me Tell You A Story
 
+## 1.0.0-beta13
+
+Changes since beta12. Your stories, settings and keys are kept.
+
+- **One window at a time:** the prompter takes the place of the Library when you press Tell, and Library at its top left takes you back. You no longer have two windows open for one addon. The prompter keeps its own small size, so you still see the fire.
+- **The way back to your story:** while you are telling, a strip at the top of Library, Write and Settings says which story it is and how far you have come. Return takes you back to your line. If you press your Send key there, the first press only returns to the story, and the next one sends.
+- **`/lmtyas` and the minimap button** open the prompter again if you closed it in the middle of a story. Otherwise they open the Library.
+- **Settings shows how see-through** the prompter will be while you change it.
+- **A new icon:** a fire rising from an open book, by the minimap and in the AddOns list.
+
 ## 1.0.0-beta12
 
 Changes since beta11. Your stories, settings and keys are kept.

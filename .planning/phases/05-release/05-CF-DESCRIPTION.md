@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta12. On the page since 2026-12-30. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta13. On the page since 2026-12-30. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -39,7 +39,7 @@ This is what the people around the fire see:
 ## What you can do
 
 - **Tell line by line.** One press sends one line as `/say`, `/yell`, an emote or an animation such as `/bow`. You can hide the window and tell the whole story with a key.
-- **Stay in control.** Go back, skip, or change a line just before you say it. To keep a change, the menu opens the story in Write at that line. Your place in every story is remembered.
+- **Stay in control.** Go back, skip, or change a line just before you say it. To keep a change, the menu opens the story in Write at that line. Look in the Library in the middle of a story, and one click takes you back to your line. Your place in every story is remembered.
 - **Rehearse in private.** Practise a story from start to end. Only you see the lines.
 - **Let the audience choose.** Stories can branch, so your listeners decide what happens next.
 - **Start right away.** Sixty stories are included: a short starter story and 59 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
@@ -96,9 +96,13 @@ Found a bug, or have an idea? Tell us on [GitHub](https://github.com/tjoffe75/lm
 
 The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trademarks of Blizzard Entertainment. These are original fan retellings.
 
+## Icon
+
+`tools/icon/curseforge.png` (512 x 512), made by `tools/icon/render.py`. The project logo since beta13.
+
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, and `2_library.png` again for beta11 and beta12:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, `2_library.png` again for beta11 and beta12, and `1`, `3` and `4` for beta13:
 
 | File | Title | Description |
 |------|-------|-------------|
