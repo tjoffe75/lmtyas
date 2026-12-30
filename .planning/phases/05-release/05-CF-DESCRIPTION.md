@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta14. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta14. On the page since 2026-12-30. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -48,7 +48,7 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 ## A tale for every fire
 
-![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2549/26/2_library-png.png)
+![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2555/283/2_library-png.png)
 
 Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 74 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine.
 
@@ -58,13 +58,13 @@ Find one by region, dungeon, people, mood or length, or see the stories set in t
 
 ## Your listeners decide
 
-![A question in a story, with three answers to pick from](https://media.forgecdn.net/attachments/2549/862/3_choice-png.png)
+![A question in a story, with three answers to pick from](https://media.forgecdn.net/attachments/2555/289/3_choice-png.png)
 
 Some stories stop and ask. Put the question to the fire, press the answer they shout, and the story goes their way.
 
 ## Ready when somebody asks
 
-![The prompter with the background sheet beside it](https://media.forgecdn.net/attachments/2549/865/4_background-png.png)
+![The prompter with the background sheet beside it](https://media.forgecdn.net/attachments/2555/299/4_background-png.png)
 
 Every included story has a background sheet with names, places and sources, right beside your lines.
 
