@@ -3,8 +3,8 @@ local Copy = ns.Copy
 local Style = ns.Style
 
 -- The main window: Library, Write and Settings are pages of it. Each page is a frame of its own, but
--- they share place and size, only one is shown at a time, and the same tabs stand at the top of all.
--- Only the prompter is a window apart, since it stays up while a story is told.
+-- they share place and size, and the same tabs stand at the top of all. The prompter takes their
+-- place while a story is told; UI/Window.lua sees to it that only one of them all is shown.
 local Main = {}
 ns.Main = Main
 
@@ -20,14 +20,19 @@ local function store()
 end
 
 -- Makes `frame` a page. show: opens it as it was left. Fixed parts of the title bar go to the left of
--- the close button.
+-- the close button. What stands under the title bar hangs from frame.Head, which grows when the strip
+-- of a story in progress stands there (UI/Strip.lua).
 function Main.Page(key, frame, show)
   pages[key], open[key] = frame, show
   frame:SetFrameStrata("DIALOG")
   frame:Hide()
   tinsert(UISpecialFrames, frame:GetName())
-  ns.Window.Setup(frame, store, { defaultW = 760, defaultH = 540, minW = 620, minH = 520, group = pages })
+  ns.Window.Setup(frame, { w = 760, h = 540, minW = 620, minH = 530, store = store })
   frame.TitleText:Hide() -- the tabs say where you are
+  frame.Head = CreateFrame("Frame", nil, frame)
+  frame.Head:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+  frame.Head:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+  frame.Head:SetHeight(Style.BAR_H)
   local row, before = {}, nil
   for _, k in ipairs(Main.KEYS) do
     local b = Style.Tab(frame, true)
@@ -43,11 +48,6 @@ function Main.Page(key, frame, show)
     row[k], before = b, b
   end
   Main.tabs[key] = row
-  frame:HookScript("OnShow", function()
-    for k, other in pairs(pages) do
-      if k ~= key then other:Hide() end
-    end
-  end)
 end
 
 function Main.Open(key) open[key]() end

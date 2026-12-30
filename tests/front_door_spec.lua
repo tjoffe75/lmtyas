@@ -1,6 +1,7 @@
 local _, ns = ...
 
--- The addon always opens the Library. A story in progress is selected there, and Tell reads Continue.
+-- The addon opens the Library, with a story in progress selected and Tell reading Continue. When it
+-- was closed on the prompter in the middle of a story, it opens there again.
 LMTYAS_DB, LMTYAS_CharDB = nil, nil
 WowStub.Fire("ADDON_LOADED", "lmtyas")
 
@@ -45,24 +46,33 @@ T.eq(shown(), "prompter", "Continue opens the prompter")
 T.eq(P:State().pos, 2, "on the same line")
 P:Restart()
 P:StartRehearsal()
-opens("Continue", "rehearsing from line 1")
+for name, press in pairs(ways) do
+  UI:Hide()
+  press()
+  T.eq(shown(), "prompter", "closed while telling, " .. name .. ": the prompter again")
+  press()
+  T.eq(shown(), "", name .. " closes it")
+end
+Lib:Open()
+opens("Continue", "rehearsing from line 1, closed on the Library")
 P:StopRehearsal()
 while not P:State().finished do P:Skip() end
 opens("Tell", "finished")
 
--- both open: one press closes both
-P:Restart()
+-- finished on the prompter: there is nothing to go back to
 UI:Show()
-Lib:Open()
 ways.slash()
-T.eq(shown(), "", "both close")
+ways.slash()
+T.eq(shown(), "library", "a finished story does not come back")
+P:Restart()
+ways.slash()
 
 -- the key is only for the prompter
 LMTYAS_Toggle()
 T.eq(shown(), "prompter", "the key opens the prompter before a story has begun")
 Lib:Open()
 LMTYAS_Toggle()
-T.eq(shown(), "library", "and leaves the Library alone")
+T.eq(shown(), "prompter", "in the place of the Library")
 
 -- opening never sends
 T.eq(#WowStub.calls, 1, "only Next sent a line")

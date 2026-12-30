@@ -1,7 +1,7 @@
 -- The shelves at the least size: one open, and room for the names of every view.
 saveTwo()
 local L = ns.LibraryUI
-LMTYASLibraryFrame:SetSize(620, 520)
+LMTYASLibraryFrame:SetSize(620, 530)
 LMTYASLibraryFrame:GetScript("OnSizeChanged")(LMTYASLibraryFrame) -- else only in the next frame
 L:Open("b:naralex")
 check("the views have room", L.viewTabs.title:GetRight() < L.left:GetRight())

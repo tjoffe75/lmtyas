@@ -39,16 +39,15 @@ UI.LIST_BOTTOM = LIST_BOTTOM
 local frame = CreateFrame("Frame", "LMTYASMainFrame", UIParent)
 UI.frame = frame
 UI.offersNext = false
--- Action bars and most HUD frames are MEDIUM; HIGH keeps the teleprompter above them. The main
--- window and the library sheet viewer stay DIALOG so windows opened from here appear above it;
--- StaticPopups, menus and tooltips stay above too. HIGH + toplevel matches the Blizzard
--- SettingsPanel, so clicking either window brings it to the front. The docked Background sheet is
--- a child and follows this strata. Never read strata from Blizzard frames (secrets on 1.60.1).
+-- Action bars and most HUD frames are MEDIUM; HIGH keeps the teleprompter above them. StaticPopups,
+-- menus and tooltips stay above it. HIGH + toplevel matches the Blizzard SettingsPanel, so clicking
+-- either window brings it to the front. The docked Background sheet is a child and follows this
+-- strata. Never read strata from Blizzard frames (secrets on 1.60.1).
 frame:SetFrameStrata("HIGH")
 ns.Style.Window(frame, "", true) -- the bar holds the title of the story, see titleText
 frame:SetSize(UI.DEFAULT_W, UI.DEFAULT_H) -- UI/Window.lua places it
 
--- The title bar reads: story title | Background | Library | menu | close. UI/Sheet.lua adds the
+-- The title bar reads: back to the Library | story title | Background | menu | close. UI/Sheet.lua adds the
 -- Background button and ends the title there.
 -- The menu holds what is not needed in the middle of a telling. Settings and key bindings go through
 -- the same openers as the slash commands.
@@ -81,16 +80,21 @@ ns.Style.HoverWash(UI.menuButton)
 ns.Style.Tooltip(UI.menuButton, function() return Copy.tipMenuTitle end,
   function() return Copy.tipMenuBody end)
 
+-- The way back: the Library takes this window's place.
 UI.libraryButton = ns.Style.TextButton(frame, "secondary", Copy.libraryLabel,
-  { height = UI.HEADER_BUTTON_H, onClick = function() ns.LibraryUI:Toggle() end })
-UI.libraryButton:SetPoint("RIGHT", UI.menuButton, "LEFT", -2, 0)
+  { height = UI.HEADER_BUTTON_H, onClick = function() ns.LibraryUI:Open() end })
+ns.Style.Glyph(UI.libraryButton, "left") -- the button is as high as a sign
+UI.libraryButton:SetWidth(UI.libraryButton:GetWidth() + 10)
+UI.libraryButton:GetFontString():ClearAllPoints()
+UI.libraryButton:GetFontString():SetPoint("LEFT", UI.libraryButton, "LEFT", 16, 0)
+UI.libraryButton:SetPoint("LEFT", frame, "TOPLEFT", 6, -ns.Style.BAR_H / 2)
 ns.Style.Tooltip(UI.libraryButton, function() return Copy.tipLibraryTitle end,
   function() return Copy.tipLibraryBody end, "ANCHOR_BOTTOM")
 
 UI.titleText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 UI.titleText:SetFontObject(ns.Style.fonts.title)
-UI.titleText:SetPoint("LEFT", frame, "TOPLEFT", ns.Style.TITLE_X, -ns.Style.BAR_H / 2)
-UI.titleText:SetPoint("RIGHT", UI.libraryButton, "LEFT", -4, 0)
+UI.titleText:SetPoint("LEFT", UI.libraryButton, "RIGHT", 6, 0)
+UI.titleText:SetPoint("RIGHT", UI.menuButton, "LEFT", -4, 0)
 UI.titleText:SetJustifyH("LEFT")
 UI.titleText:SetWordWrap(false)
 UI.titleText:SetMaxLines(1)
@@ -896,19 +900,13 @@ UI.frame:HookScript("OnSizeChanged", function()
   if UI:IsShown() then UI:Relayout() end
 end)
 
--- Escape closes the frames that are named in UISpecialFrames. The teller can take the prompter out.
-function UI.ApplyEscape()
-  for i = #UISpecialFrames, 1, -1 do
-    if UISpecialFrames[i] == "LMTYASMainFrame" then table.remove(UISpecialFrames, i) end
-  end
-  if ns.DB.ui.escapeCloses then tinsert(UISpecialFrames, "LMTYASMainFrame") end
+-- When it takes the place of a page, the Send button may land under the pointer: the second half of a
+-- double click there must not speak.
+function UI:Show()
+  local replaces = ns.Main.IsShown()
+  self.frame:Show()
+  if replaces then self.swappedAt = GetTime() end
 end
-ns.Events:On("DB_READY", function()
-  if type(ns.DB.ui.escapeCloses) ~= "boolean" then ns.DB.ui.escapeCloses = true end
-  UI.ApplyEscape()
-end)
-
-function UI:Show() self.frame:Show() end
 function UI:Hide() self.frame:Hide() end
 function UI:IsShown() return self.frame:IsShown() and true or false end
 function UI:Toggle()

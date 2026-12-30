@@ -17,7 +17,7 @@ The addon ships with original, lore-grounded stories and lets you write, import 
 3. Pick a story from the Library (`/lmtyas library`).
 4. Press the Send next line button or your keybind. One press sends one line. The button shows your key.
 
-You can hide the window and keep telling the story with your keybinds.
+You can close the window and keep telling the story with your keybinds.
 
 The first time you log in, a welcome window offers three ways to begin: try the starter story in rehearsal, choose a story, or set a key. `/lmtyas welcome` opens it again.
 
@@ -52,6 +52,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 - The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. Filter narrows the list, and Pick for me chooses a story.
 - All has its stories on shelves. Sort them by Region, People, Mood or Length, or choose A-Z for one plain list. Click a shelf to open or close it. The Library remembers your choice, and a search looks on every shelf.
 - Library, Write and Settings are pages of one window. The tabs at the top take you from one to another.
+- The prompter takes the place of that window while you tell, and stays small so that you see the fire. Library at its top left takes you back, and your line is kept. A strip at the top of every page then says which story you are telling, and Return goes back to it. If you press your Send key on a page, the first press only returns to the story; the next one sends.
 - Nearby shows the stories set in the zone you are in.
 - Click the star on a story to make it a favourite. The Favourites tab shows them. Your characters share favourites.
 - Tonight is your list for the evening: add stories, put them in order, and each gets a tick when you have told its last line. Each character has its own list.
@@ -109,7 +110,7 @@ Original work.
 
 Choose Settings at the top of the window or type `/lmtyas settings`. The same settings are under Options > AddOns in the game menu.
 
-- **Background opacity:** how much you see through the prompter and its Background sheet, 70 to 100 percent. The other windows are always solid.
+- **Background opacity:** how much you see through the prompter and its Background sheet, 70 to 100 percent. Settings shows how it looks. The other windows are always solid.
 - **Text size.**
 - **Tell as:** which race or faction the stories are told as. Auto uses your character.
 - **Minimap button:** show or hide it.
@@ -121,7 +122,7 @@ Choose Settings at the top of the window or type `/lmtyas settings`. The same se
 
 | Command | What it does |
 |---------|--------------|
-| `/lmtyas` | Open the Library. Again closes the windows |
+| `/lmtyas` | Open the Library, or the story you were telling. Again closes it |
 | `/lmtyas library` | Open the story library |
 | `/lmtyas new` | Open Write |
 | `/lmtyas settings` | Open the settings |

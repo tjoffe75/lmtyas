@@ -13,6 +13,6 @@ end
 LMTYASImportFrame:SetSize(900, 520)
 LMTYASImportFrame:GetScript("OnSizeChanged")(LMTYASImportFrame) -- else only in the next frame
 fits("wide")
-LMTYASImportFrame:SetSize(620, 520)
+LMTYASImportFrame:SetSize(620, 530)
 LMTYASImportFrame:GetScript("OnSizeChanged")(LMTYASImportFrame)
 fits("while it is dragged")

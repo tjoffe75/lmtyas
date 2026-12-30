@@ -59,8 +59,6 @@ T.ok(not frame:IsShown(), "/lmtyas library toggles")
 WowStub.Click(ns.UI.libraryButton)
 T.ok(frame:IsShown(), "Library button opens the window")
 T.eq(ns.UI.libraryButton:GetText(), "Library", "button text")
-WowStub.Click(ns.UI.libraryButton)
-T.ok(not frame:IsShown(), "Library button toggles")
 
 -- The tab for own stories while there are none
 Lib:Open()
@@ -212,33 +210,26 @@ T.eq(elementIndex(Lib.elements, function(e) return e.id == fox end), nil, "delet
 
 -- Geometry
 T.eq(frame._bounds[1], 620, "min width")
-T.eq(frame._bounds[2], 520, "min height")
+T.eq(frame._bounds[2], 530, "min height")
 frame:SetSize(700, 540)
 frame._scripts.OnDragStop(frame)
 local store = ns.DB.ui.library
 T.eq(type(store), "table", "geometry store created")
 T.eq(store.w, 700, "saved w")
 T.eq(store.h, 540, "saved h")
-T.eq(type(store.point), "string", "saved point")
-T.eq(type(store.x), "number", "saved x")
-T.eq(type(store.y), "number", "saved y")
-LMTYAS_DB = { schema = 1, ui = { library = { point = "NOWHERE", relPoint = "CENTER", x = 0 / 0, y = 1, w = "big", h = 99999 } } }
+T.eq(store.point, nil, "the place is not kept with the size")
+T.eq(ns.DB.ui.point, "TOP", "but for the whole window")
+LMTYAS_DB = { schema = 1, ui = { library = { w = "big", h = 99999 } } }
 ns.DB:Init()
 T.eq(frame:GetWidth(), 760, "garbage w falls back to default")
 T.eq(frame:GetHeight(), 1080, "huge h clamps to the screen")
-local p, _, _, x = frame:GetPoint(1)
-T.eq(p, "CENTER", "garbage anchor falls back to center")
-T.eq(x, 0, "garbage x falls back")
-LMTYAS_DB = { schema = 1, ui = { library = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 30, y = -40, w = 660, h = 540 } } }
+LMTYAS_DB = { schema = 1, ui = { library = { w = 660, h = 540 } } }
 ns.DB:Init()
 T.eq(frame:GetWidth(), 660, "valid w restored")
-p, _, _, x = frame:GetPoint(1)
-T.eq(p, "TOPLEFT", "valid anchor restored")
-T.eq(x, 30, "valid x restored")
-LMTYAS_DB = { schema = 1, ui = { library = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, w = 480, h = 420 } } }
+LMTYAS_DB = { schema = 1, ui = { library = { w = 480, h = 420 } } }
 ns.DB:Init()
 ns.Shelves.SetBy("title")
-T.eq(frame:GetWidth() .. "x" .. frame:GetHeight(), "620x520", "a size from before the two pages grows to the least one")
+T.eq(frame:GetWidth() .. "x" .. frame:GetHeight(), "620x530", "a size from before the two pages grows to the least one")
 
 -- Only the one explicit Player.Next above sent anything
 T.eq(#WowStub.calls, calls + 1, "library itself never sends chat")

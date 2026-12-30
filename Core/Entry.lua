@@ -56,8 +56,22 @@ local function printChoice(state)
   end
 end
 
+-- A press while a page stands in the prompter's place only goes back to the story, so that no line is
+-- sent or passed unseen. Returns what the press did, or nil when it should do its usual work.
+local function goBack()
+  local state = ns.Player:State()
+  if not state.storyId or not ns.Main.IsShown() then return nil end
+  ns.UI:Show()
+  if not state.finished and not state.choice then
+    ns.UI:SetBaseStatus(ns.Copy.returnedFmt:format(state.pos), "neutral")
+  end
+  return { ok = false, reason = "returned" }
+end
+
 -- One synchronous Player:Next() per press; the caller is a hardware event (button or keybind).
 function LMTYAS_SendNext()
+  local back = goBack()
+  if back then return back end
   local before = ns.Player:State()
   local result = ns.Player:Next()
   if ns.UI:IsShown() then
@@ -100,12 +114,16 @@ local function reportNav(result)
 end
 
 function LMTYAS_Prev()
+  local back = goBack()
+  if back then return back end
   local result = ns.Player:Prev()
   reportNav(result)
   return result
 end
 
 function LMTYAS_Skip()
+  local back = goBack()
+  if back then return back end
   local result = ns.Player:Skip()
   reportNav(result)
   return result
@@ -113,6 +131,8 @@ end
 
 -- Picking sends nothing (pure navigation). Silent when there is no choice to pick.
 function LMTYAS_Choose(n)
+  local back = ns.Player:State().choice and goBack()
+  if back then return back end
   local result = ns.Player:Choose(n)
   if not result.ok then return result end
   if not ns.UI:IsShown() then
@@ -165,13 +185,14 @@ function LMTYAS_ToggleRehearsal()
   return ns.Player:StartRehearsal()
 end
 
--- The key is for the middle of a telling: always the prompter, whatever else is open.
+-- The key is for the middle of a telling: always the prompter, in the place of what else is open.
 function LMTYAS_Toggle()
   ns.UI:Toggle()
 end
 
 -- The addon's front door: /lmtyas, the minimap button and the AddOn Compartment. It closes what is
--- open. Otherwise it opens the Library, always, with the story in progress selected.
+-- open. Otherwise it opens the story in progress when that was what was closed, else the Library
+-- with that story selected.
 function ns.ToggleMain()
   local prompter, library = ns.UI, ns.LibraryUI
   if prompter:IsShown() or ns.Main.IsShown() then
@@ -180,7 +201,9 @@ function ns.ToggleMain()
     return
   end
   local story = ns.Player:State().storyId
-  library:Open(library.Continues(story) and story or nil)
+  local going = library.Continues(story)
+  if going and ns.Window.current == prompter.frame then return prompter:Show() end
+  library:Open(going and story or nil)
 end
 
 function LMTYAS_OnAddonCompartmentClick(_, buttonName)

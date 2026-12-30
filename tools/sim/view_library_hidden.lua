@@ -1,7 +1,7 @@
 -- Hidden stories shown in the list, and the button that brings one back, at the least size.
 saveTwo()
 local L = ns.LibraryUI
-LMTYASLibraryFrame:SetSize(620, 520)
+LMTYASLibraryFrame:SetSize(620, 530)
 LMTYASLibraryFrame:GetScript("OnSizeChanged")(LMTYASLibraryFrame) -- else only in the next frame
 L:Open()
 L:Select("b:hogger")

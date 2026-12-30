@@ -214,7 +214,7 @@ WowStub.RunTimers()
 
 -- Geometry persists and the window is resizable
 T.eq(I.frame._bounds[1], 620, "min width")
-T.eq(I.frame._bounds[2], 520, "min height")
+T.eq(I.frame._bounds[2], 530, "min height")
 I.frame:SetSize(800, 500)
 I.frame._scripts.OnDragStop(I.frame)
 T.eq(LMTYAS_DB.ui.library.w, 800, "geometry saved")
@@ -586,7 +586,7 @@ do
     for _, k in ipairs({ "preview", "previewBar", "summary" }) do T.eq(I[k]:IsShown(), not open, label .. ": " .. k) end
     T.eq(btn.on, open, label .. ": Details is lit")
     T.eq(I.previewButton.on, not open, label .. ": Preview is lit")
-    for k, y in pairs({ box = -76, summary = -76, preview = -126 }) do
+    for k, y in pairs({ box = -44, summary = -44, preview = -94 }) do
       T.eq(select(5, I[k]:GetPoint(1)), y, label .. ": " .. k .. " does not move")
       T.eq(#I[k]._points, 2, label .. ": " .. k .. " anchors")
     end

@@ -30,12 +30,18 @@ reload({ schema = 1, ui = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 100, y 
 T.eq(frame:GetWidth(), 500, "restored w")
 T.eq(frame:GetHeight(), 400, "restored h")
 local p, rel, rp, x, y = frame:GetPoint(1)
-T.eq(p, "TOPLEFT", "restored point")
+T.eq(p, "TOP", "a place from before beta13 is told from the middle of the upper edge")
 T.eq(rel, UIParent, "restored relative frame")
 T.eq(rp, "TOPLEFT", "restored relPoint")
-T.eq(x, 100, "restored x")
+T.eq(x, 350, "the same place: half the width further in")
 T.eq(y, -50, "restored y")
 T.ok(ns.UI:IsShown(), "restored shown")
+
+for _, c in ipairs({ { "CENTER", 0, 200 }, { "BOTTOMRIGHT", -250, 400 }, { "RIGHT", -250, 200 }, { "TOP", 0, 0 }, { "BOTTOM", 0, 400 } }) do
+  reload({ schema = 1, ui = { point = c[1], relPoint = "CENTER", x = 0, y = 0, w = 500, h = 400 } })
+  p, _, rp, x, y = frame:GetPoint(1)
+  T.eq(table.concat({ p, rp, x, y }, " "), table.concat({ "TOP", "CENTER", c[2], c[3] }, " "), "from " .. c[1])
+end
 
 -- Invalid fallbacks
 local bad = {
@@ -46,10 +52,10 @@ local bad = {
 for i, ui in ipairs(bad) do
   reload({ schema = 1, ui = ui })
   p, _, rp, x, y = frame:GetPoint(1)
-  T.eq(p, "CENTER", "bad pos point " .. i)
+  T.eq(p, "TOP", "bad pos point " .. i)
   T.eq(rp, "CENTER", "bad pos relPoint " .. i)
   T.eq(x, 0, "bad pos x " .. i)
-  T.eq(y, 120, "bad pos y " .. i)
+  T.eq(y, 335, "bad pos y " .. i)
   T.eq(frame:GetWidth(), 500, "good size kept " .. i)
 end
 reload({ schema = 1, ui = { w = "big", h = "tall" } })

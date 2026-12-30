@@ -6,14 +6,12 @@ local Copy = ns.Copy
 local L, Style = ns.LibraryUI, ns.Style
 local sanitize = L.Clean
 
--- Loads the story with its saved position and shows the prompter. The Library closes, because at
--- its default position it covers the prompter and its Send button.
+-- Loads the story with its saved position and shows the prompter, which takes the Library's place.
 -- opts.rehearse: start in rehearsal instead of live. Loading ends any rehearsal in progress.
 function L:DoTell(id, opts)
   if not id or not ns.Library[id] then return end
   ns.Player:Load(id, { resume = true })
   if opts and opts.rehearse then ns.Player:StartRehearsal() end
-  self.frame:Hide()
   ns.UI:Show()
 end
 
@@ -44,7 +42,6 @@ function L:Tell(id, opts)
   if id == state.storyId then
     -- Back to the rehearsal: a rehearsal becomes public only through End rehearsal, or when it is done.
     if state.rehearsing and not state.finished and not (opts and opts.rehearse) then
-      self.frame:Hide()
       ns.UI:Show()
       return
     end
@@ -52,7 +49,6 @@ function L:Tell(id, opts)
     -- A finished story starts over, as it does when another one is loaded.
     if ns.Player:State().finished and not (opts and opts.rehearse) then return self:DoTell(id) end
     if opts and opts.rehearse then ns.Player:StartRehearsal() end
-    self.frame:Hide()
     ns.UI:Show()
   elseif ns.Player:IsMidStory() then
     self:OfferSwitch(id, opts)

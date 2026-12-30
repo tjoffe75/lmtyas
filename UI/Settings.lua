@@ -91,7 +91,7 @@ local function register()
   addCheck("replies", "LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
   addCheck("pace", "LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
   addCheck("offer", "LMTYAS_OFFER", "showOffer", Copy.offerLabel, Copy.offerHelp, ns.Offer.Apply)
-  addCheck("escape", "LMTYAS_ESCAPE", "escapeCloses", Copy.escapeLabel, Copy.escapeHelp, ns.UI.ApplyEscape)
+  addCheck("escape", "LMTYAS_ESCAPE", "escapeCloses", Copy.escapeLabel, Copy.escapeHelp, ns.Window.ApplyEscape)
   -- Always goes through the question in ns.ResetAll.
   if S.layout and CreateSettingsButtonInitializer then
     S.layout:AddInitializer(CreateSettingsButtonInitializer(Copy.resetLabel, Copy.resetLabel,

@@ -126,11 +126,12 @@ for _, r in ipairs(rows) do
 end
 T.ok(checked > 0, "library rows checked")
 
--- Only the prompter and its sheet are seen through. The rest hide what is behind them.
+-- The prompter and its sheet are seen through, and Settings, where that is chosen. The rest hide what is behind them.
 S.SetOpacity(0.75)
-T.eq(#S.fills, 2, "two fills follow the opacity")
+T.eq(#S.fills, 3, "three fills follow the opacity")
 T.eq(ns.UI.frame.Bg._tex.a, 0.75, "the prompter")
 T.eq(ns.Sheet.frame.Bg._tex.a, 0.75, "and its sheet")
+T.eq(ns.Main.pages.settings.Bg._tex.a, 0.75, "and Settings")
 for name, f in pairs({
   library = Lib.frame, import = Imp.frame, help = ns.WriteHelp.frame, welcome = ns.Welcome.frame,
   offer = _G.LMTYASOfferFrame, copy = _G.LMTYASCopyTextFrame,

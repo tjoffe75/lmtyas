@@ -70,15 +70,15 @@ do
   local keys = {}
   for i, t in ipairs(ns.Catalog.TABS) do keys[i] = t.key end
   L.tabs = tabRow(frame, keys, TABS_H, 18, Copy.tabs, Copy.tipTabs, function(key) L:SetTab(key) end)
-  L.tabs[keys[1]]:SetPoint("TOPLEFT", frame, "TOPLEFT", INSET, -Style.BAR_H - 1)
+  L.tabs[keys[1]]:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", INSET, -1)
   local rule = Style.Rule(frame)
-  rule:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -Style.BAR_H - 1 - TABS_H)
-  rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -1, -Style.BAR_H - 1 - TABS_H)
+  rule:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", 1, -1 - TABS_H)
+  rule:SetPoint("TOPRIGHT", frame.Head, "BOTTOMRIGHT", -1, -1 - TABS_H)
 end
 
 -- Two panes ----------------------------------------------------------------------
 L.left = CreateFrame("Frame", nil, frame)
-L.left:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -Style.BAR_H - 2 - TABS_H)
+L.left:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", 1, -2 - TABS_H)
 L.left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 1, 1)
 L.page = CreateFrame("Frame", nil, frame)
 L.page:SetPoint("TOPLEFT", L.left, "TOPRIGHT", PAGE_PAD, -16)

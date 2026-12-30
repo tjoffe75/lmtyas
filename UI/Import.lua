@@ -8,7 +8,7 @@ local Import = {}
 ns.Import = Import
 
 local PAD = 12
-local TOP = -ns.Style.BAR_H - 10
+local TOP = -10 -- from the head of the page
 local BUTTON_W, BUTTON_H = 100, 24
 -- The page has two halves under the title row, above the row of buttons.
 local BODY_TOP, BODY_BOTTOM = TOP - 34, 64
@@ -33,13 +33,13 @@ frame.TitleText:SetFontObject(ns.Style.fonts.small)
 ns.Util.SetColor(frame.TitleText, ns.Style.DIM_COLOR) -- not a button
 
 local titleLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-titleLabel:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, TOP - 4)
+titleLabel:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", PAD, TOP - 4)
 titleLabel:SetText(Copy.importTitleLabel)
 
 Import.titleBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 Import.titleBox:SetHeight(20)
-Import.titleBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 50, TOP)
-Import.titleBox:SetPoint("RIGHT", frame, "TOP", LEFT_END, TOP - 10) -- as wide as the text below
+Import.titleBox:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", PAD + 50, TOP)
+Import.titleBox:SetPoint("RIGHT", frame.Head, "BOTTOM", LEFT_END, TOP - 10) -- as wide as the text below
 Import.titleBox:SetAutoFocus(false)
 ns.Style.Input(Import.titleBox)
 Import.titleBox:SetMaxBytes(ns.Story.TITLE_MAX + 1)
@@ -51,14 +51,14 @@ Import.titleBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() en
 Import.previewButton = ns.Style.Tab(frame)
 Import.detailsButton = ns.Style.Tab(frame)
 for _, b in ipairs({ Import.previewButton, Import.detailsButton }) do b:SetHeight(20) end
-Import.previewButton:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, TOP)
+Import.previewButton:SetPoint("TOPLEFT", frame.Head, "BOTTOM", RIGHT_START, TOP)
 Import.detailsButton:SetPoint("LEFT", Import.previewButton, "RIGHT", 16, 0)
 Import.previewButton:SetScript("OnClick", function() Import:SetDetailsOpen(false) end)
 Import.detailsButton:SetScript("OnClick", function() Import:SetDetailsOpen(true) end)
 
 local details = CreateFrame("Frame", nil, frame)
 Import.details = details
-details:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, BODY_TOP)
+details:SetPoint("TOPLEFT", frame.Head, "BOTTOM", RIGHT_START, BODY_TOP)
 details:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, BODY_BOTTOM)
 local FIELD_X, FIELD_H = 62, 30
 local fieldCount = 0
@@ -159,13 +159,13 @@ function Import:Layout()
   for _, w in ipairs({ self.summary, self.preview, self.previewBar }) do w:SetShown(not open) end
   local top = one and BODY_TOP or TOP
   self.box:ClearAllPoints()
-  self.box:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, top)
+  self.box:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", PAD, top)
   self.box:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", LEFT_END, BODY_BOTTOM)
   self.summary:ClearAllPoints()
-  self.summary:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, top)
+  self.summary:SetPoint("TOPLEFT", frame.Head, "BOTTOM", RIGHT_START, top)
   self.summary:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
   self.preview:ClearAllPoints()
-  self.preview:SetPoint("TOPLEFT", frame, "TOP", RIGHT_START, top - SUMMARY_H)
+  self.preview:SetPoint("TOPLEFT", frame.Head, "BOTTOM", RIGHT_START, top - SUMMARY_H)
   self.preview:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR_W), BODY_BOTTOM)
 end
 

@@ -1,7 +1,7 @@
 if LMTYASWelcomeFrame then LMTYASWelcomeFrame:Hide() end
 saveTwo()
 local L = ns.LibraryUI
-LMTYASLibraryFrame:SetSize(620, 520) -- the least size
+LMTYASLibraryFrame:SetSize(620, 530) -- the least size
 LMTYASLibraryFrame:GetScript("OnSizeChanged")(LMTYASLibraryFrame) -- else only in the next frame
 L:Open()
 

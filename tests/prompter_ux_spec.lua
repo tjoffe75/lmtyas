@@ -276,8 +276,8 @@ do
   local _, r1 = bg:GetPoint(1)
   local _, r2 = UI.libraryButton:GetPoint(1)
   local _, r3 = UI.menuButton:GetPoint(1)
-  T.eq(r1, UI.libraryButton, "Background anchors to Library")
-  T.eq(r2, UI.menuButton, "Library anchors to the menu")
+  T.eq(r1, UI.menuButton, "Background anchors to the menu")
+  T.eq(r2, UI.frame, "Library stands first")
   T.eq(r3, UI.frame.CloseButton, "the menu anchors to close")
   for name, b in pairs({ Background = bg, Library = UI.libraryButton, menu = UI.menuButton }) do
     T.eq(b:GetHeight(), 18, name .. " height")

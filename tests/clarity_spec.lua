@@ -203,7 +203,7 @@ do
   T.eq(tip:find("Key: F", 1, true), nil, "no key line at the end")
 
   -- the key, window shown
-  Lib.frame:Hide()
+  UI:Show()
   WowStub.printed = {}
   UI:SetStatus("something else", "neutral")
   LMTYAS_SendNext()

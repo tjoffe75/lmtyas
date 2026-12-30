@@ -85,11 +85,11 @@ function Sheet.Toggle()
   end
 end
 
--- In the prompter's title bar, left of Library.
+-- In the prompter's title bar, left of the menu.
 local button = ns.Style.TextButton(parent, "secondary", Copy.backgroundLabel,
   { height = ns.UI.HEADER_BUTTON_H, onClick = function() Sheet:Toggle() end })
 Sheet.button = button
-button:SetPoint("RIGHT", ns.UI.libraryButton, "LEFT", 0, 0)
+button:SetPoint("RIGHT", ns.UI.menuButton, "LEFT", -2, 0)
 ns.UI.titleText:SetPoint("RIGHT", button, "LEFT", -4, 0)
 
 ns.Events:On("CURSOR_CHANGED", function(state)
@@ -172,6 +172,9 @@ function Sheet.ShowFor(storyId, anchorFrame)
   viewer:Show()
   Sheet.viewerId = storyId
 end
+
+-- The window may have been moved while the Library stood in its place.
+parent:HookScript("OnShow", function() Sheet.Dock() end)
 
 -- A window that was moved or resized may have no room left on the side its sheet is on.
 ns.Events:On("WINDOW_MOVED", function(window)

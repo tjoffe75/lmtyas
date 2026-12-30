@@ -135,6 +135,7 @@ function frameMT.SetFrameStrata(self, s) self._strata = s end
 function frameMT.GetFrameStrata(self) return rawget(self, "_strata") or "MEDIUM" end
 function frameMT.SetToplevel(self, v) self._toplevel = v and true or false end
 function frameMT.GetParent(self) return rawget(self, "_parent") end
+function frameMT.SetParent(self, parent) self._parent = parent end
 function frameMT.Raise(self) WowStub.raised = self end
 function frameMT.IsToplevel(self) return rawget(self, "_toplevel") == true end
 function frameMT.SetNormalFontObject(self, fo) self._normalFont = fo end

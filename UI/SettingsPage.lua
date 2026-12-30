@@ -9,21 +9,23 @@ local PAD, CONTROL_W, ROW_PAD = 14, 230, 11
 
 local frame = CreateFrame("Frame", "LMTYASSettingsFrame", UIParent)
 S.frame = frame
-Style.Window(frame, Copy.places.settings)
+Style.Window(frame, Copy.places.settings, true) -- see-through, so that the opacity shows as it is changed
 ns.Main.Page("settings", frame, function() S:Open() end)
 
 local scroll = Style.ScrollFrame(frame)
-scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 1, -Style.BAR_H - 1)
+scroll:SetPoint("TOPLEFT", frame.Head, "BOTTOMLEFT", 1, -1)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -24, 20)
 local list = CreateFrame("Frame", nil, scroll)
 list:SetSize(1, 1)
 scroll:SetScrollChild(list)
 
 local rows, refreshers = {}, {}
+local layout, sample
 S.controls = {} -- key -> what the tests and the simulator press
 
 local function refresh()
   for _, fn in ipairs(refreshers) do fn() end
+  layout() -- another text size makes the sample line higher or lower
 end
 S.RefreshPage = refresh
 
@@ -84,6 +86,12 @@ end
 
 choice("textSize", Copy.textSizeLabel, Copy.textSizeHelp,
   { { "small", Copy.textSmall }, { "normal", Copy.textNormal }, { "large", Copy.textLarge } })
+do -- a line in the size that is chosen, since the prompter is not in view here
+  local row = rows[#rows]
+  sample = Style.Text(row, Style.fonts.row)
+  sample:SetPoint("TOPLEFT", row.Help, "BOTTOMLEFT", 0, -6)
+  sample:SetText(Copy.textSizeSample)
+end
 
 do -- opacity: minus, the value, plus
   local row = newRow(Copy.opacityLabel, Copy.opacityHelp)
@@ -146,12 +154,13 @@ action("keys", Copy.menuKeys, Copy.keysHelp, Copy.openLabel, function() ns.OpenK
 action("reset", Copy.resetLabel, Copy.resetHelp, Copy.resetShort, function() ns.ResetAll() end)
 
 -- Heights depend on how the texts wrap, so the rows are laid out when they are shown.
-local function layout()
+function layout()
   local w = frame:GetWidth() - 26
   local y = 4
   for _, row in ipairs(rows) do
     row.Help:SetWidth(math.max(120, w - CONTROL_W - PAD * 2))
     local h = ROW_PAD * 2 + row.Label:GetStringHeight() + 3 + row.Help:GetStringHeight()
+    if sample:GetParent() == row then h = h + 6 + sample:GetStringHeight() end
     row:SetSize(w, h)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
@@ -160,10 +169,7 @@ local function layout()
   list:SetSize(w, y)
 end
 
-frame:HookScript("OnShow", function()
-  layout()
-  refresh()
-end)
+frame:HookScript("OnShow", refresh)
 frame:HookScript("OnSizeChanged", layout)
 
 -- The one way in, for the tab, the slash command, the prompter's menu and the minimap button.

@@ -110,6 +110,7 @@ UI\LibraryActions.lua
 UI\Offer.lua
 UI\Settings.lua
 UI\SettingsPage.lua
+UI\Strip.lua
 UI\Welcome.lua
 UI\Minimap.lua
 Core\Entry.lua

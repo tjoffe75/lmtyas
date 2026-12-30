@@ -62,11 +62,11 @@ WowStub.Fire("ADDON_LOADED", "lmtyas")
 local Sh = ns.Sheet
 T.ok(Sh ~= nil, "ns.Sheet exists")
 T.eq(Sh.button:GetText(), "Background", "button text")
--- Title bar: title | Background | Library | gear | close
+-- Title bar: Library | title | Background | menu | close
 do
   local p, rel, rp = Sh.button:GetPoint(1)
   T.eq(p, "RIGHT", "Background anchors by its RIGHT")
-  T.eq(rel, ns.UI.libraryButton, "Background sits left of Library")
+  T.eq(rel, ns.UI.menuButton, "Background sits left of the menu")
   T.eq(rp, "LEFT", "Background relPoint LEFT")
 end
 T.eq(Sh.frame:IsShown(), false, "sheet hidden at load")
