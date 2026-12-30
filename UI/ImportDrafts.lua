@@ -2,8 +2,9 @@ local _, ns = ...
 local Import = ns.Import
 local trim = ns.Util.Trim
 
--- What Write holds and has not saved. The window has one set of fields, so the unsaved new story and unsaved edits of own
--- stories are set aside while another story is shown. They are saved at logout and /reload.
+-- What Write holds and has not saved. The window has one set of fields, so the unsaved new story and
+-- unsaved edits of own stories are set aside while another story is shown. They are saved at logout
+-- and /reload.
 Import.newDraft = nil
 Import.editDrafts = {} -- own story id -> fields
 local FIELDS = { "title", "source", "zone", "tags", "suits", "summary", "tone", "faction" }

@@ -1,8 +1,8 @@
 local _, ns = ...
 local Copy = ns.Copy
 
--- Native minimap button (no LibDBIcon/LibDataBroker). It only opens and closes the
--- prompter, opens the options on right-click, and never sends anything.
+-- Native minimap button (no LibDBIcon/LibDataBroker). It only opens and closes
+-- lmtyas, opens the settings on right-click, and never sends anything.
 ns.MinimapButton = { DEFAULT_ANGLE = 225 }
 local MB = ns.MinimapButton
 

@@ -132,10 +132,18 @@ class TidyTest(unittest.TestCase):
 
 
 class RulesForGoodCodeTest(unittest.TestCase):
-    def test_a_file_may_be_as_long_as_the_limit_and_no_longer(self):
-        n = tool.MAX_FILE_LINES
-        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * n}), [])
-        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * (n + 1)}), [f"UI/A.lua: {n + 1} lines (at most {n})"])
+    def test_a_file_says_at_the_top_what_it_is_for(self):
+        job = "-- The strip above the pages.\n"
+        for good in (job, "local _, ns = ...\n\n" + job + "local Strip = {}\n", "local A = ns.A\n" + job + "\nfunction A.B() end\n"):
+            self.assertEqual(tool.check_job({"UI/A.lua": good}), [], good)
+        for bad in ("", "local _, ns = ...\n", "ns.A = {}\n" + job, "local _, ns = ...\n-- Adds one.\nlocal function add() end\n"):
+            self.assertEqual(tool.check_job({"UI/A.lua": bad}), ["UI/A.lua: say at the top what this file is for"], bad)
+        self.assertEqual(tool.check_job({"Stories/A.lua": "x()\n"}), [])
+
+    def test_a_long_file_is_a_reminder(self):
+        n = tool.LONG_FILE
+        self.assertEqual(tool.long_files({"UI/A.lua": "x\n" * n}), [])
+        self.assertEqual(tool.long_files({"UI/A.lua": "x\n" * (n + 1)}), [f"UI/A.lua: {n + 1} lines. Does it still have one job?"])
 
     def test_only_the_player_uses_the_cursor(self):
         code = "local at = ns.Cursor.index\n"

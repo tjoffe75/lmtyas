@@ -1,5 +1,8 @@
 local _, ns = ...
 
+-- The ways in from outside: what the key bindings, the minimap button and the AddOn Compartment call,
+-- and what the teller is told in chat when the prompter is not in view. Loaded last.
+
 ns.Events:On("RESUME_NOTICE", function(notice, pos)
   if notice == "updated" then
     ns.Print(ns.Copy.resumeUpdated:format(pos))

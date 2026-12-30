@@ -28,8 +28,8 @@ MAX_FUNCTION_LINES = 60
 # Numbers from the planning notes mean nothing to a reader of the code: say why instead.
 PLAN_ID = re.compile(r"(?<![\w-])(?:D|WR|SC|CR|IN|LIB|CONT|T)-\d|\(0?4\.\d")
 FUNCTION = re.compile(r"\bfunction\b")
-# A longer file holds more than one subject: divide it.
-MAX_FILE_LINES = 600
+# What counts is that a file has one clear job. A file longer than this is worth a look, nothing more.
+LONG_FILE = 600
 # The files where text for the player may stand: Copy, and the messages that Parse and Story build
 # from parts next to the rule they explain.
 TEXT_FILES = {"Core/Copy.lua", "Core/Parse.lua", "Core/Story.lua", "Core/StoryCheck.lua"}
@@ -147,10 +147,26 @@ def check_tidy(root, files):
     return errs
 
 
-def check_size(sources):
-    """sources: {path: text}."""
-    counts = {f: len(src.splitlines()) for f, src in sorted(sources.items())}
-    return [f"{f}: {n} lines (at most {MAX_FILE_LINES})" for f, n in counts.items() if n > MAX_FILE_LINES]
+def says_its_job(src):
+    """The first comment comes before the code (local names may stand above it) and is not about a function."""
+    lines = src.splitlines()
+    first = next((n for n, ln in enumerate(lines) if ln.strip() and not re.match(r"local (?!function)", ln)), None)
+    if first is None or not lines[first].startswith("--"):
+        return False
+    after = next((ln for ln in lines[first:] if not ln.startswith("--")), "")
+    return not FUNCTION.search(after)
+
+
+def check_job(sources):
+    """Every file has one job, and says at the top what it is. A story says it with its title."""
+    return [f"{f}: say at the top what this file is for" for f, src in sorted(sources.items())
+            if not f.startswith("Stories/") and not says_its_job(src)]
+
+
+def long_files(sources):
+    """A reminder and no error: a long file may be right, but look whether it still has one job."""
+    counts = {f: len(src.splitlines()) for f, src in sorted(sources.items()) if not f.startswith("Stories/")}
+    return [f"{f}: {n} lines. Does it still have one job?" for f, n in counts.items() if n > LONG_FILE]
 
 
 def check_cursor(sources):
@@ -192,10 +208,12 @@ def main():
     errs += check_tidy(ROOT, files)
     sources = {f: (ROOT / f).read_text(encoding="utf-8") for f in files}
     extra = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("Bindings.xml", "lmtyas.toc"))
-    errs += check_size(sources)
+    errs += check_job(sources)
     errs += check_cursor(sources)
     errs += check_text(sources, TEXT_FILES)
     errs += check_unused(sources, extra, UNUSED_ALLOWED)
+    for note in long_files(sources):
+        print(f"note: {note}")
     for e in errs:
         print(e)
     print(f"check_static: {len(files)} files, {len(errs)} errors")

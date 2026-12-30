@@ -1,5 +1,8 @@
 local addonName, ns = ...
 
+-- Where the addon starts: the client's events and our own, printing to chat, the first load of the
+-- saved data, and /lmtyas. Loaded before everything else.
+
 -- Runs fn so that one failing listener is reported but never stops the others.
 -- Lua 5.1 xpcall takes no extra arguments, hence the closure.
 function ns.SafeCall(fn, ...)
