@@ -145,6 +145,7 @@ do
   T.ok(open > 2, "all of them open")
   T.eq(total, Lib.counts.all, "their numbers are what was found")
   local _, row = shelf(SOUTH)
+  T.ok(not row.Open:IsShown() and not row.Closed:IsShown(), "without the sign that they can be closed")
   WowStub.Click(row)
   T.ok(shelf(SOUTH).open and not Shelves.IsOpen(SOUTH), "a click changes nothing meanwhile")
 end

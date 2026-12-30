@@ -8,7 +8,7 @@ ns.Catalog = Catalog
 Catalog.UNSPECIFIED = "__unspecified"
 local trim, contains = ns.Util.Trim, ns.Util.Contains
 local QUERY_MAX = 60
-local SECONDS_PER_LINE = 13 -- A4: average pace of a told line
+local SECONDS_PER_LINE = 13 -- the average pace of a told line
 
 local function clean(s)
   return ns.Story.Sanitize(tostring(s or ""))

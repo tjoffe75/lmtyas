@@ -116,8 +116,8 @@ end)
 
 -- How the stories are put on shelves. Only All has them: the other tabs are short lists.
 L.views = CreateFrame("Frame", nil, L.left)
-L.views:SetPoint("TOPLEFT", L.left, "TOPLEFT", INSET, -38)
-L.views:SetPoint("TOPRIGHT", L.left, "TOPRIGHT", 0, -38)
+L.views:SetPoint("TOPLEFT", L.left, "TOPLEFT", INSET, 4 - LIST_Y)
+L.views:SetPoint("TOPRIGHT", L.left, "TOPRIGHT", 0, 4 - LIST_Y)
 L.views:SetHeight(VIEWS_H)
 L.viewTabs = tabRow(L.views, ns.Shelves.VIEWS, VIEWS_H, 14, Copy.shelfViews, Copy.tipShelfViews, function(by)
   ns.Shelves.SetBy(by)
@@ -337,8 +337,8 @@ local function eachStory(run)
 end
 
 -- The rows: shelves with the stories of the open ones, or a hint. A search looks on all shelves, so
--- while there is one they are open and cannot be closed.
-function L:Rows()
+-- while there is one they are open and cannot be closed. shelf: the one of the story on the page.
+function L:Rows(shelf)
   local tab = self.state.tab
   if #self.filteredEntries == 0 then
     if self.totals[tab] == 0 then return { { hint = emptyHint(tab, self.zone) } } end
@@ -348,7 +348,10 @@ function L:Rows()
   for _, g in ipairs(self.groups) do
     local open = g.key == nil or all or g.key == self.revealed or ns.Shelves.IsOpen(g.key)
     if g.key then
-      rows[#rows + 1] = { shelf = g.key, name = g.name, count = #g.items, open = open, fixed = all }
+      rows[#rows + 1] = {
+        shelf = g.key, name = g.name, count = #g.items, open = open, fixed = all,
+        chosen = g.key == shelf and not open,
+      }
     end
     for _, e in ipairs(open and g.items or {}) do rows[#rows + 1] = e end
   end
@@ -435,8 +438,9 @@ end
 local MARK_W = 22
 
 local function placeMarks(row, e)
-  row.Open:SetShown(e.shelf ~= nil and e.open)
-  row.Closed:SetShown(e.shelf ~= nil and not e.open)
+  local folds = e.shelf ~= nil and not e.fixed
+  row.Open:SetShown(folds and e.open)
+  row.Closed:SetShown(folds and not e.open)
   local told = e.told == true and L.state.tab == "tonight"
   local number = e.tonight ~= nil and L.state.tab == "tonight"
   row.Tick:SetShown(told)
@@ -766,10 +770,7 @@ function L:Refresh(fromTop)
   self:ReadTab()
   local shelf = keepSelection()
   if fromTop then self.revealed = shelf end
-  local elements = self:Rows()
-  for _, e in ipairs(elements) do
-    if e.shelf then e.chosen = e.shelf == shelf and not e.open end
-  end
+  local elements = self:Rows(shelf)
   self.elements = elements
   self.list:SetDataProvider(CreateDataProvider(elements), not fromTop and ScrollBoxConstants.RetainScrollPosition or nil)
   local tab = self.state.tab
