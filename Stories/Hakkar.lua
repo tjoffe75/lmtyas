@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "A jungle empire, a blood loa and a bargain whose price only grew. A sunken temple, and the fear that it is not over.",
-    zones = { "Stranglethorn Vale", "Swamp of Sorrows" },
+    zones = { "Stranglethorn Vale", "Swamp of Sorrows", "Sunken Temple" },
     faction = "Neutral",
     tone = "eerie",
     tags = { "troll", "loa", "blood", "temple" },

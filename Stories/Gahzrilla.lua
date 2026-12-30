@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "There is a gong in the desert that nobody should strike. A practical guide to striking it.",
-    zones = { "Tanaris", "The Hinterlands" },
+    zones = { "Tanaris", "The Hinterlands", "Zul'Farrak" },
     faction = "Neutral",
     tone = "humorous",
     tags = { "troll", "hydra", "gong", "tanaris", "short" },

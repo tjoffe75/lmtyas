@@ -11,8 +11,8 @@ ns.Story.Register({
   meta = {
     author = "Hukos",
     lang = "en",
-    summary = "Two brothers want the same inheritance. One of them is dead, which has not made it simpler. Your listeners pick a side.",
-    zones = { "Western Plaguelands", "Tirisfal Glades" },
+    summary = "Two brothers want the same inheritance, and one of them is dead. Your listeners pick a side.",
+    zones = { "Western Plaguelands", "Tirisfal Glades", "Scholomance" },
     faction = "Neutral",
     tone = "humorous",
     tags = { "barov", "scholomance", "brothers", "choice", "gold" },

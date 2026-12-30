@@ -46,6 +46,7 @@ end
 
 function UI:ShowNoStory()
   self.titleText:SetText(Copy.noStoryTitle)
+  self.emotesButton:Hide()
   self.counterText:SetText("")
   self.progressPart = 0
   self:DrawProgress()
@@ -58,6 +59,9 @@ function UI:ShowNoStory()
 end
 
 function UI:ShowButtons(state)
+  self.emotesButton:SetText(ns.Player:SendsEmotes() and Copy.emotesOn or Copy.emotesOff)
+  ns.Style.FitButton(self.emotesButton)
+  self.emotesButton:Show()
   local rehearsing = state.rehearsing
   local label, enabled
   if state.choice then
@@ -152,6 +156,7 @@ UI.sendButton:SetScript("OnClick", function()
     ns.LibraryUI:Open()
   end
 end)
+UI.emotesButton:SetScript("OnClick", function() ns.Player:SetEmotes(not ns.Player:SendsEmotes()) end)
 UI.prevButton:SetScript("OnClick", function() LMTYAS_Prev() end)
 UI.skipButton:SetScript("OnClick", function() LMTYAS_Skip() end)
 -- Send is stretched with the window, and a binding can change while the prompter is open.

@@ -82,6 +82,10 @@ local STATUS = {
       if r.kind == "choice" and r.picked then return Copy.picked:format(r.picked, r.options[r.picked]) end
     end
   end,
+  emotes = function(state)
+    if state.finished then return Copy.finishedSkipped, "finished", Copy.finishedFull end
+    return (ns.Player:SendsEmotes() and Copy.emotesNowOn or Copy.emotesNowOff):format(state.pos)
+  end,
   rehearse = function() return Copy.rehearsalStart end,
   rehearsed = function(state, result)
     if state.finished then return Copy.rehearsalFinished, "finished" end

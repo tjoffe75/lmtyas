@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "In the ruins above the Undercity the last good hour of Lordaeron is still going on. You can hear it, if you stand still.",
-    zones = { "Tirisfal Glades", "Undercity" },
+    zones = { "Tirisfal Glades", "Undercity", "Ruins of Lordaeron" },
     faction = "Neutral",
     tone = "tragic",
     tags = { "lordaeron", "arthas", "terenas", "ghosts", "king" },

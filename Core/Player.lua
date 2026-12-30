@@ -47,9 +47,11 @@ function Player:PrevSendable(i)
   return Cursor.PrevSendable(i)
 end
 
--- passed: before the lead notes; lead: notes directly before the cursor; current; upcoming.
+-- passed: before the lead notes; lead: notes directly before the cursor; current; upcoming; and
+-- leftout wherever an emote stands while they are off.
 function Player:RowPhase(i)
   if not Cursor.story then return "upcoming" end
+  if Cursor.rows[i] and Cursor.LeavesOut(Cursor.rows[i]) then return "leftout" end
   if i == Cursor.index then return "current" end
   if i > Cursor.index then return "upcoming" end
   if i < Cursor.LeadStart() then return "passed" end
@@ -66,6 +68,22 @@ end
 -- "failed" when the client refused this line, else nil.
 function Player:RowStatus(i)
   return Cursor.rowStatus[i]
+end
+
+function Player:SendsEmotes()
+  return ns.DB.ui.sendEmotes == true
+end
+
+-- Tells with the emotes and animations of a story, or passes over them. Never sends. The move counts
+-- also when the cursor stays: a line that waits for its echo must not pull the cursor back to an emote.
+function Player:SetEmotes(on)
+  ns.DB.ui.sendEmotes = on == true
+  if not Cursor.story then return end
+  Cursor.Settle()
+  Cursor.navGen = Cursor.navGen + 1
+  if Cursor.live then Cursor.live.navGen = Cursor.live.navGen + 1 end
+  Cursor.Save()
+  ns.Events:Fire("CURSOR_CHANGED", Player:State(), nil, "emotes")
 end
 
 -- Starts a private run through the loaded story from its first line. The live telling is parked.

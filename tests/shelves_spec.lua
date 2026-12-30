@@ -39,6 +39,14 @@ T.eq(on("region", mk("a", { zone1 = "Westfall" })), "Stormwind and the south", "
 T.eq(on("region", mk("a", { zone1 = " the barrens" })), "Central Kalimdor", "in any case")
 T.eq(on("region", mk("a", { zone1 = "My garden" })), "Elsewhere", "a zone we do not know")
 T.eq(on("region", mk("a", {})), "Anywhere", "no zone")
+T.eq(on("region", mk("a", { zone1 = "Gnomeregan", dungeon = ns.Dungeons.Of({ "Gnomeregan" }) })),
+  "Khaz Modan", "only a dungeon: where its door is")
+T.eq(on("dungeon", mk("a", { zone1 = "Westfall" })), "No dungeon", "only a zone")
+for name, shelf in pairs({ ["The Deadmines"] = "From level 13 to 28", ["City of Dalaran"] = "From level 13 to 28",
+  Gnomeregan = "From level 29 to 40", ["Krol'dok Stronghold"] = "From level 29 to 40",
+  Uldaman = "From level 41 to 58", Stratholme = "From level 41 to 58" }) do
+  T.eq(on("dungeon", mk("a", { dungeon = ns.Dungeons.Of({ name }) })), shelf, name)
+end
 T.eq(on("people", mk("a", { suits = { "Horde", "Scourge", "Orc" } })), "Undead", "the first race, not the side")
 T.eq(on("people", mk("a", { suits = { "Alliance" } })), "Everyone", "only a side")
 T.eq(on("mood", mk("a", { tone = "eerie" })), "Eerie", "mood")

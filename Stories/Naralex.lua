@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "A druid who hoped to make the Barrens green, and the nightmare that answered him from beneath the howling caves.",
-    zones = { "The Barrens" },
+    zones = { "The Barrens", "Wailing Caverns" },
     faction = "Neutral",
     tone = "eerie",
     tags = { "druid", "nightmare", "caverns", "dream" },

@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "In a ruined city a prince and his friends dine every night on the same thing. They will never grow old. There are fewer of them, though.",
-    zones = { "Feralas" },
+    zones = { "Feralas", "Dire Maul" },
     faction = "Neutral",
     tone = "eerie",
     tags = { "dire maul", "highborne", "demon", "dinner", "hunger" },

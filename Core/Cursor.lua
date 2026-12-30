@@ -44,6 +44,7 @@ function Cursor.EndRehearsal()
   if not Cursor.live then return end
   Cursor.Apply(Cursor.live)
   Cursor.live = nil
+  Cursor.Settle() -- emotes may have been turned off meanwhile
 end
 
 function Cursor.CopyList(t)
@@ -52,9 +53,25 @@ function Cursor.CopyList(t)
   return c
 end
 
--- A row the cursor may rest on: a sendable line or a choice still waiting for a pick.
-function Cursor.IsStop(row)
+-- A row that is told or answered: a sendable line or a choice still waiting for a pick.
+function Cursor.IsPlace(row)
   return ns.Story.IsSendable(row.kind) or (row.kind == "choice" and not row.picked)
+end
+
+-- An emote or animation that the teller has chosen to leave out. It keeps its number.
+function Cursor.LeavesOut(row)
+  return (row.kind == "emote" or row.kind == "anim") and not ns.DB.ui.sendEmotes
+end
+
+-- A row the cursor may rest on.
+function Cursor.IsStop(row)
+  return Cursor.IsPlace(row) and not Cursor.LeavesOut(row)
+end
+
+-- Moves on from a row that is left out.
+function Cursor.Settle()
+  local row = Cursor.rows and Cursor.rows[Cursor.index]
+  if row and not Cursor.IsStop(row) then Cursor.index = Cursor.NextSendable(Cursor.index) end
 end
 
 Cursor.MAX_POSITIONS = 200
@@ -111,12 +128,10 @@ function Cursor.PrevSendable(i)
   return nil
 end
 
--- Where the notes and answered questions directly before the cursor begin.
+-- Where the notes, answered questions and left out lines directly before the cursor begin.
 function Cursor.LeadStart()
   local s, rows = Cursor.index, Cursor.rows
-  while s > 1 and (rows[s - 1].kind == "note" or (rows[s - 1].kind == "choice" and rows[s - 1].picked)) do
-    s = s - 1
-  end
+  while s > 1 and not Cursor.IsStop(rows[s - 1]) do s = s - 1 end
   return s
 end
 
@@ -160,3 +175,7 @@ function Cursor.Load(s, p)
   Cursor.navGen = Cursor.navGen + 1
   return consumed
 end
+
+ns.Events:On("DB_READY", function()
+  if type(ns.DB.ui.sendEmotes) ~= "boolean" then ns.DB.ui.sendEmotes = true end
+end)

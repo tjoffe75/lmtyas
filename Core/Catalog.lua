@@ -98,6 +98,7 @@ function Catalog.Entry(id, story, _)
     own = ns.Own ~= nil and ns.Own.IsOwnId(id) or false,
     zones = zones,
     zone1 = zones[1],
+    dungeon = ns.Dungeons.Of(zones),
     tone = optional(m.tone),
     faction = optional(m.faction),
     tags = cleanList(m.tags),
@@ -244,17 +245,12 @@ function Catalog.Zones(entries)
   return out
 end
 
--- A zone's name as it is compared.
-function Catalog.ZoneKey(name)
-  return trim(tostring(name or "")):lower()
-end
-
--- Any of a story's zones counts, not only the first.
+-- Any of a story's zones counts, not only the first. Inside a dungeon the zone is the dungeon.
 function Catalog.InZone(entry, zone)
-  local want = Catalog.ZoneKey(zone)
+  local want = ns.Dungeons.PlaceKey(zone)
   if want == "" then return false end
   for _, z in ipairs(entry.zones or {}) do
-    if Catalog.ZoneKey(z) == want then return true end
+    if ns.Dungeons.PlaceKey(z) == want then return true end
   end
   return false
 end
@@ -280,12 +276,20 @@ function Catalog.InTab(entries, key, ctx)
   return out
 end
 
+-- Those of a dungeon first: a group often makes its camp at the door.
+local function byDungeon(a, b)
+  if (a.dungeon ~= nil) ~= (b.dungeon ~= nil) then return a.dungeon ~= nil end
+  return byTitle(a, b)
+end
+
 -- The stories of a tab in the order they are listed: Tonight in the teller's order, own stories newest
--- first as they come, the rest by title.
+-- first as they come, Nearby with its dungeons first, the rest by title.
 function Catalog.Sort(entries, tab)
   local items = { unpack(entries) }
   if tab == "tonight" then
     table.sort(items, function(a, b) return a.tonight < b.tonight end)
+  elseif tab == "nearby" then
+    table.sort(items, byDungeon)
   elseif tab ~= "own" then
     table.sort(items, byTitle)
   end

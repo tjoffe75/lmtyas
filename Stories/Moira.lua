@@ -11,8 +11,8 @@ ns.Story.Register({
   meta = {
     author = "Hukos",
     lang = "en",
-    summary = "A princess was stolen and put under a spell. So her father says. The guard tells it another way. Then there is hers.",
-    zones = { "Burning Steppes", "Ironforge" },
+    summary = "Her father says that she was stolen. The guard tells it another way. And then there is hers.",
+    zones = { "Burning Steppes", "Ironforge", "Blackrock Depths" },
     faction = "Neutral",
     tone = "tragic",
     tags = { "dark iron", "ironforge", "princess", "blackrock", "love" },

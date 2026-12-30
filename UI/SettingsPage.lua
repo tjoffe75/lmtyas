@@ -137,6 +137,7 @@ do -- Tell as: a menu, since there are many
   S.controls.tellAs = b
 end
 
+onOff("emotes", Copy.emotesLabel, Copy.emotesHelp)
 onOff("replies", Copy.repliesLabel, Copy.repliesHelp)
 onOff("pace", Copy.paceLabel, Copy.paceHelp)
 onOff("offer", Copy.offerLabel, Copy.offerHelp)

@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "The builders who raised Stormwind from the ashes, the nobles who never paid them, and the red bandanas that came of it.",
-    zones = { "Westfall", "Stormwind City", "Elwynn Forest" },
+    zones = { "Westfall", "Stormwind City", "Elwynn Forest", "The Deadmines" },
     faction = "Alliance",
     tone = "tragic",
     tags = { "defias", "betrayal", "bandits", "stormwind" },

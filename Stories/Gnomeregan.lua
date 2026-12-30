@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "A city of clever people, an enemy that digs, and a best friend who has done the sums.",
-    zones = { "Dun Morogh", "Ironforge" },
+    zones = { "Dun Morogh", "Ironforge", "Gnomeregan" },
     faction = "Alliance",
     tone = "tragic",
     tags = { "gnome", "betrayal", "machines", "trogg", "exile" },

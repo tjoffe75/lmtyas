@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "Somebody promised to wake the sleepers in the stone. It took thousands of years, and in the end one small servant was left.",
-    zones = { "Badlands" },
+    zones = { "Badlands", "Uldaman" },
     faction = "Neutral",
     tone = "mythic",
     tags = { "uldaman", "titans", "gnome", "dwarf", "origin" },

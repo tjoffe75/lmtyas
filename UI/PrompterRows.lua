@@ -214,7 +214,7 @@ local function showLine(row, element)
   placeEditor(row, editing)
   -- A waiting choice is a question to the audience; its options below are what is lit.
   row.Highlight:SetShown(phase == "current" and r.kind ~= "choice")
-  row:SetAlpha(phase == "passed" and UI.PASSED_ALPHA or 1)
+  row:SetAlpha((phase == "passed" or phase == "leftout") and UI.PASSED_ALPHA or 1)
   if editing then
     showMarks(row) -- the editor has its own counter
   else

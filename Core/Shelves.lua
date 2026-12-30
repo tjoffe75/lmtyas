@@ -12,7 +12,7 @@ local REGIONS = {
   south = { "Stormwind City", "Stormwind", "Elwynn Forest", "Westfall", "Redridge Mountains", "Duskwood",
     "Stranglethorn Vale", "Deadwind Pass", "Swamp of Sorrows", "Blasted Lands" },
   khazModan = { "Ironforge", "Dun Morogh", "Loch Modan", "Wetlands", "Badlands", "Searing Gorge",
-    "Burning Steppes" },
+    "Burning Steppes", "Riverglades" },
   lordaeron = { "Undercity", "Tirisfal Glades", "Silverpine Forest", "Hillsbrad Foothills",
     "Alterac Mountains", "Arathi Highlands", "The Hinterlands", "Western Plaguelands", "Eastern Plaguelands" },
   northKalimdor = { "Darnassus", "Teldrassil", "Darkshore", "Ashenvale", "Azshara", "Felwood", "Moonglade",
@@ -23,16 +23,29 @@ local REGIONS = {
 }
 local regionOf = {}
 for region, zones in pairs(REGIONS) do
-  for _, zone in ipairs(zones) do regionOf[ns.Catalog.ZoneKey(zone)] = region end
+  for _, zone in ipairs(zones) do regionOf[ns.Dungeons.PlaceKey(zone)] = region end
 end
 
+-- A teller's own story may name only the dungeon.
+local function regionFor(e)
+  return regionOf[ns.Dungeons.PlaceKey(e.zone1)] or e.dungeon and regionOf[ns.Dungeons.PlaceKey(e.dungeon.zone)]
+end
+
+local LOW, MIDDLE = 29, 41 -- the levels where the next shelf of dungeons begins; their names say the same
 local SHORT, MEDIUM = 3, 7 -- minutes; the names of the shelves say the same
 
 -- shelfOf(entry) names one of `order`. Anything else goes on the last one.
 local VIEWS = {
   region = {
     order = { "south", "khazModan", "lordaeron", "northKalimdor", "midKalimdor", "southKalimdor", "elsewhere", "any" },
-    shelfOf = function(e) return e.zone1 and (regionOf[ns.Catalog.ZoneKey(e.zone1)] or "elsewhere") end,
+    shelfOf = function(e) return e.zone1 and (regionFor(e) or "elsewhere") end,
+  },
+  dungeon = {
+    order = { "low", "middle", "high", "none" },
+    shelfOf = function(e)
+      if not e.dungeon then return "none" end
+      return e.dungeon.level < LOW and "low" or e.dungeon.level < MIDDLE and "middle" or "high"
+    end,
   },
   -- The race a story suits first is the one it is about.
   people = {
@@ -58,7 +71,7 @@ local VIEWS = {
 local BROKEN = "broken" -- before the others in every view
 
 -- The views in the order the Library offers them. The last has no shelves: all stories by title.
-Shelves.VIEWS = { "region", "people", "mood", "length", "title" }
+Shelves.VIEWS = { "region", "dungeon", "people", "mood", "length", "title" }
 
 -- { { key, name, items }, ... } without the empty ones, or one group with items only.
 function Shelves.Group(entries, by)

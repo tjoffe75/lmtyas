@@ -33,26 +33,26 @@ local function validRecord(r)
   return validPicks(r.picks)
 end
 
--- The story is as it was, and the record's row is still one that the cursor can stand on.
+-- The story is as it was, and the record's row is still one that is told or answered.
 local function unchanged(r)
   local i = r.index
   if r.fp ~= Cursor.fingerprint or i > #Cursor.rows + 1 then return false end
   if i == #Cursor.rows + 1 then return true end -- the story was finished
-  return Cursor.IsStop(Cursor.rows[i]) and (r.kind == nil or Cursor.rows[i].kind == r.kind)
+  return Cursor.IsPlace(Cursor.rows[i]) and (r.kind == nil or Cursor.rows[i].kind == r.kind)
 end
 
 -- Where the record's line stands in a story that was changed: the nearest row with the same content.
 local function findAgain(r)
   local i, best = r.index, nil
   for j, row in ipairs(Cursor.rows) do
-    if Cursor.IsStop(row) and row.kind == r.kind and row.text == r.text and row.token == r.token
+    if Cursor.IsPlace(row) and row.kind == r.kind and row.text == r.text and row.token == r.token
       and (not best or math.abs(j - i) < math.abs(best - i)) then
       best = j
     end
   end
   if best then return best end
   -- The line itself was rewritten and nothing else came or went: it still stands where it stood.
-  if r.total == #Cursor.rows and Cursor.rows[i] and Cursor.IsStop(Cursor.rows[i]) and Cursor.rows[i].kind == r.kind then return i end
+  if r.total == #Cursor.rows and Cursor.rows[i] and Cursor.IsPlace(Cursor.rows[i]) and Cursor.rows[i].kind == r.kind then return i end
   return nil
 end
 
@@ -67,11 +67,13 @@ local function restore(r)
   end
   if unchanged(r) then
     Cursor.index = r.index
+    Cursor.Settle()
     return "same"
   end
   local i = findAgain(r)
   if not i then return "changed" end
   Cursor.index = i
+  Cursor.Settle()
   return "updated"
 end
 

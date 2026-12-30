@@ -51,8 +51,8 @@ local function clear()
   draw()
 end
 
--- Background news about a line that was heard, and a pick: the audience is still reading.
-local KEEPS = { pick = true, late = true, lateclear = true }
+-- Background news about a line that was heard, a pick, and emotes turned on or off: the audience is still reading.
+local KEEPS = { pick = true, emotes = true, late = true, lateclear = true }
 
 ns.Events:On("CURSOR_CHANGED", function(_, result, cause)
   if cause == "sent" or cause == "rehearsed" then

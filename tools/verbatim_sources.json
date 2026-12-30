@@ -1,6 +1,31 @@
 {
   "_comment": "extras: story id -> additional warcraft.wiki.gg page URLs to check against, beyond the URLs in the story's Sources section. allow: proper nouns or phrases (names, places, items) whose shared word runs are not counted as copying.",
   "extras": {
+    "b:ragefire": [
+      "https://warcraft.wiki.gg/wiki/Thrall"
+    ],
+    "b:arugal": [
+      "https://warcraft.wiki.gg/wiki/Moonrage",
+      "https://warcraft.wiki.gg/wiki/Pyrewood_Village"
+    ],
+    "b:blackfathom": [
+      "https://warcraft.wiki.gg/wiki/Aku'mai"
+    ],
+    "b:monastery": [
+      "https://warcraft.wiki.gg/wiki/Raleigh_the_Devout"
+    ],
+    "b:minloth": [
+      "https://warcraft.wiki.gg/wiki/Min'loth_the_Serpent"
+    ],
+    "b:kroldok": [
+      "https://warcraft.wiki.gg/wiki/Farholde_Keep"
+    ],
+    "b:alcaz": [
+      "https://warcraft.wiki.gg/wiki/The_Questioner"
+    ],
+    "b:blackmaw": [
+      "https://warcraft.wiki.gg/wiki/Furbolg"
+    ],
     "b:stalvan": [
       "https://warcraft.wiki.gg/wiki/Darkshire",
       "https://warcraft.wiki.gg/wiki/Duskwood"

@@ -12,7 +12,7 @@ ns.Story.Register({
     author = "Hukos",
     lang = "en",
     summary = "A keeper of the forest was sent to stop the thief who had killed the land. He looked at her, and forgot what he had come for.",
-    zones = { "Desolace" },
+    zones = { "Desolace", "Maraudon" },
     faction = "Neutral",
     tone = "mythic",
     tags = { "desolace", "centaur", "cenarius", "love", "earth" },

@@ -89,6 +89,8 @@ local function register()
   addTellAs()
   addMinimap()
   addCheck("replies", "LMTYAS_REPLIES", "showReplies", Copy.repliesLabel, Copy.repliesHelp, ns.Replies.Activate)
+  addCheck("emotes", "LMTYAS_EMOTES", "sendEmotes", Copy.emotesLabel, Copy.emotesHelp,
+    function(_, on) ns.Player:SetEmotes(on) end)
   addCheck("pace", "LMTYAS_PACE", "showPace", Copy.paceLabel, Copy.paceHelp, ns.Pace.Apply)
   addCheck("offer", "LMTYAS_OFFER", "showOffer", Copy.offerLabel, Copy.offerHelp, ns.Offer.Apply)
   addCheck("escape", "LMTYAS_ESCAPE", "escapeCloses", Copy.escapeLabel, Copy.escapeHelp, ns.Window.ApplyEscape)

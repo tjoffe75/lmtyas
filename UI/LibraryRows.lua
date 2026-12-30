@@ -16,11 +16,13 @@ function L.PlaceText(e)
   return Copy.progressFmt:format(place.finished and place.pos or place.pos + 1)
 end
 
--- The line under the title: where and in what mood, and how far a started telling has come.
+-- The line under the title: where and in what mood, and how far a started telling has come. Where is the
+-- dungeon when the story has one: that is what a group at its door looks for.
 local function lineOf(e)
   if e.broken then return Copy.brokenTag .. ": " .. sanitize(e.broken) end
   local parts = { e.hidden and Copy.hiddenTag or nil }
-  if e.zone1 and e.zone1 ~= "" then parts[#parts + 1] = sanitize(e.zone1) end
+  local where = e.dungeon and e.dungeon.name or e.zone1
+  if where and where ~= "" then parts[#parts + 1] = sanitize(where) end
   if e.tone and e.tone ~= "" then parts[#parts + 1] = capitalise(sanitize(e.tone)) end
   parts[#parts + 1] = L.PlaceText(e)
   if #parts == 0 and e.starter then return Copy.startHere end
