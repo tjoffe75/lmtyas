@@ -60,7 +60,7 @@ end
 
 function UI:ShowButtons(state)
   self.emotesButton:SetText(ns.Player:SendsEmotes() and Copy.emotesOn or Copy.emotesOff)
-  ns.Style.FitButton(self.emotesButton)
+  ns.Style.FitButton(self.emotesButton, 0, self.EMOTES_PAD)
   self.emotesButton:Show()
   local rehearsing = state.rehearsing
   local label, enabled

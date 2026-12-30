@@ -147,17 +147,18 @@ end, function()
   return state.choice and Copy.tipCounterChoiceBody or Copy.tipCounterBody
 end, "ANCHOR_BOTTOM")
 
-UI.emotesButton = ns.Style.TextButton(frame, "secondary", Copy.emotesOff, { height = UI.HEADER_BUTTON_H })
-UI.emotesButton:SetNormalFontObject(_G.GameFontNormalSmall)
+UI.EMOTES_PAD = 14
+UI.emotesButton = ns.Style.TextButton(frame, "normal", Copy.emotesOff, { height = UI.HEADER_BUTTON_H })
+UI.emotesButton:SetNormalFontObject(_G.GameFontHighlightSmall)
 UI.emotesButton:SetHighlightFontObject(_G.GameFontHighlightSmall)
-UI.emotesButton:SetPoint("RIGHT", UI.counterText, "LEFT", -4, 0)
+UI.emotesButton:SetPoint("RIGHT", UI.counterText, "LEFT", -8, 0)
 ns.Style.Tooltip(UI.emotesButton, function()
   return ns.Player:SendsEmotes() and Copy.tipEmotesOnTitle or Copy.tipEmotesOffTitle
 end, function() return ns.Player:SendsEmotes() and Copy.tipEmotesOnBody or Copy.tipEmotesOffBody end)
 
 UI.statusText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 UI.statusText:SetPoint("LEFT", frame, "BOTTOMLEFT", PAD, UI.FOOT_Y + UI.HEADER_BUTTON_H / 2)
-UI.statusText:SetPoint("RIGHT", UI.emotesButton, "LEFT", -4, 0)
+UI.statusText:SetPoint("RIGHT", UI.emotesButton, "LEFT", -8, 0)
 UI.statusText:SetJustifyH("LEFT")
 UI.statusText:SetWordWrap(false)
 UI.statusText:SetMaxLines(1)
