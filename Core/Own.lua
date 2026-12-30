@@ -137,42 +137,58 @@ function Own.Count()
   return count
 end
 
+-- The title as it is saved, or nil and { message... } when the title or the text cannot be saved.
+local function checkedTitle(title, source)
+  local S, Copy = ns.Story, ns.Copy
+  title = type(title) == "string" and trim(S.Sanitize(title)) or ""
+  if title == "" then return nil, { Copy.importNeedTitle } end
+  if #title > S.TITLE_MAX then
+    return nil, { Copy.importTitleTooLongFmt:format(#title - S.TITLE_MAX) }
+  end
+  if type(source) ~= "string" then return nil, { Copy.saveNoText } end
+  local res = ns.Parse.Run(source)
+  if #res.errors > 0 then return nil, ns.Parse.FormatErrors(res) end
+  return title
+end
+
+-- An id that no story has had, or nil and { message } when there is no room for another story.
+local function newId()
+  if Own.Count() >= Own.MAX_STORIES then return nil, { ns.Copy.saveFullFmt:format(Own.MAX_STORIES) } end
+  local db = ns.DB.db
+  local n = (finite(db.storySeq) and db.storySeq or 0) + 1
+  while ns.DB.stories["u:" .. n] ~= nil do n = n + 1 end
+  db.storySeq = n
+  return "u:" .. n
+end
+
+-- When the story was first saved, and now. A changed story is always newer than it was.
+local function stamps(old)
+  local now = time()
+  if not old then return now, now end
+  return finite(old.created) and old.created or now,
+    math.max(now, (finite(old.modified) and old.modified or 0) + 1)
+end
+
 -- Returns true, id on success; false, { message... } when nothing was stored.
 -- meta nil clears metadata on replace, because the import window always passes its current fields.
 function Own.Save(title, source, replaceId, meta)
-  local S = ns.Story
-  if type(title) ~= "string" then title = "" end
-  title = trim(S.Sanitize(title))
-  if title == "" then return false, { "Give the story a title." } end
-  if #title > S.TITLE_MAX then
-    return false, { ns.Copy.importTitleTooLongFmt:format(#title - S.TITLE_MAX) }
-  end
-  if type(source) ~= "string" then return false, { "There is no story text." } end
-  local res = ns.Parse.Run(source)
-  if #res.errors > 0 then return false, ns.Parse.FormatErrors(res) end
-
   local stories = ns.DB.stories
+  local id, errs
+  title, errs = checkedTitle(title, source)
+  if not title then return false, errs end
+
   local old = Own.IsOwnId(replaceId) and type(stories[replaceId]) == "table" and stories[replaceId] or nil
-  local id = old and replaceId or nil
-  if not id then
-    if Own.Count() >= Own.MAX_STORIES then
-      return false, { "You have " .. Own.MAX_STORIES .. " stories; delete one first." }
-    end
-    local db = ns.DB.db
-    local n = (finite(db.storySeq) and db.storySeq or 0) + 1
-    while stories["u:" .. n] ~= nil do n = n + 1 end
-    id = "u:" .. n
-    db.storySeq = n
+  if old then
+    id = replaceId
+  else
+    id, errs = newId()
+    if not id then return false, errs end
   end
 
-  local now = time()
-  local record = {
-    id = id, title = title, source = source,
-    created = old and finite(old.created) and old.created or now,
-    modified = math.max(now, (old and finite(old.modified) and old.modified or 0) + 1),
-    meta = S.CleanMeta(meta),
-  }
-  local story, errs = ns.Parse.ToStory(record)
+  local record = { id = id, title = title, source = source, meta = ns.Story.CleanMeta(meta) }
+  record.created, record.modified = stamps(old)
+  local story
+  story, errs = ns.Parse.ToStory(record)
   if not story then return false, errs end
   stories[id] = record
   ns.Library[id] = story
@@ -187,7 +203,7 @@ Own.COPY_SUFFIX = " (copy)"
 -- Reads the bundled story only; never mutates it.
 function Own.Duplicate(id, ctx)
   if type(id) ~= "string" or Own.IsOwnId(id) or type(ns.Library[id]) ~= "table" then
-    return false, { "Only bundled stories can be duplicated." }
+    return false, { ns.Copy.duplicateOwnRefused }
   end
   local story = ns.Library[id]
   local src = ns.Parse.Serialize(story, ctx)

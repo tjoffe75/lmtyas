@@ -212,64 +212,76 @@ local function loadStory(s, p)
   return consumed
 end
 
+local function isWhole(v)
+  return type(v) == "number" and v == math.floor(v)
+end
+
+local function textOrNil(v)
+  return v == nil or type(v) == "string"
+end
+
+-- Saved answers: a list without gaps, of option numbers that a question can have.
+local function validPicks(list)
+  if list == nil then return true end
+  if type(list) ~= "table" then return false end
+  local n = 0
+  for k, v in pairs(list) do
+    if type(k) ~= "number" or not isWhole(v) or v < 1 or v > ns.Story.MAX_OPTIONS then return false end
+    n = n + 1
+  end
+  return n <= ns.Story.MAX_PICKS and n == #list
+end
+
 local function validRecord(r)
   if type(r) ~= "table" then return false end
   if type(r.storyId) ~= "string" or not ns.Library[r.storyId] then return false end
   if type(r.fp) ~= "number" then return false end
-  if type(r.index) ~= "number" or r.index < 1 or r.index ~= math.floor(r.index) then return false end
-  if r.kind ~= nil and (type(r.kind) ~= "string" or not (ns.Story.KINDS[r.kind] or r.kind == "choice")) then
-    return false
-  end
-  if r.picks ~= nil then
-    if type(r.picks) ~= "table" then return false end
-    local n = 0
-    for k, v in pairs(r.picks) do
-      if type(k) ~= "number" or type(v) ~= "number" or v ~= math.floor(v)
-        or v < 1 or v > ns.Story.MAX_OPTIONS then
-        return false
-      end
-      n = n + 1
+  if not isWhole(r.index) or r.index < 1 then return false end
+  if not textOrNil(r.kind) or not textOrNil(r.text) or not textOrNil(r.token) then return false end
+  if r.kind ~= nil and not (ns.Story.KINDS[r.kind] or r.kind == "choice") then return false end
+  return validPicks(r.picks)
+end
+
+-- The story is as it was, and the record's row is still one that the cursor can stand on.
+local function unchanged(r)
+  local i = r.index
+  if r.fp ~= storyFp or i > #rows + 1 then return false end
+  if i == #rows + 1 then return true end -- the story was finished
+  return isStop(rows[i]) and (r.kind == nil or rows[i].kind == r.kind)
+end
+
+-- Where the record's line stands in a story that was changed: the nearest row with the same content.
+local function findAgain(r)
+  local i, best = r.index, nil
+  for j, row in ipairs(rows) do
+    if isStop(row) and row.kind == r.kind and row.text == r.text and row.token == r.token
+      and (not best or math.abs(j - i) < math.abs(best - i)) then
+      best = j
     end
-    if n > ns.Story.MAX_PICKS or n ~= #r.picks then return false end
   end
-  if r.text ~= nil and type(r.text) ~= "string" then return false end
-  if r.token ~= nil and type(r.token) ~= "string" then return false end
-  return true
+  if best then return best end
+  -- The line itself was rewritten and nothing else came or went: it still stands where it stood.
+  if r.total == #rows and rows[i] and isStop(rows[i]) and rows[i].kind == r.kind then return i end
+  return nil
 end
 
 -- Loads the record's story and puts the cursor back; remaps by row content when the story
 -- changed. Returns "same" | "updated" | "changed". The record must be valid.
 local function restore(r)
-  local notice
   local saved = copyList(r.picks or {})
-  local consumed = loadStory(ns.Library[r.storyId], saved)
-  local i = r.index
-  if consumed < #saved then
+  if loadStory(ns.Library[r.storyId], saved) < #saved then
     -- A saved pick no longer resolves: start from the beginning.
     loadStory(ns.Library[r.storyId], {})
-    notice = "changed"
-  elseif r.fp == storyFp and i <= #rows + 1 and (i == #rows + 1 or isStop(rows[i]))
-    and (i == #rows + 1 or r.kind == nil or rows[i].kind == r.kind) then
-    index = i
-    notice = "same"
-  else
-    local best
-    for j, row in ipairs(rows) do
-      if isStop(row) and row.kind == r.kind
-        and row.text == r.text and row.token == r.token then
-        if not best or math.abs(j - i) < math.abs(best - i) then best = j end
-      end
-    end
-    -- The line itself was rewritten and nothing else came or went: it still stands where it stood.
-    if not best and r.total == #rows and rows[i] and isStop(rows[i]) and rows[i].kind == r.kind then best = i end
-    if best then
-      index = best
-      notice = "updated"
-    else
-      notice = "changed"
-    end
+    return "changed"
   end
-  return notice
+  if unchanged(r) then
+    index = r.index
+    return "same"
+  end
+  local i = findAgain(r)
+  if not i then return "changed" end
+  index = i
+  return "updated"
 end
 
 local function positionRecord(storyId)

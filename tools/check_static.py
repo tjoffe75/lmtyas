@@ -1,4 +1,5 @@
 """Static checks: TOC sanity, Bindings XML, forbidden-API scan, tidy code (stdlib only)."""
+import collections
 import pathlib
 import re
 import sys
@@ -27,6 +28,21 @@ MAX_FUNCTION_LINES = 60
 # Numbers from the planning notes mean nothing to a reader of the code: say why instead.
 PLAN_ID = re.compile(r"(?<![\w-])(?:D|WR|SC|CR|IN|LIB|CONT|T)-\d|\(0?4\.\d")
 FUNCTION = re.compile(r"\bfunction\b")
+# A longer file holds more than one subject. The files that were longer when the rule came may not
+# grow; lower the number when one shrinks, and take it away at MAX_FILE_LINES.
+MAX_FILE_LINES = 600
+LONG_FILES = {"Core/Player.lua": 775, "Core/Story.lua": 722, "UI/Import.lua": 863,
+              "UI/Library.lua": 1065, "UI/Prompter.lua": 920, "UI/Style.lua": 740}
+# The files where text for the player may stand: Copy, and the messages that Parse and Story build
+# from parts next to the rule they explain.
+TEXT_FILES = {"Core/Copy.lua", "Core/Parse.lua", "Core/Story.lua"}
+STRING = r'"(?:\\.|[^"\\\n])*"'
+SENTENCE = re.compile(r'"[^"]*[A-Za-z][^"]* [^"]*[A-Za-z0-9)][.!?]"')
+SHOWN = re.compile(r"\b(?:SetText|SetFormattedText|Print|AddLine)\(\s*(" + STRING + ")")
+# Names that nothing in the addon uses, and why they stay.
+UNUSED_ALLOWED = {"Player.PendingCount": "the tests ask how many lines wait for their echo"}
+DEFINED = re.compile(r"^function (\w+(?:\.\w+)*)[.:](\w+)\(", re.M)
+COPY_KEY = re.compile(r"^  (\w+) = ", re.M)
 
 
 def strip_comments(src):
@@ -134,9 +150,55 @@ def check_tidy(root, files):
     return errs
 
 
+def check_size(sources, long_files):
+    """sources: {path: text}. A file may be MAX_FILE_LINES long, or as long as long_files says."""
+    errs = [f"check_static.py: LONG_FILES has missing file {f}" for f in sorted(set(long_files) - set(sources))]
+    for f, src in sorted(sources.items()):
+        lines, most = len(src.splitlines()), long_files.get(f, MAX_FILE_LINES)
+        if lines > most:
+            errs.append(f"{f}: {lines} lines (at most {most})")
+        elif f in long_files and lines < most:
+            better = f"set it to {lines}" if lines > MAX_FILE_LINES else "take it away"
+            errs.append(f"check_static.py: LONG_FILES says {most} for {f}: {better}")
+    return errs
+
+
+def check_text(sources, text_files):
+    """Text for the player that stands outside the files made for it."""
+    errs = []
+    for f, src in sorted(sources.items()):
+        if f in text_files or f.startswith("Stories/"):
+            continue
+        for n, line in enumerate(src.splitlines(), 1):
+            code = re.sub(r"--.*", "", line)
+            found = [s for s in re.findall(STRING, code) if SENTENCE.fullmatch(s)]
+            found += [s for s in SHOWN.findall(code) if re.search("[A-Za-z]", s) and s not in found]
+            errs += [f"{f}:{n}: text for the player belongs in Core/Copy.lua: {s}" for s in found]
+    return errs
+
+
+def check_unused(sources, extra, allowed):
+    """Functions of a module and texts in Copy that nothing uses. extra: Bindings.xml and the TOC."""
+    code = {f: strip_comments(src) for f, src in sources.items()}
+    count = collections.Counter(re.findall(r"\w+", " ".join([*code.values(), extra])))
+    names = {}
+    for f, src in code.items():
+        names.update({f"{owner}.{name}": (f, name) for owner, name in DEFINED.findall(src)})
+        if f == "Core/Copy.lua":
+            names.update({f"Copy.{key}": (f, key) for key in COPY_KEY.findall(src)})
+    unused = {full for full, (_, name) in names.items() if count[name] < 2}
+    errs = [f"{names[full][0]}: nothing uses {full}" for full in sorted(unused - set(allowed))]
+    return errs + [f"check_static.py: UNUSED_ALLOWED does not need {full}" for full in sorted(set(allowed) - unused)]
+
+
 def main():
     errs, files = check(ROOT, ALLOWED, SEND_FILES)
     errs += check_tidy(ROOT, files)
+    sources = {f: (ROOT / f).read_text(encoding="utf-8") for f in files}
+    extra = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("Bindings.xml", "lmtyas.toc"))
+    errs += check_size(sources, LONG_FILES)
+    errs += check_text(sources, TEXT_FILES)
+    errs += check_unused(sources, extra, UNUSED_ALLOWED)
     for e in errs:
         print(e)
     print(f"check_static: {len(files)} files, {len(errs)} errors")

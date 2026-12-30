@@ -155,25 +155,21 @@ local function numbered(title, base)
     and Own.TitleKey(title) == Own.TitleKey(ns.Util.CutBytes(base, ns.Story.TITLE_MAX - #suffix) .. suffix)
 end
 
--- What saving these stories would do, worked out without changing anything. One entry for each
--- story, in the same order: { title, source, meta, result, saveAs }. result is "new", "renamed",
--- "here", "broken" or "full"; only the first two are saved, as saveAs.
--- cut: the text did not fit in the box, so the last story may lack its end.
-function Share.Plan(stories, cut)
-  local taken, saved, count = {}, {}, Own.Count()
+-- The teller's own stories as they are compared, and the set of their title keys.
+local function savedStories()
+  local saved, taken = {}, {}
   for _, entry in ipairs(Own.List()) do
     local record = Own.Get(entry.id)
     local title = Own.TitleKey(record.title)
     taken[title] = true
     saved[#saved + 1] = { title = title, body = body(record.source, record.meta) }
   end
-  local plan = {}
-  for i, story in ipairs(stories) do
-    local meta = Share.Meta(story.fields)
-    plan[i] = { title = trim(ns.Story.Sanitize(story.title)), source = story.source, meta = meta, body = body(story.source, meta) }
-  end
-  -- Already here: the same title, text and details. A story that was saved with a number after
-  -- its title counts too, unless that story is in this text itself.
+  return saved, taken
+end
+
+-- Marks what is here already: the same title, text and details. A story that was saved with a number
+-- after its title counts too, unless that story is in this text itself.
+local function markHere(plan, saved)
   for _, item in ipairs(plan) do
     for _, old in ipairs(saved) do
       if old.title == Own.TitleKey(item.title) and old.body == item.body then
@@ -188,12 +184,31 @@ function Share.Plan(stories, cut)
       end
     end
   end
+end
+
+local function savable(item)
+  return item.title ~= "" and #item.title <= ns.Story.TITLE_MAX
+    and ns.Parse.ToStory({ id = "u:0", title = item.title, source = item.source, modified = 0, meta = item.meta }) ~= nil
+end
+
+-- What saving these stories would do, worked out without changing anything. One entry for each
+-- story, in the same order: { title, source, meta, result, saveAs }. result is "new", "renamed",
+-- "here", "broken" or "full"; only the first two are saved, as saveAs.
+-- cut: the text did not fit in the box, so the last story may lack its end.
+function Share.Plan(stories, cut)
+  local saved, taken = savedStories()
+  local count = Own.Count()
+  local plan = {}
+  for i, story in ipairs(stories) do
+    local meta = Share.Meta(story.fields)
+    plan[i] = { title = trim(ns.Story.Sanitize(story.title)), source = story.source, meta = meta, body = body(story.source, meta) }
+  end
+  markHere(plan, saved)
   local seen = {}
   for i, item in ipairs(plan) do
     local same = Own.TitleKey(item.title) .. "\n" .. item.body
     if not item.result then
-      if (cut and i == #plan) or item.title == "" or #item.title > ns.Story.TITLE_MAX
-        or not ns.Parse.ToStory({ id = "u:0", title = item.title, source = item.source, modified = 0, meta = item.meta }) then
+      if (cut and i == #plan) or not savable(item) then
         item.result = "broken"
       elseif seen[same] then
         item.result = "here"

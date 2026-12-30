@@ -130,5 +130,55 @@ class TidyTest(unittest.TestCase):
         self.assertEqual(self.tidy({"Core/A.lua": "-- UTF-8, 0.4 s, version 1.60.1, a-1\n"}), [])
 
 
+
+class RulesForGoodCodeTest(unittest.TestCase):
+    def test_a_file_may_be_as_long_as_the_limit_and_no_longer(self):
+        n = tool.MAX_FILE_LINES
+        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * n}, {}), [])
+        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * (n + 1)}, {}), [f"UI/A.lua: {n + 1} lines (at most {n})"])
+
+    def test_a_long_file_may_not_grow_and_its_number_follows_it_down(self):
+        n = tool.MAX_FILE_LINES + 100
+        size = lambda lines: tool.check_size({"UI/A.lua": "x\n" * lines}, {"UI/A.lua": n})  # noqa: E731
+        self.assertEqual(size(n), [])
+        self.assertEqual(size(n + 1), [f"UI/A.lua: {n + 1} lines (at most {n})"])
+        self.assertEqual(size(n - 1), [f"check_static.py: LONG_FILES says {n} for UI/A.lua: set it to {n - 1}"])
+        self.assertEqual(size(10), [f"check_static.py: LONG_FILES says {n} for UI/A.lua: take it away"])
+        self.assertEqual(tool.check_size({}, {"UI/A.lua": n}), ["check_static.py: LONG_FILES has missing file UI/A.lua"])
+
+    def text(self, code, name="UI/A.lua"):
+        return len(tool.check_text({name: code}, {"Core/Copy.lua"}))
+
+    def test_text_for_the_player_outside_copy_is_found(self):
+        for code in ('return { "Give it a title." }', 'x = "You have " .. n .. " stories; delete one."',
+                     'fs:SetText("Tell")', 'ns.Print( "saved")'):
+            self.assertEqual(self.text(code), 1, code)
+            self.assertEqual(self.text(code, "Core/Copy.lua"), 0)
+            self.assertEqual(self.text(code, "Stories/A.lua"), 0)
+
+    def test_other_strings_are_fine(self):
+        for code in ('fs:SetText("")', 'fs:SetText(Copy.tell)', 'fs:SetText(n .. ".")', 'x = "If asked..."',
+                     'x = { "Elwynn Forest", "Westfall" }', '-- as in "Give it a title."', 'b:SetPoint("LEFT", a, "RIGHT")'):
+            self.assertEqual(self.text(code), 0, code)
+
+    def unused(self, sources, extra="", allowed=()):
+        return tool.check_unused(sources, extra, dict.fromkeys(allowed, "why"))
+
+    def test_a_function_that_nothing_uses_is_found(self):
+        src = "function A.Old()\nend\nfunction A:Used()\nend\n-- Old is not used\n"
+        self.assertEqual(self.unused({"Core/A.lua": src, "UI/B.lua": "A:Used()"}), ["Core/A.lua: nothing uses A.Old"])
+        self.assertEqual(self.unused({"Core/A.lua": src, "UI/B.lua": "A:Used()"}, "<Binding>A.Old()</Binding>"), [])
+
+    def test_a_text_that_nothing_shows_is_found(self):
+        src = 'ns.Copy = {\n  shown = "a",\n  old = "b",\n}\n'
+        self.assertEqual(self.unused({"Core/Copy.lua": src, "UI/B.lua": "Copy.shown"}), ["Core/Copy.lua: nothing uses Copy.old"])
+
+    def test_an_exception_that_is_not_needed_any_more_is_an_error(self):
+        src = {"Core/A.lua": "function A.F()\nend\n"}
+        self.assertEqual(self.unused(src, allowed=["A.F"]), [])
+        self.assertEqual(self.unused(src, "A.F", ["A.F"]), ["check_static.py: UNUSED_ALLOWED does not need A.F"])
+        self.assertEqual(self.unused({}, allowed=["A.Gone"]), ["check_static.py: UNUSED_ALLOWED does not need A.Gone"])
+
+
 if __name__ == "__main__":
     unittest.main()

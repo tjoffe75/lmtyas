@@ -57,13 +57,17 @@ local function schedule()
   end)
 end
 
-local function onChat(event, text, playerName, _, _, _, _, _, _, _, _, lineID, guid)
-  if not active then return end
+-- Is this a line that can be read, from someone else, that the client itself shows?
+local function mayShow(text, playerName, lineID, guid)
   -- First of all: a value the client keeps secret cannot be compared or measured.
-  if issecretvalue and (issecretvalue(text) or issecretvalue(playerName) or issecretvalue(guid)) then return end
-  if type(text) ~= "string" or type(playerName) ~= "string" then return end
-  if ns.Util.IsOwnLine(playerName, guid) then return end
-  if type(lineID) == "number" and C_ChatInfo.IsChatLineCensored and C_ChatInfo.IsChatLineCensored(lineID) then return end
+  if issecretvalue and (issecretvalue(text) or issecretvalue(playerName) or issecretvalue(guid)) then return false end
+  if type(text) ~= "string" or type(playerName) ~= "string" then return false end
+  if ns.Util.IsOwnLine(playerName, guid) then return false end
+  return not (type(lineID) == "number" and C_ChatInfo.IsChatLineCensored and C_ChatInfo.IsChatLineCensored(lineID))
+end
+
+local function onChat(event, text, playerName, _, _, _, _, _, _, _, _, lineID, guid)
+  if not active or not mayShow(text, playerName, lineID, guid) then return end
 
   local name = ns.Util.PlainChat((playerName:gsub("%-.*$", "")))
   text = ns.Util.PlainChat(text)

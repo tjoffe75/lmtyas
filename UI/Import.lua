@@ -716,29 +716,33 @@ function Import:Cancel()
   ns.LibraryUI:Open(id)
 end
 
+local function store(mode, data)
+  if mode == "replace" then return ns.Own.Save(data.title, data.source, data.otherId, data.meta) end
+  if mode == "new" then return ns.Own.Save(ns.Own.UniqueTitle(data.title), data.source, nil, data.meta) end
+  return ns.Own.Save(data.title, data.source, data.editingId, data.meta)
+end
+
+-- Drops the drafts that were just saved. The title question can be answered after the window moved on
+-- to another story or the text was changed: only a draft that is exactly what was saved is dropped.
+local function dropDrafts(data, savedId)
+  if data.editingId == nil then
+    if sameFields(Import.newDraft, data.fields) then Import.newDraft = nil end
+  elseif sameFields(Import.editDrafts[data.editingId], data.fields) then
+    Import.editDrafts[data.editingId] = nil
+  end
+  Import.editDrafts[savedId] = nil -- its text was just replaced, so an older unsaved edit is obsolete
+end
+
 function Import:Commit(mode, data)
   if type(data) ~= "table" then return end
-  local ok, result
-  if mode == "replace" then
-    ok, result = ns.Own.Save(data.title, data.source, data.otherId, data.meta)
-  elseif mode == "new" then
-    ok, result = ns.Own.Save(ns.Own.UniqueTitle(data.title), data.source, nil, data.meta)
-  else
-    ok, result = ns.Own.Save(data.title, data.source, data.editingId, data.meta)
-  end
+  local ok, result = store(mode, data)
   if not ok then
     self.status:SetText(ns.Story.Sanitize(tostring(result[1] or Copy.importSaveFailed)))
     return
   end
   local record = ns.Own.Get(result)
-  -- The title question can be answered after the window moved on to another story or the text was
-  -- changed: only a window that still holds exactly what was saved is closed and emptied.
-  if data.editingId == nil then
-    if sameFields(self.newDraft, data.fields) then self.newDraft = nil end
-  elseif sameFields(self.editDrafts[data.editingId], data.fields) then
-    self.editDrafts[data.editingId] = nil
-  end
-  self.editDrafts[result] = nil -- its text was just replaced, so an older unsaved edit is obsolete
+  dropDrafts(data, result)
+  -- The window is closed and emptied on the same condition.
   if self.editingId == data.editingId and sameFields(captureFields(), data.fields) then
     self.editingId, self.title = nil, nil
     applyFields(data.editingId ~= nil and self.newDraft or nil)

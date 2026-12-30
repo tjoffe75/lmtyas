@@ -33,23 +33,32 @@ local function unused(names, base)
   return base .. n
 end
 
+local function lineAt(lines, cursor)
+  local seen = 0
+  for i, line in ipairs(lines) do
+    seen = seen + #line + 1
+    if cursor < seen then return i end
+  end
+  return #lines
+end
+
+-- Where the part that holds line i begins, and its name. The main part has no name.
+local function partStart(lines, i)
+  while i > 1 and not header(lines[i]) do i = i - 1 end
+  local name = header(lines[i])
+  return i, name and name:lower()
+end
+
 -- The part of the story the cursor is in: at = its line, first and last = the part's lines,
 -- ending = the line where it asks a question or jumps, filled = the last line with text.
 local function part(lines, cursor)
-  local at, seen = #lines, 0
-  for i, line in ipairs(lines) do
-    seen = seen + #line + 1
-    if cursor < seen then at = i break end
-  end
-  local first = at
-  while first > 1 and not header(lines[first]) do first = first - 1 end
-  local name = header(lines[first])
-  if name and name:lower() == "background" then
+  local at = lineAt(lines, cursor)
+  local first, name = partStart(lines, at)
+  if name == "background" then
     -- The sheet is no part of the telling: write before it.
     if first == 1 then table.insert(lines, 1, "") first = 2 end
-    at, first = first - 1, first - 1
-    while first > 1 and not header(lines[first]) do first = first - 1 end
-    name = header(lines[first])
+    at = first - 1
+    first, name = partStart(lines, at)
   end
   local last = at
   while last < #lines and not header(lines[last + 1]) do last = last + 1 end
@@ -59,7 +68,7 @@ local function part(lines, cursor)
     if not ending and (lines[i]:find("^%s*%?") or lines[i]:find("^%s*%->")) then ending = i end
     if not blank(lines[i]) then filled = i end
   end
-  return { at = at, first = first, last = last, ending = ending, filled = filled, name = name and name:lower() }
+  return { at = at, first = first, last = last, ending = ending, filled = filled, name = name }
 end
 
 -- Puts new lines in front of line i and returns the text with the span of `mark` in the first of

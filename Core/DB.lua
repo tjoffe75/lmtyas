@@ -47,6 +47,25 @@ local function open(saved, steps)
   return saved
 end
 
+-- Tells the teller when a table is only a copy for this session.
+local function warn(why, charWhy)
+  if why == "newer" then
+    ns.Print(ns.Copy.dataNewer)
+  elseif charWhy == "newer" then
+    ns.Print(ns.Copy.dataNewerChar)
+  end
+  if why == "failed" or charWhy == "failed" then ns.Print(ns.Copy.dataFailed) end
+end
+
+local function fillChar(charDb)
+  -- Reading position per story, per character.
+  if type(charDb.positions) ~= "table" then charDb.positions = {} end
+  -- Tonight: this character's list of stories for the evening, { { id, told }, ... }.
+  if type(charDb.tonight) ~= "table" then charDb.tonight = {} end
+  -- "Tell as" voice: auto, neutral or a race token (validated by Voice).
+  if type(charDb.tellAs) ~= "string" then charDb.tellAs = "auto" end
+end
+
 function DB:Init()
   local db, why = open(LMTYAS_DB, DB.STEPS.account)
   if not why then LMTYAS_DB = db end
@@ -54,20 +73,9 @@ function DB:Init()
   if not charWhy then LMTYAS_CharDB = charDb end
   self.db, self.charDb = db, charDb
   self.sessionOnly = why ~= nil -- account data is a copy; nothing in it is saved
+  warn(why, charWhy)
 
-  if why == "newer" then
-    ns.Print(ns.Copy.dataNewer)
-  elseif charWhy == "newer" then
-    ns.Print(ns.Copy.dataNewerChar)
-  end
-  if why == "failed" or charWhy == "failed" then ns.Print(ns.Copy.dataFailed) end
-
-  -- Reading position per story, per character.
-  if type(charDb.positions) ~= "table" then charDb.positions = {} end
-  -- Tonight: this character's list of stories for the evening, { { id, told }, ... }.
-  if type(charDb.tonight) ~= "table" then charDb.tonight = {} end
-  -- "Tell as" voice: auto, neutral or a race token (validated by Voice).
-  if type(charDb.tellAs) ~= "string" then charDb.tellAs = "auto" end
+  fillChar(charDb)
   if db.seenWelcome ~= true then db.seenWelcome = false end
   for _, key in ipairs({ "ui", "minimap", "stories", "favourites", "hidden" }) do
     if type(db[key]) ~= "table" then db[key] = {} end

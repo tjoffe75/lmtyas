@@ -638,18 +638,26 @@ function UI:SendLabel(state)
   return state.line and state.line.kind == "yell" and Copy.yellLabel or Copy.sendLabel
 end
 
--- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
--- leave it wrong. Returns true when the list was moved.
--- offersNext: the live story is finished and the Send button leads to the next one.
-function UI:ShowMode(rehearsing, offersNext, cause)
+-- Causes by which the teller has chosen a line.
+local CHOSEN = { load = true, resume = true, restart = true, jump = true, prev = true }
+
+-- Remembers when the Send button changed what it does without the teller asking for it.
+function UI:NoteSwap(offersNext, cause)
   if offersNext ~= self.offersNext then
     self.offersNext = offersNext
     -- An echo can turn the button back into Send on its own; every other way back is the teller's.
     local surprise = offersNext or cause == "failed" or cause == "unconfirmed"
     self.swappedAt = surprise and GetTime() or nil
-  elseif cause == "load" or cause == "resume" or cause == "restart" or cause == "jump" or cause == "prev" then
-    self.swappedAt = nil -- the teller has chosen a line since
+  elseif CHOSEN[cause] then
+    self.swappedAt = nil
   end
+end
+
+-- Everything that tells live from rehearsal, set from the state on every refresh so that no path can
+-- leave it wrong. Returns true when the list was moved.
+-- offersNext: the live story is finished and the Send button leads to the next one.
+function UI:ShowMode(rehearsing, offersNext, cause)
+  self:NoteSwap(offersNext, cause)
   local c = rehearsing and ns.Style.C.edge or ns.Style.C.ember
   self.progressFill:SetColorTexture(c[1], c[2], c[3], 1)
   self.sendButton.lmtyasSetEmber(not rehearsing and not offersNext)

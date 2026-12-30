@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Every text a player can read in the windows, tooltips, settings and chat. Loaded before the files
--- that use it. The parser and validator messages (Parse, Story, Own) are not here: they are built
+-- that use it. The parser and validator messages (Parse, Story) are not here: they are built
 -- from parts, next to the rule they explain. Race and faction names are data (Voice, Story).
 local TITLE = "Let Me Tell You A Story"
 local PREFIX = "lmtyas: " -- starts every chat line; ns.Print adds it
@@ -181,6 +181,9 @@ ns.Copy = {
   badgeVariant = "TELL AS",
   importSummary = "%d error(s), %d warning(s)",
   importNeedTitle = "Give the story a title.",
+  saveNoText = "There is no story text.",
+  saveFullFmt = "You have %d stories; delete one first.",
+  duplicateOwnRefused = "Only bundled stories can be duplicated.",
   importSaveFailed = "The story could not be saved.",
   badgeError = "ERROR",
   badgeWarning = "WARN",

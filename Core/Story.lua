@@ -206,6 +206,20 @@ local function validateVariants(line, where, errors)
   for _, e in ipairs(found) do errors[#errors + 1] = e end
 end
 
+-- What is said or done in words: shown as it is, so it may hold nothing the client would read as code.
+local function validateText(line, where, errors, warnings)
+  local text = line.text
+  if type(text) ~= "string" or text == "" then
+    errors[#errors + 1] = where .. line.kind .. " needs non-empty text"
+  elseif text:find("|", 1, true) then
+    errors[#errors + 1] = where .. "text contains '|' escape character"
+  elseif text:find("[%z\1-\31\127]") then
+    errors[#errors + 1] = where .. "text contains control byte"
+  elseif #text > Story.MAX_BYTES then
+    warnings[#warnings + 1] = where .. "text is " .. #text .. " bytes (over " .. Story.MAX_BYTES .. ")"
+  end
+end
+
 local function validateLines(lines, errors, warnings, prefix)
   for i, line in ipairs(lines) do
     local where = prefix .. "line " .. i .. ": "
@@ -219,16 +233,7 @@ local function validateLines(lines, errors, warnings, prefix)
         errors[#errors + 1] = where .. "anim line must not carry text"
       end
     else
-      local text = line.text
-      if type(text) ~= "string" or text == "" then
-        errors[#errors + 1] = where .. line.kind .. " needs non-empty text"
-      elseif text:find("|", 1, true) then
-        errors[#errors + 1] = where .. "text contains '|' escape character"
-      elseif text:find("[%z\1-\31\127]") then
-        errors[#errors + 1] = where .. "text contains control byte"
-      elseif #text > Story.MAX_BYTES then
-        warnings[#warnings + 1] = where .. "text is " .. #text .. " bytes (over " .. Story.MAX_BYTES .. ")"
-      end
+      validateText(line, where, errors, warnings)
     end
     if type(line) == "table" and line.variants ~= nil then validateVariants(line, where, errors) end
   end
@@ -246,6 +251,26 @@ local function validSuit(k)
   return type(k) == "string" and ns.Voice ~= nil and ns.Voice.IsSuitsKey(k)
 end
 
+-- Not given, or one of the words in the set.
+local function noneOrIn(set, v)
+  return v == nil or (type(v) == "string" and set[v] == true)
+end
+
+local function validateMetaList(key, list, e)
+  local L = Story.META_LIMITS
+  if type(list) ~= "table" then return e(key .. " must be a list") end
+  local n = 0
+  for _ in pairs(list) do n = n + 1 end
+  if n > L[key] or #list ~= n then return e(key .. " must be a list of at most " .. L[key] .. " entries") end
+  for _, v in ipairs(list) do
+    if badText(v, L.str) then
+      e(key .. " entries must be 1-" .. L.str .. " bytes without '|' or control bytes")
+    elseif key == "suits" and not validSuit(v) then
+      e("unknown suits entry " .. Story.Sanitize(v))
+    end
+  end
+end
+
 -- Validates a story.meta table. Unknown keys (starter, own, lang...) are ignored.
 function Story.ValidateMeta(meta, errors)
   local L = Story.META_LIMITS
@@ -254,10 +279,10 @@ function Story.ValidateMeta(meta, errors)
     return
   end
   local function e(msg) errors[#errors + 1] = "meta: " .. msg end
-  if meta.tone ~= nil and not (type(meta.tone) == "string" and Story.TONE_SET[meta.tone]) then
+  if not noneOrIn(Story.TONE_SET, meta.tone) then
     e("tone must be one of " .. table.concat(Story.TONES, ", "))
   end
-  if meta.faction ~= nil and not (type(meta.faction) == "string" and Story.FACTION_SET[meta.faction]) then
+  if not noneOrIn(Story.FACTION_SET, meta.faction) then
     e("faction must be one of " .. table.concat(Story.FACTIONS, ", "))
   end
   if meta.author ~= nil and badText(meta.author, L.author) then
@@ -268,26 +293,7 @@ function Story.ValidateMeta(meta, errors)
   end
   if meta.lang ~= nil and type(meta.lang) ~= "string" then e("lang must be a string") end
   for _, key in ipairs({ "zones", "tags", "suits" }) do
-    local list = meta[key]
-    if list ~= nil then
-      if type(list) ~= "table" then
-        e(key .. " must be a list")
-      else
-        local n = 0
-        for _ in pairs(list) do n = n + 1 end
-        if n > L[key] or #list ~= n then
-          e(key .. " must be a list of at most " .. L[key] .. " entries")
-        else
-          for _, v in ipairs(list) do
-            if badText(v, L.str) then
-              e(key .. " entries must be 1-" .. L.str .. " bytes without '|' or control bytes")
-            elseif key == "suits" and not validSuit(v) then
-              e("unknown suits entry " .. Story.Sanitize(v))
-            end
-          end
-        end
-      end
-    end
+    if meta[key] ~= nil then validateMetaList(key, meta[key], e) end
   end
 end
 

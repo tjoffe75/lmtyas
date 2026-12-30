@@ -81,6 +81,12 @@ local function figuresOf(story)
   return f
 end
 
+-- A text from the story's details, or nil when it has none.
+local function optional(v)
+  if type(v) ~= "string" or v == "" then return nil end
+  return clean(v)
+end
+
 function Catalog.Entry(id, story, _)
   local f = figuresOf(story)
   local m = type(story.meta) == "table" and story.meta or {}
@@ -92,14 +98,14 @@ function Catalog.Entry(id, story, _)
     own = ns.Own ~= nil and ns.Own.IsOwnId(id) or false,
     zones = zones,
     zone1 = zones[1],
-    tone = type(m.tone) == "string" and m.tone ~= "" and clean(m.tone) or nil,
-    faction = type(m.faction) == "string" and m.faction ~= "" and clean(m.faction) or nil,
+    tone = optional(m.tone),
+    faction = optional(m.faction),
     tags = cleanList(m.tags),
     suits = suits,
     explicitSuits = #suits > 0,
-    author = type(m.author) == "string" and m.author ~= "" and clean(m.author) or nil,
+    author = optional(m.author),
     starter = m.starter == true,
-    summary = type(m.summary) == "string" and m.summary ~= "" and clean(m.summary) or nil,
+    summary = optional(m.summary),
     sources = f.sources,
     stats = f.stats,
     min = f.min,
@@ -166,21 +172,28 @@ end
 
 local LONG_WORD = 4 -- shorter words are in almost every story, so they are not looked for in its lines
 
+local function aboutText(e)
+  return table.concat({ e.title or "", table.concat(e.tags or {}, " "), table.concat(e.zones or {}, " "),
+    e.tone or "", e.faction or "", e.author or "", e.summary or "" }, " "):lower()
+end
+
+-- The words of the story's lines, put together the first time they are asked for. nil: it has none to read.
+local function linesText(e)
+  local story = ns.Library[e.id]
+  if type(story) ~= "table" or e.broken then return nil end
+  local f = figuresOf(story)
+  f.text = f.text or searchText(story)
+  return f.text
+end
+
 -- Every word must be found: in the title, tags, places, mood, side, author or summary, or in the lines.
 local function matchesWords(e, words)
   if #words == 0 then return true end
-  local about = table.concat({ e.title or "", table.concat(e.tags or {}, " "), table.concat(e.zones or {}, " "),
-    e.tone or "", e.faction or "", e.author or "", e.summary or "" }, " "):lower()
-  local story, text = ns.Library[e.id], nil
+  local about = aboutText(e)
   for _, word in ipairs(words) do
     if not about:find(word, 1, true) then
-      if #word < LONG_WORD or type(story) ~= "table" or e.broken then return false end
-      if not text then
-        local f = figuresOf(story)
-        f.text = f.text or searchText(story)
-        text = f.text
-      end
-      if not text:find(word, 1, true) then return false end
+      local text = #word >= LONG_WORD and linesText(e)
+      if not text or not text:find(word, 1, true) then return false end
     end
   end
   return true

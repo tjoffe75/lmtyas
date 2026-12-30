@@ -388,6 +388,8 @@ end
 -- always shows. They act on the row's own story and never select or open it.
 local GLYPH_GAP = 3
 
+local function onTonight() return L.state.tab == "tonight" end
+
 local function buildControls(row)
   row.Star = Style.GlyphButton(row, "star")
   row.Star:SetScript("OnClick", function() ns.Lists.ToggleFavourite(row.storyId) end)
@@ -401,7 +403,7 @@ local function buildControls(row)
     row[key] = b
   end
   local function listed(e) return e.tonight ~= nil end
-  local function ordered(e) return e.tonight ~= nil and L.state.tab == "tonight" end
+  local function ordered(e) return e.tonight ~= nil and onTonight() end
   add("Add", "plus", function(e) return e.tonight == nil end, Copy.addTonight, Copy.tipAddTonight, ns.Lists.AddTonight)
   add("Remove", "minus", listed, Copy.removeTonight, Copy.tipRemoveTonight, ns.Lists.RemoveTonight)
   add("Down", "down", ordered, Copy.moveDown, nil, function(id) ns.Lists.MoveTonight(id, 1) end)
@@ -409,16 +411,20 @@ local function buildControls(row)
   row.controls = { row.Star, row.Add, row.Remove, row.Down, row.Up } -- from the right
 end
 
+-- On Tonight the chosen row keeps its buttons: its page has none for the order.
+local function showsControls(row)
+  local id = row.entry.id
+  return id ~= nil and (row.over or (onTonight() and id == L.selectedId))
+end
+
 local function placeControls(row)
   local e = row.entry
-  local story = e.id ~= nil
-  -- On Tonight the chosen row keeps them: its page has no buttons for the order.
-  local hot = story and (row.over or (L.state.tab == "tonight" and e.id == L.selectedId))
+  local hot = showsControls(row)
   row.Minutes:SetShown(not hot)
   local x = -6
   if not hot then x = x - 6 - math.ceil(row.Minutes:GetStringWidth()) end
   for _, b in ipairs(row.controls) do
-    local on = hot and (not b.fits or b.fits(e)) or (story and b == row.Star and e.favourite == true)
+    local on = hot and (not b.fits or b.fits(e)) or (b == row.Star and e.favourite == true)
     b:SetShown(on)
     if on then
       b:ClearAllPoints()
@@ -427,7 +433,7 @@ local function placeControls(row)
     end
   end
   -- A title with no line under it stands in the middle.
-  local top = e.shelf and -8 or (story and row.line == "") and -13 or -6
+  local top = e.shelf and -8 or (e.id and row.line == "") and -13 or -6
   row.Text:ClearAllPoints()
   row.Text:SetPoint("TOPLEFT", row, "TOPLEFT", row.textX, top)
   row.Text:SetPoint("TOPRIGHT", row, "TOPRIGHT", x - 2, top)
@@ -437,21 +443,28 @@ end
 -- Stories on a shelf stand in under its name.
 local MARK_W = 22
 
-local function placeMarks(row, e)
-  local folds = e.shelf ~= nil and not e.fixed
-  row.Open:SetShown(folds and e.open)
-  row.Closed:SetShown(folds and not e.open)
-  local told = e.told == true and L.state.tab == "tonight"
-  local number = e.tonight ~= nil and L.state.tab == "tonight"
+-- A heading that opens and closes its shelf when it is pressed.
+local function folds(e) return e.shelf ~= nil and not e.fixed end
+
+-- The story's place in Tonight, or a tick when it was told. Returns whether it has either.
+local function placeNumber(row, e)
+  local number = e.tonight ~= nil and onTonight()
+  local told = e.told == true and onTonight()
   row.Tick:SetShown(told)
   row.Number:SetText(number and not told and e.tonight .. "." or "")
-  local marked = number or e.shelf ~= nil or (e.id ~= nil and L.groups[1].key ~= nil)
-  row.textX = marked and INSET - 1 + MARK_W or INSET - 1
-  local alpha = (told or e.hidden) and 0.5 or 1
-  row.Text:SetAlpha(alpha)
-  row.Line2:SetAlpha(alpha)
   row.Up:SetEnabled((e.tonight or 1) > 1)
   row.Down:SetEnabled((e.tonight or 0) < #ns.Lists.Tonight())
+  return number or told
+end
+
+local function placeMarks(row, e)
+  row.Open:SetShown(folds(e) and e.open)
+  row.Closed:SetShown(folds(e) and not e.open)
+  local marked = placeNumber(row, e) or e.shelf ~= nil or (e.id ~= nil and L.groups[1].key ~= nil)
+  row.textX = marked and INSET - 1 + MARK_W or INSET - 1
+  local alpha = (row.Tick:IsShown() or e.hidden) and 0.5 or 1
+  row.Text:SetAlpha(alpha)
+  row.Line2:SetAlpha(alpha)
 end
 
 -- The pointer on a button of the row is still on the row.
@@ -512,6 +525,12 @@ local function buildRow(row)
   watchPointer(row)
 end
 
+local function titleColor(e, chosen)
+  if e.broken then return RED end
+  if chosen or e.chosen then return GOLD end
+  return e.id and WHITE or Style.MUTED_COLOR
+end
+
 L.view:SetElementInitializer("Button", function(row, e)
   if not row.lmtyasInit then
     row.lmtyasInit = true
@@ -525,22 +544,14 @@ L.view:SetElementInitializer("Button", function(row, e)
   row.line = e.id and lineOf(e) or ""
   placeMarks(row, e)
   placeControls(row)
-  row.Wash:SetAlpha((e.id or e.shelf and not e.fixed) and 1 or 0)
+  row.Wash:SetAlpha((e.id or folds(e)) and 1 or 0)
   row.Text:SetFontObject(e.hint and Style.fonts.small or Style.fonts.item)
   row.Text:SetWordWrap(e.hint ~= nil)
   row.Text:SetText(e.hint or e.name or sanitize(e.title))
   row.Line2:SetText(row.line)
   local chosen = e.id ~= nil and e.id == L.selectedId
   row.Highlight:SetShown(chosen)
-  local color = WHITE
-  if e.broken then
-    color = RED
-  elseif chosen or e.chosen then
-    color = GOLD
-  elseif not e.id then
-    color = Style.MUTED_COLOR
-  end
-  ns.Util.SetColor(row.Text, color)
+  ns.Util.SetColor(row.Text, titleColor(e, chosen))
 end)
 
 L.view:SetElementExtentCalculator(function(_, e)
@@ -672,29 +683,25 @@ function L:FitPage()
 end
 frame:HookScript("OnSizeChanged", function() L:FitPage() end)
 
-function L:UpdateDetail()
-  local e = self:Selected()
-  local length, summary, facts = "", Copy.detailEmpty, {}
-  if e then
-    facts = factsOf(e)
-    if e.broken then
-      summary = Copy.brokenTag .. ": " .. sanitize(e.broken)
-    else
-      length = ns.Catalog.LengthText(e)
-      if e.stats and e.stats.branching then length = length .. DOT .. Copy.branchTag end
-      if e.author then length = length .. DOT .. Copy.byFmt:format(sanitize(e.author)) end
-      summary = e.summary and sanitize(e.summary) or ""
-    end
-  end
-  page.Title:SetText(e and sanitize(e.title) or "")
-  page.Length:SetText(length)
-  page.Summary:SetText(summary)
-  ns.Util.SetColor(page.Summary, e and (e.broken and RED or WHITE) or Style.MUTED_COLOR)
+-- The line under the title and the summary; e nil when no story is chosen.
+local function pageTexts(e)
+  if not e then return "", Copy.detailEmpty end
+  if e.broken then return "", Copy.brokenTag .. ": " .. sanitize(e.broken) end
+  local length = ns.Catalog.LengthText(e)
+  if e.stats and e.stats.branching then length = length .. DOT .. Copy.branchTag end
+  if e.author then length = length .. DOT .. Copy.byFmt:format(sanitize(e.author)) end
+  return length, e.summary and sanitize(e.summary) or ""
+end
 
-  local above, gap = summary ~= "" and page.Summary or page.Length, 12
+local function summaryColor(e)
+  if not e then return Style.MUTED_COLOR end
+  return e.broken and RED or WHITE
+end
+
+-- Puts the known facts under the line. Returns the last thing placed.
+local function placeFacts(facts)
   page.Rule:SetShown(next(facts) ~= nil)
-  under(page.Rule, above, 12)
-  above = page.Rule
+  local above, gap = page.Rule, 12
   for _, value in ipairs(page.facts) do
     local text = facts[value.key] or ""
     value:SetShown(text ~= "")
@@ -706,7 +713,10 @@ function L:UpdateDetail()
       above, gap = value, 6
     end
   end
+  return above
+end
 
+function L:PlacePageButtons(e, above)
   for _, b in ipairs({ self.tonightButton, self.favouriteButton, self.backgroundButton, self.removeButton }) do
     b:SetShown(e ~= nil)
   end
@@ -719,6 +729,17 @@ function L:UpdateDetail()
   Style.FitButton(self.tonightButton, 0, PAGE_BUTTON.pad)
   Style.StarIcon(self.favouriteButton.Icon, e.favourite)
   self:FitPage()
+end
+
+function L:UpdateDetail()
+  local e = self:Selected()
+  local length, summary = pageTexts(e)
+  page.Title:SetText(e and sanitize(e.title) or "")
+  page.Length:SetText(length)
+  page.Summary:SetText(summary)
+  ns.Util.SetColor(page.Summary, summaryColor(e))
+  under(page.Rule, summary ~= "" and page.Summary or page.Length, 12)
+  self:PlacePageButtons(e, placeFacts(e and factsOf(e) or {}))
 end
 
 -- Has the teller begun this story, live or in rehearsal, and not finished it? Then Tell reads Continue.
@@ -942,11 +963,28 @@ local function selectionInfo()
   return id, registered, own, e ~= nil and e.broken ~= nil
 end
 
--- The More menu: marks first, then what works on the story or the whole collection. Each item says why when it is grey. It acts on the story it was opened for.
+-- The items that put a mark on the story. none: why they are grey when no story is chosen.
+local function addMarks(add, id, none)
+  local listed = id ~= nil and ns.Lists.PlaceInTonight(id) ~= nil
+  add(listed and Copy.removeTonight or Copy.addTonight, id ~= nil,
+    none or (listed and Copy.tipRemoveTonight or Copy.tipAddTonight),
+    function() (listed and ns.Lists.RemoveTonight or ns.Lists.AddTonight)(id) end)
+  local favourite = id ~= nil and ns.Lists.IsFavourite(id)
+  add(favourite and Copy.removeFavourite or Copy.markFavourite, id ~= nil,
+    none or (favourite and Copy.tipIsFavourite or Copy.tipMarkFavourite),
+    function() ns.Lists.ToggleFavourite(id) end)
+end
+
+local function duplicateTip(own, broken)
+  if own then return Copy.tipDuplicateOwn end
+  return broken and Copy.tipDuplicateBroken or Copy.tipDuplicateBody
+end
+
+-- The More menu: marks first, then what works on the story or the whole collection. Each item says
+-- why when it is grey. It acts on the story it was opened for.
 function L:FillMore(root)
   local id, registered, own, broken = selectionInfo()
-  local bundled = registered and not own
-  local ownReason = not id and Copy.tipSelectAny or nil
+  local none = not id and Copy.tipSelectAny or nil
   local function add(label, enabled, body, run)
     local item = root:CreateButton(label, function() run(L, id) end)
     item:SetEnabled(enabled)
@@ -954,23 +992,10 @@ function L:FillMore(root)
       Style.TooltipLines(tooltip, label, body)
     end)
   end
-  local listed = id ~= nil and ns.Lists.PlaceInTonight(id) ~= nil
-  add(listed and Copy.removeTonight or Copy.addTonight, id ~= nil,
-    ownReason or (listed and Copy.tipRemoveTonight or Copy.tipAddTonight),
-    function() (listed and ns.Lists.RemoveTonight or ns.Lists.AddTonight)(id) end)
-  local favourite = id ~= nil and ns.Lists.IsFavourite(id)
-  add(favourite and Copy.removeFavourite or Copy.markFavourite, id ~= nil,
-    ownReason or (favourite and Copy.tipIsFavourite or Copy.tipMarkFavourite),
-    function() ns.Lists.ToggleFavourite(id) end)
-  local duplicateBody = Copy.tipDuplicateBody
-  if own then
-    duplicateBody = Copy.tipDuplicateOwn
-  elseif broken then
-    duplicateBody = Copy.tipDuplicateBroken
-  end
-  add(Copy.tipEditLibTitle, own, ownReason or (own and Copy.tipEditTextBody or Copy.tipEditBundled), L.Edit)
-  add(Copy.tipDuplicateTitle, bundled and not broken, ownReason or duplicateBody, L.Duplicate)
-  add(Copy.copyAsText, own, ownReason or (own and Copy.tipCopyAsText or Copy.tipCopyBundled),
+  addMarks(add, id, none)
+  add(Copy.tipEditLibTitle, own, none or (own and Copy.tipEditTextBody or Copy.tipEditBundled), L.Edit)
+  add(Copy.tipDuplicateTitle, registered and not own and not broken, none or duplicateTip(own, broken), L.Duplicate)
+  add(Copy.copyAsText, own, none or (own and Copy.tipCopyAsText or Copy.tipCopyBundled),
     function() ns.CopyText:ShowStory(id) end)
   local any = ns.DB.stories ~= nil and #ns.Own.List() > 0 -- the menu is also built once at load
   add(Copy.copyAll, any, any and Copy.tipCopyAll or Copy.tipCopyNone, function() ns.CopyText:ShowAll() end)

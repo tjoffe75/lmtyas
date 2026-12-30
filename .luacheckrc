@@ -1,6 +1,8 @@
 std = "lua51"
 self = false
 max_line_length = false
+-- More ways through a function than this cannot be kept in mind: give its parts names of their own.
+max_cyclomatic_complexity = 15
 exclude_files = {".venv/**", "tools/**", "dist/**", "tests/wowstub.lua", ".release/**"}
 
 globals = {
@@ -65,6 +67,9 @@ read_globals = {
 }
 
 files["tests/**"] = {
+  max_cyclomatic_complexity = false, -- a test file is one long list of checks
   read_globals = { "WowStub", "T" },
   globals = { "WowStub", "T", "LMTYAS_DB", "LMTYAS_CharDB", "StaticPopupDialogs", "C_ChatInfo", "C_RestrictedActions", "Enum", "Settings", "issecretvalue", "GetZoneText", "C_UnitAuras", "UnitPosition", "IsPlayerMoving", "LMTYASSheetFrame", "LMTYASSettingsFrame", "LMTYASLibrarySheetFrame", "LMTYASLibraryFrame", "LMTYASImportFrame", "LMTYASWelcomeFrame" },
 }
+
+files["Dev/**"] = { max_cyclomatic_complexity = false } -- measuring tools for the developer, never shipped
