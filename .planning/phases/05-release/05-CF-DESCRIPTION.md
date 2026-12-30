@@ -2,12 +2,12 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta11. On the page since 2026-12-29. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta12. On the page since 2026-12-30. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
 - The first sentence says what the player gets. The summary is one sentence and does not repeat the description (CurseForge policy).
-- It says the most important things early: the audience needs no addon, and fifteen stories are included.
+- It says the most important things early: the audience needs no addon, and sixty stories are included.
 - Show before explaining: two real lines from the starter story come before the feature list.
 - Features are short lines with the benefit in bold, not button names. No walls of text.
 - A first story in three steps, then limits stated openly under "Good to know".
@@ -42,12 +42,12 @@ This is what the people around the fire see:
 - **Stay in control.** Go back, skip, or change a line just before you say it. To keep a change, the menu opens the story in Write at that line. Your place in every story is remembered.
 - **Rehearse in private.** Practise a story from start to end. Only you see the lines.
 - **Let the audience choose.** Stories can branch, so your listeners decide what happens next.
-- **Start right away.** Fifteen stories are included: a short starter story and fourteen original retellings of Azeroth lore, from Hogger to the Plaguelands. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
+- **Start right away.** Sixty stories are included: a short starter story and 59 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine. Laugh at a rocket race, or go quiet for a girl and her doll. Each has a background sheet with names, places and sources, for when someone asks.
 - **Write your own.** Type or paste a story, or duplicate an included one and change it. Help beside your text has a button for everything a story can hold, with 35 animations to pick from. What you have not saved is still there after you log out.
 - **Sound like who you are.** A line can have its own version for a dwarf, a troll or the whole Horde, and the right one is said by itself.
 - **See your audience answer.** What nearby players say or do shows right above the buttons, and a line with your name stands out.
 - **Feel the pace.** A thin line fills while your listeners read. It is a hint and never sends anything.
-- **Find the right story.** Search titles, places, moods and the words of the stories. Stories set in the zone you are in come first, and you can star your favourites and hide the ones you do not tell.
+- **Find the right story.** Stories stand on shelves by region, people, mood or length. Search titles, places, moods and the words of the stories. Stories set in the zone you are in come first, and you can star your favourites and hide the ones you do not tell.
 - **Plan the evening.** Put stories on your Tonight list, and the next one is a click away when a story ends.
 - **Be reminded at the fire.** Sit down at a campfire, and a small box asks whether you will tell a story. Once per fire, and you can turn it off.
 - **Share and back up.** Copy one of your own stories, or all of them, as text. Paste it into Write to get everything back. Nothing is overwritten.
@@ -98,12 +98,12 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, and `2_library.png` again for beta11:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, and `2_library.png` again for beta11 and beta12:
 
 | File | Title | Description |
 |------|-------|-------------|
 | `1_prompter.png` | Tell it line by line | One press says the next line, in character. |
-| `2_library.png` | Fifteen stories to begin with | Funny, sad and eerie tales of Azeroth. |
+| `2_library.png` | Sixty stories to begin with | Funny, sad and eerie tales of Azeroth. |
 | `3_choice.png` | Let the audience choose | Stories can branch, and your listeners decide. |
 | `4_background.png` | Know your story | Names, places and answers beside you. |
 | `5_import.png` | Write your own | Plain text in, a story out. |
