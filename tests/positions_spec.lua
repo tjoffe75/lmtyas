@@ -137,14 +137,14 @@ T.eq(st().storyId, own3, "resumed into own story")
 -- Eviction
 local cdb = LMTYAS_CharDB
 cdb.positions = {}
-for i = 1, P.MAX_POSITIONS do
+for i = 1, ns.Cursor.MAX_POSITIONS do
   cdb.positions["old" .. i] = { t = i }
 end
 cdb.positions["nodate"] = { t = "x" }
 P:Load("b:starter")
 local n = 0
 for _ in pairs(cdb.positions) do n = n + 1 end
-T.eq(n, P.MAX_POSITIONS, "positions capped")
+T.eq(n, ns.Cursor.MAX_POSITIONS, "positions capped")
 T.eq(cdb.positions["nodate"], nil, "entry without a time evicted first")
 T.ok(cdb.positions["b:starter"] ~= nil, "newest kept")
 T.eq(cdb.positions["old1"], nil, "then the oldest dated entry")

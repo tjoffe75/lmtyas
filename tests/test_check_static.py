@@ -134,17 +134,15 @@ class TidyTest(unittest.TestCase):
 class RulesForGoodCodeTest(unittest.TestCase):
     def test_a_file_may_be_as_long_as_the_limit_and_no_longer(self):
         n = tool.MAX_FILE_LINES
-        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * n}, {}), [])
-        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * (n + 1)}, {}), [f"UI/A.lua: {n + 1} lines (at most {n})"])
+        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * n}), [])
+        self.assertEqual(tool.check_size({"UI/A.lua": "x\n" * (n + 1)}), [f"UI/A.lua: {n + 1} lines (at most {n})"])
 
-    def test_a_long_file_may_not_grow_and_its_number_follows_it_down(self):
-        n = tool.MAX_FILE_LINES + 100
-        size = lambda lines: tool.check_size({"UI/A.lua": "x\n" * lines}, {"UI/A.lua": n})  # noqa: E731
-        self.assertEqual(size(n), [])
-        self.assertEqual(size(n + 1), [f"UI/A.lua: {n + 1} lines (at most {n})"])
-        self.assertEqual(size(n - 1), [f"check_static.py: LONG_FILES says {n} for UI/A.lua: set it to {n - 1}"])
-        self.assertEqual(size(10), [f"check_static.py: LONG_FILES says {n} for UI/A.lua: take it away"])
-        self.assertEqual(tool.check_size({}, {"UI/A.lua": n}), ["check_static.py: LONG_FILES has missing file UI/A.lua"])
+    def test_only_the_player_uses_the_cursor(self):
+        code = "local at = ns.Cursor.index\n"
+        for f in ("Core/Cursor.lua", "Core/Player.lua", "Core/PlayerEcho.lua"):
+            self.assertEqual(tool.check_cursor({f: code}), [])
+        self.assertEqual(tool.check_cursor({"UI/A.lua": code}), ["UI/A.lua: must not use ns.Cursor"])
+        self.assertEqual(tool.check_cursor({"UI/A.lua": "-- ns.Cursor\n"}), [])
 
     def text(self, code, name="UI/A.lua"):
         return len(tool.check_text({name: code}, {"Core/Copy.lua"}))

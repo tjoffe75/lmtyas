@@ -85,7 +85,7 @@ ns.Events:On("SEND_PENDING", function(p) seqs[#seqs + 1] = p end)
 r = P:Next()
 T.ok(r.ok, "say sent")
 local pend = seqs[#seqs]
-T.eq(rec().index, P:NextSendable(3), "after send saved ahead")
+T.eq(rec().index, ns.Cursor.NextSendable(3), "after send saved ahead")
 P:EchoTimeout(pend.seq)
 T.eq(st().index, 3, "rolled back")
 T.eq(rec().index, 3, "rollback persisted")
@@ -102,7 +102,7 @@ pend = seqs[#seqs]
 P:EchoTimeout(pend.seq)
 T.eq(st().index, 3, "rolled back again")
 T.eq(P:ConfirmEcho("say", pend.text), true, "late echo")
-T.eq(rec().index, P:NextSendable(3), "late echo persisted")
+T.eq(rec().index, ns.Cursor.NextSendable(3), "late echo persisted")
 
 -- ===== Resume: same =====
 local notices, causes = {}, {}

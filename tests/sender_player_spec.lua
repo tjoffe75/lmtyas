@@ -89,9 +89,9 @@ local function seek(i)
 end
 
 -- NextSendable / PrevSendable
-T.eq(P:NextSendable(0), 2, "NextSendable(0)")
-T.eq(P:NextSendable(7), 9, "NextSendable skips note")
-T.eq(P:NextSendable(#rows), #rows + 1, "NextSendable end")
+T.eq(ns.Cursor.NextSendable(0), 2, "NextSendable(0)")
+T.eq(ns.Cursor.NextSendable(7), 9, "NextSendable skips note")
+T.eq(ns.Cursor.NextSendable(#rows), #rows + 1, "NextSendable end")
 T.eq(P:PrevSendable(9), 7, "PrevSendable skips note")
 T.eq(P:PrevSendable(2), nil, "PrevSendable none")
 
@@ -125,7 +125,7 @@ seek(firstIndex("anim"))
 idx = P:State().index
 local rj = P:Next()
 T.eq(rj.ok, true, "anim ok despite false return")
-T.eq(P:State().index, P:NextSendable(idx), "anim advances despite false return")
+T.eq(P:State().index, ns.Cursor.NextSendable(idx), "anim advances despite false return")
 
 -- Throwing PerformEmote is a failure
 seek(firstIndex("anim"))

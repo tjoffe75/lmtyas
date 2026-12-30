@@ -28,14 +28,11 @@ MAX_FUNCTION_LINES = 60
 # Numbers from the planning notes mean nothing to a reader of the code: say why instead.
 PLAN_ID = re.compile(r"(?<![\w-])(?:D|WR|SC|CR|IN|LIB|CONT|T)-\d|\(0?4\.\d")
 FUNCTION = re.compile(r"\bfunction\b")
-# A longer file holds more than one subject. The files that were longer when the rule came may not
-# grow; lower the number when one shrinks, and take it away at MAX_FILE_LINES.
+# A longer file holds more than one subject: divide it.
 MAX_FILE_LINES = 600
-LONG_FILES = {"Core/Player.lua": 775, "Core/Story.lua": 722, "UI/Import.lua": 863,
-              "UI/Style.lua": 740}
 # The files where text for the player may stand: Copy, and the messages that Parse and Story build
 # from parts next to the rule they explain.
-TEXT_FILES = {"Core/Copy.lua", "Core/Parse.lua", "Core/Story.lua"}
+TEXT_FILES = {"Core/Copy.lua", "Core/Parse.lua", "Core/Story.lua", "Core/StoryCheck.lua"}
 STRING = r'"(?:\\.|[^"\\\n])*"'
 SENTENCE = re.compile(r'"[^"]*[A-Za-z][^"]* [^"]*[A-Za-z0-9)][.!?]"')
 SHOWN = re.compile(r"\b(?:SetText|SetFormattedText|Print|AddLine)\(\s*(" + STRING + ")")
@@ -150,17 +147,16 @@ def check_tidy(root, files):
     return errs
 
 
-def check_size(sources, long_files):
-    """sources: {path: text}. A file may be MAX_FILE_LINES long, or as long as long_files says."""
-    errs = [f"check_static.py: LONG_FILES has missing file {f}" for f in sorted(set(long_files) - set(sources))]
-    for f, src in sorted(sources.items()):
-        lines, most = len(src.splitlines()), long_files.get(f, MAX_FILE_LINES)
-        if lines > most:
-            errs.append(f"{f}: {lines} lines (at most {most})")
-        elif f in long_files and lines < most:
-            better = f"set it to {lines}" if lines > MAX_FILE_LINES else "take it away"
-            errs.append(f"check_static.py: LONG_FILES says {most} for {f}: {better}")
-    return errs
+def check_size(sources):
+    """sources: {path: text}."""
+    counts = {f: len(src.splitlines()) for f, src in sorted(sources.items())}
+    return [f"{f}: {n} lines (at most {MAX_FILE_LINES})" for f, n in counts.items() if n > MAX_FILE_LINES]
+
+
+def check_cursor(sources):
+    """The cursor belongs to the Player: everything else asks ns.Player."""
+    return [f"{f}: must not use ns.Cursor" for f, src in sorted(sources.items())
+            if "ns.Cursor" in strip_comments(src) and not re.match(r"Core/(?:Cursor|Player\w*)\.lua$", f)]
 
 
 def check_text(sources, text_files):
@@ -196,7 +192,8 @@ def main():
     errs += check_tidy(ROOT, files)
     sources = {f: (ROOT / f).read_text(encoding="utf-8") for f in files}
     extra = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("Bindings.xml", "lmtyas.toc"))
-    errs += check_size(sources, LONG_FILES)
+    errs += check_size(sources)
+    errs += check_cursor(sources)
     errs += check_text(sources, TEXT_FILES)
     errs += check_unused(sources, extra, UNUSED_ALLOWED)
     for e in errs:

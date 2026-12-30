@@ -197,11 +197,11 @@ do
   -- an error inside must not leave the two tellings swapped
   sendThenRehearse()
   at = st().index
-  local realNext, realHandler, seen = P.NextSendable, geterrorhandler, nil
+  local realNext, realHandler, seen = ns.Cursor.NextSendable, geterrorhandler, nil
   _G.geterrorhandler = function() return function(e) seen = e end end
-  P.NextSendable = function() error("boom") end
+  ns.Cursor.NextSendable = function() error("boom") end
   P:EchoTimeout(seq)
-  P.NextSendable, _G.geterrorhandler = realNext, realHandler
+  ns.Cursor.NextSendable, _G.geterrorhandler = realNext, realHandler
   T.ok(tostring(seen):find("boom", 1, true) ~= nil, "error reported")
   T.eq(P:IsRehearsing(), true, "still rehearsing after an error")
   T.eq(st().index, at, "rehearsal cursor kept after an error")

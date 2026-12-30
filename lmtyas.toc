@@ -19,6 +19,7 @@ Core\Util.lua
 Core\Copy.lua
 Core\DB.lua
 Core\Story.lua
+Core\StoryCheck.lua
 Core\Parse.lua
 Core\Write.lua
 Core\Voice.lua
@@ -88,11 +89,16 @@ Core\Own.lua
 Core\Share.lua
 Core\Sender.lua
 Core\Lists.lua
+Core\Cursor.lua
 Core\Player.lua
+Core\PlayerResume.lua
+Core\PlayerEcho.lua
 Core\Echo.lua
 Core\Audience.lua
 Core\Campfire.lua
 UI\Style.lua
+UI\StyleButtons.lua
+UI\StyleInputs.lua
 UI\Prompter.lua
 UI\PrompterRows.lua
 UI\PrompterStatus.lua
@@ -104,6 +110,9 @@ UI\Sheet.lua
 UI\Window.lua
 UI\Main.lua
 UI\Import.lua
+UI\ImportPreview.lua
+UI\ImportDrafts.lua
+UI\ImportSave.lua
 UI\WriteHelp.lua
 UI\CopyText.lua
 UI\Library.lua
