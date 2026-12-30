@@ -94,6 +94,9 @@ Core\Audience.lua
 Core\Campfire.lua
 UI\Style.lua
 UI\Prompter.lua
+UI\PrompterRows.lua
+UI\PrompterStatus.lua
+UI\PrompterState.lua
 UI\LineEditor.lua
 UI\Replies.lua
 UI\Pace.lua

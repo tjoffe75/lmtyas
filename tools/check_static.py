@@ -32,7 +32,7 @@ FUNCTION = re.compile(r"\bfunction\b")
 # grow; lower the number when one shrinks, and take it away at MAX_FILE_LINES.
 MAX_FILE_LINES = 600
 LONG_FILES = {"Core/Player.lua": 775, "Core/Story.lua": 722, "UI/Import.lua": 863,
-              "UI/Prompter.lua": 918, "UI/Style.lua": 740}
+              "UI/Style.lua": 740}
 # The files where text for the player may stand: Copy, and the messages that Parse and Story build
 # from parts next to the rule they explain.
 TEXT_FILES = {"Core/Copy.lua", "Core/Parse.lua", "Core/Story.lua"}

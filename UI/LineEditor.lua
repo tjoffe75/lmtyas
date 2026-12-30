@@ -1,8 +1,8 @@
 local _, ns = ...
 local Copy, UI = ns.Copy, ns.UI
 
--- Editing the current line in place. The row that is edited (UI/Prompter.lua) places the box and
--- ends the edit when the cursor moves. Nothing here sends.
+-- Editing the current line in place. The row that is edited (UI/PrompterRows.lua) places the box, and
+-- UI/PrompterState.lua ends the edit when the cursor moves. Nothing here sends.
 
 -- Shared inline editor: one multi-line EditBox moved into the row being edited.
 UI.editBox = CreateFrame("EditBox", nil, UI.list)
