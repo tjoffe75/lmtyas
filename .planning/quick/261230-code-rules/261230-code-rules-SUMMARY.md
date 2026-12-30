@@ -18,5 +18,6 @@ unless named here:
 Behaviour is the same. All simulator pictures were compared with those of beta12: the only
 differences are the game's own buff icons, which the simulator picks at random.
 
-Left: divide the six long files. Step 2 (the game's API, test coverage) and step 3 (faster lore
+Library.lua was divided the same day into Library, LibraryRows, LibraryPage and LibraryActions, with
+the same pictures as before. Left: divide the five other long files. Step 2 (the game's API, test coverage) and step 3 (faster lore
 check, clearer story errors) are proposals.

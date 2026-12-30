@@ -104,6 +104,9 @@ UI\Import.lua
 UI\WriteHelp.lua
 UI\CopyText.lua
 UI\Library.lua
+UI\LibraryRows.lua
+UI\LibraryPage.lua
+UI\LibraryActions.lua
 UI\Offer.lua
 UI\Settings.lua
 UI\SettingsPage.lua
