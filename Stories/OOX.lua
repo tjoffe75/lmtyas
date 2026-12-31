@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:oox",
   schema = 1,
-  rev = 1,
+  rev = 2,
   title = "Please Return My Chicken",
   start = "main",
   meta = {
@@ -19,30 +19,30 @@ ns.Story.Register({
     suits = { "Gnome", "Alliance", "Horde" },
   },
   background = {
-    { heading = "Names", text = "Oglethorpe Obnoticus, master inventor in Booty Bay.\nOOX, a homing robot. It is a chicken made of metal. There are three.\nThe finder, an invented figure of the tale." },
+    { heading = "Names", text = "Oglethorpe Obnoticus, master inventor in Booty Bay.\nOOX, a homing robot. It is a chicken made of metal. There are three.\nThe hen breeder who tells it, invented for the tale. So are the show and the small one with no guns." },
     { heading = "Places", text = "Booty Bay, the pirate harbour where he lives.\nTanaris, Feralas and the Hinterlands, where the robots crashed." },
     { heading = "Facts", text = "Distress beacons shaped like eggs turn up all over the world.\nEach beacon leads to a chicken that must be walked to a safe place to fly.\nOglethorpe left Gnomeregan because its leaders saw him as a threat.\nWhoever saves all three is given a small one of their own." },
-    { heading = "If asked...", text = "Why chickens? \"I asked him. He said: why not chickens? I had no answer.\"\nWhat do they carry? \"He says that it is secret. I think it is corn.\"\nIs the small one dangerous? \"It tries to be.\"" },
+    { heading = "If asked...", text = "Why chickens? \"Why anything else?\"\nWhat do they carry? \"He said it was secret. I looked. It's corn.\"\nIs the small one dangerous? \"She'd like you to think so.\"" },
     { heading = "Sources", text = "Oglethorpe Obnoticus - https://warcraft.wiki.gg/wiki/Oglethorpe_Obnoticus\nHoming Robot OOX-17/TN - https://warcraft.wiki.gg/wiki/Homing_Robot_OOX-17/TN\nHoming Robot OOX-22/FE - https://warcraft.wiki.gg/wiki/Homing_Robot_OOX-22/FE\nHoming Robot OOX-09/HL - https://warcraft.wiki.gg/wiki/Homing_Robot_OOX-09/HL\nAn OOX of Your Own - https://warcraft.wiki.gg/wiki/An_OOX_of_Your_Own\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
     main = {
       lines = {
-        { kind = "note", text = "Hold your nose for the voice in the egg, and cluck for the robot. If you are not a little ashamed you are holding back." },
-        { kind = "emote", text = "digs around in a bag, and pulls out something the size of an egg." },
-        { kind = "say", text = "My cousin fought an ogre once. It was a hard fight. And when the ogre fell over, there rolled out of its trousers an egg. Made of metal." },
-        { kind = "say", text = "She shook it. She should not have done that. It opened, and a light came on, and it said:" },
+        { kind = "note", text = "You breed hens, and you judge this bird as a professional. Pinch your nose for the voice in the egg, and cluck for the robot. Hold nothing back." },
+        { kind = "emote", text = "weighs something the size of an egg in one hand, and holds it up to the fire to look through it." },
+        { kind = "say", text = "I breed poultry. I've had ribbons. I'd like that understood, because I've been told I'm not to be trusted on this one, that I got too close." },
+        { kind = "say", text = "I was in a bit of bother with an ogre, and when he went down, an egg came out of his trousers. I picked it up. You would, in my line. It was warm. It was metal. It had a button." },
         { kind = "emote", text = "pinches their nose shut with two fingers." },
-        { kind = "say", text = "Crackle! Hello! My name is Oglethorpe! I am a genius! I have lost my chicken!" },
-        { kind = "say", text = "Now you or I would have put it down, and walked away quickly. But my cousin was brought up well. She said: oh dear. What does it look like?" },
-        { kind = "say", text = "Crackle! It is a homing robot! It has a cloak and two guns! It finds its own way home! It has not come home!", variants = {
-          Gnome = "Crackle! It is a homing robot! It finds its own way home! It has not come home! Do not tell them about it in Gnomeregan! They laughed at me there!",
+        { kind = "say", text = "\"Crackle! Hello! My name's Oglethorpe! I'm a genius! I've lost my chicken!\"" },
+        { kind = "say", text = "Now, I've had that said to me over a hedge plenty of times. Never by an egg. I asked him what you always ask. What breed?" },
+        { kind = "say", text = "\"Crackle! It's a homing robot! It's got a cloak and two guns! It finds its own way home! It hasn't come home!\"", variants = {
+          Gnome = "\"Crackle! It's a homing robot! It finds its own way home! It hasn't come home! Don't tell them in Gnomeregan! They laughed at me there!\"",
         } },
-        { kind = "say", text = "And where did you lose it, she asked. And there was a silence in the egg. You could hear a gnome turning over papers. Crackle, it said. I have lost three." },
+        { kind = "say", text = "I said, where did you last have it? It went quiet. I could hear him looking through some papers. \"Crackle,\" he said. \"It's three. I've lost three.\"" },
         { kind = "anim", token = "SHRUG" },
       },
       choice = {
-        prompt = "Where does she look first?",
+        prompt = "Where do you look first?",
         options = {
           { label = "The desert of Tanaris", target = "desert" },
           { label = "The jungle of Feralas", target = "jungle" },
@@ -52,46 +52,46 @@ ns.Story.Register({
     },
     desert = {
       lines = {
-        { kind = "say", text = "The desert it was! She walked for two days in the sun. And there, beside a hole full of giant insects, lay a chicken as big as a pony, on its back. Its legs were still going." },
-        { kind = "say", text = "She turned it over. Cluck, it said. Danger. And it was right. The hole had noticed them. She has never run like that, she says, and she has never been overtaken by poultry before." },
-        { kind = "say", text = "It had to be walked all the way to a cave where dragons guard time itself. The dragons looked at the chicken. The chicken looked at the dragons. Nobody said a word." },
+        { kind = "say", text = "Tanaris. That's no place for a hen. I was two days in the sun, and there it was, on its back by a hole full of giant insects. It was as big as a pony. The legs were still going." },
+        { kind = "say", text = "I turned it over. You do it from the side, you don't grab. \"Cluck,\" it says. \"Danger.\" It was right about that, the hole had noticed us. I've been outrun by poultry before, but never while it was shooting." },
+        { kind = "say", text = "I'd to walk it to a cave where some dragons look after time. The dragons had a look at the hen. The hen had a look at the dragons. I said good evening." },
       },
       next = "takeoff",
     },
     jungle = {
       lines = {
-        { kind = "say", text = "Feralas it was! It rained. She found the thing in a valley full of yetis. One of them was sitting on it. He seemed to think that it would hatch." },
-        { kind = "say", text = "She got it out from under him. I do not want to talk about how. Cluck, said the robot. Threat detected. It was a butterfly. It took the robot half a minute to deal with the butterfly." },
-        { kind = "say", text = "It had to be walked to an old pier by the sea, right through a wood that was full of apes. She said that it stopped to look at every single one. Cluck. Threat detected." },
+        { kind = "say", text = "Feralas. It rained. You'll get foot rot in a bird, in that. I found it in a valley full of yetis, and one of them was sat on it. I couldn't fault him. He was keeping it nice and warm." },
+        { kind = "say", text = "I got it out from under him, and I won't be discussing how. \"Cluck,\" it says. \"Threat detected.\" It was a butterfly. The two of them were at it for half a minute, and I'd call it a draw." },
+        { kind = "say", text = "I'd to walk it through a wood full of apes to a pier. It stopped for each ape. \"Cluck. Threat detected.\" They were very good about it." },
       },
       next = "takeoff",
     },
     hills = {
       lines = {
-        { kind = "say", text = "The Hinterlands it was! She found the poor thing on an island in a lake. It cannot swim. It had been standing there for a month, telling the fish to surrender." },
-        { kind = "say", text = "She took it under one arm. Cluck, it said. Unhand this unit. But it leaned its head on her shoulder. She swears that it did." },
-        { kind = "say", text = "And it had to be walked down to the shore, past wolves, and owls, and some trolls who had not eaten. One of the trolls stood up. Cluck, said the robot. The troll sat down again." },
+        { kind = "say", text = "The Hinterlands. It was on an island in the middle of a lake. They can't swim, hens, people don't know that. It'd been stood there for a month, telling the fish to surrender." },
+        { kind = "say", text = "I took it under one arm. \"Cluck,\" it says. \"Unhand this unit.\" It was only talk. It put its head down on my shoulder, and I've had champions that never did that." },
+        { kind = "say", text = "I'd to get it down to the shore, past wolves and owls and some hungry trolls. One of the trolls stood up. \"Cluck,\" it says. I've never seen anyone sit down so carefully." },
       },
       next = "takeoff",
     },
     takeoff = {
       lines = {
         { kind = "note", text = "This is the grand moment. Everything that follows should be done standing up." },
-        { kind = "say", text = "And then they were there, and it was safe, and it stood quite still. And it turned its little metal head and looked at her. Beginning launch, it said. Cluck." },
+        { kind = "say", text = "We'd got there. It was safe. It stood quite still, and it turned its little metal head and looked at me with one eye, the way they do. \"Beginning launch,\" it says. \"Cluck.\"" },
         { kind = "emote", text = "stands up, tucks both hands into their armpits, and begins to shake all over." },
-        { kind = "say", text = "There was smoke. There was a noise like a kettle falling down a well. And up it went! Up over the trees, with its feet together, straight as an arrow, for home!" },
+        { kind = "say", text = "There was smoke! There was a noise like a kettle falling down a well! Up it went, feet together, over the trees, straight as you like! I've been in poultry all my life and I'd never seen one do it properly!" },
         { kind = "emote", text = "watches something cross the whole sky, shading their eyes, then slowly waves." },
-        { kind = "say", text = "She had something in her eye, she says. It was the smoke." },
-        { kind = "say", text = "And she went and got the other two. Of course she did. Can you leave a chicken out in the rain, once you know that it is there?" },
-        { kind = "say", text = "So at last she came to Booty Bay, and up the stairs, and there he sat. A small gnome in a big apron, with three metal chickens. He was drying one of them behind the ears." },
-        { kind = "say", text = "He was a bit shy about it. It is purely scientific, he told her. They hold very sensitive equipment. He had a blanket over the smallest.", variants = {
-          Dwarf = "He was a bit shy about it. It is purely scientific, he told her. She said that a dwarf would have called it love. He told her to mind her tongue.",
+        { kind = "say", text = "I'd smoke in my eyes." },
+        { kind = "say", text = "I went and got the other two. Of course I did, you can't have two of them sat out in the wet." },
+        { kind = "say", text = "He lives in Booty Bay, up a lot of stairs. He's a small gnome in a big apron. He had all three of them lined up on a towel, and he was drying one behind the ears. They haven't got ears." },
+        { kind = "say", text = "He told me that it was purely scientific, it was on account of the instruments. The littlest one had a blanket on. I said, you want to watch it doesn't overheat. He took that very seriously.", variants = {
+          Dwarf = "He told me that it was purely scientific, it was on account of the instruments. I said where I come from we'd call that spoiling them. The littlest one had a blanket on. He tucked it in while he was arguing.",
         } },
-        { kind = "say", text = "Here, he said. For your trouble. And he gave her one of her own, about so high, with no guns in it. It follows her everywhere. It has threatened my dog twice." },
-        { kind = "note", text = "The last line in your ordinary voice, and kindly." },
-        { kind = "say", text = "They told that gnome in his own city that he was too clever to keep. So he went a long way off, and he built something that would always try to come home." },
+        { kind = "say", text = "It was the ones who ran his own city that sent him off, I heard. They'd found him too clever to have about the place. I looked at him there with his towel, and three hens that'd come home across half the world, and I asked if he'd got any going spare." },
+        { kind = "note", text = "Say the last lines in your ordinary voice, and proudly." },
+        { kind = "say", text = "She's about so high. There's no guns on her. I put her in the show at Goldshire, in with the bantams, and the judge bent down to look at her feet." },
         { kind = "emote", text = "cups both hands around the metal egg, and gives it one last hopeful shake." },
-        { kind = "say", text = "Cluck." },
+        { kind = "say", text = "\"Cluck,\" she says. \"Threat detected.\" We got a second." },
         { kind = "anim", token = "CHICKEN" },
       },
     },
