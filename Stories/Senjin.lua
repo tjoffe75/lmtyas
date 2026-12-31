@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:senjin",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Chieftain Who Saw the Ships",
   start = "main",
   meta = {
@@ -30,8 +30,8 @@ ns.Story.Register({
       lines = {
         { kind = "note", text = "You like boats as little as anyone can. Be funny as far as the cages. Then stop being funny." },
         { kind = "emote", text = "takes hold of the log with both hands, as if the ground were moving." },
-        { kind = "say", text = "I've got an old friend who came over the sea with Thrall, and he spent the whole crossing with his head in a bucket. Keep that in mind. It's all he saw of the ocean.", variants = {
-          Orc = "My father came over the sea with Thrall, and he spent the whole crossing with his head in a bucket. Keep that in mind. It's all he saw of the ocean.",
+        { kind = "say", text = "An old friend of mine was on the most famous voyage there's ever been. He crossed the great sea with Thrall. He spent it with his head in a bucket, and he'd like that left out.", variants = {
+          Orc = "My father was on the most famous voyage there's ever been. He crossed the great sea with Thrall. He spent it with his head in a bucket, and he'd like that left out.",
         } },
         { kind = "say", text = "There was a storm. It took the masts off half the ships, and it threw them up on some islands that weren't on the chart." },
         { kind = "say", text = "He crawled out on the sand and kissed it. When he looked up, there was an old troll standing over him, who said they were late." },
@@ -52,8 +52,10 @@ ns.Story.Register({
         } },
         { kind = "say", text = "Thrall went the other way, down, because they'd taken the old man." },
         { kind = "say", text = "He was too late. Sen'jin could still talk, just about. He asked him to get the tribe off the island. He didn't ask for anything else." },
-        { kind = "say", text = "You have a vision about a boat that's coming to fetch your family. You'd look for yourself in it, wouldn't you? You'd look to see where you were sitting." },
-        { kind = "say", text = "I think he'd known for months." },
+        { kind = "say", text = "Say you had a vision. There's a boat coming to save your family, and you can see it, clear as day, with everyone aboard. What's the first thing you'd look for?" },
+        { kind = "note", text = "Let them answer. Somebody will get there." },
+        { kind = "say", text = "I'd look for me. I'd want to see where I was sitting." },
+        { kind = "say", text = "I think he'd looked. I think he'd known for months." },
         { kind = "say", text = "The island was breaking up. They got everyone aboard they could find. There was a troll on each side of my friend, hauling on the same rope, and they hadn't a word in common, and he was sick on them both.", variants = {
           Orc = "The island was breaking up. They got everyone aboard they could find. There was a troll on each side of my father, hauling on the same rope, and they hadn't a word in common, and he was sick on them both.",
         } },

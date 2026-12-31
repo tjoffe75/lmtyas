@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:teldrassil",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Tree That Nobody Blessed",
   start = "main",
   meta = {
@@ -22,7 +22,7 @@ ns.Story.Register({
     { heading = "Names", text = "Fandral Staghelm, who led the druids in Malfurion's absence.\nMalfurion Stormrage, lost in the Emerald Dream.\nNordrassil, the old World Tree.\nNozdormu, the bronze dragon who is lord of time.\nThe house inspector who tells it, invented for the tale. So is the neighbour with the garden." },
     { heading = "Places", text = "Teldrassil, a tree in the Veiled Sea off Kalimdor.\nDarnassus, the elven city in its crown.\nDarkshore, the coast facing it." },
     { heading = "Facts", text = "Nordrassil gave the night elves immortality. It was lost at the end of the Third War.\nFandral persuaded the ancients of Darkshore that it was time to grow a new tree.\nThe name of the tree means Crown of the Earth.\nThe dragons did not bless it. Nozdormu found the wish arrogant.\nThe elves did not get their immortality back.\nFurbolgs and grell on the tree have gone mad, and sea beasts come ashore in Darkshore to die." },
-    { heading = "If asked...", text = "What is wrong with the tree? \"I'm not able to say. I wrote \"see roots\", and I couldn't see the roots.\"\nWould Malfurion have grown it? \"I'd have liked to put that to him. He's asleep.\"\nHow big is it? \"I ran out of tape before breakfast.\"" },
+    { heading = "If asked...", text = "What is wrong with the tree? \"I'm not able to say. I wrote \"see roots\", and I couldn't see the roots.\"\nWould Malfurion have grown it? \"I'd have liked to put that to him. He's asleep.\"\nIs it safe to live there? \"What did you put on the form?\"\nHow big is it? \"I ran out of tape before breakfast.\"" },
     { heading = "Sources", text = "Teldrassil - https://warcraft.wiki.gg/wiki/Teldrassil\nFandral Staghelm - https://warcraft.wiki.gg/wiki/Fandral_Staghelm\nNordrassil - https://warcraft.wiki.gg/wiki/Nordrassil\nDarnassus - https://warcraft.wiki.gg/wiki/Darnassus\nRetold in original words for lmtyas by Hukos." },
   },
   nodes = {
@@ -30,7 +30,7 @@ ns.Story.Register({
       lines = {
         { kind = "note", text = "You inspect houses before people buy them. This is your report on a tree. Polite, thorough, and more and more uneasy." },
         { kind = "emote", text = "knocks on the nearest log, puts an ear to it, and makes a face." },
-        { kind = "say", text = "I've done barns, I've done a castle, and I did a lighthouse once. This is the only time I've been asked to look over a tree with a city in it." },
+        { kind = "say", text = "Never buy a house for the view. Look at what's holding it up. I've inspected barns, I did a lighthouse once, and this is the only time I've been asked to look over a tree with a city in it." },
         { kind = "say", text = "I'll take it from the top. The owners are night elves. They'd had a tree before, a smaller one, on a mountain, with a blessing from the dragons on it. As long as that stood, they didn't die of old age.", variants = {
           NightElf = "I'll take it from the top. The owners are my own people, so I got in for nothing. We'd had a tree before, on a mountain, with a blessing from the dragons on it. As long as that stood, we didn't die of old age.",
         } },
@@ -55,7 +55,9 @@ ns.Story.Register({
         { kind = "say", text = "I took it to Staghelm. He was charming. He said the tree was in perfect health, and he said it so nicely that I'd thanked him and got down two flights before I noticed that I hadn't asked him anything." },
         { kind = "say", text = "You can't look underneath, that's the trouble. With a house I'd have a board up." },
         { kind = "emote", text = "blows on the palm of the hand, as if to dry the ink." },
-        { kind = "say", text = "They wanted one word from me at the bottom, sound or unsound. I've still got the form. I've put \"large\"." },
+        { kind = "say", text = "They wanted one word from me at the bottom, sound or unsound. What would you put?" },
+        { kind = "note", text = "Take a vote. Write down the result on your palm, and look unhappy with it." },
+        { kind = "say", text = "I've still got the form. I've put \"large\"." },
       },
     },
   },

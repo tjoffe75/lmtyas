@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:anaya",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "What Cerellean Could Not Do",
   start = "main",
   meta = {
@@ -29,8 +29,9 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You worked on the docks, and you do not think of yourself as a romantic. Keep the voice flat. The facts are sad enough." },
-        { kind = "emote", text = "drags a crate that is not there out of the way, and sits down on it." },
-        { kind = "say", text = "He used to stand right where we stacked the fish. You'd say excuse me, and he'd move one step, and look at the sea some more." },
+        { kind = "emote", text = "drags a log into place, and sits down on it." },
+        { kind = "say", text = "What's the worst thing you could ask of a stranger? I heard it asked once. I was stacking fish at the time." },
+        { kind = "say", text = "He used to stand right where I stacked it. You'd say excuse me, and he'd move one step, and look at the sea some more." },
         { kind = "say", text = "This was at Auberdine, on the dock. Cerellean, his name was. He was a druid, he was older than some of the hills, and he was forever in the way.", variants = {
           NightElf = "This was at Auberdine, on the dock. Cerellean. You'll have seen him, if you've ever come through there. We've all got somebody like that in the family, so you just walk round.",
         } },
@@ -40,23 +41,25 @@ ns.Story.Register({
         { kind = "note", text = "Leave that where it is, and go on." },
         { kind = "say", text = "Druids can go to sleep, you know, for ages at a time. They did it by the hundred, after that. It was for the good of the world or what have you. I'd say he had his own reasons." },
         { kind = "say", text = "Ten thousand years, he was under. The same girl in every dream. You'd think that'd wear off." },
-        { kind = "emote", text = "wipes something off the crate with one sleeve." },
+        { kind = "emote", text = "wipes something off the log with one sleeve." },
         { kind = "say", text = "They woke him up in the end, and he went for a walk along the coast. He wasn't looking for anything. He came through some trees and there was a bit of white wall, and he knew what street he was on." },
         { kind = "say", text = "She was there. She was standing in the road." },
         { kind = "say", text = "You could see through her, and she didn't know him. She didn't know anything. It was still that day, where she was. It'd been that day the whole time." },
         { kind = "say", text = "Now, I said to the harbour master, well, that's something, he's found her, he can go and see her. And he looked at me as if I'd kicked a dog." },
         { kind = "say", text = "She was stuck in it. Do you see? Somebody was going to have to go in there with a blade and cut her out of it, and he'd gone all that way and he couldn't lift his hand." },
         { kind = "note", text = "Slow, and very plain." },
-        { kind = "say", text = "That's what he was doing on my dock. He was looking at everybody who got off the boat. He was after someone with a sword and a kind face." },
-        { kind = "say", text = "He found one, too. I was there. I heard him ask. He was ever so polite about it.", variants = {
-          Horde = "He found one, too. I was there with a load of rope and my hood up, and I heard him ask. He was ever so polite about it. I was glad it wasn't me.",
+        { kind = "say", text = "That's what he was doing on my dock. He was looking at everybody who got off the boat. He was after someone with a sword and a kind face, and he was going to ask them to kill her for him." },
+        { kind = "note", text = "Look at whoever has a sword. Wait for an answer, and nod, whatever it is." },
+        { kind = "say", text = "Would you have done it?" },
+        { kind = "say", text = "He found somebody. I was there. I heard him ask. He was ever so polite about it.", variants = {
+          Horde = "He found somebody. I was there with a load of rope and my hood up, and I heard him ask. He was ever so polite about it. I was glad it wasn't me.",
         } },
         { kind = "say", text = "They came back in the evening. They'd got her necklace, and they put it in his hand, and then they just stood about. I offered them a bit of fish. I didn't know what else you do." },
         { kind = "say", text = "Then I looked round and there was a woman on the dock who hadn't come off any boat." },
         { kind = "note", text = "So quietly that they have to lean in." },
         { kind = "say", text = "He said, do you hate me? She said no. She said some more that I won't repeat, because it wasn't said to me. It took about as long as it takes to tie a boot." },
         { kind = "say", text = "Then it was only the wind again." },
-        { kind = "emote", text = "gets up, and pushes the crate back where it was." },
+        { kind = "emote", text = "gets up, and pushes the log back where it was." },
         { kind = "say", text = "He's still there most mornings. I leave a gap when I stack." },
       },
     },

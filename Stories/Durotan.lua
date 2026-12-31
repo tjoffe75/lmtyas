@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:durotan",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Cup He Would Not Drink",
   start = "main",
   meta = {
@@ -38,7 +38,11 @@ ns.Story.Register({
         { kind = "say", text = "He never got over that, and I don't think he should have. He'd found out what he'd do if he was told to." },
         { kind = "note", text = "Do not hurry past this. It is why he does better the next time." },
         { kind = "say", text = "Next thing, all the clans get called up a mountain at night. Fires, drums. There's a warlock there, Gul'dan, and he's got a cup, and it's moving. \"Drink it,\" he says, \"and you'll never lose.\"" },
-        { kind = "emote", text = "points at the cup on the ground, without looking at it." },
+        { kind = "emote", text = "picks up the cup, and holds it out to one of the listeners." },
+        { kind = "say", text = "You, there. It's still warm. They're all looking at you. Do you want it?" },
+        { kind = "note", text = "Wait for an answer. Then take the cup back, whatever it was." },
+        { kind = "say", text = "It's not so easy, is it?" },
+        { kind = "emote", text = "puts the cup down again." },
         { kind = "say", text = "Up they go, chief after chief. They drink it and their eyes turn red and they scream, and the whole mountain screams with them. You've been in a crowd. You know what your legs do." },
         { kind = "say", text = "It gets to Durotan. He's got his entire clan stood behind him, and whatever he does, they'll do." },
         { kind = "anim", token = "NO" },

@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:fitzsimmons",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "One More Drink for Fitzsimmons",
   start = "main",
   meta = {
@@ -19,7 +19,7 @@ ns.Story.Register({
     suits = { "Human", "Dwarf", "Alliance" },
   },
   background = {
-    { heading = "Names", text = "Fitzsimmons, once first mate of the Wave Mistress.\nHalyndor, captain of the Intrepid.\nGlorin Steelbrow, a priest at the harbour.\nThe Eye of Paleth, a cursed black orb.\nThe fish seller who tells it and the traveller with the jug, invented for the tale." },
+    { heading = "Names", text = "Fitzsimmons, once first mate of the Wave Mistress.\nHalyndor, captain of the Intrepid.\nGlorin Steelbrow, a priest at the harbour.\nThe Eye of Paleth, a cursed black orb.\nThe fish seller who tells it and the traveller with the warm jug, invented for the tale." },
     { heading = "Places", text = "Menethil Harbor, in the Wetlands.\nThe wrecks of the Third Fleet, along the coast." },
     { heading = "Facts", text = "The Third Fleet of Kul Tiras was burned by red dragons under orc riders.\nFitzsimmons was the only one who lived. He drank to forget it.\nThe dead crews cannot rest, because their captain coveted the Eye.\nTravellers bring the Eye to the priest, sent by Fitzsimmons.\nThe priest cleansed it long ago, and Fitzsimmons is dead." },
     { heading = "If asked...", text = "Then who brings the Eye back? \"I'd say the tide. The priest shut the door on me.\"\nIs he dangerous? \"There's no he. He's thirsty, that's all.\"\nDid you give him the mead? \"I left the jug where it was, the second time. It was only being tidy.\"" },
@@ -29,10 +29,11 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You do not believe in ghosts, and you are getting tired of being asked. Matter-of-fact all the way. Do not hint at the end." },
-        { kind = "say", text = "I don't believe in ghosts. I sell fish. I'm telling you this because people come to my stall in Menethil and ask, and I'd like to be able to say I've already told it." },
+        { kind = "say", text = "Before anybody asks, no. There's no ghost. I sell fish in Menethil, I get asked about it every single day, and I'm going to tell it once." },
+        { kind = "say", text = "Who here believes in ghosts? Hands up. Right. You lot can sit at the back." },
         { kind = "say", text = "A man bought two herring from me one evening. He was a traveller, a decent sort, and he said there was an old boy at the end of the quay who was shaking with cold, and was there anywhere he could get him a drink." },
         { kind = "say", text = "I sent him to the inn. They keep mead in the cellar. I saw him go past with a jug. That's all in order so far." },
-        { kind = "emote", text = "holds an invisible jug close to their chest." },
+        { kind = "emote", text = "hugs both arms round something about the size of a jug." },
         { kind = "say", text = "The old boy told him his name was Fitzsimmons and he'd been a first mate. Third Fleet, out of Kul Tiras. Now, that was real. You can see the wrecks from here when the tide's low." },
         { kind = "say", text = "There were dragons, with orcs on them. They burned the lot. He was the only one who came out of the water, and he drank because he could still hear them shouting to each other from ship to ship.", variants = {
           Human = "There were dragons, with orcs on them. They burned the lot. My mother's brother was on one of those ships. This man was the only one who came out of the water, and he drank because he could still hear them shouting.",
@@ -49,9 +50,9 @@ ns.Story.Register({
         { kind = "say", text = "He told us he'd cleansed that stone years back. He'd done it more than once. He'd buried Fitzsimmons himself, the winter before last. It was the drink." },
         { kind = "say", text = "We walked down to the end of the quay, all three of us. There was nobody there. There'd be an explanation for that. It was late." },
         { kind = "say", text = "The jug was on a post. I picked it up, because it was the inn's and they charge you for them." },
-        { kind = "say", text = "It was still full. It was warm." },
-        { kind = "emote", text = "wipes both hands down an apron that is not there." },
-        { kind = "say", text = "I'd say it had been standing in the sun. It was October, I know that, I was there." },
+        { kind = "say", text = "It was still full. And it was warm, all round the middle, the way it goes when somebody's been holding on to it." },
+        { kind = "emote", text = "wipes both hands down their front, twice." },
+        { kind = "say", text = "That'll have been the sun. At midnight, in October. I know. I know! Do you want any fish or not?" },
       },
     },
   },

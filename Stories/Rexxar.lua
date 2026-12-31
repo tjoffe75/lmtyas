@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:rexxar",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Man With the Bear",
   start = "main",
   meta = {
@@ -65,9 +65,9 @@ ns.Story.Register({
         { kind = "say", text = "In the morning they found the bed made." },
         { kind = "note", text = "Stay out there for a moment. Then come back and sit down." },
         { kind = "say", text = "I asked him why he didn't stay, when they'd been decent. He said, \"They were better.\" I waited. The fire went right down. He said, \"I'd wanted to know.\"" },
-        { kind = "say", text = "He went off about then. You don't hear him. You just find you've more room." },
+        { kind = "say", text = "He went off about then. You don't hear him. You just find you've more room. He could be out there now. Don't look round! He doesn't like it." },
         { kind = "emote", text = "nudges the piece of meat a little further out into the dark." },
-        { kind = "say", text = "It might be a fox that takes it. It folds the paper." },
+        { kind = "say", text = "It's always gone in the morning. I tell people it's a fox. It must be a very tidy fox, it folds the paper." },
       },
     },
   },

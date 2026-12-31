@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:gnomeregan",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Arithmetic of Gnomeregan",
   start = "main",
   meta = {
@@ -30,10 +30,10 @@ ns.Story.Register({
       lines = {
         { kind = "note", text = "You check other people's figures for a living. Keep your voice level the whole way through. Do not act sad." },
         { kind = "emote", text = "puts on a pair of spectacles, and taps them straight." },
-        { kind = "say", text = "I'm going to give you some numbers. I've checked them. A gnome in Tinker Town asked me to, because she'd tried to do it herself and couldn't get to the bottom of the page.", variants = {
-          Gnome = "I'm going to give you some numbers. I've checked them. The family asked me to, because I'm the only one of us who can get to the bottom of the page.",
+        { kind = "say", text = "How many gnomes does it take to make a city smell nice? I can tell you. It's in the books. I was asked to check the books for Gnomeregan, by a woman who couldn't get to the bottom of the page.", variants = {
+          Gnome = "How many gnomes does it take to make a city smell nice? I can tell you. It's in the books. The family asked me to check the books for Gnomeregan, because I'm the only one of us who can get to the bottom of the page.",
         } },
-        { kind = "say", text = "Fifteen. That's how many gnomes it took, in shifts, to keep the air in Gnomeregan smelling pleasant. They'd a whole city under the snow in Dun Morogh, and that's the kind of thing they spent money on." },
+        { kind = "say", text = "Fifteen, in shifts. They'd a whole city under the snow in Dun Morogh, and that's the kind of thing they spent money on." },
         { kind = "say", text = "One. They had one High Tinker, and they voted for him. No kings. It works out cheaper." },
         { kind = "say", text = "That was Gelbin Mekkatorque. He'd been at school with the other fellow, Sicco Thermaplugg. They were best friends. He was wearing the spectacles Thermaplugg gave him when they graduated." },
         { kind = "say", text = "Then troggs. I haven't got a figure for the troggs. They came up through the floors, and people were too busy to count." },
@@ -48,7 +48,9 @@ ns.Story.Register({
         { kind = "say", text = "Thirty in a hundred. That's what he'd really got. The gas would come up again, three gnomes in every ten would die, people would blame Mekkatorque, and there'd be a new election." },
         { kind = "say", text = "He'd underlined it." },
         { kind = "say", text = "They opened the valves." },
-        { kind = "emote", text = "turns over a page that is not there." },
+        { kind = "say", text = "How many do you think it was?" },
+        { kind = "note", text = "Let them say a number. Do not react to any of them." },
+        { kind = "emote", text = "turns over a page." },
         { kind = "say", text = "It was nearly eighty." },
         { kind = "say", text = "I went through it four times to see where. He'd carried a figure wrong, quite near the top. Anyone might have done it. He'd only had to ask somebody to look it over." },
         { kind = "say", text = "It annoyed the troggs." },
@@ -59,8 +61,8 @@ ns.Story.Register({
         { kind = "say", text = "They're planning to go back. I've seen the budget. It's ambitious." },
         { kind = "emote", text = "folds the spectacles, and keeps hold of them." },
         { kind = "say", text = "I told her the sums were right. She thanked me, and she got up and opened the window." },
-        { kind = "say", text = "They all do that. Have you noticed? You can't get a gnome of that age to sit in a room with the window shut.", variants = {
-          Gnome = "We all do that. Have you noticed? You won't get anyone in my family to sit in a room with the window shut.",
+        { kind = "say", text = "They all do that, the ones who got out. It can be snowing. You won't get one of them to sit in a room with the window shut.", variants = {
+          Gnome = "We all do that, the ones who got out. It can be snowing. You won't get anyone in my family to sit in a room with the window shut.",
         } },
       },
     },

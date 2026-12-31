@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:shifting_sands",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "A Wall for Valstann",
   start = "main",
   meta = {
@@ -19,7 +19,7 @@ ns.Story.Register({
     suits = { "NightElf", "Alliance", "Horde" },
   },
   background = {
-    { heading = "Names", text = "Fandral Staghelm, who led the druids.\nValstann, his only child.\nThe qiraji and the silithid, insects that march like armies.\nRajaxx, a general of the qiraji.\nAnachronos, a bronze dragon.\nThe clerk and the old soldier with the young tree, invented for the tale." },
+    { heading = "Names", text = "Fandral Staghelm, who led the druids.\nValstann, his only child.\nThe qiraji and the silithid, insects that march like armies.\nRajaxx, a general of the qiraji.\nAnachronos, a bronze dragon.\nThe clerk, the old soldier and the young tree for Silithus, invented for the tale." },
     { heading = "Places", text = "Silithus, the desert in the far south.\nAhn'Qiraj, the fortress of the insects.\nSouthwind Village, an outpost that fell.\nThe Scarab Wall, with its gong." },
     { heading = "Facts", text = "The war was fought about a thousand years ago.\nValstann went to make the desert bloom. He found the fortress and woke what was in it.\nHe led the relief of Southwind. The general showed him to his father, and killed him.\nThe dragons would not help until their own caverns were attacked.\nElves and dragons raised a wall to lock the insects in.\nAnachronos made a sceptre that can open it. Fandral broke it." },
     { heading = "If asked...", text = "Did he ever recover? \"They made him Archdruid. There's no box for the other thing.\"\nWhat lies behind the wall? \"She said it hums. I put \"unknown\".\"\nCould it be opened? \"If you'd got all the pieces of that sceptre. There are people out looking for them.\"" },
@@ -30,7 +30,7 @@ ns.Story.Register({
       lines = {
         { kind = "note", text = "You are a clerk who writes down what old soldiers say, for their pensions. A long one. Keep to the form until the form is no use." },
         { kind = "emote", text = "unrolls a sheet of paper on one knee, and smooths it flat." },
-        { kind = "say", text = "I fill in the forms for old soldiers. Name, regiment, where hurt. I had an elf come in last winter, and I asked her which war, and she had to tell me what it was called." },
+        { kind = "say", text = "Has anybody here been in a war that nobody's heard of? There's no box for it. I fill in the forms for old soldiers, and I had an elf come in last winter, and she had to tell me what hers was called." },
         { kind = "say", text = "It was a thousand years ago. There's no box for that. I said we'd put it under \"Other\"." },
         { kind = "say", text = "Place of service: Silithus. It's desert, down in the south, and there's a wall there with nobody on it. She'd helped build that. I asked her what it was for, and that's how I missed my lunch." },
         { kind = "say", text = "Commanding officer: Fandral Staghelm. I'd heard of him. He's supposed to be a horror.", variants = {
@@ -58,10 +58,8 @@ ns.Story.Register({
         { kind = "emote", text = "looks across the fire at someone, and then has to look away." },
         { kind = "say", text = "I didn't write anything for that part. She said, \"You can put that I was there.\"" },
         { kind = "note", text = "As long a silence as you can bear." },
-        { kind = "say", text = "After that there wasn't a line any more. It was every one for themselves, and the sand coming north behind them. Staghelm went to the dragons and he got down on his knees." },
-        { kind = "say", text = "The bronze ones live out that way. They can see the whole of time, back and front, and they told him it wasn't any of their business. A week later the insects dug their way into the dragons' own caves, and then it was." },
+        { kind = "say", text = "After that there wasn't a line any more, there was only running. Staghelm went to the dragons and got down on his knees, and in the end they came, every colour there is. It wasn't enough. You could burn ten, and a hundred came up." },
         { kind = "anim", token = "GASP" },
-        { kind = "say", text = "They came in every colour there is. She said she'd stood and cheered with her mouth full of sand, and it made no odds. You could burn ten and there'd be a hundred more underneath. You could've gone on winning for ever." },
         { kind = "say", text = "They gave up on winning. They drove them back a yard at a time, right to their own front gate, and all the druids sang, and a dragon called Anachronos sang with them. The ground split, and up came stone and roots, and that was the wall." },
         { kind = "emote", text = "lays one palm flat against the air, as if against a wall." },
         { kind = "say", text = "Decorations. She laughed at that one. The dragon had made a sceptre that could open the wall again, should anyone ever need to. He gave it to Staghelm in front of everybody. It was meant as an honour." },
@@ -71,7 +69,8 @@ ns.Story.Register({
         { kind = "say", text = "He threw it at the wall and it went to bits. He told the dragons what they could do with the bits. Then he walked off across the sand on his own, and she never heard that laugh again, and she's worked for him ever since." },
         { kind = "say", text = "I'd got to the last box. It says \"Injuries\", and she said none." },
         { kind = "emote", text = "rolls the paper up again, slowly." },
-        { kind = "say", text = "They turned it down. I'd put it in under \"Other\", and they don't pay on that. She wasn't bothered. She'd only come by for directions, it turned out, she'd a young tree with her in a pot, and she wanted to know the best road south." },
+        { kind = "say", text = "They turned it down. I'd put it in under \"Other\", and they don't pay on that. She wasn't bothered. She'd only come in to ask the way to Silithus. She'd a young tree with her, in a pot." },
+        { kind = "say", text = "\"It's for the boy,\" she said. \"He was going to plant a forest.\"" },
       },
     },
   },

@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:blackfathom",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Turtle Who Stayed",
   start = "main",
   meta = {
@@ -19,7 +19,7 @@ ns.Story.Register({
     suits = { "NightElf", "Tauren", "Alliance" },
   },
   background = {
-    { heading = "Names", text = "Ghamoo-ra, the giant turtle in the deeps.\nElune, the goddess of the moon.\nThe Twilight's Hammer, a cult that serves the Old Gods.\nThe animal doctor who tells it is invented. So are the turtle's long watch, the hollow by the altar and the rings on the shell." },
+    { heading = "Names", text = "Ghamoo-ra, the giant turtle in the deeps.\nElune, the goddess of the moon.\nThe Twilight's Hammer, a cult that serves the Old Gods.\nThe animal doctor who tells it is invented. So are the turtle's long watch, the hollow by the altar and the rings on the shell. Nobody has counted them." },
     { heading = "Places", text = "Blackfathom Deeps, a sunken temple on the Zoram Strand in Ashenvale.\nIts old name was Lathar'Lazal, the Seat of the Sky." },
     { heading = "Facts", text = "The temple was built for Elune long before the world was broken. It stood among bridges and lakes.\nQueen Azshara had a hand in it, and creatures of all kinds lived in its waters.\nThe Sundering sank it under the sea.\nMuch later the Twilight's Hammer came, led there by dreams.\nThey found a gentle old turtle that still lived there, hurt him for years until his mind broke, and named him Ghamoo-ra." },
     { heading = "If asked...", text = "What do they worship down there? \"Something in the last hall. I didn't go and look. I do cows.\"\nCan he be healed? \"I had a hoof knife and some salve. No.\"\nHow big is he? \"You'll take him for part of the cave. Then he'll move.\"" },
@@ -37,7 +37,9 @@ ns.Story.Register({
         { kind = "say", text = "He'd have been one of those. He'd have been about like this." },
         { kind = "emote", text = "holds up both hands, as far apart as the ends of a loaf of bread." },
         { kind = "say", text = "Then the world broke, and the sea came in on top. Everyone drowned or ran. He was a turtle. It got wetter." },
-        { kind = "say", text = "I can tell you what he did after that, because it's on the shell. They put on a ring a year. They're good rings, close and even, thousands of them. He ate well. He slept in the one place, up by the altar, there's a hollow worn in the stone." },
+        { kind = "say", text = "It's all on the shell, what he did after that. They put on a ring a year, like a tree. I sat down and counted. How many would you say?" },
+        { kind = "note", text = "Let them guess. Shake your head at every number." },
+        { kind = "say", text = "More. Ten thousand. They're good rings, close and even. He ate well. He slept in the one place, up by the altar, there's a hollow worn in the stone." },
         { kind = "say", text = "There's a hole in the roof there. When the moon's full, it comes down through the water, and it lands right in that hollow. He'd worked that out. You can't tell me that they're stupid." },
         { kind = "note", text = "Stop there for a moment. The next part makes you angry. Keep it down." },
         { kind = "say", text = "Then you come to the last bit, right at the edge. The rings go wrong." },
@@ -52,7 +54,7 @@ ns.Story.Register({
         } },
         { kind = "say", text = "He'll come at you, when you go down there. He'll come up out of the black water, and he won't stop. You'll have to do what I'd have done if I'd had something bigger with me. Go in behind the front leg. It's quick there." },
         { kind = "emote", text = "puts the cloth away." },
-        { kind = "say", text = "I went on the wrong day, is what I think about. It was cloudy. If you can pick, go when it's full, and put your torches out for a minute when it's done." },
+        { kind = "say", text = "It was cloudy, the night I went. I think about that. So you go when the moon's full. And when it's done, put your torches out for a minute, and let him have the light." },
       },
     },
   },

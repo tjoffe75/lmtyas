@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:proudmoore",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Daughter of the Admiral",
   start = "main",
   meta = {
@@ -30,7 +30,7 @@ ns.Story.Register({
       lines = {
         { kind = "note", text = "You are a harbour pilot. You steered his ship in. There may be listeners from both sides, so do not judge. You have tried it yourself, and could not." },
         { kind = "emote", text = "looks out into the dark as if there were a sea there, and reads the wind with one wet finger." },
-        { kind = "say", text = "I'm a pilot. When a big ship comes in to Theramore she takes me on board, and I tell the captain where the rocks are. I brought in the Admiral." },
+        { kind = "say", text = "Say you'd got to break a man's heart, and you had half a mile to do it in. What would you say? I'm the pilot at Theramore. I tell the captains where the rocks are, and I brought in the Admiral." },
         { kind = "say", text = "Daelin Proudmoore. He stood next to me the whole way in, and he never once looked at the water. He'd his eye on the quay. He asked me, \"Is she well?\" and I said, \"Who, sir?\" I'm not proud of that." },
         { kind = "say", text = "He was her father. The Lady Jaina's. She'd gone west with whoever'd follow her when the plague came to Lordaeron, and there'd been no word home. That's a long time to be looking at an empty horizon. He'd brought every ship he had." },
         { kind = "say", text = "There'd been a son too, before. Derek. He'd had his own command in the old war, and there were dragons with orcs on their backs, and it was over in minutes. The Admiral had been near enough to see the smoke." },
@@ -54,7 +54,9 @@ ns.Story.Register({
         { kind = "note", text = "This is the turning point. Do not hurry on." },
         { kind = "say", text = "It said how to get past his ships. She knew them all, their draught and how they'd turn. He'd taught her that at the breakfast table with the salt and pepper." },
         { kind = "say", text = "At the bottom she'd asked them to spare the crews. There was something else after that, and she'd crossed it out. I'd a lantern. I could read what it was." },
-        { kind = "say", text = "I could've dropped it over the side. I've been asked about that by people from Kul Tiras, and I've been asked by people from Durotar, and I've been thanked by some I didn't want it from." },
+        { kind = "say", text = "I could've dropped it over the side. Would you?" },
+        { kind = "note", text = "Wait. There may be two answers round the fire. Nod at both." },
+        { kind = "say", text = "I've been asked about that by people from Kul Tiras, and I've been asked by people from Durotar, and I've been thanked by some I didn't want it from." },
         { kind = "say", text = "They did shout up to him at the end. The Warchief did it himself, he said they didn't want this. I don't believe the old man heard words. He heard an orc, shouting.", variants = {
           Horde = "We did shout up to him at the end. The Warchief did it himself, he said we didn't want this. I don't believe the old man heard words. He heard an orc, shouting.",
         } },
@@ -63,8 +65,8 @@ ns.Story.Register({
         { kind = "emote", text = "is silent, and looks at the fire." },
         { kind = "say", text = "There's been a peace of sorts since then. I couldn't tell you how many are walking about because of it. It'd be a good number. Some of them are sat here." },
         { kind = "say", text = "They've a song about her in Kul Tiras. It's catchy, and I'll thank you not to hum it." },
-        { kind = "say", text = "I took his flagship out again, with her flags down. There wasn't anyone next to me that time. I got to the bar, and I called it out anyway." },
-        { kind = "emote", text = "wets one finger again, holds it up, and listens to the water that is not there." },
+        { kind = "say", text = "I took his flagship out again, with her flags down. There wasn't anyone next to me that time. When we came to the bar I said it anyway. \"Bar to starboard, sir.\" And I waited for him to thank me." },
+        { kind = "emote", text = "wets one finger again, holds it up, and finds no wind at all." },
       },
     },
   },

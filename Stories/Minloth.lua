@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:minloth",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Man Who Hurt the Sea",
   start = "main",
   meta = {
@@ -19,7 +19,7 @@ ns.Story.Register({
     suits = { "Troll", "Horde" },
   },
   background = {
-    { heading = "Names", text = "Min'loth, a witch doctor of the Gurubashi.\nNeptulon, the lord of the tides.\nThe krakens, who serve him.\nThe diver who tells it, the trick with the fish and the old troll who reads the stone are invented for the tale." },
+    { heading = "Names", text = "Min'loth, a witch doctor of the Gurubashi.\nNeptulon, the lord of the tides.\nThe krakens, who serve him.\nThe diver who tells it, the trick with the fish and the old troll who reads the stone and the bubbles that stop are invented for the tale." },
     { heading = "Places", text = "I'lalai, Min'loth's city, on the coast of Stranglethorn. It is called the Drowned City now, and lies in the sea west of Grom'gol.\nZul'Kunda, a ruin in the north of Stranglethorn." },
     { heading = "Facts", text = "I'lalai belonged to the Gurubashi Empire, and Min'loth worked his rites there.\nHis magic of the water, or the plans behind it, made Neptulon angry.\nNeptulon sent the krakens. Min'loth wounded them, as no mortal had done for ages.\nThey sent the sea over the city. Before it fell he spoke to his pupils, and his words were cut in stone.\nElsewhere the water drew back. Over I'lalai it stayed." },
     { heading = "If asked...", text = "What were his last words? \"They're on the rubbing. The man who read it won't say, and I've stopped asking.\"\nIs there anyone left down there? \"The fish all went. I didn't stay to see what for.\"\nWhat was he trying to do? \"Carry on. He'd moved the sea about for years and it'd never minded.\"" },
@@ -45,10 +45,11 @@ ns.Story.Register({
         { kind = "emote", text = "raises both arms slowly, as high as they will go." },
         { kind = "say", text = "He walked down the beach. There wasn't anybody with him. I've seen that beach, I have swum along it. It's about two hundred steps. You'd have plenty of time on the way to change your mind." },
         { kind = "say", text = "He threw everything he had at them, and he hurt them. Krakens! There's marks on the rock down there that I can't account for. It had been an age of the world since anything had made them bleed." },
-        { kind = "say", text = "Everybody on that wall breathed in." },
-        { kind = "note", text = "Breathe in yourself. Hold it. Keep them waiting. Then go on, on what is left of the breath." },
+        { kind = "say", text = "Everybody on that wall breathed in. Do it with me. Go on. In! And hold it." },
+        { kind = "note", text = "Hold your own breath for as long as you can, and say the next line on what is left of it." },
         { kind = "say", text = "That's the bit I always think about when I'm down there. They thought he'd done it." },
-        { kind = "emote", text = "lets the breath go." },
+        { kind = "emote", text = "lets the breath go, all at once." },
+        { kind = "say", text = "You can let go now. They didn't get to." },
         { kind = "say", text = "He had nothing left. He turned round. He had some pupils with him up at the top of the beach, and he had time to say one thing to them, and then it came down." },
         { kind = "say", text = "The pupils got away, or one did, because somebody carved it. It's on a stone up in Zul'Kunda. I made a rubbing. I showed it to an old troll who can read that sort of thing. He read it twice. He gave me back my paper and went off and sat on his own.", variants = {
           Troll = "The pupils got away, or one did, because somebody carved it. It's on a stone up in Zul'Kunda. I can read it. I went up there on purpose. You'll have to forgive me, I'm not going to say it this close to the water.",
@@ -56,7 +57,7 @@ ns.Story.Register({
         { kind = "say", text = "The water went back, after. It went back everywhere else. You can see the old line on the cliffs. It never went off the city. I've had my hand flat on that roof, and you'd swear there was something leaning on the other side of the sea." },
         { kind = "say", text = "I don't go now. It's not the depth. I was on those steps one time, and I had about a minute left, and the fish all went." },
         { kind = "emote", text = "looks at the water for a moment, and moves their feet a little further from it." },
-        { kind = "say", text = "I said \"Excuse me.\" You can't, under water. It comes out as bubbles. They went up very slowly, and then they stopped." },
+        { kind = "say", text = "I looked up. My bubbles were on their way to the top, like they always are. And about halfway, they stopped. All of them. Something had picked them up to have a look." },
       },
     },
   },
