@@ -1,6 +1,6 @@
 # Quick task 261231-fifteen-voices: fifteen more stories in voices of their own
 
-**Built 2026-12-31. The texts are approved by the owner. Not yet tested in the game.**
+**Built 2026-12-31. The texts are approved by the owner. Tested in the game the same day.**
 
 Follows 261231-three-voices. Rewritten: Starter, Stalvan, Karazhan, Defias, Naralex, Hakkar, MushaAnshe, GromCenarius, Darrowshire, Senjin, Gnomeregan, MirageRaceway, Mankrik, ThreeHammers and Zaetar. With Hogger, Arugal and Tirion that makes 18 of 75.
 
