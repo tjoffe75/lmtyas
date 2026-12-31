@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta14. On the page since 2026-12-30. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta15. On the page since 2026-12-31. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -30,9 +30,9 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 **Tell a story at the campfire without typing a word.** The whole story is in front of you, and each press of a button or key says the next line in character. You set the pace.
 
-> *Aldren leans closer to the flames and warms both hands.*
+> *Aldren holds both hands out to the fire, and rubs some life back into them.*
 >
-> **Aldren says:** Come in close, friends. The night is long and the fire is kind.
+> **Aldren says:** I'll keep this one short. It's late, and it was good of you to let me sit down.
 
 **75 stories included** · **Your audience needs no addon** · **Nothing is sent without your press**
 
@@ -50,9 +50,9 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 ![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2555/283/2_library-png.png)
 
-Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 74 original retellings of Azeroth lore, from Hogger to Queen Azshara. Some take three minutes, a few take eight or nine.
+Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 74 original retellings of Azeroth lore, from Hogger to Queen Azshara. Each has a teller of its own: a baker, a locksmith, a proud parent who does not see what is wrong. Some take four minutes, a few take eight.
 
-**Waiting for the group outside a dungeon?** Most dungeons have a story to tell at the door. Fifteen of them take about three minutes and do not give away the way through.
+**Waiting for the group outside a dungeon?** Most dungeons have a story to tell at the door. Fifteen of them take four or five minutes and do not give away the way through.
 
 Find one by region, dungeon, people, mood or length, or see the stories set in the zone you are in. Put a few on your **Tonight** list, and the next one is a click away.
 
@@ -113,7 +113,7 @@ The code is MIT. The story text is CC BY-NC 4.0. Warcraft and its lore are trade
 
 ## Pictures
 
-Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, `2_library.png` again for beta11 and beta12, `1`, `3` and `4` for beta13, and `1` to `4` for beta14:
+Made by `tools/gallery.py` into `dist/gallery/` (1920 x 1080). They show the addon's real windows, drawn by the simulator on an empty stage, not in the game. Upload them to the Images tab in this order. All five were replaced for beta9, `2_library.png` again for beta11 and beta12, `1`, `3` and `4` for beta13, and `1` to `4` for beta14 and beta15:
 
 | File | Title | Description |
 |------|-------|-------------|

@@ -51,7 +51,7 @@ T.eq(on("people", mk("a", { suits = { "Horde", "Scourge", "Orc" } })), "Undead",
 T.eq(on("people", mk("a", { suits = { "Alliance" } })), "Everyone", "only a side")
 T.eq(on("mood", mk("a", { tone = "eerie" })), "Eerie", "mood")
 T.eq(on("mood", mk("a", { tone = "odd" })), "Any mood", "a mood we do not know")
-for minutes, name in pairs({ [3] = "Short, up to 3 min", [4] = "4 to 7 min", [7] = "4 to 7 min", [8] = "8 min and longer" }) do
+for minutes, name in pairs({ [4] = "Short, up to 4 min", [5] = "5 or 6 min", [6] = "5 or 6 min", [7] = "7 min and longer" }) do
   T.eq(on("length", mk("a", { max = math.ceil(minutes * 60 / 13) })), name, minutes .. " minutes")
 end
 do

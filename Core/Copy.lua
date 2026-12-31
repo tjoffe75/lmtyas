@@ -165,7 +165,7 @@ ns.Copy = {
       humorous = "Humorous", heroic = "Heroic", mythic = "Mythic", eerie = "Eerie", tragic = "Tragic",
       any = "Any mood",
     },
-    length = { short = "Short, up to 3 min", medium = "4 to 7 min", long = "8 min and longer" },
+    length = { short = "Short, up to 4 min", medium = "5 or 6 min", long = "7 min and longer" },
   },
   minutesFmt = "%d min",
   factWhere = "Where", factMood = "Mood", factSide = "Side", factPlace = "Now at", factSources = "Sources",

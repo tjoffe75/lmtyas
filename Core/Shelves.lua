@@ -32,7 +32,7 @@ local function regionFor(e)
 end
 
 local LOW, MIDDLE = 29, 41 -- the levels where the next shelf of dungeons begins; their names say the same
-local SHORT, MEDIUM = 3, 7 -- minutes; the names of the shelves say the same
+local SHORT, MEDIUM = 4, 6 -- minutes; the names of the shelves say the same
 
 -- shelfOf(entry) names one of `order`. Anything else goes on the last one.
 local VIEWS = {

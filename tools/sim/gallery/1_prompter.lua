@@ -18,9 +18,9 @@ for _, line in ipairs(sent) do
   fs:SetWidth(690)
   fs:SetJustifyH("LEFT")
   fs:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -22)
-  if kind == "EMOTE" then
+  if kind == "EMOTE" or kind == "ANIM" then
     fs:SetTextColor(1, 0.5, 0.25)
-    fs:SetText("Aldren " .. text)
+    fs:SetText("Aldren " .. (kind == "ANIM" and text:lower() .. "s." or text))
   else
     fs:SetTextColor(1, 1, 1)
     fs:SetText("[Aldren] says: " .. text)

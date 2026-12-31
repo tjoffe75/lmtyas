@@ -1,6 +1,6 @@
 # Quick task 261231-the-rest: the last 57 stories in voices of their own
 
-**Built 2026-12-31. The texts are approved by the owner. Not yet tested in the game.**
+**Built 2026-12-31. The texts are approved by the owner. Tested in the game by the owner the same day.**
 
 Follows 261231-three-voices and 261231-fifteen-voices. All 75 stories now have a teller of their own. `LASFIL.md` lists them.
 
@@ -11,4 +11,4 @@ Follows 261231-three-voices and 261231-fifteen-voices. All 75 stories now have a
 ## Left
 
 - `check_voice.py` could now fail in CI on the habits, so that new stories keep the level. Not decided.
-- Release beta15: changelog, the CurseForge text (it quotes the old first lines of Starter) and new pictures.
+- Done with beta15: the shelves for Length follow the new lengths (up to 4, 5 or 6, 7 and longer), changed after the test in the game and checked in the simulator only. The picture of the prompter shows an animation as the game does.

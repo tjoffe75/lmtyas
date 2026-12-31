@@ -1,5 +1,14 @@
 # Let Me Tell You A Story
 
+## 1.0.0-beta15
+
+Changes since beta14. Your stories, settings and keys are kept.
+
+- **All 75 stories are told anew,** each by a teller of its own: a baker who counts loaves, a locksmith hired by bears, a singing teacher who listens to ogres. They talk the way people talk, with opinions and side tracks. What happens in the stories is the same as before.
+- **Background says what is made up:** Names lists the people and details that are invented for the tale, beside those from Azeroth. The answers under "If asked..." are in the teller's own voice.
+- **The shelves for Length** follow the new texts: up to 4 minutes, 5 or 6, and 7 and longer.
+- A story you were in the middle of may begin again from line 1. Your own copies of bundled stories keep their old text.
+
 ## 1.0.0-beta14
 
 Changes since beta13. Your stories, settings and keys are kept.
