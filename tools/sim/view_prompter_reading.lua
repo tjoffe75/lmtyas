@@ -1,7 +1,13 @@
 -- The reading line, part of the way along the foot of the Send button.
 ns.LibraryUI:DoTell("b:mirage_raceway")
 ns.UI:Show()
-ns.Player:JumpTo(5)
+-- A long spoken line: an animation is over before the three seconds below.
+for i, row in ipairs(ns.Cursor.rows) do
+  if row.kind == "say" and #row.text > 150 then
+    ns.Player:JumpTo(i)
+    break
+  end
+end
 LMTYAS_SendNext()
 local real = GetTime
 GetTime = function() return real() + 3 end
