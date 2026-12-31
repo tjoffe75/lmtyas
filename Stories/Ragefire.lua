@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:ragefire",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Polite Man by the Cave",
   start = "main",
   meta = {
@@ -52,7 +52,7 @@ ns.Story.Register({
         { kind = "note", text = "Look at the feet of the ones who are going in." },
         { kind = "say", text = "I'll see to those for you before you go down. No, I'll do it now, it's just the heel. The cult's real. They're a bad lot, and somebody has to." },
         { kind = "say", text = "He'll be stood outside when you come up. He'll want to know how it went. I'd look at his face when you tell him you're all alive. He's got lovely manners, and it takes him just a moment." },
-        { kind = "emote", text = "hands back a boot that is not there, and wipes both hands on the apron." },
+        { kind = "emote", text = "hands back the boot, and wipes both hands on the apron." },
         { kind = "say", text = "You can pay me after." },
       },
     },

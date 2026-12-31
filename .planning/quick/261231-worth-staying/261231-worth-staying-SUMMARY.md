@@ -1,6 +1,6 @@
 # Quick task 261231-worth-staying: stories that hold their listeners
 
-**Built 2026-12-31. The texts are approved by the owner. Not tested in the game yet.**
+**Built 2026-12-31. The texts are approved by the owner. The owner looked at some of the stories in the game on 2026-12-31, alone, and approved the work. Not told to listeners yet.**
 
 Every story is judged by one question first: would the listeners stay?
 

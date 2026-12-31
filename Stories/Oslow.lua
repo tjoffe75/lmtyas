@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:oslow",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Progress on the Lakeshire Bridge",
   start = "main",
   meta = {
@@ -34,7 +34,7 @@ ns.Story.Register({
         { kind = "say", text = "\"First report. My lord Magistrate, work on the bridge has begun. We'll be done next week. Your servant, Oslow, Foreman.\"", variants = {
           Human = "\"First report. My lord Magistrate, work on the bridge has begun. We'll be done next week. Your servant, Oslow, Foreman.\" I see that some of you have been to Lakeshire. Don't spoil it for the others.",
         } },
-        { kind = "emote", text = "drops an invisible sheet into the fire, and takes the next one." },
+        { kind = "emote", text = "drops the first sheet into the fire, and takes the next one." },
         { kind = "say", text = "\"Second report. There's been a small delay. The tools were to come over the bridge. It's been pointed out to me that there isn't a bridge. We're sending them by boat.\"" },
         { kind = "say", text = "\"Third report. The orcs have got a catapult.\"" },
         { kind = "note", text = "Look up from the page after that one. Then turn it over, as if there might be more on the back." },

@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:rend",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Other Warchief",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You mend chairs. You were sent for. Dry and friendly, and never unkind about him." },
-        { kind = "emote", text = "walks round a chair that is not there, presses on one arm, and sucks their teeth." },
+        { kind = "emote", text = "walks all the way round a chair, presses on one arm, and sucks their teeth." },
         { kind = "say", text = "They wanted a chair mended. It was at the top of Blackrock Spire. They'd carry my tools. I should have wondered about that, but you don't get much call for upholstery in a mountain." },
         { kind = "say", text = "It's a big black iron thing with skulls. One leg was short. There was an orc sitting in it, and he said he was the Warchief of the Horde." },
         { kind = "say", text = "I said I'd just come from the Warchief of the Horde. I'd done him some benches, down in Orgrimmar. Thrall, big lad, very civil.", variants = {
@@ -40,7 +40,7 @@ ns.Story.Register({
         { kind = "say", text = "That's Rend. Rend Blackhand. His father was the first Warchief there ever was, and that's quite true. He told me before I'd got my coat off. I had it again at breakfast." },
         { kind = "say", text = "He didn't get up. I had to do it with him in it. You hear a lot when you're lying under a chair." },
         { kind = "say", text = "Doomhammer had killed his father, he said, and took over. I said, what did you do? He'd let it pass. He was biding his time. It came out that Doomhammer had had a very large hammer." },
-        { kind = "emote", text = "lies down on one side, and works at something with an invisible screw." },
+        { kind = "emote", text = "lies down on one side, and squints up at something with a screw between their teeth." },
         { kind = "say", text = "He'd bided all through the war. When it was lost he brought the ones who were left up here. He'd looked round the hall, he said, and sat down, and there hadn't been a single objection. I looked round the hall myself. There wouldn't be." },
         { kind = "say", text = "There'd been a messenger come, from the old world, there was a new war on and would he join in. He'd laughed at him. He was going to wait and see what was left." },
         { kind = "say", text = "\"There were a lot of your people in the camps, about then,\" I said. \"Behind fences.\" He'd been going to see to that. He was waiting for the right moment." },

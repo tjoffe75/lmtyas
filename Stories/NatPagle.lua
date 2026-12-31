@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:nat_pagle",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Man Who Does Not Like Fishing",
   start = "main",
   meta = {
@@ -40,7 +40,7 @@ ns.Story.Register({
         { kind = "say", text = "I sat down. There was an orc on the other side of him. There's a war on, I believe. It didn't come up.", variants = {
           Orc = "I sat down. There was a human on the other side of him. There's a war on, I believe. It didn't come up.",
         } },
-        { kind = "emote", text = "moves over a little, to make room for someone who is not there." },
+        { kind = "emote", text = "moves over a little, and pats the log beside them." },
         { kind = "say", text = "After an hour or so I asked him what the secret was. He told me to go and catch four fish. They were on four different coasts." },
         { kind = "say", text = "It took me half a year. I got bitten. I got robbed. I very nearly got married. I came back and I put all four of them down in front of him." },
         { kind = "say", text = "\"Nice fish,\" he said." },

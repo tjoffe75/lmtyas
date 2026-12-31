@@ -2,7 +2,7 @@
 
 Paste-ready text for the CurseForge project page (plan 05-04 uses it).
 
-For v1.0.0-beta15. On the page since 2026-12-31. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
+For v1.0.0-beta16. Paste it with the editor set to Markdown, not WYSIWYG, and always the whole text.
 
 ## Why it is written this way
 
@@ -30,9 +30,9 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 **Tell a story at the campfire without typing a word.** The whole story is in front of you, and each press of a button or key says the next line in character. You set the pace.
 
-> *Aldren holds both hands out to the fire, and rubs some life back into them.*
+> *Aldren holds up a small dented lantern, and looks at every face in turn.*
 >
-> **Aldren says:** I'll keep this one short. It's late, and it was good of you to let me sit down.
+> **Aldren says:** Somebody left me a light once. I'd like to know if it was one of you.
 
 **75 stories included** · **Your audience needs no addon** · **Nothing is sent without your press**
 
@@ -60,7 +60,7 @@ Find one by region, dungeon, people, mood or length, or see the stories set in t
 
 ![A question in a story, with three answers to pick from](https://media.forgecdn.net/attachments/2567/605/3_choice-png.png)
 
-Some stories stop and ask. Put the question to the fire, press the answer they shout, and the story goes their way.
+Some stories stop and ask. Put the question to the fire, press the answer they shout, and the story goes their way. In others they guess, vote, hold their breath, or find that they are the ones who owe the money.
 
 ## Ready when somebody asks
 

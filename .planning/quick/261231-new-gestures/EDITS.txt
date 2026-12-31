@@ -1,0 +1,73 @@
+= Barov
+< takes two invisible letters out of a bag, and holds them well apart.
++ takes two letters out of a bag, sniffs at one of them, and holds them well apart.
+= Blackmaw
+< takes out an invisible lock, turns it over, and listens to it.
++ takes an old lock out of one pocket, holds it to their ear, and turns the key very slowly.
+< puts one palm flat on a door that is not there, and takes it away again.
++ lays one palm flat on the log, leaves it there for a while, and takes it away again.
+= ChensKeg
+< runs one hand along the side of a barrel that is not there.
++ draws the curve of it in the air with one hand, very slowly.
+< tips an invisible barrel over their open mouth, and waits.
++ tips their head right back, opens their mouth, and waits.
+= Coldbringer
+< unrolls an invisible contract, and smooths it out with real tenderness.
++ slides a contract out of a leather case, and unrolls it with real tenderness.
+= Gahzrilla
+< unfolds a leaflet that is not there, and clears their throat.
++ unfolds a leaflet, finds that it is upside down, and turns it round.
+= Jarven
+< takes off an invisible helmet, and turns it round in their hands.
++ looks at their feet, and turns a helmet round and round in both hands.
+< takes off a pair of spectacles that are not there, and rubs the bridge of the nose.
++ rubs the bridge of their nose with two fingers, for quite some time.
+= Ladimore
+< turns an invisible ring on their finger, and slowly takes it off.
++ turns a ring on one finger, and slowly takes it off.
+= Linken
+< jumps up, points an invisible sword at the dark, and freezes.
++ snatches up a stick, points it at the dark like a sword, and freezes.
+= Mankrik
+< stirs a pot that is not there, and tastes it.
++ hangs a pot over the fire, stirs it, and tastes it.
+< wipes their hands on an apron they are not wearing.
++ wipes both hands on a cloth, and folds the cloth twice.
+= Moira
+< turns an invisible canvas to face the wall.
++ turns a canvas to face the wall.
+= MushaAnshe
+< tucks an invisible blanket in around somebody small.
++ tucks a blanket in around somebody small, right up to the chin.
+= NatPagle
+< moves over a little, to make room for someone who is not there.
++ moves over a little, and pats the log beside them.
+= OldIronforge
+< sets up an invisible ladder, shakes it, and nods.
++ sets up a very tall ladder, shakes it, and nods.
+= Oslow
+< drops an invisible sheet into the fire, and takes the next one.
++ drops the first sheet into the fire, and takes the next one.
+= Pyrewood
+< ties up the straps of a pack that is not there, and tests the weight.
++ ties up a pack, lifts it to test the weight, and moves something heavy to the bottom.
+= Ragefire
+< hands back a boot that is not there, and wipes both hands on the apron.
++ hands back the boot, and wipes both hands on the apron.
+= Rend
+< walks round a chair that is not there, presses on one arm, and sucks their teeth.
++ walks all the way round a chair, presses on one arm, and sucks their teeth.
+< lies down on one side, and works at something with an invisible screw.
++ lies down on one side, and squints up at something with a screw between their teeth.
+= TestOfFaith
+< leans forward carefully, looks down over an edge that is not there, and leans back again.
++ leans forward carefully, looks down past their own toes, and leans back again.
+= Tortheldrin
+< spreads an invisible napkin over one arm, and bows to the circle.
++ lays a white napkin over one arm, and bows to the circle.
+< lifts the lid from an invisible dish, and leans back a little from what is under it.
++ lifts the lid off a dish, and leans back a little from what is under it.
+< fills a glass that is not there, to exactly the right height, and steps back.
++ fills a glass to exactly the right height, and steps back.
+< bends down, picks up a spoon that is not there, polishes it, and lays it straight.
++ bends down, picks up a spoon, polishes it, and lays it straight.

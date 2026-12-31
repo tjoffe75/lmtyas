@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:gahzrilla",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "How to Ring for a Monster",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are reading out a leaflet for visitors, and you wrote it yourself. Perfectly serious. The more helpful you sound, the better." },
-        { kind = "emote", text = "unfolds a leaflet that is not there, and clears their throat." },
+        { kind = "emote", text = "unfolds a leaflet, finds that it is upside down, and turns it round." },
         { kind = "say", text = "\"So You Want to Wake the Monster of Zul'Farrak.\" Thank you for asking. Allow about a month." },
         { kind = "say", text = "\"What is it?\" It's a hydra. Think of a snake, and then think of the same snake not being able to make its mind up. She lives in a pool, in the middle of a troll city, and they say their prayers to her.", variants = {
           Troll = "\"What is it?\" It's a hydra. Think of a snake, and then think of the same snake not being able to make its mind up. My cousins in the desert pray to her. We don't get together much.",

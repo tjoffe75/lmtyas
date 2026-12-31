@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:moira",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Three Tellings of Princess Moira",
   start = "main",
   meta = {
@@ -38,7 +38,7 @@ ns.Story.Register({
         { kind = "say", text = "\"She's a good girl,\" he said. \"Put that in. She rode out to help some humans, and those Dark Iron dogs dragged her down to their black city. Their emperor's put a spell on her. She smiles at him.\"" },
         { kind = "say", text = "\"Do her as she was.\" I asked how old. He looked at the wall for a time, and he said, \"Do her at about six.\"" },
         { kind = "say", text = "He's sent people to kill the emperor. They did it, too. She hasn't come home. He's been told that a spell like that can take a while to wear off, and he has the picture where he can see it from the bed." },
-        { kind = "emote", text = "turns an invisible canvas to face the wall." },
+        { kind = "emote", text = "turns a canvas to face the wall." },
         { kind = "note", text = "The guard next. Get up, and keep glancing at the door." },
         { kind = "say", text = "The second one was for a soldier. He'd been her guard and he'd been taken with her. He couldn't afford me. He said he only wanted her face right, because he was starting to forget it." },
         { kind = "say", text = "\"They put us in cells,\" he said. \"I heard him come for her. I'd my hands over my ears. After a bit I took them away, and they were talking.\"" },

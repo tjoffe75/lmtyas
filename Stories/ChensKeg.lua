@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:chens_keg",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "An Empty Keg in the Barrens",
   start = "main",
   meta = {
@@ -33,9 +33,9 @@ ns.Story.Register({
         { kind = "say", text = "Forty years I've made barrels, and I've never once been thanked for one. People thank the brewer. Try carrying it home in your hat, I say." },
         { kind = "say", text = "I was walking across the Barrens in August. It's all dust. I'd run out of water on the second day, and I'd started having words with my left boot." },
         { kind = "say", text = "There was a barrel, lying there. I'll tell you what I saw first. It was oak, quarter-sawn. Six hoops, hand-beaten. It had been out in that sun for years, and I couldn't have got a hair in between those staves." },
-        { kind = "emote", text = "runs one hand along the side of a barrel that is not there." },
+        { kind = "emote", text = "draws the curve of it in the air with one hand, very slowly." },
         { kind = "say", text = "I had a cry. I don't mind saying it. Then I remembered I was dying, and I pulled the plug." },
-        { kind = "emote", text = "tips an invisible barrel over their open mouth, and waits." },
+        { kind = "emote", text = "tips their head right back, opens their mouth, and waits." },
         { kind = "say", text = "It was bone dry.", variants = {
           Tauren = "It was bone dry. My grandmother used to say that the plains are testing you. I told the plains what I thought of the question.",
         } },

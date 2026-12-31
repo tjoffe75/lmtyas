@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:linken",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Hero Who Forgot",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are a scholar who went to the crater to measure lizards, and you were interrupted. Precise, put-upon, and fonder of him than you admit." },
-        { kind = "emote", text = "jumps up, points an invisible sword at the dark, and freezes." },
+        { kind = "emote", text = "snatches up a stick, points it at the dark like a sword, and freezes." },
         { kind = "say", text = "\"At last we meet! You! You...\" That's how it began, and I was holding a tape measure at the time." },
         { kind = "say", text = "I'd gone to Un'Goro to measure thunder lizards. I had funding. I had a tent at Marshal's Refuge and a system. Then this gnome walked in, about so high, in a green cap, and asked me if I was his nemesis." },
         { kind = "say", text = "His name was Linken. That was sewn into the cap. He'd been on a quest, he could tell by his boots, and this was the last stop. He'd come by raft, and the raft had met a rock, and the rock had met his head." },

@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:musha_anshe",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Two Eyes of the Earth Mother",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are putting a child to bed. The child keeps asking things. Leave a gap where the child speaks, and then answer." },
-        { kind = "emote", text = "tucks an invisible blanket in around somebody small." },
+        { kind = "emote", text = "tucks a blanket in around somebody small, right up to the chin." },
         { kind = "say", text = "One story. One! Then it's eyes shut, and I mean it this time.", variants = {
           Tauren = "One story, and it's the one my mother told me, out on the plains, when I wouldn't sleep either. Then it's eyes shut, and I mean it.",
         } },

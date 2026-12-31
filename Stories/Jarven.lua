@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:jarven",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Trial of Jarven the Guard",
   start = "main",
   meta = {
@@ -33,7 +33,7 @@ ns.Story.Register({
         { kind = "say", text = "\"The Crown against Jarven Thunderbrew, guard. Kharanos, a Wednesday.\" I took this down myself. I've left the noises in." },
         { kind = "say", text = "\"It is said that on Monday there was a barrel of Thunder Ale in the cellar. On Tuesday there was a different barrel, and eleven people were ill. How does he plead?\" There's a note here. \"Prisoner is looking at the judge's mug.\"" },
         { kind = "say", text = "\"Was the door locked?\" \"It was, my lord.\" \"Had you an axe?\" \"I'd a big one, my lord.\" \"Then what in the name of the mountain happened?\"" },
-        { kind = "emote", text = "takes off an invisible helmet, and turns it round in their hands." },
+        { kind = "emote", text = "looks at their feet, and turns a helmet round and round in both hands." },
         { kind = "say", text = "\"Well, my lord, it's dark down there. It's quiet. There's two hundred barrels of the best ale in the world, and there's me, and I'm not to touch it.\"", variants = {
           Dwarf = "\"Well, my lord, it's dark down there. There's two hundred barrels of Thunder Ale, and there's me, and I'm not to touch it.\" The jury were all dwarves. I've written \"groaning\".",
         } },
@@ -50,7 +50,7 @@ ns.Story.Register({
         { kind = "say", text = "\"This mug,\" said the judge. \"The one you were bribed with. Where did she get it?\" I've put \"Silence, one minute.\" I had the sand glass by me." },
         { kind = "say", text = "\"From upstairs, my lord. At our own bar. She paid. It was four coppers.\"" },
         { kind = "say", text = "\"Let me understand this. She bought our ale. She paid what we asked. She gave it to our guard. That was how she stole our ale?\" \"My lord puts it better than I could.\" Here the judge took off his spectacles." },
-        { kind = "emote", text = "takes off a pair of spectacles that are not there, and rubs the bridge of the nose." },
+        { kind = "emote", text = "rubs the bridge of their nose with two fingers, for quite some time." },
         { kind = "say", text = "\"Case dismissed! The man's suffered enough! Will somebody get him a drink!\"" },
         { kind = "say", text = "That's the end of the proceedings. It's signed. It's got a ring on it from the bottom of a mug, and I'm fairly sure that's the judge's." },
         { kind = "emote", text = "rolls up the paper, and holds it well away from the beer." },

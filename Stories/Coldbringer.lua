@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:coldbringer",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Three Promises, All of Them Kept",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You draw up contracts for a living, and this is the finest one you ever saw. Professional admiration, all the way through. Count on your fingers." },
-        { kind = "emote", text = "unrolls an invisible contract, and smooths it out with real tenderness." },
+        { kind = "emote", text = "slides a contract out of a leather case, and unrolls it with real tenderness." },
         { kind = "say", text = "I should like to show you a lovely piece of drafting. I use it with my apprentices. Three clauses, no small print, and both parties of sound mind." },
         { kind = "say", text = "The first party is the quilboar of Razorfen Downs. They'd had land once. The tauren had some of it now, and the orcs had the rest. They were living in among their own graves, in the thorns, and there was nothing to eat.", variants = {
           Horde = "The first party is the quilboar of Razorfen Downs. They'd had land once. We've got it now. I'm only setting out the facts, it goes to motive. They were living in among their own graves, in the thorns, and there was nothing to eat.",

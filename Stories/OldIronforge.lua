@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:old_ironforge",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Steps in Old Ironforge",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You own the ladder. It is the only one tall enough, and you take it very seriously. Let your knuckles do the knocking." },
-        { kind = "emote", text = "sets up an invisible ladder, shakes it, and nods." },
+        { kind = "emote", text = "sets up a very tall ladder, shakes it, and nods." },
         { kind = "say", text = "Nobody goes up it without me at the bottom. That's the rule, and it was my father's rule." },
         { kind = "say", text = "There's a door under the High Seat in Ironforge. It's got a lock on it that's twenty-two feet up. It takes two of them to lift the key. When they want it looked at, they send for me, because I've got the ladder.", variants = {
           Dwarf = "There's a door under the High Seat in Ironforge. You'll have stamped on the floor there as a child, to hear it. The lock's twenty-two feet up, and it takes two of us to lift the key, and then they send for me, because I've got the ladder.",

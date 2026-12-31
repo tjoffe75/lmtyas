@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:barov",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Two Letters from the Barov Brothers",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are the postman. You know what is in the letters, and you would rather not say how. Weary, tactful, and fair to both of them." },
-        { kind = "emote", text = "takes two invisible letters out of a bag, and holds them well apart." },
+        { kind = "emote", text = "takes two letters out of a bag, sniffs at one of them, and holds them well apart." },
         { kind = "say", text = "I've had this round four years. It's two stops, and they're a morning's walk from each other, and they're brothers, and one of them's dead." },
         { kind = "say", text = "I ought to explain. They're Barovs. It's an old family. They'd four towns and an island, and a boy whose job it was to polish the other boy's spoons. They'd two sons, and those two fought over who got the bath first." },
         { kind = "say", text = "Mother and Father didn't like getting old. A wizard came to see them. He said they needn't, and could he have the use of the cellar?" },

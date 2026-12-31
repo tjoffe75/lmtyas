@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:pyrewood",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Bar the Door in Pyrewood",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are a pedlar giving trade advice to a newer pedlar. Brisk and helpful. Do not play it for horror." },
-        { kind = "emote", text = "ties up the straps of a pack that is not there, and tests the weight." },
+        { kind = "emote", text = "ties up a pack, lifts it to test the weight, and moves something heavy to the bottom." },
         { kind = "say", text = "You're going through Silverpine with stock, are you? Then you'll want Pyrewood. It's a good stop. I'll give you the times." },
         { kind = "say", text = "Smith's on the left as you come in. He does a mail shirt that'll outlast you, and he won't haggle, because he's in a hurry. Cloth's across the way. Get there for ten.", variants = {
           Scourge = "The smith's on the left as you come in. He won't serve me, for obvious reasons, but I've seen the shirts, and I've seen them hold. Living customers want to be there for ten.",

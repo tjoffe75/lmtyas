@@ -1,6 +1,6 @@
 # Quick task 261231-eighteen-mended: 18 stories mended
 
-**Built 2026-12-31. The changes are approved by the owner. The owner tried Three Hammers in the game on 2026-12-31 and it is good; the others are not reported on yet.** Follows 261231-worth-staying; the grades are in its `BETYG.md`.
+**Built 2026-12-31. The changes are approved by the owner. The owner looked at some of the stories in the game on 2026-12-31, alone, and approved the work. Not told to listeners yet.** Follows 261231-worth-staying; the grades are in its `BETYG.md`.
 
 - `EDITS.txt`: the lines that change. `DRAFT.txt`: the 18 whole stories with the changes in them, for `tools/apply_draft.py`. `LASFIL.md`: the changes to read, before and after.
 - Tried in a copy of the addon: all tests and check_verbatim pass, and only the lines meant to change did.

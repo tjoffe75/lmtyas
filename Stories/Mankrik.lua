@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:mankrik",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Question at the Crossroads",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "Talk about soup. People may smile when they hear his name. Let them." },
-        { kind = "emote", text = "stirs a pot that is not there, and tastes it." },
+        { kind = "emote", text = "hangs a pot over the fire, stirs it, and tastes it." },
         { kind = "say", text = "I cooked at the Crossroads for two years. You learn who eats and who doesn't.", variants = {
           Alliance = "I cooked at the Crossroads for two years. Yes, me. I kept my hood up, and they liked the dumplings. You learn who eats and who doesn't.",
         } },
@@ -51,7 +51,7 @@ ns.Story.Register({
         { kind = "say", text = "Somebody did go, in the end. It was some traveller, just passing, who'd been asked like everybody else. It isn't even far. You go south and over the bridge." },
         { kind = "say", text = "She was by the huts." },
         { kind = "say", text = "They told him at my counter. He said thank you. He said it was good of them to go out of their way. Then he held out his bowl, and I filled it." },
-        { kind = "emote", text = "wipes their hands on an apron they are not wearing." },
+        { kind = "emote", text = "wipes both hands on a cloth, and folds the cloth twice." },
         { kind = "say", text = "She'd worn bone, carved bone, great heaps of it. He said you could hear her coming. The quilboar took it all, and he's been getting it back since, a piece at a time. People bring it in. He's building something to put it in." },
         { kind = "say", text = "I've told this a fair few times now, and I always wait at this bit to see. Did anybody want to ask me her name?" },
         { kind = "note", text = "Really wait. If someone knows it, let them say it." },

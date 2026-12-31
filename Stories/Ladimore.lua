@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:ladimore",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "Three Children and Two Graves",
   start = "main",
   meta = {
@@ -58,7 +58,7 @@ ns.Story.Register({
         { kind = "say", text = "Sarah Ladimore." },
         { kind = "say", text = "Somebody had got her out, the night of the fire. She'd asked about her father all her life, and people told her what a fine man he'd been and then found they'd something to do. I told her that. I did her sword and I told her that he'd held my ladder." },
         { kind = "say", text = "It all came out in the end. Some travellers went up and put him to rest, and her commander sat her down. I heard that she didn't shout. She said, \"I was here. I could see the hill. I'd have gone up and called him.\"" },
-        { kind = "emote", text = "turns an invisible ring on their finger, and slowly takes it off." },
+        { kind = "emote", text = "turns a ring on one finger, and slowly takes it off." },
         { kind = "say", text = "She sent the ring up, for the grave. I went along to set it in the stone. You need a steady hand for that, and it took me two goes." },
         { kind = "say", text = "I've been back a few times. It's a bad place still. There's nothing walks on that one, though. There's grass." },
         { kind = "emote", text = "holds up three fingers once more, and looks at them." },

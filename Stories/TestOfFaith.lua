@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:test_of_faith",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "A Good Reason Not to Jump",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You were the young one, and you still cannot stop talking. Rattle on, all in one breath if you can. The old one never uses more than a few words." },
-        { kind = "emote", text = "leans forward carefully, looks down over an edge that is not there, and leans back again." },
+        { kind = "emote", text = "leans forward carefully, looks down past their own toes, and leans back again." },
         { kind = "say", text = "I've got a few questions. That's what I said to him. I've always got a few questions, I had them at school. I'd come all the way up the Thousand Needles to be tested, I'd killed a thing with four heads, I was ready for anything!" },
         { kind = "say", text = "It's a cave, right at the top, there's an old tauren in it, he's called Dorn, he doesn't say much. There's a plank outside. It goes out over the edge and then it stops. He pointed at it." },
         { kind = "say", text = "\"Jump,\" he said." },

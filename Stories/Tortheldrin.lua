@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:tortheldrin",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "One Chair Less at Dinner",
   start = "main",
   meta = {
@@ -29,17 +29,17 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are the head waiter. You have served at that table for a very long time, and you notice how many it is laid for. Good manners from start to finish." },
-        { kind = "emote", text = "spreads an invisible napkin over one arm, and bows to the circle." },
+        { kind = "emote", text = "lays a white napkin over one arm, and bows to the circle." },
         { kind = "say", text = "Good evening. If you would care to sit. I shall just count you. I beg your pardon, it is a habit of the trade." },
         { kind = "say", text = "I have waited at the Prince's table in Eldre'Thalas. You will know it as Dire Maul. It is in Feralas, among the trees. We laid for three hundred in those days, with four glasses each, and silver to the edge of the cloth." },
         { kind = "say", text = "The guests had lived on magic, and it ran out. I have never seen a dining room so distressed. They lay about on the sofas. Their hair came off on the cushions. The Prince was very much concerned, and one evening he told me there would be a new dish." },
-        { kind = "emote", text = "lifts the lid from an invisible dish, and leans back a little from what is under it." },
+        { kind = "emote", text = "lifts the lid off a dish, and leans back a little from what is under it." },
         { kind = "say", text = "It was a demon. It was large and soft, and it had a great many eyes. It was not brought in, one went to it. His Highness had put up five pillars so that it should stay where it was. The guests drew up their chairs, and held out their hands." },
         { kind = "say", text = "It was a success. The colour came back to their cheeks. They remarked that they had stopped growing old. \"We need never get up from this table,\" said the Prince, and there was a good deal of laughter.", variants = {
           NightElf = "It was a success. They remarked that they had stopped growing old. You will be aware that the rest of our people gave up that hunger, and wept, and went without. I did not hear them mentioned at the table. One does not, over dinner.",
         } },
         { kind = "note", text = "Raise a glass. Wait until a few of the listeners have done so too." },
-        { kind = "emote", text = "fills a glass that is not there, to exactly the right height, and steps back." },
+        { kind = "emote", text = "fills a glass to exactly the right height, and steps back." },
         { kind = "say", text = "That was the menu for six thousand years. The dish made some noise at the beginning. We had the musicians moved closer." },
         { kind = "say", text = "I noticed it before he did, I believe. A waiter looks at portions. It was thinner. There came an evening when His Highness put out his hand, and waited, and looked at his hand." },
         { kind = "say", text = "He did not send it back. He looked down along the table, from one guest to the next, very pleasantly." },
@@ -50,7 +50,7 @@ ns.Story.Register({
         { kind = "say", text = "By the end of that week I had taken away six." },
         { kind = "say", text = "There was a librarian who sat low down on the left. She had had the same neighbour for four thousand years, and they used to pass each other riddles, written on the menu. She turned to him one evening with her mouth open, and there was the wall." },
         { kind = "say", text = "\"Has anyone seen,\" she said. Then it was extremely quiet. The Prince was looking at her, and he has such kind eyes. \"Has anyone seen my spoon?\" she said." },
-        { kind = "emote", text = "bends down, picks up a spoon that is not there, polishes it, and lays it straight." },
+        { kind = "emote", text = "bends down, picks up a spoon, polishes it, and lays it straight." },
         { kind = "say", text = "I brought her a spoon. My hand was not quite steady. She looked up at me. She did not dine with us again. There is a thick door on the library, and I understand that they are growing old in there, and are glad of it." },
         { kind = "note", text = "The voice drops the politeness here, only a little." },
         { kind = "say", text = "You may meet the others. They stand about in the corridors in evening dress. They will take hold of your sleeve, and ask what it was they did. I never knew what to tell them. Their manners had been perfect." },

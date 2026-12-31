@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Story.Register({
   id = "b:blackmaw",
   schema = 1,
-  rev = 2,
+  rev = 3,
   title = "The Bears Who Sleep Outside",
   start = "main",
   meta = {
@@ -29,7 +29,7 @@ ns.Story.Register({
     main = {
       lines = {
         { kind = "note", text = "You are a locksmith, and you admire a good door. Gently, all of it. There is a little to smile at in the beginning." },
-        { kind = "emote", text = "takes out an invisible lock, turns it over, and listens to it." },
+        { kind = "emote", text = "takes an old lock out of one pocket, holds it to their ear, and turns the key very slowly." },
         { kind = "say", text = "I've opened every kind of door there is. I got a job from some bears." },
         { kind = "say", text = "They're called the Blackmaw. They live up along the mountains in Azshara, and you'll see their fires at night, a whole row of them. I thought it was a festival. It was days before I understood that they were all just sitting outside their own house." },
         { kind = "say", text = "It's a wonderful house! It's a hall inside the mountain, and the door's carved like the head of a bear, with the mouth open, and you go in over the tongue. Oak and iron. Ten thousand years old. It doesn't squeak." },
@@ -49,7 +49,7 @@ ns.Story.Register({
         { kind = "say", text = "He'd get up from the fire every evening, the old one, and walk over to the door by himself. I took it that he was cursing them. I went along, one time. I thought I might learn some words." },
         { kind = "say", text = "He leaned his head on the wood. He said good night. He waited, and there was something on the other side that said it back." },
         { kind = "say", text = "\"My son,\" he told me. \"It's not his voice. He's got the words right.\"" },
-        { kind = "emote", text = "puts one palm flat on a door that is not there, and takes it away again." },
+        { kind = "emote", text = "lays one palm flat on the log, leaves it there for a while, and takes it away again." },
         { kind = "say", text = "I asked him what he wanted me to do. I can put a bar across so that nothing gets out. I can take it off its hinges in an hour, so that you can all go in." },
         { kind = "say", text = "He thought about that for a very long time. Then he asked if I could do it without any noise. He said it'd be better if he was asleep." },
       },

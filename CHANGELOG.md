@@ -1,5 +1,14 @@
 # Let Me Tell You A Story
 
+## 1.0.0-beta16
+
+Changes since beta15. Your stories, settings and keys are kept.
+
+- **Your listeners have a part:** 26 stories are reworked so that the people round the fire get something to do. They guess, vote, hold their breath, shout for more time to pay, or find themselves the three dwarf clans. Eight of them are told in a new way from the start, among them the short starter story.
+- **Clearer endings** in many of those stories, and new gestures in 19 others.
+- **A search shows why it found a story:** what matches a title, a place or the summary comes first. Stories where the word is only said in the telling come last, under "In the words of the story".
+- A story you were in the middle of may begin again from line 1. Your own copies of bundled stories keep their old text.
+
 ## 1.0.0-beta15
 
 Changes since beta14. Your stories, settings and keys are kept.
