@@ -148,6 +148,7 @@ ns.Copy = {
     title = "All stories by title, without shelves.",
   },
   shelfBroken = "Needs fixing",
+  shelfSaid = "In the words of the story", -- a search found it there and not in the title or on the page
   shelves = {
     region = {
       south = "Stormwind and the south", khazModan = "Khaz Modan", lordaeron = "Lordaeron",

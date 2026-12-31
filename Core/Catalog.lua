@@ -188,16 +188,18 @@ local function linesText(e)
 end
 
 -- Every word must be found: in the title, tags, places, mood, side, author or summary, or in the lines.
+-- Second: true when a word was found only in the lines, which the Library does not show.
 local function matchesWords(e, words)
-  if #words == 0 then return true end
-  local about = aboutText(e)
+  if #words == 0 then return true, false end
+  local about, said = aboutText(e), false
   for _, word in ipairs(words) do
     if not about:find(word, 1, true) then
       local text = #word >= LONG_WORD and linesText(e)
       if not text or not text:find(word, 1, true) then return false end
+      said = true
     end
   end
-  return true
+  return true, said
 end
 
 local function matchesChoice(want, value)
@@ -206,26 +208,28 @@ local function matchesChoice(want, value)
   return value == want
 end
 
+local function matchesZone(want, zones)
+  if want == nil then return true end
+  if want == Catalog.UNSPECIFIED then return #zones == 0 end
+  return contains(zones, want)
+end
+
+-- What matches the search and the filters. Second: those of them that match only by what is said in
+-- the story, as { [id] = true }.
 function Catalog.Filter(entries, state, ctx)
   state = state or {}
   local words = {}
   for word in trim(tostring(state.q or "")):sub(1, QUERY_MAX):lower():gmatch("%S+") do words[#words + 1] = word end
-  local out = {}
+  local out, onlySaid = {}, {}
   for _, e in ipairs(entries) do
-    local ok = matchesWords(e, words)
-    if ok and state.zone ~= nil then
-      if state.zone == Catalog.UNSPECIFIED then
-        ok = #(e.zones or {}) == 0
-      else
-        ok = contains(e.zones or {}, state.zone)
-      end
+    local ok, said = matchesWords(e, words)
+    if ok and matchesZone(state.zone, e.zones or {}) and matchesChoice(state.tone, e.tone)
+      and matchesChoice(state.faction, e.faction) and (not state.mine or Catalog.Suits(e, ctx)) then
+      out[#out + 1] = e
+      if said then onlySaid[e.id] = true end
     end
-    if ok then ok = matchesChoice(state.tone, e.tone) end
-    if ok then ok = matchesChoice(state.faction, e.faction) end
-    if ok and state.mine then ok = Catalog.Suits(e, ctx) end
-    if ok then out[#out + 1] = e end
   end
-  return out
+  return out, onlySaid
 end
 
 function Catalog.Zones(entries)

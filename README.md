@@ -50,7 +50,7 @@ Choose Rehearse in the menu to practise a story from line 1. Each line appears o
 ## Bundled stories
 
 - A short starter story plus 74 original retellings of Azeroth lore, from the Barrens to the Plaguelands, each with a teller of its own. Some take four minutes, a few take eight. Many are made to be told at the door of a dungeon.
-- The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. Filter narrows the list, and Pick for me chooses a story.
+- The Library shows the list on the left and the chosen story on the right. The tabs are All, Nearby, Tonight, Favourites and Yours. Search looks in titles, places, moods, authors and the words of the stories. What is found only in the words comes last, under a heading of its own. Filter narrows the list, and Pick for me chooses a story.
 - All has its stories on shelves. Sort them by Region, Dungeon, People, Mood or Length, or choose A-Z for one plain list. Click a shelf to open or close it. The Library remembers your choice, and a search looks on every shelf.
 - Library, Write and Settings are pages of one window. The tabs at the top take you from one to another.
 - The prompter takes the place of that window while you tell, and stays small so that you see the fire. Library at its top left takes you back, and your line is kept. A strip at the top of every page then says which story you are telling, and Return goes back to it. If you press your Send key on a page, the first press only returns to the story; the next one sends.

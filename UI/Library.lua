@@ -120,7 +120,7 @@ L.searchBox:HookScript("OnTextChanged", function(self)
   local q = self:GetText() or ""
   if q == L.state.q then return end -- the client also calls this when nothing was typed
   L.state.q = q
-  L:Refresh(true)
+  L:Refresh(true, true)
 end)
 
 -- How the stories are put on shelves. Only All has them: the other tabs are short lists.
@@ -316,6 +316,19 @@ local function emptyHint(tab, zone)
   return Copy.emptyOwn
 end
 
+local SAID = "said" -- the last shelf of a search: found only in the words of the story
+
+local function groupsOf(entries, onlySaid, tab)
+  local shown, said = {}, {}
+  for _, e in ipairs(entries) do table.insert(onlySaid[e.id] and said or shown, e) end
+  local groups = tab == "all" and ns.Shelves.Group(shown, ns.Shelves.By())
+    or { { items = ns.Catalog.Sort(shown, tab) } }
+  if #said > 0 then
+    groups[#groups + 1] = { key = SAID, name = Copy.shelfSaid, items = ns.Catalog.Sort(said, tab) }
+  end
+  return groups
+end
+
 -- Reads the chosen tab: what matches the search and the filters, on its shelves.
 function L:ReadTab()
   local ctx = ns.Voice.Context()
@@ -325,16 +338,15 @@ function L:ReadTab()
   local entries = ns.Catalog.Entries(ctx, self.state.hidden)
   -- totals: the stories on each tab. counts: those that match the search and the filters.
   self.totals, self.counts = {}, {}
-  local tab, filtered = self.state.tab, nil
+  local tab, filtered, onlySaid = self.state.tab, nil, nil
   for _, t in ipairs(ns.Catalog.TABS) do
     local all = ns.Catalog.InTab(entries, t.key, ctx)
-    local match = ns.Catalog.Filter(all, self.state, ctx)
+    local match, said = ns.Catalog.Filter(all, self.state, ctx)
     self.totals[t.key], self.counts[t.key] = #all, #match
-    if t.key == tab then filtered = match end
+    if t.key == tab then filtered, onlySaid = match, said end
   end
   self.filteredEntries = filtered
-  self.groups = tab == "all" and ns.Shelves.Group(filtered, ns.Shelves.By())
-    or { { items = ns.Catalog.Sort(filtered, tab) } }
+  self.groups = groupsOf(filtered, onlySaid, tab)
 end
 
 -- Every listed story in order, also those on closed shelves: run(entry, shelf key or nil). Stops at
@@ -377,12 +389,14 @@ function L:ToggleShelf(row)
 end
 
 -- The page always shows a story of the list: the chosen one, else the one in the prompter, else the
--- first. Returns the shelf it stands on.
-local function keepSelection()
+-- first. typed: the search was just changed, and what it found in a title or on a page goes before any
+-- story it found only in the words. Returns the shelf it stands on.
+local function keepSelection(typed)
   local wanted, loaded = L.selectedId, ns.Player:State().storyId
-  local id, shelf, rank = nil, nil, 0
+  local id, shelf, rank = nil, nil, -math.huge
   L.EachStory(function(e, key)
     local r = e.id == wanted and 3 or e.id == loaded and 2 or 1
+    if typed and key == SAID then r = r - 3 end
     if r > rank then id, shelf, rank = e.id, key, r end
     return r == 3
   end)
@@ -392,9 +406,9 @@ end
 
 -- fromTop: the teller changed what is listed, and the shelf of the story on the page opens. Otherwise
 -- the list stays where it was scrolled, and a closed shelf with that story has its name in gold.
-function L:Refresh(fromTop)
+function L:Refresh(fromTop, typed)
   self:ReadTab()
-  local shelf = keepSelection()
+  local shelf = keepSelection(typed)
   if fromTop then self.revealed = shelf end
   local elements = self:Rows(shelf)
   self.elements = elements

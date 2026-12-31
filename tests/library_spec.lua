@@ -84,10 +84,12 @@ T.eq(Lib.elements[1].id .. Lib.elements[2].id, bell .. fox, "newest own story fi
 local function found(q)
   Lib.state.q = q
   Lib:Refresh(true)
-  return #Lib.elements == 1 and Lib.elements[1].id or Lib.elements[1].hint or #Lib.elements
+  local first, second = Lib.elements[1], Lib.elements[2]
+  if #Lib.elements == 2 and first.name == ns.Copy.shelfSaid then return "said " .. second.id end
+  return #Lib.elements == 1 and first.id or first.hint or #Lib.elements
 end
 T.eq(found("tale fox"), fox, "words in any order")
-T.eq(found("alpha"), bell, "an answer in the story")
+T.eq(found("alpha"), "said " .. bell, "an answer in the story, on a shelf that says so")
 T.eq(found("a1"), Lib.counts.all > 0 and ns.Copy.noMatchHereFmt:format(Lib.counts.all) or ns.Copy.noMatch, "short words only on the page")
 T.eq(found("embers roads"), ns.Copy.noMatchHereFmt:format(1), "says when another tab has it")
 T.eq(Lib.tabs.all:GetText(), "All " .. ns.Style.DIM_CODE .. "1|r", "the tabs count what matches")
@@ -375,6 +377,32 @@ do
   T.ok(Lib.pickButton._enabled, "pick enabled with a match")
   T.eq(Lib.clearButton:IsShown(), true, "Clear shows")
   T.eq(Lib.filterButton:GetText(), "Filter", "a search is not counted as a filter")
+
+  -- found in a title before found only in the words, whatever was chosen before
+  do
+    local function add(id, title, text)
+      ns.Story.Register({ id = id, schema = 1, rev = 1, title = title, start = "main",
+        nodes = { main = { lines = { { kind = "say", text = text } } } } })
+    end
+    add("b:t-said", "A Bill to Pay", "Their sons picked up the zithers.")
+    add("b:t-title", "Three Zithers", "Good evening.")
+    Lib:ClearFilters()
+    local function typeIn(q)
+      Lib.searchBox._text = q
+      Lib.searchBox._hooks.OnTextChanged[1](Lib.searchBox)
+    end
+    Lib:Select("b:t-said")
+    typeIn("zithers")
+    T.eq(table.concat(storyIds(Lib.elements), ","), "b:t-title,b:t-said", "the title goes first")
+    T.eq(Lib.elements[#Lib.elements - 1].name, ns.Copy.shelfSaid, "the other stands on a shelf that says why")
+    T.eq(Lib.selectedId, "b:t-title", "and the page shows the title found")
+    Lib:Select("b:t-said")
+    T.eq(Lib.selectedId, "b:t-said", "a click still chooses the other")
+    typeIn("picked zithers")
+    T.eq(Lib.selectedId, "b:t-said", "it is shown when it is all there is")
+    ns.Library["b:t-said"], ns.Library["b:t-title"] = nil, nil
+    Lib.selectedId = "b:starter"
+  end
 
   -- no match
   Lib:ClearFilters()
