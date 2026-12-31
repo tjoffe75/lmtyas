@@ -48,7 +48,7 @@ Sources: https://blog.curseforge.com/how-to-create-the-best-project-page/, https
 
 ## A tale for every fire
 
-![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2555/283/2_library-png.png)
+![The Library, with a list of stories and one story's page](https://media.forgecdn.net/attachments/2567/604/2_library-png.png)
 
 Laugh at a rocket race, or go quiet for a girl and her doll. There is a short starter story and 74 original retellings of Azeroth lore, from Hogger to Queen Azshara. Each has a teller of its own: a baker, a locksmith, a proud parent who does not see what is wrong. Some take four minutes, a few take eight.
 
@@ -58,13 +58,13 @@ Find one by region, dungeon, people, mood or length, or see the stories set in t
 
 ## Your listeners decide
 
-![A question in a story, with three answers to pick from](https://media.forgecdn.net/attachments/2555/289/3_choice-png.png)
+![A question in a story, with three answers to pick from](https://media.forgecdn.net/attachments/2567/605/3_choice-png.png)
 
 Some stories stop and ask. Put the question to the fire, press the answer they shout, and the story goes their way.
 
 ## Ready when somebody asks
 
-![The prompter with the background sheet beside it](https://media.forgecdn.net/attachments/2555/299/4_background-png.png)
+![The prompter with the background sheet beside it](https://media.forgecdn.net/attachments/2567/606/4_background-png.png)
 
 Every included story has a background sheet with names, places and sources, right beside your lines.
 
