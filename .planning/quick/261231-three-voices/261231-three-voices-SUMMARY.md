@@ -1,6 +1,6 @@
 # Quick task 261231-three-voices: Hogger, Arugal and Tirion in voices of their own
 
-**Built 2026-12-31. The texts are approved by the owner. Not yet tested in the game.**
+**Built 2026-12-31. The texts are approved by the owner. Tested in the game the same day.**
 
 Feedback from players: the stories feel written by AI. Counting showed one voice in all 75: 43 % of the spoken lines had a sentence starting with And, But or So, 2 of 1510 had a contraction, and about a third ended with advice to the listener.
 
