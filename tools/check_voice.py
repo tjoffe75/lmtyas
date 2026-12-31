@@ -5,7 +5,8 @@ Usage: python tools/check_voice.py [--draft FILE]
 Counts habits of speech over all stories, and phrases that come back in many of them. A habit is
 fine in a few stories and a tic in most, so every habit has a limit: the share of stories that may
 have it. --draft reads new texts (see read_draft) and puts them in place of the shipped ones.
-It only warns: whether a line is good is for a reader to say.
+It only warns: whether a story holds its listeners is for a reader to say, with the questions in
+.planning/STORY-GUIDE.md.
 """
 import argparse
 import collections
@@ -50,6 +51,21 @@ def short_last_sentence(lines):
     return len(SENTENCE_END.split(said(lines)[-1])[-1].split()) <= 5
 
 
+def starts_with_the_teller(lines):
+    return bool(re.match(r"(?:I|I'm|I've|I'd|I'll|My)\b", said(lines)[0]))
+
+
+def asks_the_listeners_nothing(lines):
+    """No question to the listeners. A question inside quotes is asked by someone in the tale."""
+    asked = re.compile(r"\b(?:you|your|anybody|anyone|who)\b[^.!?]*\?", re.I)
+    return not any(asked.search(re.sub(r'"[^"]*"', "", text)) for text in said(lines))
+
+
+def mimes_a_missing_thing(lines):
+    missing = re.compile(r"\b(?:that is|that are|they are) not (?:there|wearing|holding)\b|\binvisible\b")
+    return any(kind == "emote" and missing.search(text) for kind, text in lines)
+
+
 # What it is, how to see it, and the share of the stories that may have it.
 HABITS = [
     ("And, But or So starts a sentence in a third of the lines", many_joined, 0.25),
@@ -64,6 +80,9 @@ HABITS = [
     ("I'll give him that, credit where it's due", any_line(r"\bgive (?:him|her|them) that\b|\bcredit where\b"), 0.05),
     ("if you ask me", any_line(r"\bif you ask me\b"), 0.05),
     ("thing is", any_line(r"\bthing is\b"), 0.08),
+    ("the first line is about the teller", starts_with_the_teller, 0.30),
+    ("asks the listeners nothing", asks_the_listeners_nothing, 0.35),
+    ("mimes with a thing that is not there", mimes_a_missing_thing, 0.15),
 ]
 
 

@@ -17,17 +17,29 @@ class CheckVoiceTest(unittest.TestCase):
         return [name for name, _, _ in check_voice.habits(stories)]
 
     def test_a_habit_in_every_story_is_reported(self):
-        stories = {str(i): story("They say it's haunted.", "I wouldn't go up there after dark myself.") for i in range(5)}
+        stories = {str(i): story("They say it's haunted.", "I wouldn't go up there after dark myself.", "Would any of you go up there at night?") for i in range(5)}
         self.assertEqual(self.names(stories), ["they say, some say"])
 
     def test_a_habit_in_few_stories_is_not(self):
-        stories = {str(i): story("It's a fine evening for a walk along the wall.") for i in range(9)}
-        stories["one"] = story("They say it's haunted up there, and I wouldn't go.")
+        stories = {str(i): story("It's a fine evening for a walk along the wall.", "Would any of you go up there at night?") for i in range(9)}
+        stories["one"] = story("They say it's haunted up there, and I wouldn't go.", "Would any of you go up there at night?")
         self.assertEqual(self.names(stories), [])
 
     def test_notes_and_emotes_are_not_speech(self):
-        stories = {"a": story("It's a fine evening for a walk along the wall.") + [("note", "They say so."), ("emote", "nods, friends.")]}
+        stories = {"a": story("It's a fine evening for a walk along the wall.", "Would any of you go up there at night?") + [("note", "They say so."), ("emote", "nods, friends.")]}
         self.assertEqual(self.names(stories), [])
+
+    def test_a_question_in_quotes_is_not_for_the_listeners(self):
+        self.assertTrue(check_voice.asks_the_listeners_nothing(story('"Who are you?" he said.')))
+        self.assertFalse(check_voice.asks_the_listeners_nothing(story("What would you have done?")))
+
+    def test_a_first_line_about_the_teller_is_seen(self):
+        self.assertTrue(check_voice.starts_with_the_teller(story("I lend money.", "She eats him!")))
+        self.assertFalse(check_voice.starts_with_the_teller(story("She eats him!", "I lend money.")))
+
+    def test_miming_is_seen_in_emotes_only(self):
+        self.assertTrue(check_voice.mimes_a_missing_thing([("emote", "stirs a pot that is not there.")]))
+        self.assertFalse(check_voice.mimes_a_missing_thing(story("He held an invisible jug.")))
 
     def test_a_phrase_is_counted_once_a_story(self):
         many = {str(i): story("at the end of it all", "at the end of it all") for i in range(check_voice.PHRASE_STORIES)}

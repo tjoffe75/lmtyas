@@ -31,6 +31,8 @@ def parts_of(text):
             name = line[2:].strip()
             out[name] = (None, [("", [])])
         elif line.startswith("? "):
+            if out[name][0]:
+                raise ValueError(f"{name} has two questions: an option is written as ## label")
             out[name] = (line[2:], out[name][1])
         elif line.startswith("## "):
             out[name][1].append((line[3:], []))
@@ -87,8 +89,13 @@ def main():
     parser.add_argument("draft")
     parser.add_argument("--stories", default=ROOT / "Stories", type=pathlib.Path)
     args = parser.parse_args()
+    try:
+        draft = parts_of(pathlib.Path(args.draft).read_text(encoding="utf-8"))
+    except ValueError as err:
+        print(f"apply_draft: {err}")
+        return 1
     new = {}
-    for name, (question, parts) in parts_of(pathlib.Path(args.draft).read_text(encoding="utf-8")).items():
+    for name, (question, parts) in draft.items():
         path = args.stories / f"{name}.lua"
         try:
             new[path] = rewrite(path.read_text(encoding="utf-8"), question, parts)

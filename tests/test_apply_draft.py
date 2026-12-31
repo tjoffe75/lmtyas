@@ -45,6 +45,10 @@ class ApplyDraftTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.apply(source, draft)
 
+    def test_options_written_as_questions_are_refused(self):
+        with self.assertRaises(ValueError):
+            self.apply(CHOICE, "Hi.\n? Which?\n? One\n? Two\n## One\n1\n## Two\n2\n## (after every choice)\nEnd.\n")
+
 
 if __name__ == "__main__":
     unittest.main()
